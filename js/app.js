@@ -127,6 +127,8 @@ let deferredPrompt = null;
 
 // ස්ථාපිත ඇප් එකක් ලෙස (හෝ කලින් ස්ථාපනය කර) තිබේදැයි පරීක්ෂාව
 function isAppInstalled() {
+    // native ඇප් (Android: Capacitor, Windows/macOS/Linux: Tauri) — ස්ථාපන බොත්තම අවශ්‍ය නැත
+    if (window.__TAURI__ || (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) return true;
     try {
         if (window.matchMedia('(display-mode: standalone)').matches) return true;
         if (window.navigator.standalone === true) return true;
