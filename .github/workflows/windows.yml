@@ -81,7 +81,14 @@ jobs:
 
       - name: Build
         working-directory: desktop-app
-        run: npx tauri build ${{ matrix.args }}
+        run: |
+          # macOS: .dmg සෑදීමේදී "hdiutil: Resource busy" තාවකාලික දෝෂය ඇති විය හැක → 3 වතාවක් දක්වා උත්සාහ කරයි
+          tries=1; [ "$RUNNER_OS" = "macOS" ] && tries=3
+          for i in $(seq 1 $tries); do
+            npx tauri build ${{ matrix.args }} && exit 0
+            [ "$i" -lt "$tries" ] && { echo "retry $i"; sleep 20; }
+          done
+          exit 1
 
       - name: Microsoft Store package (.msix)
         if: matrix.name == 'windows'
