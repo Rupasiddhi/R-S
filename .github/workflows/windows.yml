@@ -1,11 +1,11 @@
 # =====================================================================
 #  රූපසිද්ධි — offline desktop apps (Tauri): Windows, macOS, Linux
 #  අවශ්‍ය විට: GitHub → Actions → "Desktop build" → Run workflow → version (උදා: 1.0.0)
-#  ප්‍රතිඵලය: run එකේ "Artifacts" යටතේ
-#    • rupasiddhi-windows-…        .exe installer + .msi
-#    • rupasiddhi-windows-store-…  .msix (Microsoft Store; අගයන්: desktop-app/msix/identity.json)
-#    • rupasiddhi-macos-…          .dmg (Intel + Apple Silicon; Apple notarization නැත)
-#    • rupasiddhi-linux-…          .deb + .rpm + .AppImage (x64)
+#  ප්‍රතිඵලය: run එකේ "Artifacts" යටතේ ගොනු කෙළින්ම (zip නොකර)
+#    • Windows          .exe installer, .msi
+#    • Microsoft Store  .msix (අගයන්: desktop-app/msix/identity.json)
+#    • macOS            .dmg (Intel + Apple Silicon; Apple notarization නැත)
+#    • Linux            .deb, .rpm, .AppImage (x64)
 # =====================================================================
 name: Desktop build
 
@@ -88,21 +88,52 @@ jobs:
         working-directory: desktop-app
         run: npm run msix
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: rupasiddhi-${{ matrix.name }}-v${{ env.APP_VERSION }}
-          path: |
-            desktop-app/src-tauri/target/release/bundle/nsis/*.exe
-            desktop-app/src-tauri/target/release/bundle/msi/*.msi
-            desktop-app/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
-            desktop-app/src-tauri/target/release/bundle/deb/*.deb
-            desktop-app/src-tauri/target/release/bundle/rpm/*.rpm
-            desktop-app/src-tauri/target/release/bundle/appimage/*.AppImage
-          if-no-files-found: error
-
-      - uses: actions/upload-artifact@v4
+      # සෑම ගොනුවක්ම වෙන වෙනම, zip නොකර (archive: false) — Artifacts වලින් කෙළින්ම .exe / .apk … බාගත හැක
+      - uses: actions/upload-artifact@v7
         if: matrix.name == 'windows'
         with:
-          name: rupasiddhi-windows-store-v${{ env.APP_VERSION }}
+          path: desktop-app/src-tauri/target/release/bundle/nsis/*.exe
+          archive: false
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: matrix.name == 'windows'
+        with:
+          path: desktop-app/src-tauri/target/release/bundle/msi/*.msi
+          archive: false
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: matrix.name == 'windows'
+        with:
           path: desktop-app/src-tauri/target/release/bundle/msix/*.msix
+          archive: false
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: matrix.name == 'macos'
+        with:
+          path: desktop-app/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          archive: false
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: matrix.name == 'linux'
+        with:
+          path: desktop-app/src-tauri/target/release/bundle/deb/*.deb
+          archive: false
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: matrix.name == 'linux'
+        with:
+          path: desktop-app/src-tauri/target/release/bundle/rpm/*.rpm
+          archive: false
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: matrix.name == 'linux'
+        with:
+          path: desktop-app/src-tauri/target/release/bundle/appimage/*.AppImage
+          archive: false
           if-no-files-found: error

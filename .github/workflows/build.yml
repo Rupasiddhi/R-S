@@ -2,7 +2,7 @@
 #  රූපසිද්ධි — offline Android app (Capacitor) build   [app.vercel.rupasiddhi.twa]
 #  ස්වයංක්‍රීයව ධාවනය නොවේ — අවශ්‍ය විට: GitHub → Actions → "Android build" → Run workflow
 #  • version code: Play Store එකේ අවසාන අගයට වඩා වැඩි පූර්ණ සංඛ්‍යාවක් (1, 2, 3 …)
-#  • ප්‍රතිඵලය: run එකේ "Artifacts" යටතේ rupasiddhi-android-…  (APK + AAB)
+#  • ප්‍රතිඵලය: run එකේ "Artifacts" යටතේ Rupasiddhi_….apk සහ .aab (zip නොකර, කෙළින්ම)
 #  • Repo Settings → Secrets and variables → Actions හි පහත 4 ඇත්නම් signed release (APK + AAB);
 #    නැත්නම් පරීක්ෂණ debug APK පමණි:
 #      ANDROID_KEYSTORE_BASE64   ANDROID_KEYSTORE_PASSWORD   ANDROID_KEY_ALIAS   ANDROID_KEY_PASSWORD
@@ -127,10 +127,31 @@ jobs:
           fi
           rm -f "$RUNNER_TEMP/release.keystore"
 
-      - uses: actions/upload-artifact@v4
+      - name: Name the output files
+        env:
+          VERSION_CODE: ${{ inputs.version_code }}
+          VERSION_NAME: ${{ inputs.version_name }}
+        run: |
+          mkdir -p out
+          o=android-app/android/app/build/outputs
+          base="Rupasiddhi_${VERSION_NAME}_code${VERSION_CODE}"
+          if [ -n "$KS_FILE" ]; then
+            cp $o/apk/release/app-release.apk "out/$base.apk"
+            cp $o/bundle/release/app-release.aab "out/$base.aab"
+          else
+            cp $o/apk/debug/app-debug.apk "out/$base-debug.apk"
+          fi
+
+      # සෑම ගොනුවක්ම වෙන වෙනම, zip නොකර (archive: false) — Artifacts වලින් කෙළින්ම .exe / .apk … බාගත හැක
+      - uses: actions/upload-artifact@v7
         with:
-          name: rupasiddhi-android-v${{ inputs.version_name }}-code${{ inputs.version_code }}
-          path: |
-            android-app/android/app/build/outputs/apk/**/*.apk
-            android-app/android/app/build/outputs/bundle/**/*.aab
+          path: out/*.apk
+          archive: false
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: env.KS_FILE != ''
+        with:
+          path: out/*.aab
+          archive: false
           if-no-files-found: error
