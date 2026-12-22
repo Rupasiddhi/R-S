@@ -62,4 +62,4 @@ const makeappx = readdirSync(kits).filter(d => /^10\./.test(d))
 if (!makeappx) throw new Error('makeappx.exe not found in the Windows SDK');
 const out = join(outDir, `Rupasiddhi_${version}_x64${placeholder ? '_NOT-FOR-STORE' : ''}.msix`);
 execFileSync(makeappx, ['pack', '/o', '/d', layout, '/p', out], { stdio: 'inherit' });
-console.log('msix ready:', out);
+console.log('msix ready:', out, JSON.stringify({ ...id, version: version + '.0' }));
