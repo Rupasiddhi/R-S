@@ -1,11 +1,13 @@
 # =====================================================================
-#  රූපසිද්ධි — offline Windows app (Tauri) build
-#  අවශ්‍ය විට: GitHub → Actions → "Windows build" → Run workflow → version (උදා: 1.0.0)
-#  ප්‍රතිඵලය: run එකේ "Artifacts" යටතේ rupasiddhi-windows-…
-#    • Rupasiddhi_x.y.z_x64-setup.exe  — installer ("මට පමණක්" හෝ "සියලු පරිශීලකයින්ට")
-#    • Rupasiddhi_x.y.z_x64_en-US.msi
+#  රූපසිද්ධි — offline desktop apps (Tauri): Windows, macOS, Linux
+#  අවශ්‍ය විට: GitHub → Actions → "Desktop build" → Run workflow → version (උදා: 1.0.0)
+#  ප්‍රතිඵලය: run එකේ "Artifacts" යටතේ
+#    • rupasiddhi-windows-…        .exe installer + .msi
+#    • rupasiddhi-windows-store-…  .msix (Microsoft Store; අගයන්: desktop-app/msix/identity.json)
+#    • rupasiddhi-macos-…          .dmg (Intel + Apple Silicon; Apple notarization නැත)
+#    • rupasiddhi-linux-…          .deb + .rpm + .AppImage (x64)
 # =====================================================================
-name: Windows build
+name: Desktop build
 
 on:
   workflow_dispatch:
@@ -19,12 +21,27 @@ permissions:
   contents: read
 
 concurrency:
-  group: windows-${{ github.ref }}
+  group: desktop-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    runs-on: windows-latest
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows
+            os: windows-latest
+            args: --bundles nsis,msi
+          - name: macos
+            os: macos-latest
+            targets: aarch64-apple-darwin,x86_64-apple-darwin
+            args: --target universal-apple-darwin --bundles app,dmg
+          - name: linux
+            os: ubuntu-22.04   # පැරණි distro වලත් ක්‍රියා කිරීමට (glibc 2.35)
+            args: --bundles deb,rpm,appimage
+    runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
@@ -38,10 +55,18 @@ jobs:
           node-version: 22
 
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.targets }}
 
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: desktop-app/src-tauri
+
+      - name: Linux libraries
+        if: matrix.name == 'linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf file rpm xdg-utils
 
       - name: Install Tauri CLI
         working-directory: desktop-app
@@ -54,14 +79,30 @@ jobs:
           npm run icons
           npm run set-version
 
-      - name: Build installer (.exe + .msi)
+      - name: Build
         working-directory: desktop-app
-        run: npx tauri build
+        run: npx tauri build ${{ matrix.args }}
+
+      - name: Microsoft Store package (.msix)
+        if: matrix.name == 'windows'
+        working-directory: desktop-app
+        run: npm run msix
 
       - uses: actions/upload-artifact@v4
         with:
-          name: rupasiddhi-windows-v${{ env.APP_VERSION }}
+          name: rupasiddhi-${{ matrix.name }}-v${{ env.APP_VERSION }}
           path: |
             desktop-app/src-tauri/target/release/bundle/nsis/*.exe
             desktop-app/src-tauri/target/release/bundle/msi/*.msi
+            desktop-app/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+            desktop-app/src-tauri/target/release/bundle/deb/*.deb
+            desktop-app/src-tauri/target/release/bundle/rpm/*.rpm
+            desktop-app/src-tauri/target/release/bundle/appimage/*.AppImage
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: matrix.name == 'windows'
+        with:
+          name: rupasiddhi-windows-store-v${{ env.APP_VERSION }}
+          path: desktop-app/src-tauri/target/release/bundle/msix/*.msix
           if-no-files-found: error

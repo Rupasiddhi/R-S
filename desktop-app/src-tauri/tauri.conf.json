@@ -26,20 +26,44 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi"],
+    "targets": "all",
     "publisher": "Dhamma Study Apps",
     "category": "Education",
     "shortDescription": "රූපසිද්ධි — පාළි ව්‍යාකරණ සංහිතා",
     "longDescription": "Padarupasiddhi Pali grammar with the shadakara method (Sinhala). Works offline.",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
     "windows": {
-      "webviewInstallMode": { "type": "embedBootstrapper" },
+      "webviewInstallMode": {
+        "type": "embedBootstrapper"
+      },
       "nsis": {
         "installMode": "both",
         "displayLanguageSelector": false
       },
       "wix": {
         "language": "en-US"
+      }
+    },
+    "macOS": {
+      "signingIdentity": "-",
+      "minimumSystemVersion": "10.15"
+    },
+    "linux": {
+      "deb": {
+        "recommends": [
+          "fonts-noto-core"
+        ]
+      },
+      "rpm": {
+        "recommends": [
+          "google-noto-serif-sinhala-fonts"
+        ]
       }
     }
   }
