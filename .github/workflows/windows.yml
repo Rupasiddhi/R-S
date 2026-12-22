@@ -35,7 +35,7 @@ jobs:
             os: windows-latest
             args: --bundles nsis,msi
           - name: macos
-            os: macos-latest
+            os: macos-15-intel   # arm64 runner හිඟ විය හැක; ප්‍රතිඵලය universal (Intel + Apple Silicon) ය
             targets: aarch64-apple-darwin,x86_64-apple-darwin
             args: --target universal-apple-darwin --bundles app,dmg
           - name: linux
