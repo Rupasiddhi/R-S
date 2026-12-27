@@ -3,6 +3,7 @@
   "appName": "රූපසිද්ධි",
   "webDir": "www",
   "android": {
-    "allowMixedContent": false
+    "allowMixedContent": false,
+    "zoomEnabled": true
   }
 }
