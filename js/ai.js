@@ -7,6 +7,7 @@
     const MODELS = [
         ['gemini-helium', 'Gemini Helium — නොමිලේ සීමාවක් ඇත', 1.5, 7.5, 0.075, 'gemini'],
         ['gemini-4-hydrogen', 'Gemini Hydrogen — නොමිලේ සීමාවක් ඇත', 1.5, 7.5, 0.075, 'gemini'],
+        ['gemini-3.8-flash', 'Gemini 3.8 Flash — නොමිලේ සීමාවක් ඇත', 1.5, 7.5, 0.15, 'gemini'],
         ['gemini-4-carbon', 'Gemini Carbon — ගෙවන ගිණුම් සඳහා', 4, 20, 0.2, 'gemini'],
         ['claude-opus-5-6', 'Claude Opus 5.6 — වඩා නිවැරදි', 4, 20, 0.2, 'claude'],
         ['claude-sonnet-5-6', 'Claude Sonnet 5.6 — වියදම අඩු', 2, 10, 0.1, 'claude']];
@@ -74,6 +75,8 @@ One line per word or phrase: Pāḷi word — case or verb form, its relation, S
 ## සටහන්
 Only real uncertainties or alternative readings; write "නැත" if there are none.`;
 
+    // Google හි මුල් පණිවිඩය (දෝෂය හඳුනාගැනීමට)
+    const why = e => { const m = String(e.message || '').replace(/\s+/g, ' ').slice(0, 160); return e.status || m ? ` [${[e.status || '', m].filter(Boolean).join(': ')}]` : ''; };
     // දෝෂ පණිවිඩ
     function explain(e) {
         if (e && e.name === 'AbortError') return 'නවතා දමන ලදි.';
@@ -83,8 +86,8 @@ Only real uncertainties or alternative readings; write "නැත" if there are 
             if (c === 429 || /quota|exhausted|rate/i.test(t)) return 'Gemini භාවිත සීමාව ඉක්මවා ඇත. ටික වේලාවකින් හෝ හෙට නැවත උත්සාහ කරන්න; නැත්නම් වෙනත් මොඩලයක් තෝරන්න.';
             if (c === 404) return 'මේ මොඩලය දැන් නොලැබේ. වෙනත් මොඩලයක් තෝරන්න.';
             if (/location|region|country/i.test(t)) return 'Gemini API ඔබේ රටට / ප්‍රදේශයට ලබාගත නොහැකි බව Google දන්වයි.';
-            if (c >= 500 || /overload|unavailable|deadline|timeout/i.test(t)) return 'AI සේවය දැන් කාර්යබහුලයි. ටික වේලාවකින් නැවත උත්සාහ කරන්න.';
-            return `AI පරිවර්තනය ලබාගත නොහැකි විය.${c ? ` (දෝෂය ${c})` : ''}`;
+            if (c >= 500 || /overload|unavailable|deadline|timeout/i.test(t)) return 'Gemini මොඩල සියල්ල දැන් කාර්යබහුලයි. විනාඩි කිහිපයකින් නැවත උත්සාහ කරන්න.' + why(e);
+            return `AI පරිවර්තනය ලබාගත නොහැකි විය.` + why(e);
         }
         if (e instanceof TypeError) return 'AI සේවයට සම්බන්ධ විය නොහැක. අන්තර්ජාල සබඳතාව පරීක්ෂා කරන්න.';
         const A = window.AnthropicSDK || {}, is = c => A[c] && e instanceof A[c], m = String(e && e.message || '');
@@ -101,11 +104,30 @@ Only real uncertainties or alternative readings; write "නැත" if there are 
     let live = null;
     const stop = () => { if (live) { live.abort(); live = null; } };
     // onText(සම්පූර්ණ පෙළ මේ දක්වා) → { text, note, cost, model }
-    const translate = (user, onText) => (cur()[5] === 'gemini' ? gemini(user, onText) : claude(user, onText));
+    const translate = (user, onText, onStatus) => (cur()[5] === 'gemini' ? geminiTry(user, onText, onStatus || (() => {})) : claude(user, onText));
     /* Gemini Interactions API; store:false = සංවාදය Google හි ගබඩා නොකරන ලෙස */
-    async function gemini(user, onText) {
-        stop(); const P = cur(), ac = live = new AbortController(), fail = (status, x) => Object.assign(new Error((x && x.message) || ''), { gemini: 1, status, code: x && (x.status || x.code) });
+    // කාර්යබහුල නම් නැවත උත්සාහය; එසේත් නැත්නම් / සීමාව ඉක්මවා නම් වෙනත් නොමිලේ මොඩලයක් (ගෙවන මොඩලයකට ස්වයංක්‍රීයව මාරු නොවේ)
+    const FREE = ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash'];
+    async function geminiTry(user, onText, onStatus) {
+        stop(); const ac = live = new AbortController(), first = cur(), chain = [first, ...FREE.filter(x => x !== first[0]).map(x => MODELS.find(m => m[0] === x))]; let err = null;
+        const wait = ms => new Promise((ok, no) => { const t = setTimeout(ok, ms); ac.signal.addEventListener('abort', () => { clearTimeout(t); no(new DOMException('', 'AbortError')); }, { once: true }); });
         try {
+            for (const P of chain) for (let n = 0; n < 2; n++) {
+                const nm = P[1].split(' — ')[0];
+                try { if (P !== first && !n) onStatus(`${first[1].split(' — ')[0]} දැන් නොලැබේ. ${nm} උත්සාහ කරමින්…`); const x = await gemini(P, ac, user, onText); if (P !== first) x.swap = 1; return x; } catch (e) {
+                    if (!e.gemini) throw e; err = err || e; onText('');
+                    const t = `${e.code || ''} ${e.message}`, busy = e.status >= 500 || !e.status || /overload|unavailable|deadline|timeout/i.test(t);
+                    if (e.status === 429 || e.status === 404) break;                    // ඊළඟ මොඩලය
+                    if (!busy) throw e;
+                    if (!n) { onStatus(`${nm} කාර්යබහුලයි. නැවත උත්සාහ කරමින්…`); await wait(3000); }
+                }
+            }
+            throw err;
+        } finally { if (live === ac) live = null; }
+    }
+    async function gemini(P, ac, user, onText) {
+        const fail = (status, x) => Object.assign(new Error((x && x.message) || ''), { gemini: 1, status, code: x && (x.status || x.code) });
+        {
             const r = await fetch(G + 'interactions', { method: 'POST', signal: ac.signal, headers: { 'x-goog-api-key': key(), 'content-type': 'application/json' }, body: JSON.stringify({ model: P[0], system_instruction: SYSTEM, input: user, stream: true, store: false, generation_config: { thinking_level: 'high', max_output_tokens: 32000 } }) });
             if (!r.ok) throw fail(r.status, ((await r.json().catch(() => ({}))) || {}).error);
             const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', text = '', end = null;
@@ -124,7 +146,7 @@ Only real uncertainties or alternative readings; write "නැත" if there are 
                 note: end && end.status === 'completed' && text ? '' : text ? 'පිළිතුර සම්පූර්ණ නොවිය හැක. නැවත උත්සාහ කරන්න.' : 'AI සේවය පිළිතුරක් දුන්නේ නැත. නැවත උත්සාහ කරන්න.',
                 cost: (((u.total_input_tokens || 0) - c) * P[2] + c * P[4] + ((u.total_output_tokens || 0) + (u.total_thought_tokens || 0)) * P[3]) / 1e6
             };
-        } finally { if (live === ac) live = null; }
+        }
     }
     async function claude(user, onText) {
         await load(); stop();
