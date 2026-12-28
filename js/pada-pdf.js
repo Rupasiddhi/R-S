@@ -18,6 +18,7 @@
     const COL = { text: '#2B2118', mute: '#6E6153', acc: '#7A1B2D', line: '#E3D3B4', tint: '#FBF4E4', gold: '#C59B27', cut: '#C0392B' };
     const runsOf = r => (Array.isArray(r) ? r : [r]).filter(x => x != null && x !== '').map(x => Array.isArray(x) ? x : [String(x), '']);
 
+    let ICON = null;                                                  // ශීර්ෂයේ යෙදුම් අයිකනය
     function Doc(footer) {
         const pages = []; let cv, g, y;
         const font = (px, st) => `${/b/.test(st) ? '700' : '400'} ${px}px ${FONT}`;
@@ -136,7 +137,7 @@
         Object.assign(draw, {
             cover: b => {
                 g.fillStyle = COL.acc; g.fillRect(0, 0, W, 212); g.fillStyle = COL.gold; g.fillRect(0, 212, W, 6);
-                wheel(MX + 58, 106, 52, '#E8C66A'); line(wrap([[b.text, 'b']], 50, CW - 170)[0], MX + 150, 104, 50, '#FFFFFF'); line(wrap(b.sub, 23, CW - 170)[0], MX + 150, 154, 23, '#F0DDC0'); y = 258;
+                if (ICON) { g.save(); box(MX, 40, 132, 132, 28); g.clip(); g.drawImage(ICON, MX, 40, 132, 132); g.restore(); box(MX, 40, 132, 132, 28, null, '#E8C66A', 3); } else wheel(MX + 58, 106, 52, '#E8C66A'); line(wrap([[b.text, 'b']], 50, CW - 180)[0], MX + 164, 104, 50, '#FFFFFF'); line(wrap(b.sub, 23, CW - 180)[0], MX + 164, 154, 23, '#F0DDC0'); y = 258;
             },
             pali: b => panel({ runs: [[b.text, 'b']], px: 32, lh: 1.75, align: b.center ? 'center' : '', label: b.label, fill: COL.tint, stroke: COL.gold, inner: '#E9D6A8' }),
             hero: b => panel(Object.assign({ runs: b.runs, label: b.label }, String(b.runs).length > 500 ? { px: 27, lh: 1.8, fill: '#FBF3F3', stroke: COL.acc } : { px: 30, lh: 1.8, labColor: '#F3D58A', fill: COL.acc, color: '#FFFFFF' })),   // දිගු නම් ලා පසුබිම: කියවීමට හා මුද්‍රණයට පහසුයි
@@ -203,6 +204,7 @@
     async function build(m) {
         // අකුරු පූරණය වන තෙක් රැඳීම (offline නම් උපාංගයේ සිංහල අකුරු)
         try { await Promise.race([Promise.all(['400', '700'].map(w => document.fonts.load(`${w} 25px 'Noto Serif Sinhala'`, 'සිංහල'))), new Promise(r => setTimeout(r, 2500))]); } catch (e) { /* උපාංගයේ අකුරු */ }
+        if (m.blocks.some(b => b.t === 'cover') && !ICON) { const im = new Image(); im.src = 'icons/rs-512.png'; try { await Promise.race([im.decode(), new Promise((r, no) => setTimeout(no, 4000))]); ICON = im; } catch (e) { /* අයිකනය නැත්නම් ධර්ම චක්‍රය අඳියි */ } }
         const d = Doc(m.footer || '');
         m.blocks.forEach(b => d.add(b));
         return toPdf(d.end(), m.title);
