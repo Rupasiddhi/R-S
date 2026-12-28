@@ -8,7 +8,7 @@
         if (f === 'meta.js') return new Promise((ok, no) => { const s = document.createElement('script'); s.src = DIR + f; s.onload = () => ok(); s.onerror = () => { s.remove(); no(new Error(f)); }; document.head.appendChild(s); });
         const r = await fetch(DIR + f); if (!r.ok) throw new Error(f + ' ' + r.status); return r.arrayBuffer();
     });
-    const T = { q: '', parts: null, an: null, ai: null, words: [], busy: 0, err: 0 }; let seq = 0;
+    const T = { q: '', parts: null, ai: null, words: [], busy: 0, err: 0 }; let seq = 0;
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const EX = ['මනොපුබ්බඞ්ගමා ධම්මා මනොසෙට්ඨා මනොමයා', 'Appamādo amatapadaṃ, pamādo maccuno padaṃ', 'සබ්බපාපස්ස අකරණං කුසලස්ස උපසම්පදා'];
 
@@ -49,25 +49,13 @@
     const tile = x => `<button type="button" class="vk-w" data-pada="${esc(S(x.r))}"><b lang="pi">${esc(S(x.r))}</b>${!x.g ? '<small>⏳</small>' : x.g.none ? '<small>හඳුනාගත නොහැක</small>'
         : (x.g.j ? `<em title="බුද්ධ ජයන්ති පරිවර්තනයේ යෙදූ වචන">🪷 ${esc(x.g.j)}</em>` : '') + (x.g.parts ? x.g.parts.map(p => `<span><i>${esc(p.w)}</i> ${esc(p.m)}</span><small>${esc(p.l)}</small>`).join('') : `<span>${esc(x.g.m)}</span><small>${esc(x.g.l)}${x.g.more > 0 ? ` · තවත් පද ${x.g.more}ක් විය හැක` : ''}</small>`)}</button>`;
     const allFound = () => T.parts && T.parts.every(p => p.found.length);
-    const prompt = () => `පහත පාළි පාඨය සිංහලයට පරිවර්තනය කරන්න. ථේරවාද අටුවා සම්ප්‍රදාය අනුව අර්ථය ගන්න; අවිනිශ්චිත තැන් වෙන්ව සඳහන් කරන්න; පාඨයේ නැති දේ එකතු නොකරන්න.\n\nක්‍රමය: (1) සන්ධි වෙන් කරන්න. (2) ආඛ්‍යාත හා කාලපූර්ව ක්‍රියා හඳුනාගන්න. (3) කර්තෘ, කර්ම, කරණ, සම්ප්‍රදාන, අවධි, ආධාර ක්‍රියාවට සම්බන්ධ කරන්න. (4) සමාන ලිඞ්ග-විභක්ති-වචන ඇති විශේෂණ-විශේෂ්‍ය එක් කරන්න. (5) යො–සො, යෙන–තෙන, යදා–තදා, යථා–එවං, සචෙ වැනි සාපේක්ෂ යුගල ගලපන්න. (6) අත්‍යවශ්‍ය අධ්‍යාහාර පද පමණක් ( ) තුළ දක්වන්න. (7) ආලපන → කර්තෘ → කරණ → අවධි → සම්ප්‍රදාන → කර්ම → ආධාර → ආඛ්‍යාත පිළිවෙළට අන්වය දක්වා, ඉන්පසු සිංහල අර්ථය දෙන්න.\n\nපාළි:\n${T.q}\n\nපද විග්‍රහය (ශබ්දකෝෂයෙන් — සන්දර්භයට ගැළපෙන අර්ථය තෝරන්න):\n${T.words.filter(x => x.g && !x.g.none).map(x => `${S(x.r)} — ${x.g.j ? `ජයන්ති පරිවර්තනයේ: ${x.g.j}; ` : ''}${x.g.parts ? x.g.parts.map(p => `${p.w}: ${p.m} [${p.l}]`).join(' + ') : `${x.g.m} [${x.g.l}]`}`).join('\n')}${T.an && T.an.some(x => x.anvaya) ? `\n\nස්වයංක්‍රීය අන්වය යෝජනාව (පරීක්ෂා කරන්න):\n${T.an.filter(x => x.anvaya).map(x => x.anvaya).join('\n')}` : ''}`;
+    const prompt = () => `පහත පාළි පාඨය සිංහලයට පරිවර්තනය කරන්න. ථේරවාද අටුවා සම්ප්‍රදාය අනුව අර්ථය ගන්න; අවිනිශ්චිත තැන් වෙන්ව සඳහන් කරන්න; පාඨයේ නැති දේ එකතු නොකරන්න.\n\nක්‍රමය: (1) සන්ධි වෙන් කරන්න. (2) ආඛ්‍යාත හා කාලපූර්ව ක්‍රියා හඳුනාගන්න. (3) කර්තෘ, කර්ම, කරණ, සම්ප්‍රදාන, අවධි, ආධාර ක්‍රියාවට සම්බන්ධ කරන්න. (4) සමාන ලිඞ්ග-විභක්ති-වචන ඇති විශේෂණ-විශේෂ්‍ය එක් කරන්න. (5) යො–සො, යෙන–තෙන, යදා–තදා, යථා–එවං, සචෙ වැනි සාපේක්ෂ යුගල ගලපන්න. (6) අත්‍යවශ්‍ය අධ්‍යාහාර පද පමණක් ( ) තුළ දක්වන්න. (7) ආලපන → කර්තෘ → කරණ → අවධි → සම්ප්‍රදාන → කර්ම → ආධාර → ආඛ්‍යාත පිළිවෙළට අන්වය දක්වා, ඉන්පසු සිංහල අර්ථය දෙන්න.\n\nපාළි:\n${T.q}\n\nපද විග්‍රහය (ශබ්දකෝෂයෙන් — සන්දර්භයට ගැළපෙන අර්ථය තෝරන්න):\n${T.words.filter(x => x.g && !x.g.none).map(x => `${S(x.r)} — ${x.g.j ? `ජයන්ති පරිවර්තනයේ: ${x.g.j}; ` : ''}${x.g.parts ? x.g.parts.map(p => `${p.w}: ${p.m} [${p.l}]`).join(' + ') : `${x.g.m} [${x.g.l}]`}`).join('\n')}`;
 
     // පද විග්‍රහ කොටුවට යටින් පෙනෙන වෙනම කාඩ්පත
     const keyBox = () => (window.PaliAI ? `<details class="vk-key pv-tense"><summary>🤖 AI යතුර: ${PaliAI.status()}</summary>${PaliAI.formHtml()}</details>` : '');
     const boxCard = open => `<details class="panel-card pv-card vk-box" ${open ? 'open' : ''}><summary><h2 class="pv-title">📖 වාක්‍ය හා ඡේද පරිවර්තනය</h2></summary>
             <form id="vakyaForm"><label for="vakyaInput">පාළි වාක්‍යයක් හෝ ඡේදයක් ලියන්න / අලවන්න</label><textarea id="vakyaInput" rows="4" maxlength="8000" placeholder="සිංහල හෝ Roman අකුරින්…">${esc(T.q)}</textarea><button type="submit">පරිවර්තනය කරන්න</button></form>
             <div class="pv-ex">${EX.map(x => `<button type="button" class="sr-chip" data-vakya="${esc(x)}">${esc(x)}</button>`).join('')}</div>${keyBox()}</details>`;
-    /* අන්වය හා සිංහල අර්ථය (js/anvaya.js) */
-    const roman = t => paliHtml(/[\u0d80-\u0ddf]/.test(t) ? t : S(t.toLowerCase()));
-    function anItem(x) {
-        if (x.error) return '';
-        const k = x.known, row = (n, v, c) => (v ? `<div class="vk-an ${c || ''}"><small>${n}</small><div>${v}</div></div>` : '');
-        if (k) return `<div class="vk-sent">${row('පාළි', `<span lang="pi">${roman(x.text)}</span>`)}${row('අන්වය', `<span lang="pi">${paliHtml(k[1])}</span>`)}${row('සිංහල අර්ථය', esc(k[2]), 'vk-ansi')}<p class="pv-hint">✓ අන්වය පර්යේෂණ ලේඛනයේ (TPR Research) නිදසුනකි — ${esc(k[3])}.</p></div>`;
-        return `<div class="vk-sent">${row('පාළි', `<span lang="pi">${roman(x.text)}</span>`)}${row('පදච්ඡේදය', x.split && `<span lang="pi">${paliHtml(x.split)}</span>`)}${row('අන්වය', `<span lang="pi">${paliHtml(x.anvaya)}</span>`)}${row('සිංහල අර්ථය (දළ)', esc(x.si), 'vk-ansi')}
-            <details class="pv-tense"><summary>පද සම්බන්ධය (කාරක)</summary><table class="vk-roles"><tbody>${x.roles.map(([a, b, n]) => `<tr><th>${esc(a)}${n ? `<small> රූ. ${n}</small>` : ''}</th><td lang="pi">${paliHtml(b)}</td></tr>`).join('')}</tbody></table><p class="pv-hint">රූ. = අදාළ රූපසිද්ධි කාරකකණ්ඩ සූත්‍ර අංකය. සිංහල විභක්ති රූප සන්දේහවිඝාතනී සන්නයට අනුවය.</p></details>
-            ${x.bjt && x.bjt.length ? `<p class="pv-hint">🪷 බුද්ධ ජයන්ති පරිවර්තනයේ එම පදයට යෙදූ වචනය (ස්වයංක්‍රීයව ගැළපූ): <span lang="pi">${paliHtml(x.bjt.join(', '))}</span></p>` : ''}
-            ${x.unsure.length ? `<p class="pv-hint">⚠️ මේ පදවල සිංහල අර්ථය ශබ්දකෝෂයෙන් ස්වයංක්‍රීයව ගත් එකකි; පරීක්ෂා කරන්න: <span lang="pi">${paliHtml(x.unsure.join(', '))}</span></p>` : ''}</div>`;
-    }
-    const anCard = () => (!T.an ? (T.words.length && !T.busy ? '<div class="panel-card pv-card pv-hint" id="vkAn">⏳ අන්වය සකසමින්…</div>' : '') : `<div class="panel-card pv-card" id="vkAn"><h3 class="section-heading">🔗 අන්වය හා සිංහල අර්ථය</h3><p class="pv-hint">පද සම්බන්ධය ගලපා, <b>ආලපන → කර්තෘ → කරණ → අවධි → සම්ප්‍රදාන → කර්ම → ආධාර → ආඛ්‍යාත</b> පිළිවෙළට සැකසූ ස්වයංක්‍රීය යෝජනාවකි. [ ] පද සමූහ, ( ) මූල පාඨයේ නැති අධ්‍යාහාර පද, | උපවාක්‍ය. ${allFound() ? 'ඉහත බුද්ධ ජයන්ති පරිවර්තනය සමඟ සසඳන්න.' : 'දළ අර්ථයක් බැවින් පද අර්ථ සමඟ පරීක්ෂා කරන්න.'}</p>${T.an.map(anItem).join('')}${T.anCut ? '<p class="pv-hint">මුල් වාක්‍ය 25 පමණක් අන්වය කර ඇත.</p>' : ''}</div>`);
     /* AI පරිවර්තනය (js/ai.js) — පරිශීලකයාගේම API යතුරෙන්; ඔබන තෙක් කිසිවක් නොයවයි */
     const A = window.PaliAI;
     const copyBox = () => `<details class="pv-tense"><summary>යතුරක් නැතිව: පිටපත් කර වෙනත් AI ඇප් එකකට දමන්න</summary><p class="pv-hint">පාළි පාඨය, නීති හා පද විග්‍රහය පිටපත් වේ. එය ඔබ භාවිත කරන AI ඇප් එකක අලවන්න.</p><button type="button" class="pv-open" data-vk="ai" ${T.words.every(x => x.g) ? '' : 'disabled'}>පිටපත් කරන්න</button><p class="vk-aimsg" role="status"></p></details>`;
@@ -101,8 +89,7 @@
             const j = w.g && w.g.j ? ` {Jayanti uses: ${w.g.j}}` : ''; rows.push(`${S(w.r)} (${w.r}): ${t}${j}`);
         }
         const bj = (T.parts || []).filter(p => p.found.length).map(p => p.found[0].entries.map(e => `${plain(e.pali)}\n→ ${plain(e.sinh)}`).join('\n')).join('\n\n').slice(0, 9000);
-        const dr = (T.an || []).filter(x => x.anvaya).map(x => x.anvaya).join('\n');
-        return `<pali_text>\n${T.q}\n</pali_text>\n\n<automatic_word_analysis>\n${rows.join('\n')}\n</automatic_word_analysis>${dr ? `\n\n<automatic_anvaya_draft>\n${dr}\n</automatic_anvaya_draft>` : ''}${bj ? `\n\n<buddha_jayanti_translation>\n${bj}\n</buddha_jayanti_translation>` : ''}\n\nTranslate the text in <pali_text>.`;
+        return `<pali_text>\n${T.q}\n</pali_text>\n\n<automatic_word_analysis>\n${rows.join('\n')}\n</automatic_word_analysis>${bj ? `\n\n<buddha_jayanti_translation>\n${bj}\n</buddha_jayanti_translation>` : ''}\n\nTranslate the text in <pali_text>.`;
     }
     async function aiRun() {
         const my = seq, a = T.ai = { text: '', busy: 1 }; aiPaint(); let last = 0;
@@ -126,7 +113,6 @@
             ${T.err ? '<div class="panel-card pv-card"><p class="pv-warn">ත්‍රිපිටක දත්ත පූරණය කිරීමට නොහැකි විය. අන්තර්ජාල සබඳතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.</p></div>' : ''}
             ${T.parts ? `<div class="panel-card pv-card pv-share"><button type="button" class="pv-pdf" data-vk="pdf">📤 PDF ලෙස බෙදාගන්න</button><p class="pv-pdfmsg" role="status"></p></div>${T.parts.map(partHtml).join('')}` : ''}
             ${T.words.length && !T.busy ? aiCard() : ''}
-            ${T.err ? '' : anCard()}
             ${T.words.length ? `<div class="panel-card pv-card"><h3 class="section-heading">🔤 පදයෙන් පද අර්ථය</h3><p class="pv-hint">මෙය පරිවර්තනයක් නොවේ: එක් එක් පදයේ සුලබම අර්ථයයි. 🪷 = බුද්ධ ජයන්ති පරිවර්තනයේ ඒ පදයට යෙදූ වචන (ස්වයංක්‍රීයව සොයාගත්); වාක්‍යය අනුව වෙනත් අර්ථයක් ගැළපිය හැක. පදයක් ස්පර්ශ කර සම්පූර්ණ පද විග්‍රහය බලන්න.</p><div class="vk-words">${T.words.map(tile).join('')}</div>${T.cut ? `<p class="pv-hint">මුල් පද ${MAXW} පමණක් දැක්වේ.</p>` : ''}</div>` : ''}
             <div class="panel-card pv-card pv-legend"><p>පාළි පෙළ හා සිංහල පරිවර්තනය: බුද්ධ ජයන්ති ත්‍රිපිටකය © <a href="https://tipitaka.lk/" target="_blank" rel="noopener noreferrer">tipitaka.lk</a> (<a href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank" rel="noopener noreferrer">CC BY-ND 4.0</a>) — පාඨය වෙනස් කර නැත${window.BJTMeta ? `; ${window.BJTMeta.date} දින පිටපත` : ''}. පද අර්ථ: Digital Pāḷi Dictionary (CC BY-NC-SA 4.0).</p></div>`;
         if (top) { const vp = document.getElementById('mainViewport'); if (vp) vp.scrollTop = 0; window.scrollTo(0, 0); }
@@ -150,13 +136,12 @@
         return out;
     }
     async function run() {
-        const my = ++seq; if (A) A.stop(); Object.assign(T, { parts: null, an: null, ai: null, words: [], err: 0, busy: 1, cut: 0 }); render(true);
+        const my = ++seq; if (A) A.stop(); Object.assign(T, { parts: null, ai: null, words: [], err: 0, busy: 1, cut: 0 }); render(true);
         let parts = null, err = 0;
         try { parts = await search(T.q); } catch (e) { console.error(e); err = 1; }
         if (my !== seq) return;
         const tk = V.tokens(T.q), by = new Map(); T.cut = tk.length > MAXW;
         T.words = tk.slice(0, MAXW).map(x => ({ r: x.r })); T.parts = parts; T.err = err; T.busy = 0; render(false);
-        if (window.Anvaya) { let an = []; try { an = await Anvaya.translate(T.q); } catch (e) { console.error(e); } if (my !== seq) return; T.an = an; T.anCut = Anvaya.sentences(T.q).length > 25; const b = document.getElementById('vkAn'); if (b) b.outerHTML = an.length ? anCard() : ''; }
         for (let i = 0; i < T.words.length; i++) {
             const x = T.words[i];
             if (!by.has(x.r)) { let g; try { g = await gloss(x.r); } catch (e) { console.error(e); g = { none: 1 }; } by.set(x.r, g); }
@@ -172,7 +157,7 @@
         if (!(opts && opts.noHistory) && !window.__histRestoring && (history.state || {}).vakya !== (q || 1)) { try { history.pushState({ vakya: q || 1 }, ''); } catch (e) { /* ignore */ } }
         // ආපසු පැමිණි විට පෙර ප්‍රතිඵලය එසේම
         if (q && q === T.q && T.parts && T.words.every(x => x.g)) { render(true); return; }
-        T.q = q; if (V.tokens(q).length) run(); else { seq++; if (A) A.stop(); Object.assign(T, { parts: null, an: null, ai: null, words: [], busy: 0, err: 0 }); render(true); }
+        T.q = q; if (V.tokens(q).length) run(); else { seq++; if (A) A.stop(); Object.assign(T, { parts: null, ai: null, words: [], busy: 0, err: 0 }); render(true); }
     };
     function pdfModel() {
         const B = [{ t: 'title', text: 'පාළි පරිවර්තනය' }], H = t => B.push({ t: 'h', text: t });
@@ -182,7 +167,6 @@
             H('බුද්ධ ජයන්ති පරිවර්තනය');
             r.entries.forEach((e, i) => { B.push({ t: 'quote', runs: [[plain(e.pali), 'b']], cite: i === r.entries.length - 1 ? `${r.path.join(' › ')} · පි. ${r.page}` : '' }); if (e.sinh.trim()) B.push({ t: 'p', runs: plain(e.sinh) }); });
         });
-        if (T.an && T.an.length) { H('අන්වය හා සිංහල අර්ථය'); T.an.filter(x => !x.error).forEach(x => { const k = x.known; B.push({ t: 'quote', runs: [[/[\u0d80-\u0ddf]/.test(x.text) ? plain(x.text) : S(x.text.toLowerCase()), 'b']], cite: k ? `අන්වය ලේඛන නිදසුනකි — ${k[3]}` : '' }); B.push({ t: 'p', runs: [['අන්වය: ', 'm'], k ? k[1] : x.anvaya] }); B.push({ t: 'p', runs: [[k ? 'සිංහල අර්ථය: ' : 'සිංහල අර්ථය (දළ, ස්වයංක්‍රීය): ', 'm'], [k ? k[2] : x.si, 'b']] }); }); }
         if (T.ai && T.ai.done) { H('AI පරිවර්තනය'); B.push({ t: 'p', runs: [[`${T.ai.model} — AI පරිවර්තනයකි; වැරදි විය හැක. ග්‍රන්ථ සමඟ සසඳන්න.`, 'm']] }); T.ai.text.replace(/\*\*/g, '').split('\n').map(x => x.trim()).filter(Boolean).forEach(x => (/^##/.test(x) ? B.push({ t: 'sub', text: x.replace(/^#+\s*/, '') }) : B.push({ t: 'p', runs: x }))); }
         H('පදයෙන් පද අර්ථය');
         T.words.filter(x => x.g).forEach((x, i) => B.push({ t: 'li', no: `${i + 1}.`, runs: [[S(x.r), 'b'], x.g.none ? '  —' : '', x.g.j ? `  ජයන්ති පරිවර්තනයේ: ${x.g.j}\n` : '', x.g.none ? '' : x.g.parts ? x.g.parts.map(p => `\n${p.w}: ${p.m}  (${p.l})`).join('') : `  ${x.g.m}`, x.g.l ? [`\n${x.g.l}`, 'm'] : ''] }));
