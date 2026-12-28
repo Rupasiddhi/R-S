@@ -106,6 +106,12 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     const gm = Sn.dhatu(['gamu']); assert(gm.length === 2 && gm.every(e => e.artha === 'gatiyaṃ' && e.gana === 1 && e.si) && /Gacchati/.test(Sn.para(gm[0].at).text));
     assert(Sn.isRoot('paca') && !Sn.isRoot('buddhassa') && P.rootsNamed('gamu').length && Sn.mentions(['mātugāma']).length > 2);
     for (const e of SD.d) assert(e[3] < SD.p.length && e[4] >= 1 && e[2] >= 1 && e[2] <= 8);
+    // 5l. අට්ඨකථා හා ටීකා සම්පූර්ණ පාඨය: ධම්මසඞ්ගණී-මූලටීකා, තිකමාතිකාපදවණ්ණනා, පි. 38
+    run('js/atuwa.js'); const At = w.Atuwa;
+    At.setLoader(async f => { if (f === 'meta.js') return run('data/14_atuwa/meta.js'); const b = fs.readFileSync(path.join(root, 'data/14_atuwa', f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); });
+    const ua = await At.find(['upādinna']), ut = await Promise.all(ua.t.slice(0, 2).map(At.para)); assert(ut.some(x => /^\*\*Upetena ādinnā upādinnā\*\*\. Kiṃ pana taṃ upetaṃ/.test(x.text) && x.page === 38 && /මූලටීකා/.test(x.book)));
+    const ph = await At.para((await At.find(['phassa'])).a[0]); assert(/phusatīti \*\*phasso\*\*/.test(ph.text) && ph.layer === 'a');
+    assert.strictEqual((await At.find(['constructor'])).total, 0); assert.strictEqual(await At.para(1e7), null);
     // 5k. සමාන පද හා ලියන අතරතුර යෝජනා
     const sm = await P.similar('upādinna', ['upādinna']); assert(sm.starts.length > 1 && sm.starts.every(x => x.startsWith('upādinn')) && sm.has.includes('anupādinna'));
     assert((await P.similar('nibbana', [])).near.concat((await P.similar('nibbana', [])).starts).includes('nibbāna'));

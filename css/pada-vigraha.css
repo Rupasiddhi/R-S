@@ -175,3 +175,8 @@ button.pv-mean { cursor: pointer; }
 .pv-simrow small { color: var(--text-muted); }
 .pv-simrow .pv-ex { margin-top: 0.25rem; }
 #padaSim .sr-chip, .pv-sug .sr-chip { font-size: 0.98rem; padding: 0.35rem 0.8rem; }
+
+/* අට්ඨකථා / ටීකා සම්පූර්ණ පාඨය */
+#padaAtuwa:empty { display: none; }
+.pv-atb { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 0.3rem; }
+.pv-atn { border-top: 1px dashed var(--border-strong); margin-top: 0.6rem; padding-top: 0.6rem; }

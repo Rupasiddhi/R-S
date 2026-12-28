@@ -150,6 +150,45 @@
         const n = await snFor(r, r.analyses[id]).catch(e => { console.error(e); return null; });
         if (my !== seq || id !== ST.a) return; ST.sn = n; paintSn();
     }
+    /* ---------- අට්ඨකථා හා ටීකා සම්පූර්ණ පාඨයෙන්: පදය විවරණය කළ ඡේද ---------- */
+    const AT = window.Atuwa;
+    if (AT) { const sl = scriptLoader('data/14_atuwa/'); AT.setLoader(async f => { if (f === 'meta.js') return sl(f); const r = await fetch('data/14_atuwa/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); return r.arrayBuffer(); }); }
+    // දිගු ඡේදයක පදය එන තැනින් පටන් ගෙන කොටසක් (සම්පූර්ණයම බොත්තමකින්)
+    function focusText(t, mk) {
+        if (t.length < 700) return null;
+        let at = -1; for (const m of t.matchAll(PALI)) if (mk(m[0].replace(/[’'`]/g, '').toLowerCase())) { at = m.index; break; }
+        let s = at > 260 ? Math.max(t.lastIndexOf('. ', at), t.lastIndexOf('? ', at)) + 2 : 0; if (s < 2 || at - s > 400) s = at > 260 ? t.lastIndexOf(' ', at - 160) + 1 : 0;
+        let e = t.indexOf('. ', s + 520) + 1; if (!e || e - s > 1000) e = t.indexOf(' ', s + 700); if (e <= 0) e = t.length;
+        if (!s && e >= t.length) return null;
+        let c = t.slice(s, e); if ((c.match(/\*\*/g) || []).length % 2) c = (t.slice(0, s).match(/\*\*/g) || []).length % 2 ? '**' + c : c + '**';
+        return (s ? '… ' : '') + c + (e < t.length ? ' …' : '');
+    }
+    const atMark = () => { const ms = [markOf(ST.res.analyses[ST.a]), ...ST.res.analyses.map(markOf)]; return w => ms.some(f => f(w)); };
+    function atPara(p) {
+        const mk = atMark(), f = ST.atOpen.has(p.i) ? null : focusText(p.text, mk);
+        return `<blockquote class="pv-q"><p lang="pi">${snText(f || p.text, mk)}</p>${citeHtml(p)}<div class="pv-atb">${f ? `<button type="button" class="pv-link" data-act="atfull" data-i="${p.i}">සම්පූර්ණ ඡේදය</button>` : ''}<button type="button" class="pv-link" data-act="atnext" data-i="${p.i}">ඊළඟ ඡේදය ›</button></div>${(ST.atNext[p.i] || []).map(q => `<div class="pv-atn"><p lang="pi">${snText(q.text, mk)}</p>${citeHtml(q)}</div>`).join('')}</blockquote>`;
+    }
+    function atHtml() {
+        const d = ST.at; if (!d) return ''; if (!d.a.length && !d.t.length) return '';
+        const sec = (l, n) => { const L = d[l]; if (!L.length) return ''; const got = L.slice(0, d.n[l]).map(i => d.p.get(i)).filter(Boolean); return `<h4 class="pv-comt">${n}</h4>${got.map(atPara).join('')}${L.length > d.n[l] ? `<button type="button" class="pv-open" data-act="atmore" data-l="${l}">${d.busy ? '⏳ පූරණය වෙමින්…' : `තවත් ${L.length - d.n[l]}ක් බලන්න`}</button>` : ''}`; };
+        return card('📜 අට්ඨකථා හා ටීකා — පදය විවරණය කළ තැන්', `<p class="pv-hint">අට්ඨකථා හා ටීකා සම්පූර්ණ පාඨයෙන් මේ පදය එන ඡේද ${d.total.toLocaleString('en')}කින්, වැඩියෙන්ම විවරණය කළ ඒවා මුලින්. පදයක් ස්පර්ශ කර තේරුම බලන්න.</p>${sec('a', '📖 අට්ඨකථා')}${sec('t', '📑 ටීකා')}`);
+    }
+    const paintAt = () => { const b = document.getElementById('padaAtuwa'); if (b) b.innerHTML = atHtml(); };
+    async function atFetch(d, l) { for (const i of d[l].slice(0, d.n[l])) if (!d.p.has(i)) d.p.set(i, await AT.para(i)); }
+    async function loadAt() {
+        const r = ST.res, my = seq; if (!AT) return;
+        try {
+            const d = Object.assign(await AT.find(r.analyses.length ? r.analyses.map(g => g.r.lemma) : [r.w]), { n: { a: 2, t: 2 }, p: new Map() });
+            await Promise.all([atFetch(d, 'a'), atFetch(d, 't')]); if (my !== seq) return; ST.at = d; paintAt();
+        } catch (e) { console.error(e); }
+    }
+    async function atAct(k, i, l) {
+        const d = ST.at; if (!d) return;
+        if (k === 'atfull') ST.atOpen.add(i);
+        else if (k === 'atnext') { const L = ST.atNext[i] = ST.atNext[i] || [], p = await AT.para(i + L.length + 1), o = d.p.get(i); if (p && o && p.bi === o.bi) L.push(p); }
+        else if (!d.busy) { d.busy = 1; paintAt(); d.n[l] += 4; try { await atFetch(d, l); } catch (e) { console.error(e); } d.busy = 0; }
+        if (d === ST.at) paintAt();
+    }
     /* ---------- සමාන පද ---------- */
     const chips = l => l.map(w => `<button type="button" class="sr-chip" data-pada="${esc(S(w))}">${S(w)}</button>`).join('');
     function simHtml() {
@@ -464,7 +503,7 @@
         const lead = r.dhatu ? 'ධාතුව' : !g && sp ? sp.parts.map(S).join(' + ') : '';
         let h = `<div class="panel-card pv-card pv-head"><div class="pv-word">${esc(r.si)}</div><div class="pv-roman" lang="pi-Latn">${esc(r.w)}</div>${lead ? `<div class="pv-lead">${esc(lead)}</div>` : ''}</div>`;
         h += '<div id="padaSim"></div>';
-        if (g) h += meanCard(r);
+        if (g) h += meanCard(r) + '<div id="padaAtuwa"></div>';
         if (r.found || r.splits.length || r.guesses.length || r.dhatu) h += pdfCard();
         const book = r.book.length ? bookHtml(r.book) : '';
         h += book;
@@ -472,7 +511,7 @@
             h += analysisHtml(g);
         }
         if (r.dhatu) h += dhatuCard(r);
-        if (!r.analyses.length) h += '<div id="padaSn"></div>';
+        if (!r.analyses.length) h += '<div id="padaSn"></div><div id="padaAtuwa"></div>';
         if (!r.analyses.length) h += '<div class="pv-bjtbox pv-bjtalone"></div>';
         if (r.abh && r.abh.length) h += abhUnknown(r.abh);
         if (r.splits.length) {
@@ -511,6 +550,10 @@
         if (r.analyses.length > 1 && want.mean) {
             H('මේ පදයේ විය හැකි අර්ථ');
             r.analyses.forEach((x, i) => { const m = meanings(x); B.push({ t: 'li', no: `${i + 1}.`, runs: [[S(E.basicForm(x)), 'b'], [`  ${posOf(x)}${i === ST.a ? '  ← පහත විග්‍රහය' : ''}`, 'm'], m.si.length ? `\n${few(m.si, 10)}` : '', [`\n${few(m.en, 8)}`, 'm']] }); });
+        }
+        if (want.att && ST.at && (ST.at.a.length || ST.at.t.length)) {
+            H('අට්ඨකථා හා ටීකා — පදය විවරණය කළ තැන්');
+            [...ST.at.a.slice(0, 2), ...ST.at.t.slice(0, 2)].map(i => ST.at.p.get(i)).filter(Boolean).forEach(x => B.push({ t: 'quote', runs: paliText((ST.atOpen.has(x.i) ? x.text : focusText(x.text, atMark()) || x.text).replace(/\*\*/g, '')), cite: citeText(x) }));
         }
         const snp = (i, b) => { const p = SN.para(i); B.push({ t: 'quote', runs: b ? [[paliText(p.text.replace(/\*\*/g, '')), 'b']] : paliText(p.text.replace(/\*\*/g, '')), cite: `${p.book} · පි. ${p.page}` }); };
         if (r.dhatu) {
@@ -637,7 +680,7 @@
     let seq = 0;
     async function run(i) {
         const my = ++seq;
-        Object.assign(ST, { wi: i, a: 0, lab: 0, g: null, cell: null, b: 0, sp: 0, res: null, mg: null, sim: null, sn: null, bjt: null, att: null, layer: null, more: false, busy: 1 });
+        Object.assign(ST, { wi: i, a: 0, lab: 0, g: null, cell: null, b: 0, sp: 0, res: null, mg: null, at: null, atOpen: new Set(), atNext: {}, sim: null, sn: null, bjt: null, att: null, layer: null, more: false, busy: 1 });
         render(true);
         let res;
         try { res = await E.analyze(ST.words[i] || ''); } catch (e) { console.error(e); res = { error: 1 }; }
@@ -654,7 +697,7 @@
         const g = res.analyses && res.analyses[0];
         if (g && g.inflected[0]) ST.g = g.inflected[0].gender;
         render(false);
-        if (!res.empty && !res.error && res.w) { loadAtt(); loadMean(); loadBjt(); loadSn(); loadSim(); }
+        if (!res.empty && !res.error && res.w) { loadAtt(); loadMean(); loadBjt(); loadSn(); loadSim(); loadAt(); }
     }
     window.hidePadaPanel = function () {
         const p = document.getElementById('viewPadaPanel'); if (p) p.style.display = 'none';
@@ -705,7 +748,7 @@
         if (!b) return;
         const i = Number(b.dataset.i), d = b.dataset;
         const khandaOf = sub => (KHANDAS_CONFIG.find(k => k.subCategories.some(s => s.id === sub)) || {}).key;
-        const keep = () => { const y = window.scrollY, vp = document.getElementById('mainViewport'), t = vp ? vp.scrollTop : 0; render(false); if (vp) vp.scrollTop = t; window.scrollTo(0, y); paintAtt(); paintSn(); paintSim(); };
+        const keep = () => { const y = window.scrollY, vp = document.getElementById('mainViewport'), t = vp ? vp.scrollTop : 0; render(false); if (vp) vp.scrollTop = t; window.scrollTo(0, y); paintAtt(); paintSn(); paintSim(); paintAt(); };
         switch (d.act) {
             case 'word': run(i); break;
             case 'ana': { ST.a = i; ST.lab = 0; ST.cell = null; const g = ST.res.analyses[i]; ST.g = g.inflected[0] ? g.inflected[0].gender : null; ST.att = null; ST.sn = null; keep(); loadAtt(); loadSn(); break; }
@@ -713,6 +756,7 @@
             case 'pdf': sharePdf(b); break;
             case 'packdel': if (confirm('අභිධාන දත්ත මේ උපාංගයෙන් ඉවත් කරන්නද?')) packChange(() => PadaPack.remove(), '✓ ඉවත් කළා.'); break;
             case 'bjt': openBjt(); break;
+            case 'atfull': case 'atnext': case 'atmore': atAct(d.act, i, d.l); break;
             case 'snmore': ST.snMore = true; paintSn(); break;
             case 'vigmore': ST.vigMore = true; paintAtt(); break;
             case 'more': ST.more = true; paintAtt(); break;
