@@ -12,13 +12,17 @@ let searchCurrentResults = [];
 let searchCat = 'all';
 let searchLastQuery = '';
 
+// ව්‍යාකරණ සද්දසින්ධු ශබ්දකෝෂයේ මෙනුව, පිටුව හා සෙවුම් ප්‍රතිඵල සඟවා ඇත.
+// නැවත පෙන්වීමට false කරන්න. (පද විග්‍රහය එහි දත්ත දිගටම භාවිත කරයි)
+window.KOSA_HIDDEN = true;
+
 const SEARCH_CATS = [
     { key: 'all', label: 'සියල්ල', icon: '✨' },
     { key: 'sutta', label: 'සූත්‍ර', icon: '📜' },
     { key: 'word', label: 'පද සාධන', icon: '🔤' },
     { key: 'content', label: 'අන්තර්ගතය', icon: '📖' },
     { key: 'kosa', label: 'ශබ්දකෝෂය', icon: '📘' }
-];
+].filter(c => c.key !== 'kosa' || !window.KOSA_HIDDEN);
 const SEARCH_ALL_LIMITS = { sutta: 5, word: 8, content: 6, kosa: 5 };
 const SEARCH_TAB_LIMIT = 60;
 const SEARCH_KHANDA_COLOR = { '1_sandhi': '#B45309', '2_nama': '#9B2C2C', '3_karaka': '#2C7A7B', '4_samasa': '#6B46C1', '5_taddhita': '#2B6CB0', '6_akhyata': '#2F855A', '7_kibbhidhana': '#B7791F' };
@@ -153,7 +157,7 @@ function buildSearchIndex() {
 
     // ශබ්දකෝෂය (ව්‍යාකරණ සද්දසින්ධු) — පද නාමාවලියෙන්
     const kosa = window.SabdaKosaIndex;
-    if (kosa && kosa.letters) {
+    if (kosa && kosa.letters && !window.KOSA_HIDDEN) {
         kosa.letters.forEach(m => (m.w || []).forEach((hw, i) => {
             idx.kosa.push({ type: 'kosa', letter: m.l, ki: i, word: hw, wordNorm: normalizeSearchText(hw) });
         }));
@@ -340,7 +344,7 @@ function searchEmptyStateHtml() {
             <li>📜 <b>සූත්‍ර</b> — නමින් හෝ අංකයෙන් (උදා: <i>17</i>)</li>
             <li>🔤 <b>පද සාධන</b> — පදයක් ක්ලික් කළ විට එහි සාධනයටම යයි</li>
             <li>📖 <b>අන්තර්ගතය</b> — වෘත්තිය, සන්නය, ටීකා, සටහන් ඇතුළු සියල්ල</li>
-            <li>📘 <b>ශබ්දකෝෂය</b> — ව්‍යාකරණ සද්දසින්ධු පාරිභාෂික පද</li>
+            ${window.KOSA_HIDDEN ? '' : '<li>📘 <b>ශබ්දකෝෂය</b> — ව්‍යාකරණ සද්දසින්ධු පාරිභාෂික පද</li>'}
             <li>⌨️ Roman අකුරින් ද ලිවිය හැක: <i>dīgha</i> / <i>diigha</i> / <i>dhammo</i></li>
         </ul></div>`;
 }

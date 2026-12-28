@@ -108,7 +108,7 @@
     }
     /* ---------- ව්‍යාකරණ සද්දසින්ධු ---------- */
     const KN = '📘 ව්‍යාකරණ සද්දසින්ධු';
-    const kosaOpen = (e, t) => `<button type="button" class="pv-link" data-act="kosa" data-l="${esc(e.l)}" data-i="${e.i}">${t}</button>`;
+    const kosaOpen = (e, t) => window.KOSA_HIDDEN ? '' : `<button type="button" class="pv-link" data-act="kosa" data-l="${esc(e.l)}" data-i="${e.i}">${t}</button>`;
     const formsHtml = fs => fs.map(f => { const r = E.toRoman(f); return `<span class="pv-w${r === ST.res.w ? ' pv-hit' : ''}" data-w="${r}">${esc(f)}</span>`; }).join(', ');
     const dhatuLine = e => `<div class="pv-dhatu"><b>${esc(e.h)}</b> <span lang="pi">${esc(e.pali)}</span> <small>(${esc((E.gana(e.gana) || [])[2] || '')})</small> ${e.si ? `— <b class="pv-si">${esc(e.si)}</b>` : ''}${e.forms.length ? `<br><small>රූප:</small> ${formsHtml(e.forms.slice(0, 14))}` : ''}</div>`;
     function dhatuHtml() {

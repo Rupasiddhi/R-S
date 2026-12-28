@@ -480,6 +480,11 @@ function navigateToKosaEntry(letter, i) {
 
 document.addEventListener('DOMContentLoaded', () => {
     const btn = document.getElementById('btnSabdaKosa');
+    if (btn && window.KOSA_HIDDEN) {          // js/search.js හි KOSA_HIDDEN
+        const box = btn.closest('.kosa-section-block') || btn, line = box.previousElementSibling;
+        box.style.display = 'none';
+        if (line && line.classList.contains('section-divider')) line.style.display = 'none';
+    }
     if (btn) btn.addEventListener('click', (e) => {
         e.stopPropagation();
         showSabdaKosa({});
