@@ -16,7 +16,7 @@
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: var(--radius-sm, 8px);
-    color: #FFF9E6;
+    color: #FFFFFF;
     cursor: pointer;
     padding: 0;
     transition: background 0.2s ease, transform 0.3s ease;
@@ -45,8 +45,8 @@
     width: 300px;
     max-width: calc(100vw - 1.5rem);
     background: var(--surface-card, #FFFFFF);
-    color: var(--text-dark, #2B2118);
-    border: 1px solid var(--border-soft, #EADBBE);
+    color: var(--text-dark, #1C1C1E);
+    border: 1px solid var(--border-soft, #E5E5EA);
     border-top: 3px solid var(--theme-accent, #C59B27);
     border-radius: var(--radius-md, 14px);
     box-shadow: var(--shadow-elevated, 0 10px 30px rgba(0, 0, 0, 0.12));
@@ -73,14 +73,14 @@
     border: none;
     font-size: 1.3rem;
     line-height: 1;
-    color: var(--text-muted, #6E6153);
+    color: var(--text-muted, #636366);
     cursor: pointer;
     padding: 0.1rem 0.3rem;
 }
 
 .settings-row {
     padding: 0.7rem 0;
-    border-top: 1px solid var(--border-soft, #EADBBE);
+    border-top: 1px solid var(--border-soft, #E5E5EA);
 }
 
 .settings-label {
@@ -93,7 +93,7 @@
 .settings-hint {
     display: block;
     font-size: 0.75rem;
-    color: var(--text-muted, #6E6153);
+    color: var(--text-muted, #636366);
     margin-top: 0.35rem;
 }
 
@@ -107,9 +107,9 @@
 .settings-seg button,
 .settings-action {
     font-family: inherit;
-    border: 1px solid var(--border-soft, #EADBBE);
-    background: var(--surface-soft, #FDFBF7);
-    color: var(--text-dark, #2B2118);
+    border: 1px solid var(--border-soft, #E5E5EA);
+    background: var(--surface-soft, #FAFAFC);
+    color: var(--text-dark, #1C1C1E);
     border-radius: var(--radius-sm, 8px);
     cursor: pointer;
 }
@@ -155,7 +155,7 @@
 .settings-seg button[aria-pressed="true"] {
     background: var(--theme-primary, #5C1422);
     border-color: var(--theme-primary, #5C1422);
-    color: #FFF9E6;
+    color: #FFFFFF;
     font-weight: 700;
 }
 
@@ -166,7 +166,7 @@
     gap: 0.7rem;
     margin: 0.9rem 0 0.8rem;
     padding: 0.7rem 0.8rem;
-    color: #FFF9E6;
+    color: #FFFFFF;
     text-decoration: none;
     background: linear-gradient(135deg, var(--theme-primary, #5C1422), var(--theme-primary-dark, #3F0B15));
     border: 1px solid var(--theme-accent, #C59B27);
@@ -232,7 +232,7 @@
     grid-template-columns: 1fr 1fr;
     gap: 0.5rem;
     padding-top: 0.8rem;
-    border-top: 1px solid var(--border-soft, #EADBBE);
+    border-top: 1px solid var(--border-soft, #E5E5EA);
 }
 
 .settings-action {
@@ -253,7 +253,7 @@
     font-weight: 600;
     color: var(--theme-primary, #5C1422);
     text-decoration: none;
-    border: 1px solid var(--border-soft, #EADBBE);
+    border: 1px solid var(--border-soft, #E5E5EA);
     border-radius: 8px;
 }
 
@@ -263,7 +263,7 @@
     margin-top: 0.7rem;
     text-align: center;
     font-size: 0.72rem;
-    color: var(--text-muted, #6E6153);
+    color: var(--text-muted, #636366);
     font-family: system-ui, sans-serif;
 }
 

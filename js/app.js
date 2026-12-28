@@ -220,7 +220,7 @@ function switchTheme(themeKey) {
     document.body.setAttribute('data-theme', themeKey);
     // බ්‍රවුසරයේ / ඇප් එකේ ඉහළ තීරුවේ වර්ණයද මාරු කිරීම
     try {
-        const c = getComputedStyle(document.body).getPropertyValue('--theme-primary').trim();
+        const c = document.documentElement.classList.contains('night-mode') ? '#1C1C1E' : '#F2F2F7';
         const m = document.querySelector('meta[name="theme-color"]');
         if (c && m) m.setAttribute('content', c);
     } catch (e) {}

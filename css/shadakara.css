@@ -22,13 +22,13 @@
 .pali-highlight {
     font-family: var(--font-sinhala);
     font-weight: 700;
-    color: #8C2D00;
+    color: var(--theme-primary);
     letter-spacing: 0.3px;
 }
 
 .pali-script-inline {
     background: var(--theme-tint);
-    border: 1px solid #F0D5BA;
+    border: 1px solid #E5E5EA;
     color: #7A2800;
     padding: 0.2rem 0.55rem;
     border-radius: 4px;
@@ -39,7 +39,7 @@
 
 /* 3. ගාථා සඳහා වූ විශේෂ අලංකාර රාමුව (Classical Verse Box) */
 .verse-quote-box {
-    background: linear-gradient(180deg, #FDF9EE 0%, #F7EED8 100%);
+    background: linear-gradient(180deg, #F7F7FA 0%, #E5E5EA 100%);
     border: 1.5px solid var(--theme-accent);
     border-radius: 10px;
     padding: 1.2rem 1.6rem;
@@ -50,7 +50,7 @@
 
 .verse-quote-box.sub-verse-box {
     margin: 1rem 0;
-    background: #FFFBF2;
+    background: #F7F7FA;
 }
 
 .verse-label {
@@ -76,7 +76,7 @@
 /* 4. Hero Banner සහ Appeal Box */
 .intro-hero-banner {
     border-left: 6px solid var(--theme-accent);
-    background: linear-gradient(135deg, #FFFFFF 0%, #FAF6EE 100%);
+    background: linear-gradient(135deg, #FFFFFF 0%, #F7F7FA 100%);
     box-shadow: 0 4px 15px rgba(107, 29, 47, 0.05);
     padding: 1.6rem;
     border-radius: 12px;
@@ -84,8 +84,8 @@
 
 .appeal-box {
     margin-top: 1.3rem;
-    background: #FFFBF0;
-    border: 1px solid #EBD7A7;
+    background: #F7F7FA;
+    border: 1px solid #E5E5EA;
     border-left: 5px solid var(--theme-accent);
     padding: 1.2rem 1.4rem;
     border-radius: 8px;
@@ -152,7 +152,7 @@
 }
 
 .shad-lakkhana-quote {
-    background: #FDF7EE;
+    background: #F7F7FA;
     border-left: 3.5px solid var(--theme-accent);
     padding: 0.65rem 0.9rem;
     border-radius: 4px;
@@ -164,7 +164,7 @@
 
 /* 6. සූත්‍ර ව්‍යුහ කොටස් 4 */
 .sutta-sample-block {
-    background: #FAF8F5;
+    background: #F7F7FA;
     padding: 1.1rem 1.3rem;
     border-radius: 8px;
     border: 1px solid var(--border-soft);
@@ -210,7 +210,7 @@
 }
 
 .timeline-step-table tr {
-    background: #FAF8F5;
+    background: #F7F7FA;
     box-shadow: 0 1px 4px rgba(0,0,0,0.02);
 }
 
@@ -239,12 +239,12 @@
 
 .segmented-part {
     padding: 0.35rem 0;
-    border-bottom: 1px dashed #E5D6C0;
+    border-bottom: 1px dashed #E5E5EA;
 }
 
 .paramparika-note-box {
     margin-top: 1.2rem;
-    background: #FCFBF7;
+    background: #FAFAFC;
     border: 1px solid var(--border-soft);
     border-left: 4px solid var(--theme-accent);
     padding: 1rem 1.2rem;
@@ -270,7 +270,7 @@
 }
 
 .type-block-header {
-    background: #F8F5EE;
+    background: #F7F7FA;
     padding: 0.9rem 1.3rem;
     display: flex;
     justify-content: space-between;
@@ -298,7 +298,7 @@
 }
 
 .type-example-box {
-    background: #FDFBF8;
+    background: #F7F7FA;
     border-left: 3.5px solid var(--theme-accent);
     padding: 0.7rem 1rem;
     border-radius: 4px;
@@ -324,7 +324,7 @@
 }
 
 .sub-mini-card {
-    background: #FAF8F5;
+    background: #F7F7FA;
     border: 1px solid var(--border-soft);
     padding: 1rem;
     border-radius: 6px;
@@ -345,7 +345,7 @@
 }
 
 .parsing-column {
-    background: #FAF8F5;
+    background: #F7F7FA;
     border: 1px solid var(--border-soft);
     border-radius: 8px;
     padding: 1.3rem;
@@ -413,7 +413,7 @@
 /* 10. Colophon */
 .colophon-card {
     border-top: 4px solid var(--theme-accent);
-    background: #FAF8F5;
+    background: #F7F7FA;
     padding: 1.4rem;
 }
 
@@ -430,7 +430,7 @@
 }
 
 /* ===== ෂඩාකාර විමර්ශනය - ක්ලික් කර බලන පුවරුව ===== */
-.shx-intro { margin: 0.2rem 0 0.8rem; font-size: 0.92rem; color: var(--text-muted, #6E6153); }
+.shx-intro { margin: 0.2rem 0 0.8rem; font-size: 0.92rem; color: var(--text-muted, #636366); }
 .shx-intro-icon { margin-right: 0.3rem; }
 .shx-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
 .shx-tile {
@@ -438,7 +438,7 @@
     display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem;
     padding: 0.65rem 0.75rem 0.7rem 3rem;
     text-align: left; font: inherit; color: inherit;
-    background: #FFFFFF; border: 1px solid var(--border-soft, #EADBCE); border-radius: 10px;
+    background: #FFFFFF; border: 1px solid var(--border-soft, #E5E5EA); border-radius: 10px;
     cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 .shx-tile:hover, .shx-tile:focus-visible { transform: translateY(-2px); box-shadow: 0 5px 14px rgba(0, 0, 0, 0.1); border-color: var(--theme-accent, #C59B27); }
@@ -448,11 +448,11 @@
 .shx-num {
     display: inline-grid; place-items: center; flex: none;
     width: 1.9rem; height: 1.9rem; border-radius: 50%;
-    background: var(--theme-primary, #5C1422); color: #FFF8E1; font-weight: 700; font-size: 0.95rem;
-    box-shadow: 0 0 0 3px var(--theme-tint, #FBEFE4);
+    background: var(--theme-primary, #5C1422); color: #F5F5F7; font-weight: 700; font-size: 0.95rem;
+    box-shadow: 0 0 0 3px var(--theme-tint, #F7F7FA);
 }
 .shx-name { font-weight: 700; font-size: 1rem; color: var(--theme-primary, #5C1422); }
-.shx-hint { font-size: 0.78rem; color: var(--text-muted, #6E6153); }
+.shx-hint { font-size: 0.78rem; color: var(--text-muted, #636366); }
 .shx-tile.seen::after {
     content: '✓'; position: absolute; right: 0.55rem; top: 0.4rem; font-size: 0.8rem; font-weight: 700;
     color: var(--theme-accent, #C59B27);
@@ -461,7 +461,7 @@
     background: linear-gradient(135deg, var(--theme-primary, #5C1422), var(--theme-primary-dark, #3F0B15));
     border-color: var(--theme-accent, #C59B27); box-shadow: 0 6px 16px var(--theme-primary-glow, rgba(92, 20, 34, 0.25));
 }
-.shx-tile.active .shx-name { color: #FFF8E1; }
+.shx-tile.active .shx-name { color: #F5F5F7; }
 .shx-tile.active .shx-hint { color: rgba(255, 248, 225, 0.8); }
 .shx-tile.active .shx-num { background: var(--theme-accent, #C59B27); color: var(--theme-primary-dark, #3F0B15); box-shadow: none; }
 .shx-tile-empty { opacity: 0.45; cursor: default; background: transparent; border-style: dashed; }
@@ -471,8 +471,8 @@
 @keyframes shx-pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .shx-detail {
     padding: 0.95rem 1.1rem 1rem;
-    background: var(--theme-tint, #FFF8F0);
-    border: 1px solid var(--border-soft, #EADBCE); border-left: 5px solid var(--theme-accent, #C59B27);
+    background: var(--theme-tint, #F7F7FA);
+    border: 1px solid var(--border-soft, #E5E5EA); border-left: 5px solid var(--theme-accent, #C59B27);
     border-radius: 10px;
 }
 .shx-detail + .shx-detail { margin-top: 0.8rem; }
@@ -480,7 +480,7 @@
 .shx-detail-title { margin: 0; font-size: 1.15rem; color: var(--theme-primary, #5C1422); }
 .shx-detail-hint {
     font-size: 0.78rem; padding: 0.1rem 0.55rem; border-radius: 999px;
-    background: #FFFFFF; border: 1px solid var(--border-soft, #EADBCE); color: var(--text-muted, #6E6153);
+    background: #FFFFFF; border: 1px solid var(--border-soft, #E5E5EA); color: var(--text-muted, #636366);
 }
 .shx-pali {
     margin: 0 0 0.7rem; padding: 0.6rem 0.85rem; background: #FFFFFF;
@@ -488,14 +488,14 @@
     font-weight: 600; color: var(--theme-primary, #5C1422); line-height: 1.7;
 }
 .shx-meaning { line-height: 1.85; text-align: justify; overflow-wrap: anywhere; }
-.shx-nav { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: 0.9rem; padding-top: 0.7rem; border-top: 1px dashed var(--border-soft, #EADBCE); }
-.shx-nav-pos { font-size: 0.85rem; color: var(--text-muted, #6E6153); }
+.shx-nav { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: 0.9rem; padding-top: 0.7rem; border-top: 1px dashed var(--border-soft, #E5E5EA); }
+.shx-nav-pos { font-size: 0.85rem; color: var(--text-muted, #636366); }
 .shx-nav-btn, .shx-all {
     font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
     padding: 0.4rem 0.85rem; border-radius: 8px; color: var(--theme-primary, #5C1422);
     background: #FFFFFF; border: 1px solid var(--theme-accent, #C59B27);
 }
-.shx-nav-btn:hover:not(:disabled), .shx-all:hover { background: var(--theme-primary, #5C1422); color: #FFF8E1; }
+.shx-nav-btn:hover:not(:disabled), .shx-all:hover { background: var(--theme-primary, #5C1422); color: #F5F5F7; }
 .shx-nav-btn:disabled { opacity: 0.4; cursor: default; }
 .shx-tools { margin-top: 0.8rem; text-align: right; }
 .shx-all { border-style: dashed; }
