@@ -106,7 +106,7 @@
             if (p && n % 5 === 0) { p.classList.add('ai-fade'); setTimeout(() => { p.textContent = TIPS[(n / 5) % TIPS.length]; p.classList.remove('ai-fade'); }, 300); }
         }, 1000);
     }
-    const aiOut = () => { const a = T.ai; return !a ? '' : `<div class="ai-body">${a.text ? `<div class="ai-out" lang="si">${aiText(a.text, a.done)}</div>` : ''}</div>${a.busy ? aiWait(a) : ''}${a.err ? `<p class="pv-warn">${esc(a.err)}</p>` : ''}${a.done ? `<p class="pv-hint">⚠️ <b>AI පරිවර්තනයකි; වැරදි විය හැක.</b> ග්‍රන්ථ සමඟ සසඳන්න. ${esc(a.model)}${a.swap ? ' (තේරූ මොඩලය නොලැබුණු නිසා)' : ''} · ${a.free ? 'නොමිලේ සීමාව තුළ නම් වියදමක් නැත; ගෙවන ගිණුමක නම් ' : ''}දළ වියදම ඩොලර් ${a.cost < 0.01 ? a.cost.toFixed(4) : a.cost.toFixed(3)}</p>` : ''}`; };
+    const aiOut = () => { const a = T.ai; return !a ? '' : `<div class="ai-body">${a.text ? `<div class="ai-out" lang="si">${aiText(a.text, a.done)}</div>` : ''}</div>${a.busy ? aiWait(a) : ''}${a.err ? `<p class="pv-warn">${esc(a.err)}</p>` : ''}${a.done && a.used ? `<p class="pv-hint">📑 ${a.used.length ? `<b>AI වෙත දුන් විවරණ ග්‍රන්ථ:</b> ${esc(a.used.join(', '))}` : 'මේ පාඨයට අට්ඨකථා හෝ ටීකා විවරණයක් හමු නොවූ නිසා, AI වෙත දුන්නේ පාඨය හා නීති පමණි.'}</p>` : ''}${a.done ? `<p class="pv-hint">⚠️ <b>AI පරිවර්තනයකි; වැරදි විය හැක.</b> ග්‍රන්ථ සමඟ සසඳන්න. ${esc(a.model)}${a.swap ? ' (තේරූ මොඩලය නොලැබුණු නිසා)' : ''} · ${a.free ? 'නොමිලේ සීමාව තුළ නම් වියදමක් නැත; ගෙවන ගිණුමක නම් ' : ''}දළ වියදම ඩොලර් ${a.cost < 0.01 ? a.cost.toFixed(4) : a.cost.toFixed(3)}</p>` : ''}`; };
     function aiCard() {
         const head = '<h3 class="section-heading">🤖 AI පරිවර්තනය</h3>', wrap = b => `<div class="panel-card pv-card" id="vkAi">${head}${b}</div>`;
         if (!A) return wrap(copyBox());
@@ -128,9 +128,11 @@
         }
         const bj = (T.parts || []).filter(p => p.found.length).map(p => p.found[0].entries.map(e => `${plain(e.pali)}\n→ ${plain(e.sinh)}`).join('\n')).join('\n\n').slice(0, 9000);
         if (T.atP) await T.atP;
-        const at = (T.parts || []).filter(p => p.at), un = [...new Map(at.flatMap(p => p.at.notes).map(x => [x.p.i, x])).values()], k = Math.max(400, Math.min(1300, Math.floor(9000 / (un.length || 1))));
+        const at = (T.parts || []).filter(p => p.at), un = [...new Map(at.flatMap(p => p.at.notes).map(x => [x.p.i, x])).values()], k = Math.max(400, Math.min(1300, Math.floor(12000 / (un.length || 1))));
+        const cx = at.filter(p => !p.found.length && p.at.found.length).slice(0, 4).flatMap(p => p.at.ctx || []).map(q => sinh(AT.excerpt(q.text, 0, 600) || q.text).replace(/\*\*/g, '')).join('\n\n');
+        if (T.ai) T.ai.used = [...new Set(un.slice(0, 16).map(x => x.p.book))];
         const loc = at.filter(p => !p.found.length && p.at.found.length).map(p => atCite(p.at.found[0].paras[0])), cm = un.slice(0, 16).map(x => `[${atCite(x.p)}]\n${sinh(AT.excerpt(x.p.text, x.at, k) || x.p.text).replace(/\*\*/g, '')}`).join('\n\n');
-        return `<pali_text>\n${T.q}\n</pali_text>\n\n<automatic_word_analysis>\n${rows.join('\n')}\n</automatic_word_analysis>${bj ? `\n\n<buddha_jayanti_translation>\n${bj}\n</buddha_jayanti_translation>` : ''}${loc.length ? `\n\n<source_location>\n${loc.join('\n')}\n</source_location>` : ''}${cm ? `\n\n<commentary>\n${cm}\n</commentary>` : ''}\n\nTranslate the text in <pali_text>.`;
+        return `<pali_text>\n${T.q}\n</pali_text>\n\n<automatic_word_analysis>\n${rows.join('\n')}\n</automatic_word_analysis>${bj ? `\n\n<buddha_jayanti_translation>\n${bj}\n</buddha_jayanti_translation>` : ''}${loc.length ? `\n\n<source_location>\n${loc.join('\n')}\n</source_location>` : ''}${cx ? `\n\n<source_context>\n${cx}\n</source_context>` : ''}${cm ? `\n\n<commentary>\n${cm}\n</commentary>` : ''}\n\nTranslate the text in <pali_text>.`;
     }
     async function aiRun() {
         const my = seq, a = T.ai = { text: '', busy: 1, t0: Date.now() }; aiPaint(); toBox(); aiTick(a);
@@ -150,9 +152,23 @@
     });
     const toBox = () => { const b = document.querySelector('#viewPadaPanel .vk-box'); if (b) b.scrollIntoView({ block: 'start', behavior: 'instant' }); };
     const partsHtml = () => (T.parts || []).map(p => (AT && p.at === undefined && !p.found.length ? '' : partHtml(p)) + atHtml(p)).join('');
+    // දිගු ඡේදයක් නම් එක් එක් වාක්‍යයටද විවරණ සොයයි; පාඨය අට්ඨකථා/ටීකාවක නම් එහි පෙර-පසු ඡේදද ගනී
+    async function atSearch(text) {
+        const r = await AT.search(text), ss = (text.match(/[^.?!]+[.?!]*/g) || []).filter(x => V.tokens(x).length > 2).slice(0, 14);
+        const own = new Set(r.found.flatMap(f => (f.cover > 0.9 ? f.paras.map(q => q.i) : [])));
+        if (ss.length > 1) {
+            const rs = []; for (const s of ss) rs.push((await AT.search(s)).notes);
+            const have = new Set(r.notes.map(x => x.p.i)), max = Math.min(14, 5 + ss.length);
+            for (let k = 0; k < 3; k++) rs.forEach(n => { const x = n[k]; if (x && r.notes.length < max && !have.has(x.p.i) && !own.has(x.p.i)) { have.add(x.p.i); r.notes.push(x); } });
+            r.notes.sort((a, b) => (a.p.layer > b.p.layer) - (a.p.layer < b.p.layer));
+        }
+        const f = r.found[0]; r.ctx = [];
+        if (f) for (const i of [f.paras[0].i - 1, f.paras[f.paras.length - 1].i + 1]) { const q = await AT.para(i); if (q && q.bi === f.paras[0].bi) r.ctx.push(q); }
+        return r;
+    }
     async function loadAt(my) {
         if (!AT) return;
-        for (const p of T.parts.slice(0, 12)) { let r = null; try { r = await AT.search(p.text); } catch (e) { console.error(e); } if (my !== seq) return; p.at = r; const b = document.getElementById('vkParts'); if (b) b.innerHTML = partsHtml(); }
+        for (const p of T.parts.slice(0, 12)) { let r = null; try { r = await atSearch(p.text); } catch (e) { console.error(e); } if (my !== seq) return; p.at = r; const b = document.getElementById('vkParts'); if (b) b.innerHTML = partsHtml(); }
         T.parts.slice(12).forEach(p => { p.at = { found: [], notes: [] }; }); const b = document.getElementById('vkParts'); if (b && T.parts.length > 12) b.innerHTML = partsHtml();
     }
     function render(top) {
