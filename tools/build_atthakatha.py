@@ -254,6 +254,93 @@ def abhidhana():
             elif not main: continue
             elif lm[0] in bolds[n] or not int(n) >= 777 and any(x in bolds[n] for x in lm): add(lm[:1], f, page, n, head, w, txt, 'v', 6)
 
+# ---------------- පාළි විග්‍රහ: "attano sabhāvaṃ dhārentīti dhammā" ----------------
+BYLEM = defaultdict(list)
+for r in recs: BYLEM[r[0]].append(r)
+fld = lambda r, i: r[i] if len(r) > i else ''
+ROOTS, MEMB = {}, {}
+def roots_of(l):
+    if l not in ROOTS: ROOTS[l] = {re.sub(r' [\d.]+$', '', fld(r, 7)) for r in BYLEM[l]} - {''}
+    return ROOTS[l]
+def members(l):
+    if l not in MEMB:
+        MEMB[l] = {w for r in BYLEM[l] for line in fld(r, 10).split('\n') for t in line.split(' + ') if '√' not in t for w in re.findall(f'[{L}]+', t) if len(w) > 2} | {fld(r, 17) for r in BYLEM[l] if ' ' not in fld(r, 17)}
+        MEMB[l] -= {l, '', 'ika', 'iya', 'eyya', 'ana', 'anīya', 'tabba', 'māna', 'nta', 'ita', 'aka', 'tar', 'vant', 'mant'}
+    return MEMB[l]
+NOMINAL = {'masc', 'fem', 'nt', 'adj', 'pp', 'ptp', 'prp', 'ordin', 'card'}
+FINITE = {'pr', 'aor', 'fut', 'opt', 'perf', 'imperf'}
+PRON_END = {'assa', 'assā', 'etassa', 'etassā', 'etesaṃ', 'tesaṃ', 'ettha', 'etena', 'etāya', 'etasmiṃ', 'etasmā', 'etehi', 'imassa', 'imasmiṃ', 'iminā', 'imāya', 'yassa', 'yena', 'yattha', 'yasmā', 'yasmiṃ', 'yesaṃ', 'yāya', 'so', 'sā', 'te', 'taṃ', 'bhāvo', 'ca', 'vā', 'atthi', 'santi', 'jāto', 'bhavo', 'yaṃ'}
+LEAD = re.compile(r'^(?:(?:tattha|ettha|tatra|atha vā|vā|pana|hi|ca|tasmā|yathā|apica|evampi|iti|itipi|tathā|tañhi|atha kho|vacanatthopi|vacanattho|panettha|kiñca|apare|keci|kathaṃ|evaṃ tāva|paṭhame|dutiye|tatiye|catutthe|pañcame|chaṭṭhe|sattame|aṭṭhame|navame|dasame|ayaṃ hi|evaṃ|idha|ayañhi|tathā hi|atthato|so|te|taṃ|sā)\s+)+', re.I)
+VIG = defaultdict(dict)        # lemma → {letters: [count, f, page, num, head, word, text]}
+NOMC = {}
+def is_nom(w, l):
+    if (w, l) not in NOMC:
+        NOMC[w, l] = any(recs[i][0] == l and p >= 0 and any(' nom ' in g and w[c:] in es for g, es in core['tpl'][core['pats'][p]]) for c in range(len(w) + 1) for i, p, fr in stems.get(w[:c], ()))
+    return NOMC[w, l]
+ALLC = {}
+def all_lemmas(w):
+    if w not in ALLC: ALLC[w] = list(dict.fromkeys(recs[i][0] for c in range(len(w) + 1) for i, p, fr in stems.get(w[:c], ()) if p >= 0 and w[c:] in ends[p]))
+    return ALLC[w]
+RX = re.compile(f'(?=(?<![{L}{L.upper()}’])([{L}{L.upper()}’]+(?:[īūāe]ti|nti|oti)) ([{L}{L.upper()}’]{{3,}})(?=[ ,.;?!]|$))')
+def viggaha(f):
+    for rend, num, page, head, body in paragraphs(f):
+        if 'ti ' not in body: continue
+        pg = page
+        for snt in sentences(body):
+            here = pg
+            for k in re.findall('\x03(\\d+)\x04', snt): pg = int(k)
+            one = norm(snt)
+            marks = [(len(norm(snt[:k.start()])), int(k[1])) for k in re.finditer('\x03(\\d+)\x04', snt)]
+            for m in RX.finditer(one):
+                q, word = m[1].replace('’', '').lower(), m[2].replace('’', '').lower()
+                ls = [l for l in all_lemmas(word) if any(r[1] in NOMINAL for r in BYLEM[l]) and is_nom(word, l)]
+                if not ls: continue
+                # jānātīti ñātā: කර්තෘ අර්ථයේ තු-ප්‍රත්‍යයන්තය (ñātar) මිස ñāta නොවේ
+                if word.endswith('tā') and q.endswith('tīti') and any(l.endswith('tar') for l in ls): ls = [l for l in ls if l.endswith('tar')]
+                lastc = unquote(q); lastl = [(w, l) for w in lastc for l in lemmas(w)]
+                # ප්‍රථම පුරුෂ ක්‍රියාවක් (…තීති / අජ්ජතනී) හෝ "assa, ettha, etena …" වැනි සබ්බනාමයක්
+                finite = [l for w, l in lastl if any(r[1] in FINITE for r in BYLEM[l]) and (q.endswith('tīti') or any(r[1] == 'aor' for r in BYLEM[l]) and re.search(r'(itthāti|iṃsūti|sīti|[^aeo]īti)$', q))]
+                # "tathā gatoti tathāgato", "vānato nikkhantanti nibbānaṃ": අවසානයේ අතීත කිතකයක්
+                ppl = [] if finite else [l for w, l in lastl if any(r[1] == 'pp' for r in BYLEM[l]) and is_nom(w, l)]
+                if not finite and not ppl and not any(w in PRON_END for w in lastc): continue
+                left = re.split(r'[.;:–?!‘“”()]|’’| - ', one[:m.start()])[-1]
+                bits = left.split(',')
+                # විග්‍රහය ආසන්න කොමාවෙන් ඇරඹේ; සම්බන්ධ පදයක් එහි නැත්නම් තවත් කොටස් දෙකක් දක්වා පසුපසට
+                for back in (1, 2, 3):
+                    if back > len(bits): break
+                    cl = (','.join(bits[-back:]).strip() + ' ' + m[1]).strip()
+                    ws = cl.split(' ')
+                    # "Rūpanti rūpayatīti rūpaṃ" — මුල ඇති උද්ධෘත පදය ඉවත් කිරීම
+                    for x in range(len(ws) - 2, -1, -1):
+                        t = re.sub(f'[^{L}]', '', ws[x].lower())
+                        if re.search(r'(ādīsu|ādinā|ādi)$', t) and 'ti' in t[:-3] or re.search(r'(nti|[aāiīuūeo]ti)$', t) and not lemmas(t) and (t.endswith('oti') or any(lemmas(u) for u in unquote(t))): ws = ws[x + 1:]; break
+                    if re.match(r'n?ti', ws[0]) and len(ws) > 1 and left[:1] in 'nt': ws = ws[1:]      # උද්ධෘතයකට පසු ඉතිරි වූ "nti / tiādikena"
+                    cl2 = LEAD.sub('', ' '.join(ws))
+                    toks = [t.replace('’', '').lower() for t in re.findall(f'[{L}{L.upper()}’]+', cl2)]
+                    if not 1 <= len(toks) <= 14: break
+                    tl = {l for t in toks[:-1] for l in lemmas(t)}
+                    hit = False
+                    for l in ls:
+                        if l in tl or word in toks: continue
+                        # ධාතු සම්බන්ධය (dhārenti – dhamma: √dhar) හෝ අවයව පද සම්බන්ධය (guṇa – guṇavant)
+                        a = any(roots_of(l) & roots_of(x) for x in finite + ppl)
+                        if ppl and not (a and len(toks) > 1): continue
+                        b = members(l) & (tl | set(finite))
+                        if not (a or (b and len(toks) > 1)): continue
+                        if any(fld(r, 14) for r in BYLEM[l]):
+                            # සමාසය: පූර්ව පදයම විග්‍රහයේ තිබිය යුතුය
+                            fm = {re.split(r' \+ | > ', fld(r, 10))[0].strip() for r in BYLEM[l] if fld(r, 14)}
+                            if not (fm & (tl | set(toks))) or not (a or len(b) >= 2 or len(toks) >= 3): continue
+                        hit = True
+                        text = cl2 + ' ' + m[2]
+                        at = max(0, m.start() + len(m[1]) - len(cl2))
+                        pno = ([here] + [n for x, n in marks if x <= at])[-1]
+                        sig = re.sub(f'[^{L}]', '', text.lower())
+                        if sig in VIG[l]: VIG[l][sig][0] += 1
+                        else: VIG[l][sig] = [1, f, pno, num, head, word, text]
+                    if hit: break
+
+for f in sorted((x for x in FILES if BOOKS[x][0] != 'm' and x != 'e0809n.nrf'), key=lambda x: 'abst'.index(BOOKS[x][0])): viggaha(f)
 for f in FILES:
     if f != 'e0809n.nrf': gloss_entries(f)
 dhatu_entries(); abhidhana()
@@ -268,6 +355,8 @@ def h(k):
     for c in k: x = (x * 31 + ord(c)) % 1000003
     return x % NSH
 total = 0
+nv = 0
+for k in VIG: E.setdefault(k, {})
 for k, d in E.items():
     by = defaultdict(list)
     for e in d.values(): by[BOOKS[FILES[e[0]]][0]].append(e)
@@ -286,6 +375,11 @@ for k, d in E.items():
     for lay, e in sorted(keep, key=lambda x: ('u' != x[1][6], 'matbs'.index(x[0]), -x[1][-1])):
         if e[3] not in hid: hid[e[3]] = len(heads); heads.append(e[3])
         row.append([e[0], e[1], e[2], hid[e[3]], e[4], e[5], e[6]])
+    # විග්‍රහ: නිතර යෙදෙන, කෙටි, ප්‍රථමා විභක්ති රූප මුලින්
+    vs = sorted((v for v in VIG.get(k, {}).values() if len(v[6]) < 170), key=lambda v: -(min(v[0], 6) + (1.5 if v[5][-1] in 'oṃā' else 0) + (1.5 if len(v[6]) < 60 else 0) - (1 if len(v[6]) > 100 else 0) + (.5 if BOOKS[v[1]][0] in 'ab' else 0)))[:6]
+    for v in vs:
+        if v[4] not in hid: hid[v[4]] = len(heads); heads.append(v[4])
+        row.append([src[v[1]], v[2], v[3], hid[v[4]], v[5], v[6], 'w']); nv += 1
     shard[h(k)][k] = row; total += len(row)
 
 # ---------------- DPD: අර්ථයෙන් අර්ථයට අටුවා, සමාන පද, උදාහරණ ----------------
@@ -316,4 +410,4 @@ C2 = '// Digital Pāḷi Dictionary (DPD) © Bodhirasa Bhikkhu — CC BY-NC-SA 4
 for i, d in enumerate(shard): (OUT / f'at_{i:02d}.js').write_text(C1 + f'(window.AtthakathaData=window.AtthakathaData||{{}})[{i}]=' + dump(d) + ';\n', encoding='utf-8')
 for i in range(0, len(ext), XSH): (OUT / f'px_{i // XSH:02d}.js').write_text(C2 + f'(window.PadaKosaExt=window.PadaKosaExt||{{}})[{i // XSH}]=' + dump(ext[i:i + XSH]) + ';\n', encoding='utf-8')
 mb = lambda p: round(sum(f.stat().st_size for f in OUT.glob(p)) / 1e6, 1)
-print('entries', total, 'keys', len(E), 'heads', len(heads), dict(stat)); print('MB: at', mb('at_*'), 'px', mb('px_*'), 'index', mb('index.js'))
+print('viggaha', nv, 'lemmas', sum(1 for v in VIG.values() if v)); print('entries', total, 'keys', len(E), 'heads', len(heads), dict(stat)); print('MB: at', mb('at_*'), 'px', mb('px_*'), 'index', mb('index.js'))

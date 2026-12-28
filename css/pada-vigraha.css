@@ -86,3 +86,7 @@
 .pv-more { margin: 0.35rem 0 0.6rem; padding-left: 0.7rem; border-left: 2px solid var(--border-soft); font-size: 0.95rem; line-height: 1.85; }
 .pv-more > div { margin-bottom: 0.25rem; }
 .pv-more b { color: var(--text-muted); font-size: 0.85rem; }
+.pv-vig { margin-bottom: 0.7rem; }
+.pv-vig p { margin: 0; font-size: 1.12rem; font-weight: 500; line-height: 1.9; }
+.pv-vig cite { font-style: normal; font-size: 0.8rem; color: var(--text-muted); }
+#padaVig .pv-hint { margin: 0; }

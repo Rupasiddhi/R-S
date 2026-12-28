@@ -44,6 +44,11 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     has('a', /^Dhammasaddo panāyaṃ pariyattihetuguṇanissattanijjīvatādīsu dissati/); has('b', /^Dhammo sabhāve pariyattipaññā/); has('s', /^Dhara dharaṇe/); has('t', /./); has('m', /./);
     assert.strictEqual(G.find(x => /^Dhammasaddo panāyaṃ pariyattihetu/.test(x.text) && x.layer === 'a').page, 81);   // TPR: Dhammasaṅgaṇī-aṭṭhakathā, p. 81
     const dm = (await P.analyze('dhammo')).analyses[0], X = await P.extras(dm.senses.map(z => z.i)); assert(Object.values(X).some(z => /suttaṃ/.test(z.com)));
+    // 5c. පාළි විග්‍රහය: ග්‍රන්ථවලින් උපුටාගත් / පොතේ නයින්
+    const vig = (await P.glosses(['dhamma', 'paṭiccasamuppāda', 'satthar'])).filter(x => x.kind === 'w').map(x => x.text);
+    for (const t of ['Attano sabhāvaṃ dhārentīti dhammā', 'paṭicco ca so samuppādo cāti paṭiccasamuppādo']) assert(vig.includes(t), t);
+    const nv = async q => { const a = (await P.analyze(q)).analyses.find(z => z.pat >= 0); return P.viggahaNaya(a).text; };
+    assert.strictEqual(await nv('gahapatiputto'), 'gahapatissa putto gahapatiputto'); assert.strictEqual(await nv('sīlavā'), 'sīlaṃ assa atthīti sīlavā');
     // 6. පදමාලාවේ නියැදියක් — දෝෂ නොමැති බව, සිංහල ↔ roman පරිවර්තනය
     const miss = [], all = fs.readFileSync(path.join(root, 'data/9_padakosa/core.js'), 'utf8').match(/"idx":"(.*)"/)[1].split('\\n').length;
     for (let k = 0; k * 1500 < all; k++) run(`data/9_padakosa/pk_${String(k).padStart(2, '0')}.js`);
