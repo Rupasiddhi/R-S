@@ -8,7 +8,7 @@
 // නව ගොනුවක් index.html වෙත එක් කරන විට එය ASSETS_TO_CACHE ලැයිස්තුවටද එක් කරන්න.
 // ==========================================================================
 
-const CACHE_NAME = 'pada-rupasiddhi-v15.4.117';
+const CACHE_NAME = 'pada-rupasiddhi-v15.5.0';
 const FONT_CACHE = 'pada-rupasiddhi-fonts-v1';
 
 // Offline භාවිතය සඳහා Cache කරගත යුතු සියලුම අත්‍යවශ්‍ය ගොනු ලැයිස්තුව
@@ -30,6 +30,7 @@ const ASSETS_TO_CACHE = [
   './css/pada-sadhana.css',
   './css/karaka.css',
   './css/settings.css',
+  './css/pada-vigraha.css',
 
   // Core & View Scripts
   './js/search.js',
@@ -186,6 +187,10 @@ const ASSETS_TO_CACHE = [
   './data/8_sabdakosa/sk_37.js',
   './data/8_sabdakosa/sk_38.js',
   './data/8_sabdakosa/sk_39.js',
+  // පද විග්‍රහය (pk_NN.js තේරුම් ගොනු මුල් භාවිතයේදී ස්වයංක්‍රීයව cache වේ)
+  './js/pada-engine.js',
+  './js/pada-view.js',
+  './data/9_padakosa/core.js',
   // Icons
   './icons/rs-192.png',
   './icons/rs-512.png',

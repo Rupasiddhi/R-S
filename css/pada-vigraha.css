@@ -1,0 +1,74 @@
+/* පද විග්‍රහය (js/pada-view.js) */
+.view-pada { flex-direction: column; gap: 1rem; }
+#padaResult { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pv-card { min-width: 0; }
+.pv-title { font-size: 1.35rem; color: var(--theme-primary); margin: 0 0 0.5rem; }
+.pv-label { display: block; font-weight: 600; margin-bottom: 0.4rem; }
+.pv-inputrow { display: flex; gap: 0.5rem; }
+.pv-inputrow input { flex: 1; min-width: 0; font: inherit; font-size: 1.15rem; padding: 0.65rem 0.9rem; border: 2px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface-card); color: var(--text-dark); }
+.pv-inputrow input:focus { outline: 3px solid var(--theme-primary-glow); border-color: var(--theme-primary); }
+.pv-inputrow button { font: inherit; font-weight: 700; border: 0; border-radius: var(--radius-sm); padding: 0.65rem 1.1rem; background: var(--theme-primary); color: #FFF9E6; cursor: pointer; white-space: nowrap; }
+.pv-ex { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem; }
+.pv-head { text-align: center; }
+.pv-word { font-size: 2rem; font-weight: 700; color: var(--theme-primary); line-height: 1.5; overflow-wrap: anywhere; }
+.pv-roman { color: var(--text-muted); font-size: 1.05rem; overflow-wrap: anywhere; }
+.pv-lead { margin-top: 0.35rem; font-size: 1.1rem; }
+.pv-hint { color: var(--text-muted); font-size: 0.9rem; line-height: 1.7; margin: 0 0 0.7rem; }
+.pv-warn { background: var(--theme-tint-strong); border-left: 4px solid var(--theme-accent); padding: 0.7rem 0.9rem; border-radius: 6px; line-height: 1.8; margin: 0 0 0.7rem; }
+.pv-now { margin: 0 0 0.5rem; font-size: 1.05rem; line-height: 1.7; }
+.pv-now small { color: var(--text-muted); font-size: 0.85rem; }
+.pv-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.8rem; }
+.pv-tab { font: inherit; font-size: 0.92rem; text-align: left; border: 1px solid var(--border-soft); background: var(--surface-soft); color: var(--text-dark); border-radius: 10px; padding: 0.4rem 0.75rem; cursor: pointer; line-height: 1.55; }
+.pv-tab.active { background: var(--theme-primary); border-color: var(--theme-primary); color: #FFF9E6; }
+.pv-tab small { opacity: 0.85; }
+.pv-words { margin-top: 0.8rem; }
+.pv-senses { margin: 0 0 0.9rem; padding-left: 1.5rem; line-height: 1.75; }
+.pv-senses li { margin-bottom: 0.45rem; }
+.pv-si { font-size: 1.08rem; font-weight: 600; }
+.pv-en { display: block; color: var(--text-muted); font-size: 0.92rem; }
+.pv-ok { color: #1E7B45; font-weight: 700; margin-left: 0.3rem; }
+.pv-un { display: inline-block; font-size: 0.72rem; border: 1px solid var(--border-strong); border-radius: 999px; padding: 0 0.45rem; margin-left: 0.4rem; color: var(--text-muted); }
+.pv-facts { margin: 0; display: grid; gap: 0; }
+.pv-facts > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.8rem; padding: 0.5rem 0; border-top: 1px solid var(--border-soft); }
+.pv-facts dt { color: var(--text-muted); font-size: 0.9rem; }
+.pv-facts dd { margin: 0; line-height: 1.7; overflow-wrap: anywhere; }
+.pv-facts dd span[lang] { color: var(--text-muted); font-size: 0.9rem; }
+.pv-badge { display: inline-block; font-size: 0.78rem; font-weight: 700; border-radius: 999px; padding: 0.05rem 0.6rem; border: 1px solid; white-space: nowrap; }
+.pv-book.pv-badge { background: #E7F5EC; color: #17633A; border-color: #9BD0B0; }
+.pv-naya { background: #E8F0FB; color: #1F4E8C; border-color: #A9C4EA; }
+.pv-dict { background: #FDF0E0; color: #8A4B08; border-color: #EBC48F; }
+.pv-guess { background: #FBE9E7; color: #9A2A1C; border-color: #E9AFA6; }
+.pv-step { display: grid; grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 1.15fr); gap: 0.6rem; padding: 0.55rem 0; border-top: 1px solid var(--border-soft); align-items: start; }
+.pv-no { color: var(--text-muted); font-weight: 700; text-align: center; }
+.pv-f { font-size: 1.08rem; font-weight: 600; line-height: 1.75; overflow-wrap: anywhere; }
+.pv-r { line-height: 1.7; font-size: 0.93rem; }
+.pv-r small { display: block; color: var(--text-muted); }
+.pv-rule, .pv-link { font: inherit; background: none; border: 0; padding: 0; color: var(--theme-primary); text-align: left; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 4px; }
+.pv-rule b { font-size: 0.78rem; background: var(--theme-tint-strong); border-radius: 5px; padding: 0 0.35rem; margin-right: 0.15rem; }
+.pv-or { color: var(--text-muted); font-size: 0.82rem; }
+.pv-parts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 0.9rem; }
+.pv-part { font: inherit; display: flex; flex-direction: column; gap: 0.1rem; text-align: left; max-width: 100%; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--theme-tint); color: var(--text-dark); padding: 0.5rem 0.8rem; cursor: pointer; line-height: 1.6; }
+.pv-part b { font-size: 1.15rem; color: var(--theme-primary); overflow-wrap: anywhere; }
+.pv-part small, .pv-part i { color: var(--text-muted); font-size: 0.78rem; font-style: normal; }
+.pv-plus { font-size: 1.3rem; font-weight: 700; color: var(--theme-accent); }
+.pv-open { font: inherit; font-weight: 600; margin-top: 0.8rem; border: 1px solid var(--theme-primary); color: var(--theme-primary); background: transparent; border-radius: 8px; padding: 0.5rem 0.9rem; cursor: pointer; }
+.pv-tense { border-top: 1px solid var(--border-soft); padding: 0.5rem 0; }
+.pv-tense summary { cursor: pointer; font-weight: 600; padding: 0.35rem 0; line-height: 1.8; }
+.pv-table td:first-child { white-space: nowrap; }
+.pv-sub td { background: var(--theme-tint); font-size: 0.85rem; font-weight: 700; }
+.pv-table .ps-form-chip.pv-me { box-shadow: 0 0 0 2px var(--theme-accent); font-weight: 700; }
+.pv-legend { font-size: 0.9rem; line-height: 1.9; }
+.pv-legend ul { list-style: none; padding: 0; margin: 0 0 0.6rem; }
+.pv-legend a { color: var(--theme-primary); }
+.pv-card button:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 2px; }
+.kosa-section-block + .kosa-section-block { margin-top: 0.6rem; }
+
+@media (max-width: 640px) {
+    .pv-facts > div { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
+    .pv-step { grid-template-columns: 1.6rem minmax(0, 1fr); }
+    .pv-r { grid-column: 2; }
+    .pv-inputrow { flex-direction: column; }
+    .pv-word { font-size: 1.6rem; }
+    .pv-table .ps-chip-row { gap: 0.25rem; }
+    .pv-table td, .pv-table th { padding: 0.4rem 0.35rem; }
+}

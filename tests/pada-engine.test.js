@@ -1,0 +1,51 @@
+// ධාවනය: node tests/pada-engine.test.js   (පද විග්‍රහ එන්ජිම පොතේ දත්ත සමඟ සැසඳීම)
+const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
+const root = path.join(__dirname, '..'), w = { console };
+w.window = w; vm.createContext(w);
+const run = f => vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), w);
+for (const m of fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/src="(data\/[^"?]+)/g)) run(m[1]);
+run('js/pada-engine.js');
+const P = w.PadaEngine, D = w.SuttaDatabase, r = P.toRoman;
+P.setLoader(async f => run('data/9_padakosa/' + f));
+const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d]/g, '');
+
+(async () => {
+    await P.ready();
+    // 1. පුරිස නයෙන් සෑදූ සාධන = පොතේම භූත / සර / බුද්ධ … සාධන
+    let n = 0;
+    for (const [k, Q, sub, word] of [['purisa', 'bhūt', '01b_pullinga_sadhana', 'භූත'], ['purisa', 'sar', '01b_pullinga_sadhana', 'සර'], ['purisa', 'buddh', '01b_pullinga_sadhana', 'බුද්ධ'], ['dandi', 'bhāv', '01b_pullinga_sadhana', 'භාවී'], ['abhibhu', 'sayambh', '01b_pullinga_sadhana', 'සයම්භූ'], ['bhikkhu', 'jant', '01b_pullinga_sadhana', 'ජන්තු'], ['ratti', 'nābh', '02b_itthilinga_sadhana', 'නාභි']]) {
+        const decl = P.declension(k, Q);
+        for (const d of D[sub].find(x => x.word === word).derivations) {
+            const cell = decl.rows.find(x => P.CASE[x.kase][0] === d.vibhatti_key)[d.vacana === 'එකවචන' ? 'sg' : 'pl'].find(x => x.w === r(d.word));
+            if (!cell) continue;
+            assert.deepStrictEqual(Array.from(P.transposeSteps(cell.d.steps, decl.para.P, Q), norm), Array.from(d.steps, norm), word + ' ' + d.word); n++;
+        }
+    }
+    console.log('නාම සාධන සමාන:', n); assert(n > 150);
+    // 2. √පච — එන්ජිමේ ගණනය = පොතේ සූත්‍ර අනුපිළිවෙළ
+    const g = (await P.analyze('pacati')).analyses.find(x => x.r.lemma === 'pacati');
+    P._noBook = 1; n = 0;
+    const T = Object.keys(P.TENSE), rn = s => s.rule.replace(/[\s\u200d]/g, '').replace(/ප්ප/g, 'ප');
+    D['05b_akhyata_pada_sadhana'].forEach((it, ti) => it.derivations.forEach(d => {
+        const k = d.vibhatti_key; if (k[0] === 'm') return;
+        const lab = { verb: true, reflx: k[1] === 'a', tense: T.find(t => P.TENSE[t][0] === ti), person: { 1: '3rd', 2: '2nd', 3: '1st' }[k[2]], num: d.vacana === 'එකවචන' ? 'sg' : 'pl' };
+        assert.deepStrictEqual(Array.from(P.sadhana(Object.assign({}, g, { w: r(d.word) }), lab).steps, rn), Array.from(d.steps, rn), d.word); n++;
+    }));
+    P._noBook = 0; console.log('ආඛ්‍යාත සාධන සමාන:', n); assert.strictEqual(n, 98);
+    // 3. විසන්ධිය
+    for (const [q, parts] of [['සම්මාසම්බුද්ධස්සෙව', 'sammāsambuddhassa+eva'], ['මහාකාරුණිකොපි', 'mahākāruṇiko+api'], ['ධම්මචක්කප්පවත්තනානුභාවෙන', 'dhammacakkappavattana+anubhāvena']]) assert.strictEqual((await P.analyze(q)).splits[0].parts.join('+'), parts);
+    // 4. නොදන්නා පදයකට තේරුමක් ගොතා නොදැක්විය යුතුය
+    const u = await P.analyze('ඛ්රිස්තුවෙසු'); assert(!u.found && !u.splits.length && u.guesses.every(x => x.level === 'guess'));
+    // 5. සංඝ / සඞ්ඝ, Roman ආදාන
+    assert.strictEqual((await P.analyze('සංඝස්ස')).analyses.length > 0, true); assert.strictEqual((await P.analyze('Dhammassa.')).w, 'dhammassa');
+    // 6. පදමාලාවේ නියැදියක් — දෝෂ නොමැති බව, සිංහල ↔ roman පරිවර්තනය
+    const miss = [], all = fs.readFileSync(path.join(root, 'data/9_padakosa/core.js'), 'utf8').match(/"idx":"(.*)"/)[1].split('\\n').length;
+    for (let k = 0; k * 1500 < all; k++) run(`data/9_padakosa/pk_${String(k).padStart(2, '0')}.js`);
+    n = 0;
+    for (let i = 0; i < all; i += process.argv[2] ? Number(process.argv[2]) : 11) {
+        const l = P.rec(i).lemma; assert.strictEqual(r(P.toSinhala(l)), l);
+        const a = await P.analyze(l); if (!a.found) { miss.push(l); continue; }
+        a.analyses.forEach(x => { x.inflected.forEach(lab => { const s = P.sadhana(x, lab); if (s) { assert(s.steps.length && s.final === P.toSinhala(a.w), l); assert(!s.steps.concat(...x.stemSteps.map(y => y.steps)).some(y => /undefined|null|NaN/.test(y.formula + y.rule)), l); } }); }); n++;
+    }
+    console.log('පරීක්ෂා කළ පද:', n, 'හමු නොවූ:', miss.length, miss.slice(0, 20).join(' ')); assert(miss.length < n * 0.002); console.log('සියල්ල සමත් ✔');
+})().catch(e => { console.error(e); process.exit(1); });

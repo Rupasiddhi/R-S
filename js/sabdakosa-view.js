@@ -401,6 +401,7 @@ function kosaRender() {
 
 /* ---------- ඛණ්ඩය විවෘත / වැසීම ---------- */
 function hideKosaPanel() {
+    if (typeof hidePadaPanel === 'function') hidePadaPanel();
     const p = document.getElementById('viewKosaPanel');
     if (p) p.style.display = 'none';
     const b = document.getElementById('btnSabdaKosa');
@@ -415,6 +416,7 @@ function showSabdaKosa(opts) {
 
     if (typeof switchTheme === 'function') switchTheme('kosa');
 
+    if (typeof hidePadaPanel === 'function') hidePadaPanel();
     const introPanel = document.getElementById('viewIntroPanel');
     const suttaPanel = document.getElementById('viewSuttaPanel');
     const kosaPanel = document.getElementById('viewKosaPanel');
