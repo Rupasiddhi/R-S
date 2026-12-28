@@ -18,7 +18,6 @@ function renderShadakaraFullIntro() {
     if (!introPanel) return;
 
     introPanel.innerHTML = `
-        ${typeof padaHomeCard === 'function' ? padaHomeCard() : ''}
         <!-- 01. ප්‍රාරම්භක හැඳින්වීම හා ආයාචනය -->
         <div class="panel-card intro-hero-banner">
             <span class="hero-badge">ප්‍රාරම්භක ව්‍යාකරණ ප්‍රවේශය</span>
