@@ -167,3 +167,11 @@ button.pv-mean { cursor: pointer; }
 .pv-bjt .vk-sinh { background: #fff; }
 .pv-bjtalone { padding: 0 1rem; }
 .vk-w em { font-style: normal; font-weight: 600; font-size: 0.92rem; line-height: 1.6; }
+
+/* සමාන පද හා යෝජනා */
+#padaSim:empty, .pv-sug:empty { display: none; }
+.pv-sug { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; padding: 0.55rem; background: #fff; border: 1px solid var(--border-strong); border-radius: 8px; }
+.pv-simrow + .pv-simrow { margin-top: 0.7rem; }
+.pv-simrow small { color: var(--text-muted); }
+.pv-simrow .pv-ex { margin-top: 0.25rem; }
+#padaSim .sr-chip, .pv-sug .sr-chip { font-size: 0.98rem; padding: 0.35rem 0.8rem; }

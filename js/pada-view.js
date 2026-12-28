@@ -150,6 +150,29 @@
         const n = await snFor(r, r.analyses[id]).catch(e => { console.error(e); return null; });
         if (my !== seq || id !== ST.a) return; ST.sn = n; paintSn();
     }
+    /* ---------- සමාන පද ---------- */
+    const chips = l => l.map(w => `<button type="button" class="sr-chip" data-pada="${esc(S(w))}">${S(w)}</button>`).join('');
+    function simHtml() {
+        if (!ST.sim) return '';
+        const w = ST.res.w, m = Object.assign({}, ST.sim);
+        m.base = [...new Set(ST.res.analyses.map(g => E.basicForm(g)))].filter(x => x !== w);
+        // පර්යාය පද (DPD): අර්ථයෙන් සමාන
+        m.syn = ST.mg ? [...new Set([].concat(...ST.res.analyses.map(g => [].concat(...g.senses.map(s => ((ST.mg.ex[s.i] || {}).syn || '').split(',').map(x => x.trim()))))))].filter(x => /^[a-zāīūṅñṭḍṇḷṃ]+$/.test(x) && x !== w).slice(0, 14) : [];
+        const rows = [['base', 'මුල් පදය (ප්‍රකෘතිය)'], ['syn', 'අර්ථයෙන් සමාන (පර්යාය පද)'], ['near', 'අක්ෂර වින්‍යාසයෙන් ආසන්න'], ['starts', 'මේ පදයෙන් ඇරඹෙන'], ['has', 'මේ පදය ඇතුළත්']].filter(([k]) => m[k].length);
+        const ni = rows.findIndex(x => x[0] === 'near'); if (ST.res.analyses.length && ni >= 0) rows.push(...rows.splice(ni, 1));   // පදය හමු වී ඇත්නම් වින්‍යාස යෝජනා අවසානයට
+        return rows.length ? card('🔎 සමාන පද — තෝරන්න', rows.map(([k, t]) => `<div class="pv-simrow"><small>${t}</small><div class="pv-ex">${chips(m[k])}</div></div>`).join('')) : '';
+    }
+    const paintSim = () => { const b = document.getElementById('padaSim'); if (b) b.innerHTML = simHtml(); };
+    async function loadSim() {
+        const r = ST.res, my = seq, m = await E.similar(r.w, r.analyses.map(g => E.basicForm(g))).catch(e => { console.error(e); return null; });
+        if (my !== seq) return; ST.sim = m; paintSim();
+    }
+    let sugT = 0, sugN = 0;
+    document.addEventListener('input', e => {
+        if (e.target.id !== 'padaInput') return;
+        clearTimeout(sugT); const v = e.target.value.split(/[\s,;।]+/).pop(), my = ++sugN;
+        sugT = setTimeout(async () => { const l = v ? await E.suggest(v).catch(() => []) : [], b = document.querySelector('.pv-sug'); if (b && my === sugN) b.innerHTML = l.length ? chips(l) : ''; }, 180);
+    });
     const paintBjt = () => { document.querySelectorAll('.pv-bjtbox').forEach(b => { b.innerHTML = bjtHtml(); }); };
     async function loadBjt() {
         const r = ST.res, my = seq; if (!window.Vakya) return;
@@ -174,6 +197,7 @@
         if (my !== seq) return;
         ST.mg = mg;
         const b = document.getElementById('padaMean'); if (b) b.outerHTML = meanCard(r);
+        paintSim();
     }
     function meanRow(g) {
         const m = meanings(g);
@@ -439,6 +463,7 @@
         const g = r.analyses[ST.a], sp = r.splits[ST.sp];
         const lead = r.dhatu ? 'ධාතුව' : !g && sp ? sp.parts.map(S).join(' + ') : '';
         let h = `<div class="panel-card pv-card pv-head"><div class="pv-word">${esc(r.si)}</div><div class="pv-roman" lang="pi-Latn">${esc(r.w)}</div>${lead ? `<div class="pv-lead">${esc(lead)}</div>` : ''}</div>`;
+        h += '<div id="padaSim"></div>';
         if (g) h += meanCard(r);
         if (r.found || r.splits.length || r.guesses.length || r.dhatu) h += pdfCard();
         const book = r.book.length ? bookHtml(r.book) : '';
@@ -599,6 +624,7 @@
 
     const boxHtml = (id, v) => `<form class="pv-box" data-pada-form><label for="${id}" class="pv-label">ඕනෑම පාළි පදයක් ලියන්න</label>
         <div class="pv-inputrow"><input id="${id}" type="text" value="${esc(v || '')}" placeholder="උදා: ධම්මස්ස / dhammassa" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="submit">විග්‍රහ කරන්න</button></div>
+        <div class="pv-sug" aria-live="polite"></div>
         <div class="pv-ex">${EXAMPLES.map(x => `<button type="button" class="sr-chip" data-pada="${x}">${x}</button>`).join('')}</div></form>`;
 
     function render(scroll) {
@@ -611,7 +637,7 @@
     let seq = 0;
     async function run(i) {
         const my = ++seq;
-        Object.assign(ST, { wi: i, a: 0, lab: 0, g: null, cell: null, b: 0, sp: 0, res: null, mg: null, sn: null, bjt: null, att: null, layer: null, more: false, busy: 1 });
+        Object.assign(ST, { wi: i, a: 0, lab: 0, g: null, cell: null, b: 0, sp: 0, res: null, mg: null, sim: null, sn: null, bjt: null, att: null, layer: null, more: false, busy: 1 });
         render(true);
         let res;
         try { res = await E.analyze(ST.words[i] || ''); } catch (e) { console.error(e); res = { error: 1 }; }
@@ -628,7 +654,7 @@
         const g = res.analyses && res.analyses[0];
         if (g && g.inflected[0]) ST.g = g.inflected[0].gender;
         render(false);
-        if (!res.empty && !res.error && res.w) { loadAtt(); loadMean(); loadBjt(); loadSn(); }
+        if (!res.empty && !res.error && res.w) { loadAtt(); loadMean(); loadBjt(); loadSn(); loadSim(); }
     }
     window.hidePadaPanel = function () {
         const p = document.getElementById('viewPadaPanel'); if (p) p.style.display = 'none';
@@ -679,7 +705,7 @@
         if (!b) return;
         const i = Number(b.dataset.i), d = b.dataset;
         const khandaOf = sub => (KHANDAS_CONFIG.find(k => k.subCategories.some(s => s.id === sub)) || {}).key;
-        const keep = () => { const y = window.scrollY, vp = document.getElementById('mainViewport'), t = vp ? vp.scrollTop : 0; render(false); if (vp) vp.scrollTop = t; window.scrollTo(0, y); paintAtt(); paintSn(); };
+        const keep = () => { const y = window.scrollY, vp = document.getElementById('mainViewport'), t = vp ? vp.scrollTop : 0; render(false); if (vp) vp.scrollTop = t; window.scrollTo(0, y); paintAtt(); paintSn(); paintSim(); };
         switch (d.act) {
             case 'word': run(i); break;
             case 'ana': { ST.a = i; ST.lab = 0; ST.cell = null; const g = ST.res.analyses[i]; ST.g = g.inflected[0] ? g.inflected[0].gender : null; ST.att = null; ST.sn = null; keep(); loadAtt(); loadSn(); break; }

@@ -106,6 +106,11 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     const gm = Sn.dhatu(['gamu']); assert(gm.length === 2 && gm.every(e => e.artha === 'gatiyaṃ' && e.gana === 1 && e.si) && /Gacchati/.test(Sn.para(gm[0].at).text));
     assert(Sn.isRoot('paca') && !Sn.isRoot('buddhassa') && P.rootsNamed('gamu').length && Sn.mentions(['mātugāma']).length > 2);
     for (const e of SD.d) assert(e[3] < SD.p.length && e[4] >= 1 && e[2] >= 1 && e[2] <= 8);
+    // 5k. සමාන පද හා ලියන අතරතුර යෝජනා
+    const sm = await P.similar('upādinna', ['upādinna']); assert(sm.starts.length > 1 && sm.starts.every(x => x.startsWith('upādinn')) && sm.has.includes('anupādinna'));
+    assert((await P.similar('nibbana', [])).near.concat((await P.similar('nibbana', [])).starts).includes('nibbāna'));
+    assert((await P.suggest('උපාදි')).includes('upādinna') || (await P.suggest('උපාදි')).length > 3); assert((await P.suggest('ධම')).includes('dhamma'));
+    for (const x of [...sm.starts, ...sm.has, ...sm.near]) assert((await P.analyze(x)).analyses.length, x);
     // 6. පදමාලාවේ නියැදියක් — දෝෂ නොමැති බව, සිංහල ↔ roman පරිවර්තනය
     const miss = [], all = fs.readFileSync(path.join(root, 'data/9_padakosa/core.js'), 'utf8').match(/"idx":"(.*)"/)[1].split('\\n').length;
     for (let k = 0; k * 1500 < all; k++) run(`data/9_padakosa/pk_${String(k).padStart(2, '0')}.js`);

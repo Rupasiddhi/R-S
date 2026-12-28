@@ -1161,6 +1161,60 @@
         return { abh, query: raw, w, si: S(w), book, analyses, splits: sp, partInfo, guesses: g, found: !!(analyses.length || book.length || abh.length) };
     }
 
+    /* ================= සමාන පද =================
+       ලිවූ පදයට ආසන්න ශබ්දකෝෂ පද: එම පදයෙන් ඇරඹෙන, එම පදය ඇතුළත් හා අක්ෂර වින්‍යාසයෙන් ආසන්න */
+    let WL = null;
+    // ණ/න, ළ/ල, දීර්ඝ/හ්‍රස්ව, ද්විත්ව හා මහාප්‍රාණ වෙනස්කම් නොසලකන රූපය
+    const fold = r => r.replace(/[āīūṇñṅṃṭḍḷ]/g, c => ({ 'ā': 'a', 'ī': 'i', 'ū': 'u', 'ṭ': 't', 'ḍ': 'd', 'ḷ': 'l' }[c] || 'n')).replace(/([kgcjtdpb])h/g, '$1').replace(/m(?=[kgcjtdpb])/g, 'n').replace(/(.)\1+/g, '$1');
+    function wordList() {
+        if (WL) return WL;
+        const m = new Map();
+        IDX.forEach((x, i) => {
+            const t = x.p < 0 ? '' : (CORE.pats[x.p] || '').split(' ')[0], w = x.p < 0 ? x.stem : x.stem + t;
+            if (w.length < 2 || !/^[a-zāīūṅñṭḍṇḷṃ]+$/.test(w)) return;
+            const o = m.get(w); if (o) o.f = Math.max(o.f, x.f); else m.set(w, { w, i, f: x.f, k: fold(w) });
+        });
+        return (WL = [...m.values()]);
+    }
+    const real = x => IDX[x.i].p < 0 || forms(x.w).some(y => IDX[y.i].stem === IDX[x.i].stem);
+    const byUse = (a, b) => b.f - a.f || a.w.length - b.w.length || (a.w < b.w ? -1 : 1);
+    const take = (l, n) => { const o = []; for (const x of l) { if (o.length >= n) break; if (real(x)) o.push(x.w); } return o; };
+    // සීමිත Levenshtein දුර (max ඉක්මවුවහොත් නවතී)
+    function dist(a, b, max) {
+        if (Math.abs(a.length - b.length) > max) return 99;
+        let p = Array.from({ length: b.length + 1 }, (_, i) => i);
+        for (let i = 1; i <= a.length; i++) {
+            const q = [i]; let lo = i;
+            for (let j = 1; j <= b.length; j++) { q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (q[j] < lo) lo = q[j]; }
+            if (lo > max) return 99; p = q;
+        }
+        return p[b.length];
+    }
+    const cutV = s => (s.length > 3 ? s.replace(/[aāiīuūeoṃ]+$/, '') : s);
+    async function similar(w, lemmas) {
+        await ready();
+        const L = wordList(), own = new Set([w, ...(lemmas || [])]), found = !!(lemmas && lemmas.length), base = cutV((found ? lemmas[0] : w).replace(/(?<=..[aeo])ti$/, '')), out = { starts: [], has: [], near: [] };
+        if (base.length < 2) return out;
+        const st = [], hs = [], nr = [], key = fold((lemmas || [])[0] || w), kk = fold(w), max = found || key.length < 6 ? 1 : 2;
+        const at = (x, i) => i >= 0 && x[i + base.length] !== 'h';            // sadda ≠ saddhā
+        L.forEach(x => {
+            if (own.has(x.w)) return;
+            if (at(x.w, x.w.startsWith(base) ? 0 : -1)) st.push(x);
+            else if (base.length >= 4 && at(x.w, x.w.indexOf(base))) hs.push(x);
+            else { const d = Math.min(dist(key, x.k, max), kk === key ? 99 : dist(kk, x.k, max)); if (d <= max && (d < max || x.k[0] === key[0])) nr.push(Object.assign({ d }, x)); }
+        });
+        out.starts = take(st.sort(byUse), 16); out.has = take(hs.sort(byUse), 12); out.near = take(nr.sort((a, b) => a.d - b.d || byUse(a, b)), found ? 6 : 10);
+        return out;
+    }
+    // ලියන අතරතුර යෝජනා: රූපයෙන් හෝ අක්ෂර වෙනස්කම් නොසලකා ඇරඹෙන පද
+    async function suggest(raw) {
+        await ready(); const w = readQuery(raw)[0] || ''; if (w.length < 2) return [];
+        const p = /a$/.test(w) && w.length > 2 ? w.slice(0, -1) : w, k = fold(p), a = [], b = [];
+        wordList().forEach(x => { if (x.w.startsWith(p)) a.push(x); else if (x.k.startsWith(k)) b.push(x); });
+        const pr = (x, y) => (y.w === w) - (x.w === w) || byUse(x, y);
+        const o = take(a.sort(pr), 10); return o.concat(take(b.sort(byUse), 10 - o.length));
+    }
+
     /* ================= පියවර පෙන්වන ආකාරය (පොතේ සංකේත) =================
        • "නයෙ පරං යුත්තෙ" සෑම විටම  ව්‍යඤ්ජනය + ස්වරය → රූපය  ලෙස
        • එක පියවරකට ගොනු වූ ස්වර ලොපය + නයෙ: වියොජය / ලොපය / එක් කිරීම ලෙස වෙන් කර
@@ -1206,7 +1260,7 @@
     }
 
     const API = {
-        displaySteps, analyze, ready, readQuery, toRoman, toSinhala, parseLabel, sadhana, declFor, patternTable, declension, nominalSteps, transposeSteps, splits, joins, forms, rec, bookHits,
+        similar, suggest, displaySteps, analyze, ready, readQuery, toRoman, toSinhala, parseLabel, sadhana, declFor, patternTable, declension, nominalSteps, transposeSteps, splits, joins, forms, rec, bookHits,
         basicForm, samasaName, siPart, _joinAll: joinAll, CASE, CASE_ORDER, CASE_SENSE, GENDER, NUM, TENSE, PERSON, POS, PARA, paradigm, paradigmOf,
         root: k => CORE.roots[k], gana: n => GANA[n], pattern: p => CORE.pats[p],
         kosaEntries, kosaRoots, kosaParse, setKosaLoader(f) { kosaLoader = f; },
