@@ -103,6 +103,25 @@
         return `<h4 class="pv-comt">📜 අට්ඨකථා · ටීකා අනුව අර්ථ</h4>${c.attha.map(([k, l]) => `<div class="pv-mean pv-attha"><span class="pv-mhead"><b>${S(k)}</b> <small>ශබ්දය යෙදෙන අර්ථ</small></span><ul>${l.map(([p, si]) => `<li><span class="pv-w" lang="pi" data-w="${p}">${S(p)}</span> — ${esc(si)}</li>`).join('')}</ul></div>`).join('')}
             ${qs(c.a, '📖 අට්ඨකථා')}${qs(c.t, '📑 ටීකා')}<p class="pv-hint">පාළි පාඨ ග්‍රන්ථවල ඇති සැටියෙනි; පදයක් ස්පර්ශ කර තේරුම බලන්න.${c.attha.length ? ' අර්ථ ලැයිස්තුවේ සිංහල තේරුම් මේ ඇප් එකට සකස් කළ ඒවාය.' : ''}</p>`;
     }
+    /* ---------- බුද්ධ ජයන්ති පරිවර්තනය අනුව අර්ථය ---------- */
+    function bjtHtml() {
+        const j = ST.bjt; if (!j || (!j.words.length && !j.ids.length)) return '';
+        const U = window.VakyaUI, st = markOf(ST.res.analyses[ST.a]);
+        return `<div class="pv-mean pv-bjt"><span class="pv-mhead"><b>🪷 බුද්ධ ජයන්ති පරිවර්තනයේ</b></span>
+            ${j.words.length ? `<span class="pv-msi">${j.words.map(esc).join(' · ')}</span><small>පාළි පෙළ හා පරිවර්තනය සසඳා ස්වයංක්‍රීයව සොයාගත් වචන; පහත ඡේදවලින් තහවුරු කරගන්න.</small>` : '<small>මේ පදයට යෙදූ වචන නිශ්චිතව වෙන් කළ නොහැකි විය; ඡේද බලන්න.</small>'}
+            ${j.ids.length ? j.ex ? j.ex.map(e => `<div class="vk-other"><p class="vk-pali" lang="pi">${U.paliHtml(e.pali).replace(/class="pv-w" data-w="([^"]*)"/g, (m, w) => (st(w) ? `class="pv-w pv-hit" data-w="${w}"` : m))}</p><p class="vk-sinh" lang="si">${U.mark(U.esc(e.sinh))}</p><cite class="pv-src">${e.path.map(esc).join(' › ')} · පි. ${e.page}</cite></div>`).join('') + '<small>© tipitaka.lk — CC BY-ND 4.0</small>'
+                : `<button type="button" class="pv-open" data-act="bjt">${j.busy ? '⏳ පූරණය වෙමින්…' : `📖 යෙදෙන තැන් හා පරිවර්තනය බලන්න (${j.ids.length})`}</button>` : ''}</div>`;
+    }
+    const paintBjt = () => { document.querySelectorAll('.pv-bjtbox').forEach(b => { b.innerHTML = bjtHtml(); }); };
+    async function loadBjt() {
+        const r = ST.res, my = seq; if (!window.Vakya) return;
+        const j = await Vakya.words(r.analyses.length ? r.analyses.map(g => g.r.lemma) : [r.w]).catch(e => { console.error(e); return null; });
+        if (my !== seq || !j) return; ST.bjt = j; paintBjt();
+    }
+    async function openBjt() {
+        const j = ST.bjt; if (!j || j.busy || j.ex) return; j.busy = 1; paintBjt();
+        try { j.ex = await Vakya.passages(j.ids); } catch (e) { console.error(e); } j.busy = 0; if (j === ST.bjt) paintBjt();
+    }
     async function loadMean() {
         const r = ST.res, my = seq; ST.mg = null;
         if (!r.analyses || !r.analyses.length) return;
@@ -120,7 +139,7 @@
         return `<span class="pv-mhead"><b>${S(E.basicForm(g))}</b> <small>${esc(posOf(g))}</small></span>${m.si.length ? `<span class="pv-msi">${esc(few(m.si, 10))}${g.senses.some(s => s.si && s.siOk) ? '' : ' <span class="pv-un">නොතහවුරු</span>'}</span>` : ''}<span class="pv-en" lang="en">${esc(few(m.en, 8))}</span>${senseCom(g).slice(0, 2).map(x => `<span class="pv-mcom"><small>${/t$/.test(x[1].split(' ')[0]) ? 'ටීකා' : /a$/.test(x[1].split(' ')[0]) ? 'අටුවා' : 'පෙළ'}:</small> <span lang="pi">${esc(paliText(x[2]))}</span>${x[1] ? ` <cite>${esc(refName(x[1]))}</cite>` : ''}</span>`).join('')}`;
     }
     const meanCard = r => `<div class="panel-card pv-card" id="padaMean"><h3 class="section-heading">📚 මේ පදයේ විය හැකි අර්ථ</h3><p class="pv-hint">${r.analyses.length > 1 ? `මේ රූපයට විය හැකි පද ${r.analyses.length}ක් හමු විය. වාක්‍යයට ගැළපෙන්න තෝරන්න; පහත විග්‍රහය ඊට අනුව වෙනස් වේ.` : 'නිවැරදි අර්ථය වාක්‍යය අනුව තීරණය වේ.'}</p>
-        <div class="pv-means">${r.analyses.map((g, i) => r.analyses.length > 1 ? `<button type="button" class="pv-mean ${i === ST.a ? 'active' : ''}" aria-pressed="${i === ST.a}" data-act="ana" data-i="${i}">${meanRow(g)}</button>` : `<div class="pv-mean">${meanRow(g)}</div>`).join('')}</div>${comMeanHtml()}</div>`;
+        <div class="pv-bjtbox">${bjtHtml()}</div><div class="pv-means">${r.analyses.map((g, i) => r.analyses.length > 1 ? `<button type="button" class="pv-mean ${i === ST.a ? 'active' : ''}" aria-pressed="${i === ST.a}" data-act="ana" data-i="${i}">${meanRow(g)}</button>` : `<div class="pv-mean">${meanRow(g)}</div>`).join('')}</div>${comMeanHtml()}</div>`;
 
     /* ---------- පෙළ · අටුවා · ටීකා ---------- */
     // පාළි පාඨයක් සිංහල අකුරින්; සෑම පදයක්ම ස්පර්ශ කළ විට එහි විග්‍රහයට යයි
@@ -381,6 +400,7 @@
         if (r.analyses.length) {
             h += analysisHtml(g);
         }
+        if (!r.analyses.length) h += '<div class="pv-bjtbox pv-bjtalone"></div>';
         if (r.abh && r.abh.length) h += abhUnknown(r.abh);
         if (r.splits.length) {
             const T = { sandhi: 'සන්ධි පදයක් ලෙස', samasa: 'සමාස පදයක් ලෙස', upa: 'උපසග්ග සහිත පදයක් ලෙස' };
@@ -397,7 +417,7 @@
         } else if (!r.found && !r.splits.length) h += `<div class="panel-card pv-card"><p class="pv-warn">“${esc(r.si)}” හඳුනාගත නොහැකි විය. අක්ෂර වින්‍යාසය පරීක්ෂා කරන්න.</p></div>`;
         return h + `<div class="panel-card pv-card pv-legend"><h3 class="section-heading">ℹ️ විශ්වාසනීයත්වය</h3>
             <ul>${['book', 'naya', 'dict', 'guess'].map(l => `<li>${badge(l)} ${LEVEL[l][2]}.</li>`).join('')}</ul>
-            <p>තේරුම් හා නිරුක්ති: <a href="https://digitalpalidictionary.github.io/" target="_blank" rel="noopener noreferrer">Digital Pāḷi Dictionary</a> © Bodhirasa Bhikkhu (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>). දත්ත මේ ඇප් එකට ගැළපෙන සේ සකස් කර ඇත. පෙළ, අට්ඨකථා, ටීකා, අභිධානප්පදීපිකා හා සද්දනීති පාඨ: ඡට්ඨසඞ්ගායනා සංස්කරණය © <a href="https://tipitaka.org/" target="_blank" rel="noopener noreferrer">Vipassana Research Institute</a> (වාණිජ නොවන භාවිතය සඳහා). තිපිටක පාළි-මියන්මා අභිධානය (ගොනුවක් ඇතුළත් කළ විට පමණි): <a href="https://pm12e.pali.tools/" target="_blank" rel="noopener noreferrer">PM12E ව්‍යාපෘතිය</a> (Tipiṭaka Pāḷi Reader හි PEU). ධාතු අර්ථ හා පාරිභාෂික පද: <b>ව්‍යාකරණ සද්දසින්ධු</b> — විදුරුපොල පියතිස්ස මහානායක ස්ථවිරයන් වහන්සේ. <span class="pv-ok">✓</span> තහවුරු කළ සිංහල තේරුම්; <span class="pv-un">නොතහවුරු</span> තහවුරු නොකළ පරිවර්තන.</p></div>`;
+            <p>තේරුම් හා නිරුක්ති: <a href="https://digitalpalidictionary.github.io/" target="_blank" rel="noopener noreferrer">Digital Pāḷi Dictionary</a> © Bodhirasa Bhikkhu (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>). දත්ත මේ ඇප් එකට ගැළපෙන සේ සකස් කර ඇත. පෙළ, අට්ඨකථා, ටීකා, අභිධානප්පදීපිකා හා සද්දනීති පාඨ: ඡට්ඨසඞ්ගායනා සංස්කරණය © <a href="https://tipitaka.org/" target="_blank" rel="noopener noreferrer">Vipassana Research Institute</a> (වාණිජ නොවන භාවිතය සඳහා). සිංහල පරිවර්තනය: බුද්ධ ජයන්ති ත්‍රිපිටකය © <a href="https://tipitaka.lk/" target="_blank" rel="noopener noreferrer">tipitaka.lk</a> (<a href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank" rel="noopener noreferrer">CC BY-ND 4.0</a>). තිපිටක පාළි-මියන්මා අභිධානය (ගොනුවක් ඇතුළත් කළ විට පමණි): <a href="https://pm12e.pali.tools/" target="_blank" rel="noopener noreferrer">PM12E ව්‍යාපෘතිය</a> (Tipiṭaka Pāḷi Reader හි PEU). ධාතු අර්ථ හා පාරිභාෂික පද: <b>ව්‍යාකරණ සද්දසින්ධු</b> — විදුරුපොල පියතිස්ස මහානායක ස්ථවිරයන් වහන්සේ. <span class="pv-ok">✓</span> තහවුරු කළ සිංහල තේරුම්; <span class="pv-un">නොතහවුරු</span> තහවුරු නොකළ පරිවර්තන.</p></div>`;
     }
     /* ---------- PDF ලෙස බෙදාගැනීම ---------- */
     const PDF_PARTS = [['mean', 'තේරුම හා ව්‍යාකරණය'], ['att', 'පෙළ · අටුවා · ටීකා'], ['sadh', 'පද සාධන'], ['table', 'වරනැඟිල්ල']];
@@ -418,6 +438,10 @@
         if (r.analyses.length > 1 && want.mean) {
             H('මේ පදයේ විය හැකි අර්ථ');
             r.analyses.forEach((x, i) => { const m = meanings(x); B.push({ t: 'li', no: `${i + 1}.`, runs: [[S(E.basicForm(x)), 'b'], [`  ${posOf(x)}${i === ST.a ? '  ← පහත විග්‍රහය' : ''}`, 'm'], m.si.length ? `\n${few(m.si, 10)}` : '', [`\n${few(m.en, 8)}`, 'm']] }); });
+        }
+        if (want.mean && ST.bjt && ST.bjt.words.length) {
+            H('බුද්ධ ජයන්ති පරිවර්තනයේ යෙදූ වචන'); P([ST.bjt.words.join(' · '), 'b'], ['  (ස්වයංක්‍රීයව සොයාගත්)', 'm']);
+            (ST.bjt.ex || []).forEach(e => { const c = t => t.replace(/\*\*|__|\$\$|\{[^}]*\}/g, ''); B.push({ t: 'quote', runs: [[c(e.pali), 'b'], `\n${c(e.sinh)}`], cite: `${e.path.join(' › ')} · පි. ${e.page} — © tipitaka.lk, CC BY-ND 4.0` }); });
         }
         if (g && want.mean && ST.mg && !ST.mg.error) {
             const c = comPicks();
@@ -518,14 +542,14 @@
     function render(scroll) {
         const p = document.getElementById('viewPadaPanel');
         const words = ST.words.length > 1 ? `<div class="pv-tabs pv-words">${ST.words.map((w, i) => `<button type="button" class="pv-tab ${i === ST.wi ? 'active' : ''}" data-act="word" data-i="${i}">${esc(w)}</button>`).join('')}</div>` : '';
-        p.innerHTML = `<div class="panel-card pv-card pv-hero"><h2 class="pv-title">🔬 පද විග්‍රහය</h2>${boxHtml('padaInput', ST.q)}${words}</div><div id="padaResult" aria-live="polite">${ST.busy ? '<div class="panel-card pv-card pv-hint">⏳ විග්‍රහ කරමින්…</div>' : resultHtml()}</div>`;
+        p.innerHTML = `<div class="panel-card pv-card pv-hero"><h2 class="pv-title">🔬 පද විග්‍රහය</h2>${modeTabs('pada')}${boxHtml('padaInput', ST.q)}${words}</div><div id="padaResult" aria-live="polite">${ST.busy ? '<div class="panel-card pv-card pv-hint">⏳ විග්‍රහ කරමින්…</div>' : resultHtml()}</div>`;
         p.insertAdjacentHTML('beforeend', '<div id="padaPack"></div>'); paintPack();
         if (scroll) { const vp = document.getElementById('mainViewport'); if (vp) vp.scrollTop = 0; window.scrollTo(0, 0); }
     }
     let seq = 0;
     async function run(i) {
         const my = ++seq;
-        Object.assign(ST, { wi: i, a: 0, lab: 0, g: null, cell: null, b: 0, sp: 0, res: null, mg: null, att: null, layer: null, more: false, busy: 1 });
+        Object.assign(ST, { wi: i, a: 0, lab: 0, g: null, cell: null, b: 0, sp: 0, res: null, mg: null, bjt: null, att: null, layer: null, more: false, busy: 1 });
         render(true);
         let res;
         try { res = await E.analyze(ST.words[i] || ''); } catch (e) { console.error(e); res = { error: 1 }; }
@@ -534,15 +558,14 @@
         const g = res.analyses && res.analyses[0];
         if (g && g.inflected[0]) ST.g = g.inflected[0].gender;
         render(false);
-        if (!res.empty && !res.error && res.w) { loadAtt(); loadMean(); }
+        if (!res.empty && !res.error && res.w) { loadAtt(); loadMean(); loadBjt(); }
     }
     window.hidePadaPanel = function () {
         const p = document.getElementById('viewPadaPanel'); if (p) p.style.display = 'none';
         const b = document.getElementById('btnPadaVigraha'); if (b) b.classList.remove('active');
         seq++; ST.busy = 0;
     };
-    window.showPadaVigraha = function (q, opts) {
-        const o = opts || {};
+    function openPanel() {
         AppState.currentMode = 'pada'; AppState.activeKhandaKey = null; AppState.activeSubKhandaId = null;
         if (typeof hideKosaPanel === 'function') hideKosaPanel();
         if (typeof switchTheme === 'function') switchTheme('intro-shadakara');
@@ -553,6 +576,13 @@
         const b = document.getElementById('btnPadaVigraha'); if (b) b.classList.add('active');
         if (typeof renderKhandaTreeNavigation === 'function') renderKhandaTreeNavigation();
         if (typeof hideSidebarMenuNow === 'function' && isDrawerMode()) hideSidebarMenuNow();
+    }
+    // වාක්‍ය පරිවර්තන පිටුව (vakya-view.js) සමඟ බෙදා ගන්නා කොටස්
+    const modeTabs = on => `<div class="pv-tabs pv-mode" role="tablist"><button type="button" role="tab" aria-selected="${on === 'pada'}" class="pv-tab ${on === 'pada' ? 'active' : ''}" data-mode="pada">🔬 පදයක් විග්‍රහ කිරීම</button><button type="button" role="tab" aria-selected="${on === 'vakya'}" class="pv-tab ${on === 'vakya' ? 'active' : ''}" data-mode="vakya">📖 වාක්‍යයක් / ඡේදයක් පරිවර්තනය</button></div>`;
+    window.PadaUI = { openPanel() { seq++; ST.busy = 0; openPanel(); }, modeTabs, partMeaning, posOf, card };
+    window.showPadaVigraha = function (q, opts) {
+        const o = opts || {};
+        openPanel();
         q = String(q || '').trim();
         if (!o.noHistory && !window.__histRestoring && (history.state || {}).pada !== (q || 1)) { try { history.pushState({ pada: q || 1 }, ''); } catch (e) { /* ignore */ } }
         ST.q = q; ST.words = q.split(/[\s,;।]+/).filter(Boolean).slice(0, 30);
@@ -586,6 +616,7 @@
             case 'layer': ST.layer = d.l; ST.more = false; paintAtt(); break;
             case 'pdf': sharePdf(b); break;
             case 'packdel': if (confirm('අභිධාන දත්ත මේ උපාංගයෙන් ඉවත් කරන්නද?')) packChange(() => PadaPack.remove(), '✓ ඉවත් කළා.'); break;
+            case 'bjt': openBjt(); break;
             case 'vigmore': ST.vigMore = true; paintAtt(); break;
             case 'more': ST.more = true; paintAtt(); break;
             case 'lab': ST.lab = i; ST.g = ST.res.analyses[ST.a].inflected[i].gender || ST.g; keep(); break;
