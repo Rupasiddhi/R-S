@@ -62,6 +62,8 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
         assert.strictEqual((await P.analyze('bhaggavimānānaṃ')).abh[0].word, 'bhaggavimāna');   // DPD හි නැති, අභිධානයේ ඇති
         assert(!(await P.analyze('ඛ්රිස්තුවෙසු')).found);
     }
+    // 5f. මුල් පදය ව්‍යුත්පන්නයට පෙර; සියලු විකල්ප ලැබිය යුතුය
+    const ku = (await P.analyze('kusalā')).analyses; assert(ku[0].r.lemma === 'kusala' && ku.length === 4);
     // 6. පදමාලාවේ නියැදියක් — දෝෂ නොමැති බව, සිංහල ↔ roman පරිවර්තනය
     const miss = [], all = fs.readFileSync(path.join(root, 'data/9_padakosa/core.js'), 'utf8').match(/"idx":"(.*)"/)[1].split('\\n').length;
     for (let k = 0; k * 1500 < all; k++) run(`data/9_padakosa/pk_${String(k).padStart(2, '0')}.js`);

@@ -200,7 +200,7 @@
     function rec(i) {
         const a = root.PadaKosaData[Math.floor(i / CORE.shard)][i % CORE.shard];
         const g = n => a[n] || '';
-        return { i, lemma: a[0], pos: g(1), grammar: g(2), si: g(3), siOk: !!a[4], en: g(5), lit: g(6), root: g(7), sign: g(8), base: g(9), con: g(10), deriv: g(11), suffix: g(12), phon: g(13), ctype: g(14), ccon: g(15), verb: g(16), from: g(17), trans: g(18) };
+        return { i, lemma: a[0], pos: g(1), grammar: g(2), si: g(3).replace(/([ක-ධප-භවශ-ස]්)(?=[යර])/g, '$1\u200d'), siOk: !!a[4], en: g(5), lit: g(6), root: g(7), sign: g(8), base: g(9), con: g(10), deriv: g(11), suffix: g(12), phon: g(13), ctype: g(14), ccon: g(15), verb: g(16), from: g(17), trans: g(18) };
     }
 
     /* ---- ඇප් එකේ පොත් සාධන නාමාවලිය ---- */
@@ -1086,7 +1086,7 @@
         const lemmas = new Set(gs.filter(g => g.pat >= 0).map(g => g.r.lemma));
         gs = gs.filter(g => !(g.fixed && lemmas.has(g.r.from) && gs.length > 1));
         gs.forEach(g => { g.inflected = g.labels.filter(l => !l.comp); });
-        const weight = g => (g.fixed || g.pat === -1 ? 0.6 : 0) + g.freq + (g.inflected.length || g.pat < 0 ? 1.5 : 0) + (g.r.lemma === w ? 1 : 0);
+        const weight = g => (g.fixed || g.pat === -1 ? 0.6 : 0) + g.freq + (g.inflected.length || g.pat < 0 ? 1.5 : 0) + (g.r.lemma === w && !(g.r.from !== w && lemmas.has(g.r.from)) ? 1 : 0);   // kusala → kusalā ("විශේෂඥයෝ") වැනි ව්‍යුත්පන්නයක් මුල් පදයට පෙර නොයයි
         return gs.sort((a, b) => weight(b) - weight(a));
     }
     const basicForm = g => {

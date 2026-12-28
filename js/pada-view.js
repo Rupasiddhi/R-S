@@ -68,7 +68,21 @@
         const li = list.slice(0, max || 99).map(s => `<li data-sense="${s.i}">${s.si ? `<span class="pv-si">${esc(s.si)}</span>${s.siOk ? '<span class="pv-ok" title="පරිවර්තකයන් තහවුරු කළ තේරුමකි">✓</span>' : '<span class="pv-un" title="තහවුරු නොකළ පරිවර්තනයකි — ඉංග්‍රීසි තේරුම සමඟ සසඳන්න">නොතහවුරු</span>'}` : ''}<span class="pv-en" lang="en">${esc(s.en)}${s.lit ? ` <i>(lit. ${esc(s.lit)})</i>` : ''}</span></li>`);
         return `<ol class="pv-senses">${li.join('')}</ol>`;
     }
-    function firstSense(g) { const s = g.senses.find(x => x.si) || g.senses[0]; return s ? (s.si || s.en).split(/[;,]/)[0] : ''; }
+    // වරහන්වලින් පිටත ; , වලින් අර්ථ වෙන් කිරීම; පුනරුක්ති හා වචනාර්ථ සටහන් (සා.අ.) හැර
+    const units = t => (t.match(/(?:\([^)]*\)|[^;,(]|\()+/g) || []).map(x => x.replace(/\((?:[a-z .]+|දී)\)/gi, '').replace(/\s+/g, ' ').replace(/^[\s.]+|[\s.]+$/g, '')).filter(x => x && !/^සා\.\s*අ/.test(x));
+    const uniq = a => { const seen = new Set(); return a.filter(x => { const k = x.replace(/[\s\u200d]/g, '').toLowerCase(); return !seen.has(k) && seen.add(k); }); };
+    // පදයේ සියලු අර්ථ: එක් එක් අර්ථ කාණ්ඩයෙන් වරකට එක බැගින් — පළමු කාණ්ඩය පමණක් ඉස්මතු නොවන සේ
+    const weave = ls => { const o = []; for (let i = 0; ls.some(l => i < l.length); i++) ls.forEach(l => { if (i < l.length) o.push(l[i]); }); return uniq(o); };
+    const meanings = g => ({ si: weave(g.senses.map(s => units(s.si))), en: weave(g.senses.map(s => s.en.replace(/\([^)]*\)/g, '').split(';').map(x => x.trim()).filter(Boolean))) });
+    const few = (a, n) => a.slice(0, n).join(' · ') + (a.length > n ? ` · … (+${a.length - n})` : '');
+    const posOf = g => (E.POS[g.r.pos] || g.r.pos).split(' (')[0];
+    const partMeaning = g => { const m = meanings(g); return few(m.si.length ? m.si : m.en, 4); };
+    function meanRow(g) {
+        const m = meanings(g);
+        return `<span class="pv-mhead"><b>${S(E.basicForm(g))}</b> <small>${esc(posOf(g))}</small></span>${m.si.length ? `<span class="pv-msi">${esc(few(m.si, 10))}${g.senses.some(s => s.si && s.siOk) ? '' : ' <span class="pv-un">නොතහවුරු</span>'}</span>` : ''}<span class="pv-en" lang="en">${esc(few(m.en, 8))}</span>`;
+    }
+    const meanCard = r => `<div class="panel-card pv-card"><h3 class="section-heading">📚 මේ පදයේ විය හැකි අර්ථ</h3><p class="pv-hint">${r.analyses.length > 1 ? `මේ රූපයට විය හැකි පද ${r.analyses.length}ක් හමු විය. වාක්‍යයට ගැළපෙන්න තෝරන්න; පහත විග්‍රහය ඊට අනුව වෙනස් වේ.` : 'නිවැරදි අර්ථය වාක්‍යය අනුව තීරණය වේ.'}</p>
+        <div class="pv-means">${r.analyses.map((g, i) => r.analyses.length > 1 ? `<button type="button" class="pv-mean ${i === ST.a ? 'active' : ''}" aria-pressed="${i === ST.a}" data-act="ana" data-i="${i}">${meanRow(g)}</button>` : `<div class="pv-mean">${meanRow(g)}</div>`).join('')}</div></div>`;
 
     /* ---------- පෙළ · අටුවා · ටීකා ---------- */
     // පාළි පාඨයක් සිංහල අකුරින්; සෑම පදයක්ම ස්පර්ශ කළ විට එහි විග්‍රහයට යයි
@@ -300,7 +314,7 @@
     function partsHtml(parts, info) {
         return `<div class="pv-parts">${parts.map(p => {
             const gs = info && info[p];
-            return `<button type="button" class="pv-part" data-act="go" data-q="${esc(p)}"><b>${S(p)}</b>${gs && gs[0] ? `<small>${esc(E.POS[gs[0].r.pos] || '')}</small><span>${esc(firstSense(gs[0]))}</span>` : ''}<i>විග්‍රහය ›</i></button>`;
+            return `<button type="button" class="pv-part" data-act="go" data-q="${esc(p)}"><b>${S(p)}</b>${gs && gs[0] ? `<small>${esc(E.POS[gs[0].r.pos] || '')}</small><span>${esc(partMeaning(gs[0]))}</span>` : ''}<i>විග්‍රහය ›</i></button>`;
         }).join('<span class="pv-plus">+</span>')}</div>`;
     }
 
@@ -320,13 +334,13 @@
         if (r.error) return `<div class="panel-card pv-card"><p class="pv-warn">දත්ත පූරණය කිරීමට නොහැකි විය. අන්තර්ජාල සබඳතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.</p></div>`;
         if (r.empty) return `<div class="panel-card pv-card"><p class="pv-warn">පාළි පදයක් සිංහල හෝ Roman අකුරින් ලියන්න.</p></div>`;
         const g = r.analyses[ST.a], sp = r.splits[ST.sp];
-        const lead = g ? firstSense(g) : sp ? sp.parts.map(S).join(' + ') : '';
+        const lead = !g && sp ? sp.parts.map(S).join(' + ') : '';
         let h = `<div class="panel-card pv-card pv-head"><div class="pv-word">${esc(r.si)}</div><div class="pv-roman" lang="pi-Latn">${esc(r.w)}</div>${lead ? `<div class="pv-lead">${esc(lead)}</div>` : ''}</div>`;
+        if (g) h += meanCard(r);
         if (r.found || r.splits.length || r.guesses.length) h += pdfCard();
         const book = r.book.length ? bookHtml(r.book) : '';
         h += book;
         if (r.analyses.length) {
-            if (r.analyses.length > 1) h += `<div class="panel-card pv-card pv-choose"><p class="pv-hint">මේ රූපයට විය හැකි පද ${r.analyses.length}ක් හමු විය. අර්ථයට ගැළපෙන්න තෝරන්න:</p>${btns(r.analyses.map(x => `<b>${S(E.basicForm(x))}</b> <small>${esc((E.POS[x.r.pos] || x.r.pos).split(' (')[0])} · ${esc(firstSense(x))}</small>`), ST.a, 'ana')}</div>`;
             h += analysisHtml(g);
         }
         if (r.abh && r.abh.length) h += abhUnknown(r.abh);
@@ -336,7 +350,7 @@
                 ${r.splits.length > 1 ? btns(r.splits.map(x => x.parts.map(S).join(' + ')), ST.sp, 'split') : ''}
                 <p class="pv-now">${T[sp.type]}</p>${partsHtml(sp.parts, r.partInfo)}${stepsHtml(sp.steps, sp.final)}`);
             if (!r.analyses.length) h += '<div id="padaKosa"></div>';
-            h += sp.parts.map(p => { const x = r.partInfo[p] && r.partInfo[p][0]; return x ? card(`▫️ ${S(p)}`, `<p class="pv-now">${esc(E.POS[x.r.pos] || x.r.pos)}${x.inflected.length ? ' — ' + x.inflected.slice(0, 3).map(l => esc(l.text)).join(' / ') : ''}</p>${sensesHtml(x.senses, 3)}<button type="button" class="pv-link" data-act="go" data-q="${esc(p)}">“${S(p)}” සම්පූර්ණ විග්‍රහය ›</button>`, 'pv-mini') : ''; }).join('');
+            h += sp.parts.map(p => { const x = r.partInfo[p] && r.partInfo[p][0]; return x ? card(`▫️ ${S(p)}`, `<p class="pv-now">${esc(E.POS[x.r.pos] || x.r.pos)}${x.inflected.length ? ' — ' + x.inflected.slice(0, 3).map(l => esc(l.text)).join(' / ') : ''}</p>${sensesHtml(x.senses)}${r.partInfo[p].length > 1 ? `<p class="pv-hint">වෙනත් අර්ථ:</p><div class="pv-means">${r.partInfo[p].slice(1, 5).map(y => `<div class="pv-mean">${meanRow(y)}</div>`).join('')}</div>` : ''}<button type="button" class="pv-link" data-act="go" data-q="${esc(p)}">“${S(p)}” සම්පූර්ණ විග්‍රහය ›</button>`, 'pv-mini') : ''; }).join('');
         }
         if (!r.analyses.length && !r.splits.length && !r.error) h += '<div id="padaKosa"></div>' + attCard();
         if (r.guesses.length) {
@@ -362,7 +376,11 @@
         const steps = (ss, final) => { ss.forEach((s, i) => B.push({ t: 'step', no: String(i + 1), runs: formulaRuns(s.formula), rule: ruleText(s.rule, s.note) })); B.push({ t: 'result', text: final }); };
         const lv = l => `[${LEVEL[l][1]}] ${LEVEL[l][2]}.`, sp = !g && r.splits[ST.sp];
         B.push({ t: 'title', text: r.si }, { t: 'roman', text: r.w });
-        const lead = g ? firstSense(g) : sp ? sp.parts.map(S).join(' + ') : ''; if (lead) B.push({ t: 'lead', text: lead });
+        const lead = !g && sp ? sp.parts.map(S).join(' + ') : ''; if (lead) B.push({ t: 'lead', text: lead });
+        if (r.analyses.length > 1 && want.mean) {
+            H('මේ පදයේ විය හැකි අර්ථ');
+            r.analyses.forEach((x, i) => { const m = meanings(x); B.push({ t: 'li', no: `${i + 1}.`, runs: [[S(E.basicForm(x)), 'b'], [`  ${posOf(x)}${i === ST.a ? '  ← පහත විග්‍රහය' : ''}`, 'm'], m.si.length ? `\n${few(m.si, 10)}` : '', [`\n${few(m.en, 8)}`, 'm']] }); });
+        }
         const senses = (list, max) => list.slice(0, max).forEach((s, i) => {
             B.push({ t: 'li', no: `${i + 1}.`, runs: [[s.si, 'b'], s.si ? [s.siOk ? '  ✓' : '  (නොතහවුරු)', 'm'] : '', [`${s.si ? '\n' : ''}${s.en}`, 'm']] });
             const x = A.ex[s.i]; if (!x) return;
