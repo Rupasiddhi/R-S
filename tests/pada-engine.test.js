@@ -49,6 +49,10 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     for (const t of ['Attano sabhāvaṃ dhārentīti dhammā', 'paṭicco ca so samuppādo cāti paṭiccasamuppādo']) assert(vig.includes(t), t);
     const nv = async q => { const a = (await P.analyze(q)).analyses.find(z => z.pat >= 0); return P.viggahaNaya(a).text; };
     assert.strictEqual(await nv('gahapatiputto'), 'gahapatissa putto gahapatiputto'); assert.strictEqual(await nv('sīlavā'), 'sīlaṃ assa atthīti sīlavā');
+    // 5d. ව්‍යාකරණ සද්දසින්ධු: ධාතු අර්ථ හා විග්‍රහ
+    P.setKosaLoader(async l => run('data/8_sabdakosa/sk_' + String(w.SabdaKosaIndex.letters.find(x => x.l === l).f).padStart(2, '0') + '.js'));
+    const kr = await P.kosaRoots((await P.analyze('dhammo')).analyses[0].r); assert(kr[0].own && kr[0].si === 'දැරීමෙහි' && kr[0].gana === 8);
+    const ks = await P.kosaEntries(['sandhi', 'paca']); assert.strictEqual(ks[0].vig[0].text, 'සම්මා ධීයතීති සන්ධි'); assert(ks.some(e => e.type === 'dhatu' && e.forms.includes('පචති')));
     // 6. පදමාලාවේ නියැදියක් — දෝෂ නොමැති බව, සිංහල ↔ roman පරිවර්තනය
     const miss = [], all = fs.readFileSync(path.join(root, 'data/9_padakosa/core.js'), 'utf8').match(/"idx":"(.*)"/)[1].split('\\n').length;
     for (let k = 0; k * 1500 < all; k++) run(`data/9_padakosa/pk_${String(k).padStart(2, '0')}.js`);

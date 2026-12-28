@@ -29,6 +29,7 @@
     }));
     E.setLoader(scriptLoader(DIR));
     E.setAttLoader(scriptLoader('data/10_atthakatha/'));
+    E.setKosaLoader(l => kosaLoadLetter(l));
 
     /* ---------- සූත්‍ර නම → සූත්‍ර පිටුව ---------- */
     let RULES = null;
@@ -105,11 +106,36 @@
             ${rows.slice(0, n).map(x => `<blockquote class="pv-q${x.word === w ? ' pv-exact' : ''}">${x.word === w && L !== 's' ? '<span class="pv-same">මේ රූපයම</span>' : ''}<p lang="pi">${paliHtml(x.text, mk)}</p>${citeHtml(x)}</blockquote>`).join('')}
             ${rows.length > n ? `<button type="button" class="pv-open" data-act="more">තවත් ${rows.length - n}ක් බලන්න</button>` : ''}`;
     }
+    /* ---------- ව්‍යාකරණ සද්දසින්ධු ---------- */
+    const KN = '📘 ව්‍යාකරණ සද්දසින්ධු';
+    const kosaOpen = (e, t) => `<button type="button" class="pv-link" data-act="kosa" data-l="${esc(e.l)}" data-i="${e.i}">${t}</button>`;
+    const formsHtml = fs => fs.map(f => { const r = E.toRoman(f); return `<span class="pv-w${r === ST.res.w ? ' pv-hit' : ''}" data-w="${r}">${esc(f)}</span>`; }).join(', ');
+    const dhatuLine = e => `<div class="pv-dhatu"><b>${esc(e.h)}</b> <span lang="pi">${esc(e.pali)}</span> <small>(${esc((E.gana(e.gana) || [])[2] || '')})</small> ${e.si ? `— <b class="pv-si">${esc(e.si)}</b>` : ''}${e.forms.length ? `<br><small>රූප:</small> ${formsHtml(e.forms.slice(0, 14))}` : ''}</div>`;
+    function dhatuHtml() {
+        const es = (ST.att && ST.att.dhatu) || []; if (!es.length) return '';
+        // පදයම උදාහරණයක් ලෙස එන අර්ථය ඇත්නම් එය පමණක් ඉහළින්; නැත්නම් හොඳම ගැළපීම
+        const own = es.filter(e => e.own), main = own.length ? own : es.slice(0, 1), rest = es.filter(e => !main.includes(e));
+        return `<cite class="pv-src">${KN}${own.length ? ' — මේ පදයම උදාහරණයක් ලෙස එයි' : ''}</cite>${main.map(dhatuLine).join('')}${rest.length ? `<details class="pv-tense"><summary>ධාතුවේ අනෙක් අර්ථ / ගණ (${rest.length})</summary>${rest.map(dhatuLine).join('')}</details>` : ''}`;
+    }
+    // පදයම ශීර්ෂයක් වන ප්‍රවිෂ්ට — සම්පූර්ණ අන්තර්ගතය
+    function kosaCard() {
+        const A = ST.att; if (!A || !A.kosa || !A.kosa.length) return '';
+        const pada = A.kosa.filter(e => e.type === 'pada'), dh = A.kosa.filter(e => e.type === 'dhatu');
+        const body = pada.map(e => {
+            const html = kosaBlocksHtml(e.b), plain = e.b.map(b => b[1]).join(' ').replace(/<[^>]*>/g, ''), long = plain.length > 520;
+            const lead = e.rest ? e.rest.slice(0, 330).replace(/\s\S*$/, '') : '';
+            const vig = long && !ST.res.analyses.length ? e.vig.map(v => `<p lang="pi"><b>${paliHtml(E.toRoman(v.text))}</b> <small>(${esc(v.note)})</small></p>`).join('') : '';
+            return `<div class="pv-kosa"><h4>${esc(e.h)}</h4>${vig}${long ? `${lead ? `<p>${esc(lead)} …</p>` : ''}<details class="pv-tense"><summary>සම්පූර්ණ විවරණය කියවන්න</summary>${html}</details>` : html}${kosaOpen(e, 'ශබ්දකෝෂ පිටුව ›')}</div>`;
+        }).join('') + (dh.length ? `<p class="pv-hint">ධාතුවක් ලෙස:</p>${dh.map(dhatuLine).join('')}` : '');
+        return card(KN, `<p class="pv-hint">විදුරුපොල පියතිස්ස මහානායක ස්ථවිරයන් වහන්සේගේ පාරිභාෂික ශබ්දකෝෂය.</p>${body}`);
+    }
+
     // පාළි විග්‍රහය: ග්‍රන්ථවලින් උපුටාගත් වාක්‍ය; නැත්නම් පමණක් පොතේ නයින් සෑදූ එක (ලේබලය සමඟ)
     function vigHtml(g) {
         const bk = E.bookViggaha(g), out = [];
         if (bk) out.push(`<div class="pv-vig">${badge('book')} <p lang="pi">${paliHtml(E.toRoman(bk.text))} = <b>${esc(bk.word)}</b></p></div>`);
         if (!ST.att) return out.join('') || '<span class="pv-hint">⏳ සොයමින්…</span>';
+        (ST.att.kosa || []).filter(e => e.type === 'pada').forEach(e => e.vig.forEach(v => out.push(`<div class="pv-vig"><p lang="pi">${paliHtml(E.toRoman(v.text), x => x === E.basicForm(g) || x.startsWith(g.stem))}</p><cite>${KN} · (${esc(v.note)})</cite></div>`)));
         const w = ST.res.w, list = ST.att.list.filter(x => x.kind === 'w');
         list.sort((a, b) => (b.word === w) - (a.word === w));
         list.slice(0, ST.vigMore ? 9 : 3).forEach(x => out.push(`<div class="pv-vig"><p lang="pi">${paliHtml(x.text, v => v === x.word)}</p>${citeHtml(x)}</div>`));
@@ -125,14 +151,19 @@
         try {
             const keys = g ? [g.r.lemma, E.basicForm(g)] : [r.w];
             if (g && g.r.root && E.citedRoot(g.r.root)) keys.push('√' + E.citedRoot(g.r.root));
-            const [list, ex] = await Promise.all([E.glosses(keys), g ? E.extras(g.senses.map(s => s.i)) : {}]);
+            const hk = g ? [r.w, g.r.lemma, E.basicForm(g)] : [r.w];
+            const [list, ex, kosa, dhatu] = await Promise.all([E.glosses(keys), g ? E.extras(g.senses.map(s => s.i)) : {}, E.kosaEntries(hk).catch(() => []), g ? E.kosaRoots(g.r).catch(() => []) : []]);
             if (my !== seq || id !== ST.a) return;
-            ST.att = { list, ex };
+            ST.att = { list, ex, kosa, dhatu };
         } catch (e) { console.error(e); if (my !== seq || id !== ST.a) return; ST.att = { error: 1, list: [], ex: {} }; }
         paintAtt();
     }
     function paintAtt() {
         const box = document.getElementById('padaAtt'); if (box) box.innerHTML = attHtml();
+        const kb = document.getElementById('padaKosa'); if (kb) kb.innerHTML = kosaCard();
+        const db = document.getElementById('padaDhatu'); if (db) db.innerHTML = dhatuHtml();
+        // සද්දසින්ධුවේ ඇති පදයක් "නොදන්නා පදයක්" ලෙස අනුමාන කිරීම අනවශ්‍යයි
+        const gb = document.getElementById('padaGuess'); if (gb && ST.att && ST.att.kosa && ST.att.kosa.length) gb.remove();
         const g = ST.res && ST.res.analyses[ST.a]; if (!g || !ST.att) return;
         const vb = document.getElementById('padaVig'); if (vb) vb.innerHTML = vigHtml(g);
         const mk = markOf(g), words = s => s.split(',').map(x => x.trim()).filter(x => /^[a-zāīūṅñṭḍṇḷṃ]+$/.test(x)).slice(0, 12).map(x => `<span class="pv-w" data-w="${x}">${S(x)}</span>`).join(', ');
@@ -206,14 +237,14 @@
         add('පද වර්ගය', esc(E.POS[r.pos] || r.pos));
         if (r.ctype) add('සමාසය', esc(E.samasaName(r.ctype)));
         const root = r.root && E.root(r.root);
-        if (root) add('ධාතුව', `<b>√${S(r.root.replace(/[√\d. ]/g, ''))}</b>${root[4] ? ` (${S(root[4])})` : ''}${E.gana(root[0]) ? ` — ${E.gana(root[0])[2]} ගණය` : ''} <span lang="en">${esc(root[2])}</span>`);
+        if (root) add('ධාතුව', `<b>√${S(r.root.replace(/[√\d. ]/g, ''))}</b>${root[4] ? ` (${S(root[4])})` : ''}${E.gana(root[0]) ? ` — ${E.gana(root[0])[2]} ගණය` : ''} <span lang="en">${esc(root[2])}</span><div id="padaDhatu"></div>`);
         if (r.pos === 'sandhi') add('පාළි විග්‍රහය', 'සන්ධි පදයක් බැවින් විග්‍රහ වාක්‍යයක් නැත — පහත විසන්ධිය බලන්න. එක් එක් පදයේ විග්‍රහය එම පදය ස්පර්ශ කර බලන්න.');
         else if (g.pat >= 0 && !E.TENSE[r.pos]) add('පාළි විග්‍රහය', `<div id="padaVig">${vigHtml(g)}</div>`);
         if (r.from && /^[a-zāīūṅñṭḍṇḷṃ]+$/.test(r.from)) add('මූල ශබ්දය', `<button type="button" class="pv-link" data-act="go" data-q="${esc(r.from)}">${S(r.from)}</button>`);
         if (g.labels.length) add('මේ රූපය', g.labels.map(l => esc(l.text)).join('<br>'));
         else if (g.fixed) add('මේ රූපය', esc(r.grammar));
         return card('📖 තේරුම හා ව්‍යාකරණ හැඳින්වීම', `${sensesHtml(g.senses)}<dl class="pv-facts">${rows.join('')}</dl>`)
-            + attCard() + g.stemSteps.map(s => card(`${{ samasa: '🧩', sandhi: '🔗', kitaka: '🌱', taddhita: '🌿' }[s.kind]} ${esc(s.title)}`, `<p class="pv-hint">${badge(s.level)} ${s.kind === 'sandhi' ? '' : LEVEL.dict[2]}</p>${s.kind === 'sandhi' ? partsHtml(s.parts) : ''}${stepsHtml(s.steps, s.final)}`)).join('')
+            + '<div id="padaKosa"></div>' + attCard() + g.stemSteps.map(s => card(`${{ samasa: '🧩', sandhi: '🔗', kitaka: '🌱', taddhita: '🌿' }[s.kind]} ${esc(s.title)}`, `<p class="pv-hint">${badge(s.level)} ${s.kind === 'sandhi' ? '' : LEVEL.dict[2]}</p>${s.kind === 'sandhi' ? partsHtml(s.parts) : ''}${stepsHtml(s.steps, s.final)}`)).join('')
             + formSteps(g) + tableHtml(g);
     }
     function partsHtml(parts, info) {
@@ -232,12 +263,6 @@
             ${it.meaning && sel.kind === 'sadhana' ? `<p class="pv-now"><small>${esc(it.word)} — ${esc(String(it.meaning).replace(/<[^>]*>/g, ''))}</small></p>` : ''}
             ${stepsHtml(d.steps, d.final_result || d.word)}
             ${sel.sub ? `<button type="button" class="pv-open" data-act="openbook">ග්‍රන්ථ පිටුව විවෘත කරන්න ›</button>` : ''}`, 'pv-book');
-    }
-    function kosaHits(w) {
-        const idx = window.SabdaKosaIndex; if (!idx) return [];
-        const out = [];
-        idx.letters.forEach(m => (m.w || []).forEach((h, i) => { if (E.toRoman(String(h).replace(/[^\u0d80-\u0dff\u200d]/g, '')) === w) out.push([m.l, i, h]); }));
-        return out;
     }
     function resultHtml() {
         const r = ST.res;
@@ -258,18 +283,17 @@
             h += card('🔗 විසන්ධිය / පද බෙදීම', `<p class="pv-hint">${badge('naya')} මේ පදය ශබ්දකෝෂයේ තනි පදයක් ලෙස නැත. සන්ධි සූත්‍ර අනුව, සියලු කොටස් ශබ්දකෝෂගත වන ලෙස බෙදා ඇත.${r.splits.length > 1 ? ' බෙදීම් කිහිපයක් විය හැකි බැවින් වාක්‍යාර්ථය අනුව තෝරන්න:' : ''}</p>
                 ${r.splits.length > 1 ? btns(r.splits.map(x => x.parts.map(S).join(' + ')), ST.sp, 'split') : ''}
                 <p class="pv-now">${T[sp.type]}</p>${partsHtml(sp.parts, r.partInfo)}${stepsHtml(sp.steps, sp.final)}`);
+            if (!r.analyses.length) h += '<div id="padaKosa"></div>';
             h += sp.parts.map(p => { const x = r.partInfo[p] && r.partInfo[p][0]; return x ? card(`▫️ ${S(p)}`, `<p class="pv-now">${esc(E.POS[x.r.pos] || x.r.pos)}${x.inflected.length ? ' — ' + x.inflected.slice(0, 3).map(l => esc(l.text)).join(' / ') : ''}</p>${sensesHtml(x.senses, 3)}<button type="button" class="pv-link" data-act="go" data-q="${esc(p)}">“${S(p)}” සම්පූර්ණ විග්‍රහය ›</button>`, 'pv-mini') : ''; }).join('');
         }
-        if (!r.analyses.length && !r.splits.length && !r.error) h += attCard();
+        if (!r.analyses.length && !r.splits.length && !r.error) h += '<div id="padaKosa"></div>' + attCard();
         if (r.guesses.length) {
-            h += card('⚠️ අනුමාන විග්‍රහය', `<p class="pv-warn">“${esc(r.si)}” පදය ග්‍රන්ථ සාධනවල හෝ ශබ්දකෝෂයේ නැත; දන්නා කොටස්වලට බෙදීමටද නොහැකි විය. එබැවින් <b>තේරුම දැක්විය නොහැක.</b> අවසාන අකුරු පොතේ වරනැඟිලි සමඟ සසඳා විය හැකි ව්‍යාකරණය පමණක් පහත දක්වා ඇත. අක්ෂර වින්‍යාසයද පරීක්ෂා කරන්න.</p>
-                ${r.guesses.map(x => `<details class="pv-tense"><summary>${badge('guess')} ප්‍රකෘතිය “${S(x.stem)}” (${E.GENDER[x.gender]}) නම්: ${x.labels.map(l => esc(l.text)).join(' / ')}</summary>${stepsHtml(x.steps.steps, x.steps.final)}</details>`).join('')}`);
+            h += '<div id="padaGuess">' + card('⚠️ අනුමාන විග්‍රහය', `<p class="pv-warn">“${esc(r.si)}” පදය ග්‍රන්ථ සාධනවල හෝ ශබ්දකෝෂයේ නැත; දන්නා කොටස්වලට බෙදීමටද නොහැකි විය. එබැවින් <b>තේරුම දැක්විය නොහැක.</b> අවසාන අකුරු පොතේ වරනැඟිලි සමඟ සසඳා විය හැකි ව්‍යාකරණය පමණක් පහත දක්වා ඇත. අක්ෂර වින්‍යාසයද පරීක්ෂා කරන්න.</p>
+                ${r.guesses.map(x => `<details class="pv-tense"><summary>${badge('guess')} ප්‍රකෘතිය “${S(x.stem)}” (${E.GENDER[x.gender]}) නම්: ${x.labels.map(l => esc(l.text)).join(' / ')}</summary>${stepsHtml(x.steps.steps, x.steps.final)}</details>`).join('')}`) + '</div>';
         } else if (!r.found && !r.splits.length) h += `<div class="panel-card pv-card"><p class="pv-warn">“${esc(r.si)}” හඳුනාගත නොහැකි විය. අක්ෂර වින්‍යාසය පරීක්ෂා කරන්න.</p></div>`;
-        const kh = kosaHits(r.w);
-        if (kh.length) h += card('📘 ව්‍යාකරණ සද්දසින්ධු', kh.map(k => `<button type="button" class="pv-open" data-act="kosa" data-l="${esc(k[0])}" data-i="${k[1]}">${esc(k[2])} — පාරිභාෂික අර්ථය බලන්න ›</button>`).join(''));
         return h + `<div class="panel-card pv-card pv-legend"><h3 class="section-heading">ℹ️ විශ්වාසනීයත්වය</h3>
             <ul>${['book', 'naya', 'dict', 'guess'].map(l => `<li>${badge(l)} ${LEVEL[l][2]}.</li>`).join('')}</ul>
-            <p>තේරුම් හා නිරුක්ති: <a href="https://digitalpalidictionary.github.io/" target="_blank" rel="noopener noreferrer">Digital Pāḷi Dictionary</a> © Bodhirasa Bhikkhu (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>). දත්ත මේ ඇප් එකට ගැළපෙන සේ සකස් කර ඇත. පෙළ, අට්ඨකථා, ටීකා, අභිධානප්පදීපිකා හා සද්දනීති පාඨ: ඡට්ඨසඞ්ගායනා සංස්කරණය © <a href="https://tipitaka.org/" target="_blank" rel="noopener noreferrer">Vipassana Research Institute</a> (වාණිජ නොවන භාවිතය සඳහා). <span class="pv-ok">✓</span> තහවුරු කළ සිංහල තේරුම්; <span class="pv-un">නොතහවුරු</span> තහවුරු නොකළ පරිවර්තන.</p></div>`;
+            <p>තේරුම් හා නිරුක්ති: <a href="https://digitalpalidictionary.github.io/" target="_blank" rel="noopener noreferrer">Digital Pāḷi Dictionary</a> © Bodhirasa Bhikkhu (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>). දත්ත මේ ඇප් එකට ගැළපෙන සේ සකස් කර ඇත. පෙළ, අට්ඨකථා, ටීකා, අභිධානප්පදීපිකා හා සද්දනීති පාඨ: ඡට්ඨසඞ්ගායනා සංස්කරණය © <a href="https://tipitaka.org/" target="_blank" rel="noopener noreferrer">Vipassana Research Institute</a> (වාණිජ නොවන භාවිතය සඳහා). ධාතු අර්ථ හා පාරිභාෂික පද: <b>ව්‍යාකරණ සද්දසින්ධු</b> — විදුරුපොල පියතිස්ස මහානායක ස්ථවිරයන් වහන්සේ. <span class="pv-ok">✓</span> තහවුරු කළ සිංහල තේරුම්; <span class="pv-un">නොතහවුරු</span> තහවුරු නොකළ පරිවර්තන.</p></div>`;
     }
     const boxHtml = (id, v) => `<form class="pv-box" data-pada-form><label for="${id}" class="pv-label">ඕනෑම පාළි පදයක් ලියන්න</label>
         <div class="pv-inputrow"><input id="${id}" type="text" value="${esc(v || '')}" placeholder="උදා: ධම්මස්ස / dhammassa" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="submit">විග්‍රහ කරන්න</button></div>
@@ -293,7 +317,7 @@
         const g = res.analyses && res.analyses[0];
         if (g && g.inflected[0]) ST.g = g.inflected[0].gender;
         render(false);
-        if (!res.empty && !res.error && (res.analyses.length || !res.splits.length)) loadAtt();
+        if (!res.empty && !res.error && res.w) loadAtt();
     }
     window.hidePadaPanel = function () {
         const p = document.getElementById('viewPadaPanel'); if (p) p.style.display = 'none';

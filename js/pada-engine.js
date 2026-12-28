@@ -763,6 +763,63 @@
         return [N, g.r.lemma].map(k => VIGB.get(k)).find(Boolean) || null;
     }
 
+    /* ================= ව්‍යාකරණ සද්දසින්ධු (data/8_sabdakosa/) =================
+     * ප්‍රවිෂ්ට දෙවර්ගයකි:
+     *   ධාතු  : "ධාරණෙ. (චු) දැරීමෙහි. ධාරෙති. ධාරයති. ධම්මො."
+     *   පද    : "සම්මා ධීයතීති සන්ධි. (සං–ධා. ඉ. පුං.) සන්ධි නම් …" */
+    const KGANA = { 'භූ': 1, 'රු': 2, 'දි': 3, 'සු': 4, 'කී': 5, 'කි': 5, 'ග': 6, 'ගහ': 6, 'ත': 7, 'චු': 8 };
+    let kosaLoader = null, KMAP = null;
+    const ktext = b => String(b).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+    function kosaMap() {
+        if (!KMAP) {
+            KMAP = new Map();
+            ((root.SabdaKosaIndex || {}).letters || []).forEach(m => m.w.forEach((h, i) => { const k = toRoman(String(h).replace(/[^\u0d80-\u0dff\u200d]/g, '')); if (KMAP.has(k)) KMAP.get(k).push([m.l, i]); else KMAP.set(k, [[m.l, i]]); }));
+        }
+        return KMAP;
+    }
+    function kosaParse(e) {
+        const t = ktext((e.b.find(b => b[0] === 'p') || ['', ''])[1]);
+        const d = t.match(/^([^()]{2,90}?)\s*\(((?:[\u0d80-\u0dff]{1,4}[.\s]*){1,2})\)\s*(.*)$/);
+        const gs = d ? d[2].split(/[.\s]+/).filter(Boolean) : [];
+        // ධාතු අර්ථය සත්තමියෙන් අවසන් වේ (ධාරණෙ, ගතියං, ජිගුච්ඡාසු ච); විග්‍රහයක් ප්‍රථමාවෙන්. "(ත)" = තනාදි / තප්පුරිස
+        const dp = d ? toRoman(d[1]).replace(/[^a-zāīūṅñṭḍṇḷṃ ]/g, ' ').trim() : '';
+        if (d && gs.length && gs.every(g => KGANA[g] || g === 'භ') && /(e|su|yaṃ|yañca|mhi|smiṃ|ani|uvi)( ?ca| pi| vā)?$/.test(dp)) {
+            // සිංහල අර්ථය: "…හි" කොටස් එකක් හෝ කිහිපයක් (දැකීමෙහි. බැලීමෙහි.)
+            let si = [], rest = d[3], m;
+            while ((m = rest.match(/^([^.()·]{1,45}?හි)(?=[\s.,·]|$)[\s.,·]*(.*)$/))) { si.push(m[1].trim()); rest = m[2]; }
+            const fs = []; for (const x of rest.split(/[.,]\s*/)) { const y = x.trim(); if (!y || / /.test(y) || y.length > 24 || /[ශෂෘඥැෑෛෞ]/.test(y) || !/^[\u0d80-\u0dff\u200d]+$/.test(y)) break; fs.push(y); }
+            return { type: 'dhatu', pali: d[1].replace(/[.,\s]+$/, ''), gana: KGANA[gs[0]] || 1, si: si.join(', '), forms: fs };
+        }
+        // මුල ඇති "විග්‍රහය. (ව්‍යාකරණ සටහන)" යුගල
+        const vig = []; let r = t.replace(/^\([^()]{1,3}\)\s*(?:රූඪිනාමයෙකි\.\s*)?/, ''), m;
+        while ((m = r.match(/^\s*([^()]{4,200}?)[.]?\s*\(([^()]{1,60})\)[.]?/)) && /((පුං|ඉ|න|ත්‍රි|තිලි|අ)[.\s]*$)|^(ත|ක|බ|ද|දි|අ)[.\s]*$/.test(m[2]) && !/[ශෂෘඥැෑේෝෛෞ]/.test(m[1])) { vig.push({ text: m[1].trim(), note: m[2].trim() }); r = r.slice(m[0].length); }
+        return { type: 'pada', vig, rest: r.trim() };
+    }
+    async function kosaEntries(keys) {
+        const M = kosaMap(), seen = new Set(), at = [];
+        [...new Set(keys)].forEach(k => (M.get(k) || []).forEach(x => { const id = x.join('|'); if (!seen.has(id)) { seen.add(id); at.push(x); } }));
+        if (!at.length) return [];
+        await Promise.all([...new Set(at.map(x => x[0]))].map(l => (root.SabdaKosaData && root.SabdaKosaData[l]) ? 0 : kosaLoader(l)));
+        return at.map(([l, i]) => { const e = root.SabdaKosaData[l][i]; return Object.assign({ l, i, h: e.h, b: e.b }, kosaParse(e)); });
+    }
+    // පදයේ ධාතුවට ගැළපෙන සද්දසින්ධු ධාතු ප්‍රවිෂ්ට — පදයම උදාහරණයක් ලෙස දී ඇති අර්ථය මුලින්
+    async function kosaRoots(r) {
+        if (!r.root) return [];
+        const b = strip(r.root), c = (CORE.roots[r.root] || [])[3];
+        const nas = b.replace(/[ṅñṇnmṃ]([kgcjṭḍtdpb]h?)$/, '$1'), ks = [c, b];
+        if (!isV(b.slice(-1))) ks.push(b + 'a', b + 'i', b + 'u'); if (nas !== b) ks.push(nas + 'i', nas + 'a');
+        const es = (await kosaEntries(ks.filter(Boolean))).filter(e => e.type === 'dhatu');
+        const mean = ((CORE.roots[r.root] || [])[4] || '').split(/[ ,-]/)[0];
+        const g0 = (CORE.roots[r.root] || [0])[0], pr = r.from || r.lemma;
+        es.forEach(e => {
+            const f = e.forms.map(toRoman), own = f.some(x => x === r.lemma || forms(x).some(y => y.labels && IDX[y.i].p >= 0 && r.lemma === lemmaQuick(y.i)));
+            e.own = own; e.score = (own ? 6 : 0) + (f.includes(pr) ? 3 : 0) + (e.gana === g0 ? 1.5 : 0) + (toRoman(e.h) === c ? 1 : 0) + (mean && toRoman(e.pali).split(/[ ,]/)[0] === mean ? 2 : 0);
+        });
+        return es.sort((x, y) => y.score - x.score);
+    }
+    // shard පූරණයකින් තොරව ලෙමාව (සරල නාම රටා සඳහා)
+    const lemmaQuick = i => { const x = IDX[i], p = (CORE.pats[x.p] || '').split(' ')[0]; return /^(a|ā|i|ī|u|ū)$/.test(p) ? x.stem + p : ''; };
+
     /* ================= සන්ධි ================= */
     const LONG = { a: 'ā', i: 'ī', u: 'ū' }, SHORT = { 'ā': 'a', 'ī': 'i', 'ū': 'u' };
     const cls = c => ({ a: 'a', 'ā': 'a', i: 'i', 'ī': 'i', u: 'u', 'ū': 'u' }[c] || c);
@@ -1085,6 +1142,7 @@
         analyze, ready, readQuery, toRoman, toSinhala, parseLabel, sadhana, declFor, patternTable, declension, nominalSteps, transposeSteps, splits, joins, forms, rec, bookHits,
         basicForm, samasaName, siPart, _joinAll: joinAll, CASE, CASE_ORDER, CASE_SENSE, GENDER, NUM, TENSE, PERSON, POS, PARA, paradigm, paradigmOf,
         root: k => CORE.roots[k], gana: n => GANA[n], pattern: p => CORE.pats[p],
+        kosaEntries, kosaRoots, kosaParse, setKosaLoader(f) { kosaLoader = f; },
         glosses, extras, viggahaNaya, bookViggaha, citedRoot: k => (CORE.roots[k] || [])[3] || '',
         setLoader(f) { loader = f; }, setAttLoader(f) { attLoader = f; }, get db() { return DB; }
     };

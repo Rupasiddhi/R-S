@@ -90,3 +90,11 @@
 .pv-vig p { margin: 0; font-size: 1.12rem; font-weight: 500; line-height: 1.9; }
 .pv-vig cite { font-style: normal; font-size: 0.8rem; color: var(--text-muted); }
 #padaVig .pv-hint { margin: 0; }
+
+/* ව්‍යාකරණ සද්දසින්ධු */
+.pv-src { display: block; font-style: normal; font-size: 0.8rem; color: var(--text-muted); margin-top: 0.4rem; }
+.pv-dhatu { margin: 0.25rem 0 0.5rem; padding: 0.4rem 0.7rem; background: var(--theme-tint); border-radius: 8px; line-height: 1.85; }
+.pv-kosa { line-height: 1.9; overflow-wrap: anywhere; }
+.pv-kosa h4 { margin: 0 0 0.3rem; color: var(--theme-primary); font-size: 1.15rem; }
+.pv-kosa p { margin: 0 0 0.6rem; }
+#padaKosa:empty { display: none; }
