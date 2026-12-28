@@ -78,21 +78,22 @@
             return `<section class="ai-sec${/^පරිවර්තනය/.test(h) ? ' ai-main' : ''}">${h ? `<h4>${esc(h)}</h4>` : ''}${body}</section>`;
         }).join('');
     }
-    const aiOut = () => { const a = T.ai; return !a ? '' : `${a.text ? `<div class="ai-out" lang="si">${aiText(a.text)}</div>` : ''}${a.busy ? `<p class="pv-hint">⏳ ${a.text ? 'ලියමින්…' : 'AI විසින් වාක්‍යය විග්‍රහ කරමින්… මෙයට විනාඩියක් පමණ ගත විය හැක.'}</p>` : ''}${a.err ? `<p class="pv-warn">${esc(a.err)}</p>` : ''}${a.done ? `<p class="pv-hint">⚠️ <b>AI පරිවර්තනයකි; වැරදි විය හැක.</b> ග්‍රන්ථ සමඟ සසඳන්න. ${esc(a.model)} · දළ වියදම ඩොලර් ${a.cost < 0.01 ? a.cost.toFixed(4) : a.cost.toFixed(3)}</p>` : ''}`; };
+    const aiOut = () => { const a = T.ai; return !a ? '' : `${a.text ? `<div class="ai-out" lang="si">${aiText(a.text)}</div>` : ''}${a.busy ? `<p class="pv-hint">⏳ ${a.text ? 'ලියමින්…' : 'AI විසින් වාක්‍යය විග්‍රහ කරමින්… මෙයට විනාඩියක් පමණ ගත විය හැක.'}</p>` : ''}${a.err ? `<p class="pv-warn">${esc(a.err)}</p>` : ''}${a.done ? `<p class="pv-hint">⚠️ <b>AI පරිවර්තනයකි; වැරදි විය හැක.</b> ග්‍රන්ථ සමඟ සසඳන්න. ${esc(a.model)} · ${a.free ? 'නොමිලේ සීමාව තුළ නම් වියදමක් නැත; ගෙවන ගිණුමක නම් ' : ''}දළ වියදම ඩොලර් ${a.cost < 0.01 ? a.cost.toFixed(4) : a.cost.toFixed(3)}</p>` : ''}`; };
     function aiCard() {
         const head = '<h3 class="section-heading">🤖 AI පරිවර්තනය</h3>', wrap = b => `<div class="panel-card pv-card" id="vkAi">${head}${b}</div>`;
         if (!A) return wrap(copyBox());
-        if (!A.key()) return wrap(`<p class="pv-hint">ඔබේම Claude API යතුරකින් නිවැරදි පරිවර්තනයක් හා අන්වයක් මෙතැනම ලබාගත හැක. වියදම ඔබේ API ගිණුමට අය වේ (වාක්‍යයකට දළ වශයෙන් ඩොලර් 0.02 – 0.05).</p>
-            <details class="pv-tense" ${T.aiForm ? 'open' : ''}><summary>API යතුර එක් කරන්න</summary>
-            <ol class="ai-steps"><li><a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">Claude Console</a> වෙත ගොස් ගිණුමක් සාදා, Billing තුළ කුඩා මුදලක් දමන්න.</li><li>API Keys තුළ යතුරක් සාදා පිටපත් කරන්න. ගිණුමේ මාසික වියදම් සීමාවක්ද තබන්න.</li><li>එය පහත අලවන්න.</li></ol>
-            <form id="aiKeyForm"><label for="aiKey">API යතුර</label><div class="pv-inputrow ai-row"><input id="aiKey" type="password" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">තබන්න</button></div>
+        const form = first => `<form id="aiKeyForm"><label for="aiKey">API යතුර${first ? '' : ' (Gemini හෝ Claude)'}</label><div class="pv-inputrow ai-row"><input id="aiKey" type="password" placeholder="AIza… / AQ.… / sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">තබන්න</button></div>
             <label class="ai-keep"><input type="checkbox" id="aiKeep" checked> මේ උපාංගයේ මතක තබාගන්න</label><p class="vk-keymsg pv-warn" role="alert" hidden></p></form>
-            <p class="pv-hint">යතුර තැබෙන්නේ මේ උපාංගයේ බ්‍රවුසරයේ පමණයි; Anthropic සේවයට හැර වෙන කොහේටවත් නොයවයි. බෙදාගන්නා පරිගණකයක නම් “මතක තබාගන්න” ඉවත් කරන්න.</p></details>${copyBox()}`);
-        return wrap(`<p class="pv-hint">ඔබන විට පාළි පාඨය, පද විග්‍රහය${T.parts && T.parts.some(p => p.found.length) ? ', ජයන්ති පරිවර්තනය' : ''} හා අන්වය නීති Anthropic (Claude) වෙත යවයි.</p>
+            <p class="pv-hint">යතුර තැබෙන්නේ මේ උපාංගයේ බ්‍රවුසරයේ පමණයි; අදාළ AI සේවයට හැර අපේ හෝ වෙනත් server එකකට නොයවයි. බෙදාගන්නා පරිගණකයක නම් “මතක තබාගන්න” ඉවත් කරන්න.</p>`;
+        if (!A.key()) return wrap(`<p class="pv-hint">ඔබේම <b>Google Gemini</b> යතුරකින් (නොමිලේ ලබාගත හැක) පරිවර්තනයක්, අන්වයක් හා පද සම්බන්ධයක් මෙතැනම ලබාගන්න.</p>
+            <details class="pv-tense" ${T.aiForm ? 'open' : ''}><summary>API යතුර එක් කරන්න</summary>
+            <ol class="ai-steps"><li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a> වෙත ඔබේ Google ගිණුමෙන් පිවිසෙන්න.</li><li>“Create API key” ඔබා යතුර පිටපත් කරන්න. නොමිලේ සීමාවට සාමාන්‍යයෙන් බැංකු කාඩ්පතක් අවශ්‍ය නැත.</li><li>එය පහත අලවා “තබන්න” ඔබන්න.</li></ol>${form(1)}
+            <p class="pv-hint"><b>සැලකිය යුතුයි:</b> නොමිලේ Gemini සේවයේදී Google ඔබ යවන පාඨ ඔවුන්ගේ සේවා දියුණු කිරීමට යොදාගනී; පෞද්ගලික දේ නොයවන්න. නොමිලේ සීමාව Google විසින් වෙනස් කළ හැක. <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">Claude යතුරක්</a> ද භාවිත කළ හැක (ගෙවිය යුතුයි).</p></details>${copyBox()}`);
+        return wrap(`<p class="pv-hint">ඔබන විට පාළි පාඨය, පද විග්‍රහය${T.parts && T.parts.some(p => p.found.length) ? ', ජයන්ති පරිවර්තනය' : ''} හා අන්වය නීති ${esc(A.service())} වෙත යවයි.</p>
             <div class="ai-act"><button type="button" class="pv-pdf" data-ai="${T.ai && T.ai.busy ? 'stop' : 'go'}">${T.ai && T.ai.busy ? 'නවත්වන්න' : T.ai && T.ai.done ? 'නැවත ලබාගන්න' : '🤖 AI පරිවර්තනය ලබාගන්න'}</button>
-            <select id="aiModel" aria-label="AI මොඩලය" ${T.ai && T.ai.busy ? 'disabled' : ''}>${A.MODELS.map(m => `<option value="${m[0]}" ${m[0] === A.model() ? 'selected' : ''}>${m[1]}</option>`).join('')}</select></div>
+            <select id="aiModel" aria-label="AI මොඩලය" ${T.ai && T.ai.busy ? 'disabled' : ''}>${A.models().map(m => `<option value="${m[0]}" ${m[0] === A.model() ? 'selected' : ''}>${m[1]}</option>`).join('')}</select></div>
             <div id="aiOut" aria-live="polite">${aiOut()}</div>
-            <details class="pv-tense"><summary>යතුර කළමනාකරණය</summary><p class="pv-hint">යතුර මේ උපාංගයේ තබා ඇත.</p><button type="button" class="pv-open" data-ai="forget">යතුර ඉවත් කරන්න</button></details>${copyBox()}`);
+            <details class="pv-tense"><summary>යතුරු කළමනාකරණය</summary>${form()}<button type="button" class="pv-open" data-ai="forget">තබා ඇති යතුරු ඉවත් කරන්න</button></details>${copyBox()}`);
     }
     const aiPaint = () => { const b = document.getElementById('vkAi'); if (b) b.outerHTML = aiCard(); };
     // AI වෙත යවන පණිවිඩය: පාඨය + පද විග්‍රහය (DPD) + ජයන්ති පරිවර්තනය + දළ අන්වය
@@ -112,12 +113,12 @@
         const my = seq, a = T.ai = { text: '', busy: 1 }; aiPaint(); let last = 0;
         try {
             const r = await A.translate(await aiMessage(), t => { a.text = t; const n = Date.now(); if (T.ai === a && n - last > 120) { last = n; const o = document.getElementById('aiOut'); if (o) o.innerHTML = aiOut(); } });
-            Object.assign(a, { text: r.text, done: r.text ? 1 : 0, err: r.note, model: r.model, cost: r.cost });
+            Object.assign(a, { text: r.text, done: r.text ? 1 : 0, err: r.note, free: r.free, model: r.model, cost: r.cost });
         } catch (e) { if (!(window.AnthropicSDK && e instanceof AnthropicSDK.APIUserAbortError)) console.error('AI', e && e.status, e && e.name); a.err = A.explain(e); }
         a.busy = 0; if (my === seq && T.ai === a) aiPaint();
     }
-    document.addEventListener('submit', e => { if (e.target.id !== 'aiKeyForm') return; e.preventDefault(); const m = A.save(document.getElementById('aiKey').value, document.getElementById('aiKeep').checked); if (m) { const o = e.target.querySelector('.vk-keymsg'); o.textContent = m; o.hidden = false; return; } aiPaint(); });
-    document.addEventListener('change', e => { if (e.target.id === 'aiModel') A.setModel(e.target.value); });
+    document.addEventListener('submit', e => { if (e.target.id !== 'aiKeyForm') return; e.preventDefault(); const f = e.target, b = f.querySelector('button'); b.disabled = true; A.save(f.querySelector('#aiKey').value, f.querySelector('#aiKeep').checked).then(m => { b.disabled = false; if (m) { const o = f.querySelector('.vk-keymsg'); o.textContent = m; o.hidden = false; return; } aiPaint(); }); });
+    document.addEventListener('change', e => { if (e.target.id === 'aiModel') { A.setModel(e.target.value); aiPaint(); } });
     document.addEventListener('click', e => {
         const b = e.target.closest('[data-ai]'); if (!b) return;
         if (b.dataset.ai === 'go') { if (!T.ai || !T.ai.busy) aiRun(); } else if (b.dataset.ai === 'stop') A.stop(); else if (b.dataset.ai === 'forget') { A.stop(); A.forget(); T.aiForm = 1; T.ai = null; aiPaint(); }
@@ -203,7 +204,7 @@
     document.addEventListener('click', async e => {
         const x = e.target.closest('[data-vakya]'); if (x) { showVakya(x.dataset.vakya); return; }
         const b = e.target.closest('[data-vk]'); if (!b || b.disabled) return;
-        if (b.dataset.vk === 'ai') { const ok = await copy(prompt()), s = document.querySelector('.vk-aimsg'); if (s) s.textContent = ok ? '✓ පිටපත් කළා. දැන් AI ඇප් එකක අලවන්න.' : 'පිටපත් කිරීමට නොහැකි විය.'; return; }
+        if (b.dataset.vk === 'ai') { const ok = await copy(A ? `${A.SYSTEM}\n\n---\n\n${await aiMessage()}` : prompt()), s = document.querySelector('.vk-aimsg'); if (s) s.textContent = ok ? '✓ පිටපත් කළා. දැන් AI ඇප් එකක අලවන්න.' : 'පිටපත් කිරීමට නොහැකි විය.'; return; }
         const say = t => { const s = document.querySelector('.pv-pdfmsg'); if (s) s.textContent = t; }, label = b.textContent;
         b.disabled = true; b.textContent = '⏳ PDF සකසමින්…'; say('');
         try {

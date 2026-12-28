@@ -235,3 +235,4 @@ html.night-mode .khanda-icon { filter: invert(1) hue-rotate(180deg); }
 .ai-sec p { margin: 0 0 0.35rem; }
 .ai-main { border: 0; background: var(--theme-tint-strong); border-radius: 14px; padding: 0.9rem 1.1rem; margin-bottom: 0.4rem; }
 .ai-main p { font-size: 1.12rem; font-weight: 600; }
+.view-pada .pv-hint a { color: var(--theme-primary); }

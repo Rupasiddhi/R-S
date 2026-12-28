@@ -1,20 +1,35 @@
-/* AI පරිවර්තනය: පරිශීලකයාගේම Anthropic API යතුරෙන්, බ්‍රවුසරයෙන් කෙළින්ම (server එකක් නැත).
-   යතුර මේ උපාංගයේ පමණක් තබයි; api.anthropic.com වෙත හැර වෙන කොහේටවත් නොයවයි. කේතයට යතුරක් කිසිදා නොදමන්න. */
+/* AI පරිවර්තනය: පරිශීලකයාගේම API යතුරෙන් (Google Gemini හෝ Anthropic Claude), බ්‍රවුසරයෙන් කෙළින්ම — server එකක් නැත.
+   යතුර මේ උපාංගයේ පමණක් තබයි; අදාළ AI සේවයට හැර වෙන කොහේටවත් නොයවයි. කේතයට යතුරක් කිසිදා නොදමන්න. */
 (function () {
     'use strict';
-    const KEY = 'rsAiKey', MODEL = 'rsAiModel';
-    // [id, නම, ඩොලර්/මිලියන ටෝකන: ආදානය, ප්‍රතිදානය, cache කියවීම]
-    const MODELS = [['claude-opus-5-6', 'Claude Opus 5.6 — වඩා නිවැරදි', 4, 20, 0.2], ['claude-sonnet-5-6', 'Claude Sonnet 5.6 — වියදම අඩු', 2, 10, 0.1]];
+    const KEY = 'rsAiKey', MODEL = 'rsAiModel', G = 'https://generativelanguage.googleapis.com/v1beta/';
+    // [id, නම, ඩොලර්/මිලියන ටෝකන: ආදානය, ප්‍රතිදානය, cache කියවීම, සේවය]
+    const MODELS = [
+        ['gemini-helium', 'Gemini Helium — නොමිලේ සීමාවක් ඇත', 1.5, 7.5, 0.075, 'gemini'],
+        ['gemini-4-hydrogen', 'Gemini Hydrogen — නොමිලේ සීමාවක් ඇත', 1.5, 7.5, 0.075, 'gemini'],
+        ['gemini-4-carbon', 'Gemini Carbon — ගෙවන ගිණුම් සඳහා', 4, 20, 0.2, 'gemini'],
+        ['claude-opus-5-6', 'Claude Opus 5.6 — වඩා නිවැරදි', 4, 20, 0.2, 'claude'],
+        ['claude-sonnet-5-6', 'Claude Sonnet 5.6 — වියදම අඩු', 2, 10, 0.1, 'claude']];
+    const SERVICE = { gemini: 'Google (Gemini)', claude: 'Anthropic (Claude)' };
     const get = (s, k) => { try { return s.getItem(k) || ''; } catch (e) { return ''; } };
-    const key = () => get(localStorage, KEY) || get(sessionStorage, KEY);
-    const model = () => { const m = get(localStorage, MODEL); return MODELS.some(x => x[0] === m) ? m : MODELS[0][0]; };
+    const keyOf = v => get(localStorage, KEY + ':' + v) || get(sessionStorage, KEY + ':' + v);
+    const models = () => MODELS.filter(m => keyOf(m[5]));
+    const cur = () => { const m = get(localStorage, MODEL), l = models(); return l.find(x => x[0] === m) || l[0] || MODELS[0]; };
+    const model = () => cur()[0], service = () => SERVICE[cur()[5]], key = () => keyOf(cur()[5]);
     function setModel(m) { try { localStorage.setItem(MODEL, m); } catch (e) { /* ignore */ } }
-    function forget() { try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch (e) { /* ignore */ } }
-    function save(k, keep) {
-        k = String(k || '').trim();
-        if (!/^sk-ant-[\w-]{20,}$/.test(k)) return 'යතුර වැරදියි. එය “sk-ant-” යනුවෙන් ආරම්භ විය යුතුයි.';
+    function forget() { ['gemini', 'claude'].forEach(v => { try { localStorage.removeItem(KEY + ':' + v); sessionStorage.removeItem(KEY + ':' + v); } catch (e) { /* ignore */ } }); }
+    // යතුරේ හැඩයෙන් සේවය හඳුනාගනී: AIza… / AQ.… = Gemini, sk-ant-… = Claude
+    const kind = k => (/^(AIza[\w-]{30,}|AQ\.[\w.-]{20,})$/.test(k) ? 'gemini' : /^sk-ant-(?!admin)[\w-]{20,}$/.test(k) ? 'claude' : '');
+    async function save(k, keep) {
+        k = String(k || '').replace(/\s+/g, ''); const v = kind(k);
         if (/^sk-ant-admin/.test(k)) return 'මෙය පරිපාලක (admin) යතුරකි. සාමාන්‍ය API යතුරක් භාවිත කරන්න.';
-        forget(); try { (keep ? localStorage : sessionStorage).setItem(KEY, k); } catch (e) { return 'මේ උපාංගයේ යතුර තැබිය නොහැක.'; } return '';
+        if (!v) return 'යතුර හඳුනාගත නොහැක. Gemini යතුරු “AIza” හෝ “AQ.” ලෙසත්, Claude යතුරු “sk-ant-” ලෙසත් ආරම්භ වේ.';
+        if (v === 'gemini') {                                                   // නොමිලේ ඇමතුමකින් යතුර පරීක්ෂා කිරීම
+            try { const r = await fetch(G + 'models?pageSize=1', { headers: { 'x-goog-api-key': k } }); if (r.status === 400 || r.status === 401 || r.status === 403) return 'Google මේ යතුර පිළිගත්තේ නැත. අලුත් යතුරක් නම් විනාඩියකින් නැවත උත්සාහ කරන්න.'; } catch (e) { return 'යතුර පරීක්ෂා කළ නොහැක. අන්තර්ජාල සබඳතාව බලන්න.'; }
+        }
+        const n = KEY + ':' + v;
+        try { localStorage.removeItem(n); sessionStorage.removeItem(n); (keep ? localStorage : sessionStorage).setItem(n, k); } catch (e) { return 'මේ උපාංගයේ යතුර තැබිය නොහැක.'; }
+        setModel(MODELS.find(m => m[5] === v)[0]); return '';
     }
     let sdk = null;
     const load = () => (window.AnthropicSDK ? Promise.resolve() : sdk = sdk || new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/vendor/anthropic-sdk.js'; s.onload = () => ok(); s.onerror = () => { sdk = null; s.remove(); no(new Error('sdk')); }; document.head.appendChild(s); }));
@@ -61,6 +76,17 @@ Only real uncertainties or alternative readings; write "නැත" if there are 
 
     // දෝෂ පණිවිඩ
     function explain(e) {
+        if (e && e.name === 'AbortError') return 'නවතා දමන ලදි.';
+        if (e && e.gemini) {
+            const c = e.status, t = String(e.code || '') + ' ' + String(e.message || '');
+            if (c === 401 || c === 403 || /api key/i.test(t)) return 'Google මේ යතුර පිළිගත්තේ නැත. අලුත් යතුරක් නම් විනාඩියකින් නැවත උත්සාහ කරන්න; නැත්නම් වෙනත් යතුරක් දමන්න.';
+            if (c === 429 || /quota|exhausted|rate/i.test(t)) return 'Gemini භාවිත සීමාව ඉක්මවා ඇත. ටික වේලාවකින් හෝ හෙට නැවත උත්සාහ කරන්න; නැත්නම් වෙනත් මොඩලයක් තෝරන්න.';
+            if (c === 404) return 'මේ මොඩලය දැන් නොලැබේ. වෙනත් මොඩලයක් තෝරන්න.';
+            if (/location|region|country/i.test(t)) return 'Gemini API ඔබේ රටට / ප්‍රදේශයට ලබාගත නොහැකි බව Google දන්වයි.';
+            if (c >= 500 || /overload|unavailable|deadline|timeout/i.test(t)) return 'AI සේවය දැන් කාර්යබහුලයි. ටික වේලාවකින් නැවත උත්සාහ කරන්න.';
+            return `AI පරිවර්තනය ලබාගත නොහැකි විය.${c ? ` (දෝෂය ${c})` : ''}`;
+        }
+        if (e instanceof TypeError) return 'AI සේවයට සම්බන්ධ විය නොහැක. අන්තර්ජාල සබඳතාව පරීක්ෂා කරන්න.';
         const A = window.AnthropicSDK || {}, is = c => A[c] && e instanceof A[c], m = String(e && e.message || '');
         if (is('APIUserAbortError')) return 'නවතා දමන ලදි.';
         if (is('AuthenticationError')) return 'යතුර පිළිගත්තේ නැත. එය අවලංගු කර හෝ වැරදි විය හැක. යතුර ඉවත් කර නිවැරදි එකක් දමන්න.';
@@ -75,7 +101,32 @@ Only real uncertainties or alternative readings; write "නැත" if there are 
     let live = null;
     const stop = () => { if (live) { live.abort(); live = null; } };
     // onText(සම්පූර්ණ පෙළ මේ දක්වා) → { text, note, cost, model }
-    async function translate(user, onText) {
+    const translate = (user, onText) => (cur()[5] === 'gemini' ? gemini(user, onText) : claude(user, onText));
+    /* Gemini Interactions API; store:false = සංවාදය Google හි ගබඩා නොකරන ලෙස */
+    async function gemini(user, onText) {
+        stop(); const P = cur(), ac = live = new AbortController(), fail = (status, x) => Object.assign(new Error((x && x.message) || ''), { gemini: 1, status, code: x && (x.status || x.code) });
+        try {
+            const r = await fetch(G + 'interactions', { method: 'POST', signal: ac.signal, headers: { 'x-goog-api-key': key(), 'content-type': 'application/json' }, body: JSON.stringify({ model: P[0], system_instruction: SYSTEM, input: user, stream: true, store: false, generation_config: { thinking_level: 'high', max_output_tokens: 32000 } }) });
+            if (!r.ok) throw fail(r.status, ((await r.json().catch(() => ({}))) || {}).error);
+            const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', text = '', end = null;
+            const eat = block => {
+                const d = block.split(/\r?\n/).filter(l => l.startsWith('data:')).map(l => l.slice(5).trim()).join('\n'); if (!d || d === '[DONE]') return;
+                const x = JSON.parse(d);
+                if (x.event_type === 'error') throw fail(0, x.error);
+                if (x.event_type === 'step.delta' && x.delta && x.delta.type === 'text') { text += x.delta.text; onText(text); }
+                if (x.interaction && x.event_type !== 'interaction.created') end = x.interaction;
+            };
+            for (;;) { const { done, value } = await rd.read(); buf += done ? dec.decode() : dec.decode(value, { stream: true }); let m; while ((m = buf.match(/\r?\n\r?\n/))) { eat(buf.slice(0, m.index)); buf = buf.slice(m.index + m[0].length); } if (done) break; }
+            if (buf.trim()) eat(buf);
+            const u = (end && end.usage) || {}, c = u.total_cached_tokens || 0;
+            return {
+                text, model: P[1].split(' — ')[0], free: 1,
+                note: end && end.status === 'completed' && text ? '' : text ? 'පිළිතුර සම්පූර්ණ නොවිය හැක. නැවත උත්සාහ කරන්න.' : 'AI සේවය පිළිතුරක් දුන්නේ නැත. නැවත උත්සාහ කරන්න.',
+                cost: (((u.total_input_tokens || 0) - c) * P[2] + c * P[4] + ((u.total_output_tokens || 0) + (u.total_thought_tokens || 0)) * P[3]) / 1e6
+            };
+        } finally { if (live === ac) live = null; }
+    }
+    async function claude(user, onText) {
         await load(); stop();
         const id = model(), client = new window.AnthropicSDK({ apiKey: key(), dangerouslyAllowBrowser: true });
         const stream = client.beta.messages.stream({
@@ -97,5 +148,5 @@ Only real uncertainties or alternative readings; write "නැත" if there are 
             };
         } finally { if (live === stream) live = null; }
     }
-    window.PaliAI = { MODELS, key, model, setModel, save, forget, translate, stop, explain };
+    window.PaliAI = { models, key, model, service, setModel, save, forget, translate, stop, explain, SYSTEM };
 })();
