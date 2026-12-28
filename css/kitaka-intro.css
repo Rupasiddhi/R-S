@@ -17,7 +17,7 @@
 .ki-box-bhava{border-top:4px solid #2f8f5b}.ki-box-kamma{border-top:4px solid #c2562a}.ki-box-wide{border-top:4px solid #5f5fc2}
 .ki-box-tag{font-weight:700;margin-bottom:.5rem}
 .ki-eq{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin:.4rem 0}
-.ki-term{padding:.25rem .6rem;border-radius:8px;background:#fff;border:1px solid var(--border-soft,#E5E5EA);font-weight:600}
+.ki-term{padding:.25rem .6rem;border-radius:8px;background:var(--surface-card, #FFFFFF);border:1px solid var(--border-soft,#E5E5EA);font-weight:600}
 .ki-op{font-weight:700;color:#c2562a}
 .ki-eg{margin:.5rem 0;padding:.5rem .8rem;border-left:4px solid #c2562a;background:rgba(255,255,255,.6);border-radius:0 8px 8px 0}
 .ki-eg-pali{font-weight:600;line-height:1.7}
@@ -33,7 +33,7 @@
 .ki-triple>div{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
 .ki-triple em{flex-basis:100%;font-size:.88rem;color:var(--text-muted,#6b5a50)}
 .ki-tri-agent,.ki-tri-obj,.ki-tri-res{padding:.2rem .6rem;border-radius:8px;font-weight:600}
-.ki-tri-agent{background:#e7f3ec}.ki-tri-obj{background:#F7F7FA}.ki-tri-res{background:#e6e6fa}
+.ki-tri-agent{background:#e7f3ec}.ki-tri-obj{background:var(--surface-soft, #F7F7FA)}.ki-tri-res{background:#e6e6fa}
 .ki-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.8rem}
 .ki-mini{border:1px solid var(--border-soft,#E5E5EA);border-radius:12px;padding:.7rem .8rem;background:var(--theme-tint,#F7F7FA)}
 .ki-mini-head{font-weight:700;color:var(--theme-primary);margin-bottom:.3rem}

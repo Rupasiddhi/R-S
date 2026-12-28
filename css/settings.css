@@ -273,7 +273,7 @@
    -------------------------------------------------------------------------- */
 html.night-mode {
     filter: invert(0.9) hue-rotate(180deg);
-    background: #FFFFFF;
+    background: var(--surface-card, #FFFFFF);
 }
 
 /* Header එක මුල් වර්ණයෙන් ම තබා ගැනීමට නැවත invert කරයි;

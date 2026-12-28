@@ -16,8 +16,8 @@ body, body[data-theme] {
     --theme-light: #F2F2F7; --surface-card: #FFFFFF; --surface-soft: #F7F7FA;
     --border-soft: rgba(60, 60, 67, 0.16); --border-strong: rgba(60, 60, 67, 0.28); --border-color: rgba(60, 60, 67, 0.16);
     --theme-tint: #F5F5F8; --theme-tint-strong: #ECECF1;
-    --theme-tint-strong: color-mix(in srgb, var(--theme-primary) 10%, #FFFFFF);
-    --theme-accent-light: color-mix(in srgb, var(--theme-primary) 14%, #FFFFFF);
+    --theme-tint-strong: color-mix(in srgb, var(--theme-primary) 10%, var(--surface-card));
+    --theme-accent-light: color-mix(in srgb, var(--theme-primary) 14%, var(--surface-card));
     --text-dark: #1C1C1E; --text-muted: #636366;
     font-family: var(--font-sinhala); letter-spacing: 0; -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility;
 }
@@ -26,7 +26,7 @@ body[data-theme="intro-shadakara"], body[data-theme="pada"] { --theme-accent: #A
 button { -webkit-tap-highlight-color: transparent; }
 
 /* ඉහළ තීරුව */
-.app-header { background: rgba(249, 249, 251, 0.78); -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); color: var(--text-dark); border-bottom: 0.5px solid var(--hair); box-shadow: none; }
+.app-header { background: var(--bar, rgba(249, 249, 251, 0.78)); -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); color: var(--text-dark); border-bottom: 0.5px solid var(--hair); box-shadow: none; }
 .main-title { color: var(--text-dark); font-size: 1.18rem; font-weight: 700; }
 .dhamma-wheel-badge { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; font-size: 1.15rem; color: #FFFFFF; background: linear-gradient(160deg, color-mix(in srgb, var(--theme-primary) 72%, #FFFFFF), var(--theme-primary)); }
 .sidebar-toggle-btn, .settings-btn { width: 38px; height: 38px; border: 0; border-radius: 50%; background: var(--fill); color: var(--theme-primary); }
@@ -34,7 +34,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .sidebar-toggle-btn { gap: 4px; }
 .sidebar-toggle-btn .bar { width: 16px; background: var(--theme-primary); }
 .search-box-wrapper, .search-box-wrapper:focus-within { background: var(--fill); border: 0; border-radius: 12px; padding: 0.38rem 0.7rem; }
-.search-box-wrapper:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-primary) 26%, transparent); background: #FFFFFF; }
+.search-box-wrapper:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-primary) 26%, transparent); background: var(--surface-card); }
 .search-icon { font-size: 0; width: 16px; height: 16px; background: #8E8E93; -webkit-mask: var(--glass) center/contain no-repeat; mask: var(--glass) center/contain no-repeat; --glass: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m20 20-4.6-4.6'/%3E%3C/svg%3E"); }
 #globalSearchInput { color: var(--text-dark); font-size: 0.95rem; }
 #globalSearchInput::placeholder { color: #77777D; }
@@ -42,9 +42,9 @@ button { -webkit-tap-highlight-color: transparent; }
 .search-results, .settings-panel { border: 0.5px solid var(--hair); border-radius: 18px; box-shadow: var(--shadow-elevated); }
 
 /* වම් තීරුව */
-.sidebar-nav { background: rgba(242, 242, 247, 0.9); }
-.intro-card-btn, .kosa-card-btn { border: 0 !important; border-radius: 14px !important; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important; padding: 0.6rem 0.75rem; }
-.intro-card-btn:hover, .kosa-card-btn:hover { background: #FAFAFC; }
+.sidebar-nav { background: var(--bar, rgba(242, 242, 247, 0.9)); }
+.intro-card-btn, .kosa-card-btn { border: 0 !important; border-radius: 14px !important; background: var(--surface-card); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important; padding: 0.6rem 0.75rem; }
+.intro-card-btn:hover, .kosa-card-btn:hover { background: var(--surface-soft); }
 .intro-card-btn.active, .kosa-card-btn.active { background: var(--theme-primary) !important; color: #FFFFFF !important; }
 .intro-btn-text strong { font-size: 1rem; font-weight: 600; }
 .intro-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; font-size: 1.05rem; background: var(--fill); }
@@ -60,7 +60,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .pv-title { font-size: 1.4rem; }
 .badge, .badge-khanda, .badge-subkhanda { border: 0; border-radius: 999px; background: var(--theme-tint-strong); font-weight: 600; }
 .sutta-vutti-box, .siddha-result-box { border: 0; border-radius: 14px; background: var(--theme-tint); }
-.data-table th { background: #F2F2F7; color: var(--text-muted); font-weight: 600; }
+.data-table th { background: var(--theme-tint-strong); color: var(--text-muted); font-weight: 600; }
 .data-table td { border-bottom: 0.5px solid var(--hair); }
 .data-table tbody tr:nth-child(even) { background: transparent; }
 .data-table tbody tr:hover { background: var(--theme-tint); }
@@ -78,7 +78,7 @@ button:active { transform: scale(0.975); }
 .pwa-install-btn:active, .sidebar-edge-toggle:active { transform: translateX(-50%) scale(0.975); }
 .pv-open { border: 0; border-radius: 12px; background: var(--theme-tint-strong); }
 .pv-inputrow input, #vakyaInput { border: 0; border-radius: 14px; background: var(--fill); padding: 0.75rem 1rem; }
-.pv-inputrow input:focus, #vakyaInput:focus { outline: 0; background: #FFFFFF; box-shadow: 0 0 0 1.5px var(--theme-primary), 0 0 0 5px color-mix(in srgb, var(--theme-primary) 18%, transparent); }
+.pv-inputrow input:focus, #vakyaInput:focus { outline: 0; background: var(--surface-card); box-shadow: 0 0 0 1.5px var(--theme-primary), 0 0 0 5px color-mix(in srgb, var(--theme-primary) 18%, transparent); }
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--theme-primary) 55%, transparent); outline-offset: 2px; }
 
 /* විවෘත වන කොටස්: Apple chevron */
@@ -94,7 +94,7 @@ button:active { transform: scale(0.975); }
 .pv-mean.active { box-shadow: inset 0 0 0 1.5px var(--theme-primary); }
 .pv-q, .vk-sinh, .vk-ansi > div { border-left: 0; border-radius: 14px; background: var(--theme-tint); padding: 0.75rem 1rem; }
 .pv-q.pv-exact, .vk-ansi > div { background: var(--theme-tint-strong); }
-.pv-bjt .vk-sinh { background: #FFFFFF; }
+.pv-bjt .vk-sinh { background: var(--surface-card); }
 .pv-more { border-left: 2px solid var(--hair); }
 .pv-badge, .pv-un { border: 0; font-weight: 600; }
 .pv-un { background: var(--fill); }
@@ -108,14 +108,14 @@ button:active { transform: scale(0.975); }
 .settings-title { color: var(--text-dark); }
 .settings-seg { background: var(--fill); padding: 3px; border-radius: 11px; gap: 0; }
 .settings-seg button, .settings-seg button:hover { border: 0; background: transparent; border-radius: 9px; }
-.settings-seg button[aria-pressed="true"] { background: #FFFFFF; color: var(--text-dark); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16); }
+.settings-seg button[aria-pressed="true"] { background: var(--surface-card); color: var(--text-dark); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16); }
 .settings-stepper button, .settings-action, .settings-about a { border: 0; background: var(--fill); border-radius: 10px; }
 .settings-feedback { border: 0; border-radius: 14px; background: var(--theme-primary); box-shadow: none; }
 .settings-feedback-icon { color: #FFFFFF; background: rgba(255, 255, 255, 0.2); }
 .settings-feedback-arrow { color: rgba(255, 255, 255, 0.7); }
 
 /* පාවෙන දැනුම්දීම් */
-.dev-notice { background: rgba(255, 255, 255, 0.82); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: #636366; box-shadow: 0 0 0 0.5px var(--hair), 0 4px 14px rgba(0, 0, 0, 0.1); font-weight: 600; animation: devPopIn 0.6s var(--ease) 0.8s forwards; }
+.dev-notice { background: var(--bar, rgba(255, 255, 255, 0.82)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: #636366; box-shadow: 0 0 0 0.5px var(--hair), 0 4px 14px rgba(0, 0, 0, 0.1); font-weight: 600; animation: devPopIn 0.6s var(--ease) 0.8s forwards; }
 .dev-notice-icon { animation: none; }
 .pwa-install-btn { border: 0; background: var(--theme-primary); color: #FFFFFF; font-size: 0.98rem; font-weight: 600; padding: 0.65rem 1.25rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22); animation: none; }
 .pwa-install-btn .install-icon { font-size: 1.1rem; }
@@ -149,3 +149,17 @@ html.night-mode .panel-card { box-shadow: none; }
 .main-viewport details.kk-tika, .main-viewport .kkn-card { border: 0 !important; border-radius: 14px !important; background: var(--theme-tint) !important; }
 .main-viewport [class*="-siddha-box"] { border: 0 !important; border-radius: 14px !important; background: var(--theme-tint-strong) !important; }
 .panel-card[class*="-formed-card"] { background: var(--surface-card); }
+
+/* පසුබිම් වර්ණය (js/paper.js) — දිවා පෙනුමට පමණි; රාත්‍රී පෙනුම වෙනස් නොවේ */
+html[data-paper]:not(.night-mode) body, html[data-paper]:not(.night-mode) body[data-theme] { --theme-light: var(--p-bg); --surface-card: var(--p-card); --surface-soft: var(--p-soft); --theme-tint: var(--p-soft); --bar: color-mix(in srgb, var(--p-bg) 86%, transparent); --text-muted: #56565A; }
+html[data-paper="cream"] { --p-bg: #F1EADA; --p-card: #FCF7EA; --p-soft: #F5EEDD; }
+html[data-paper="sepia"] { --p-bg: #E8DBC2; --p-card: #F6ECD8; --p-soft: #EEE2CA; }
+html[data-paper="green"] { --p-bg: #DCE9DB; --p-card: #EEF6ED; --p-soft: #E3EFE2; }
+html[data-paper="blue"] { --p-bg: #DBE6F0; --p-card: #EEF4FA; --p-soft: #E2EBF4; }
+html[data-paper="rose"] { --p-bg: #F0E1E1; --p-card: #FAF1F0; --p-soft: #F4E8E7; }
+html[data-paper="gray"] { --p-bg: #D9D9DE; --p-card: #EAEAED; --p-soft: #E1E1E5; }
+.paper-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.55rem 0.3rem; }
+.paper-row button { font: inherit; font-size: 0.74rem; line-height: 1.4; border: 0; background: none; color: var(--text-dark); padding: 0.2rem 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; }
+.paper-row i { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(60, 60, 67, 0.25); }
+.paper-row button[aria-pressed="true"] { font-weight: 700; }
+.paper-row button[aria-pressed="true"] i { box-shadow: inset 0 0 0 1px rgba(60, 60, 67, 0.25), 0 0 0 2px var(--surface-card), 0 0 0 4.5px var(--theme-primary); }

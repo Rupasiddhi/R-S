@@ -30,7 +30,7 @@
 
 /* සූත්‍ර අර්ථය පෙන්වන පෙට්ටිය */
 .nama-meaning-container {
-    background: #F7F7FA;
+    background: var(--surface-soft, #F7F7FA);
     border: 1px solid #E5E5EA;
     border-left: 4px solid var(--theme-accent);
     border-radius: 6px;
@@ -55,7 +55,7 @@
 
 /* වෘත්තිය සහ සන්නය පෙන්වන පෙට්ටිය */
 .nama-vutti-container {
-    background: #FAFAFC;
+    background: var(--surface-soft, #FAFAFC);
     border: 1px dashed var(--theme-accent);
     border-left: 4px solid var(--theme-primary);
     border-radius: 6px;
@@ -107,7 +107,7 @@
 }
 
 .shad-aspect-card {
-    background: #FFFFFF;
+    background: var(--surface-card, #FFFFFF);
     border: 1px solid #E5E5EA;
     border-radius: 8px;
     padding: 1rem 1.15rem;
@@ -146,7 +146,7 @@
 }
 
 .shad-lakkhana-box {
-    background: #F7F7FA;
+    background: var(--surface-soft, #F7F7FA);
     border-left: 3px solid var(--theme-accent);
     padding: 0.6rem 0.8rem;
     font-size: 0.94rem;
@@ -170,7 +170,7 @@
 
 /* 3. සූත්‍රයෙන් සෑදෙන සියලු පද - Compact Horizontal Wrapping Badges */
 .nama-formed-card {
-    background: #FAFAFC;
+    background: var(--surface-soft, #FAFAFC);
     border-left: 4px solid var(--theme-accent);
     padding: 1.2rem 1.4rem;
 }
@@ -182,7 +182,7 @@
 }
 
 .nama-group-box {
-    background: #FFFFFF;
+    background: var(--surface-card, #FFFFFF);
     border: 1px solid #E5E5EA;
     border-radius: 6px;
     padding: 0.65rem 0.9rem;
@@ -213,7 +213,7 @@
 }
 
 .nama-word-badge {
-    background: #FAFAFC;
+    background: var(--surface-soft, #FAFAFC);
     border: 1px solid #D1D1D6;
     color: #4A121A;
     font-size: 0.9rem;
@@ -234,7 +234,7 @@
 
 /* 4. සෑදිය නොහැකි පද (Counter Examples) */
 .nama-counter-card {
-    background: #FFFFFF;
+    background: var(--surface-card, #FFFFFF);
     border-left: 4px solid #C53030;
 }
 
@@ -263,7 +263,7 @@
 }
 
 .nama-commentary-text {
-    background: #FFF;
+    background: var(--surface-card, #FFFFFF);
     border: 1px dashed #E5E5EA;
     padding: 1rem 1.2rem;
     border-radius: 6px;
@@ -276,7 +276,7 @@
 
 /* 6. පියවරෙන් පියවර සාධන වගුව හා අවසන් පදය */
 .nama-derivation-card {
-    background: #FFF;
+    background: var(--surface-card, #FFFFFF);
     border: 1px solid var(--border-soft, #E5E5EA);
     border-radius: 10px;
     padding: 1.4rem;
@@ -321,7 +321,7 @@
 }
 
 .example-tab-btn {
-    background: #FAFAFC;
+    background: var(--surface-soft, #FAFAFC);
     border: 1px solid #D1D1D6;
     color: var(--theme-primary);
     padding: 0.45rem 1rem;
