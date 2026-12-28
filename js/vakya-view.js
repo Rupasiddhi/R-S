@@ -38,17 +38,18 @@
     }
     // එක් පදයක කෙටි විග්‍රහය
     async function gloss(w) {
-        const r = await E.analyze(w);
+        const r = await E.analyze(w), an = r.analyses && r.analyses[0];
+        const j = await V.words(an ? [an.r.lemma] : [r.w]).then(x => x.words.slice(0, 4).join(' · ')).catch(() => '');
         const lab = g => { const l = g.inflected[0]; return l ? l.text + (g.inflected.length > 1 ? ` (+${g.inflected.length - 1})` : '') : U.posOf(g); };
-        if (r.analyses && r.analyses.length) { const g = r.analyses[0]; return { m: U.partMeaning(g), l: lab(g), more: r.analyses.length - 1 }; }
-        if (r.splits && r.splits.length) return { parts: r.splits[0].parts.map(p => { const g = (r.partInfo[p] || [])[0]; return { w: S(p), m: g ? U.partMeaning(g) : '', l: g ? lab(g) : '' }; }), more: 0 };
+        if (r.analyses && r.analyses.length) { const g = r.analyses[0]; return { j, m: U.partMeaning(g), l: lab(g), more: r.analyses.length - 1 }; }
+        if (r.splits && r.splits.length) return { j, parts: r.splits[0].parts.map(p => { const g = (r.partInfo[p] || [])[0]; return { w: S(p), m: g ? U.partMeaning(g) : '', l: g ? lab(g) : '' }; }), more: 0 };
         if (r.abh && r.abh.length) return { m: r.abh[0].sense.split(/\s*\((?=\d+\)\s)/)[0].slice(0, 90) || r.abh[0].sense.slice(0, 90), l: r.abh[0].tagText, more: 0 };
-        return { none: 1 };
+        return j ? { j, m: '', l: '', more: 0 } : { none: 1 };
     }
     const tile = x => `<button type="button" class="vk-w" data-pada="${esc(S(x.r))}"><b lang="pi">${esc(S(x.r))}</b>${!x.g ? '<small>⏳</small>' : x.g.none ? '<small>හඳුනාගත නොහැක</small>'
-        : x.g.parts ? x.g.parts.map(p => `<span><i>${esc(p.w)}</i> ${esc(p.m)}</span><small>${esc(p.l)}</small>`).join('') : `<span>${esc(x.g.m)}</span><small>${esc(x.g.l)}${x.g.more > 0 ? ` · තවත් පද ${x.g.more}ක් විය හැක` : ''}</small>`}</button>`;
+        : (x.g.j ? `<em title="බුද්ධ ජයන්ති පරිවර්තනයේ යෙදූ වචන">🪷 ${esc(x.g.j)}</em>` : '') + (x.g.parts ? x.g.parts.map(p => `<span><i>${esc(p.w)}</i> ${esc(p.m)}</span><small>${esc(p.l)}</small>`).join('') : `<span>${esc(x.g.m)}</span><small>${esc(x.g.l)}${x.g.more > 0 ? ` · තවත් පද ${x.g.more}ක් විය හැක` : ''}</small>`)}</button>`;
     const allFound = () => T.parts && T.parts.every(p => p.found.length);
-    const prompt = () => `පහත පාළි පාඨය සිංහලයට පරිවර්තනය කරන්න. ථේරවාද අටුවා සම්ප්‍රදාය අනුව අර්ථය ගන්න; අවිනිශ්චිත තැන් වෙන්ව සඳහන් කරන්න; පාඨයේ නැති දේ එකතු නොකරන්න.\n\nපාළි:\n${T.q}\n\nපද විග්‍රහය (ශබ්දකෝෂයෙන් — සන්දර්භයට ගැළපෙන අර්ථය තෝරන්න):\n${T.words.filter(x => x.g && !x.g.none).map(x => `${S(x.r)} — ${x.g.parts ? x.g.parts.map(p => `${p.w}: ${p.m} [${p.l}]`).join(' + ') : `${x.g.m} [${x.g.l}]`}`).join('\n')}`;
+    const prompt = () => `පහත පාළි පාඨය සිංහලයට පරිවර්තනය කරන්න. ථේරවාද අටුවා සම්ප්‍රදාය අනුව අර්ථය ගන්න; අවිනිශ්චිත තැන් වෙන්ව සඳහන් කරන්න; පාඨයේ නැති දේ එකතු නොකරන්න.\n\nපාළි:\n${T.q}\n\nපද විග්‍රහය (ශබ්දකෝෂයෙන් — සන්දර්භයට ගැළපෙන අර්ථය තෝරන්න):\n${T.words.filter(x => x.g && !x.g.none).map(x => `${S(x.r)} — ${x.g.j ? `ජයන්ති පරිවර්තනයේ: ${x.g.j}; ` : ''}${x.g.parts ? x.g.parts.map(p => `${p.w}: ${p.m} [${p.l}]`).join(' + ') : `${x.g.m} [${x.g.l}]`}`).join('\n')}`;
 
     function render(top) {
         const p = document.getElementById('viewPadaPanel');
@@ -59,7 +60,7 @@
             ${T.busy ? '<div class="panel-card pv-card pv-hint">⏳ ත්‍රිපිටක පෙළේ සොයමින්…</div>' : ''}
             ${T.err ? '<div class="panel-card pv-card"><p class="pv-warn">ත්‍රිපිටක දත්ත පූරණය කිරීමට නොහැකි විය. අන්තර්ජාල සබඳතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.</p></div>' : ''}
             ${T.parts ? `<div class="panel-card pv-card pv-share"><button type="button" class="pv-pdf" data-vk="pdf">📤 PDF ලෙස බෙදාගන්න</button><p class="pv-pdfmsg" role="status"></p></div>${T.parts.map(partHtml).join('')}` : ''}
-            ${T.words.length ? `<div class="panel-card pv-card"><h3 class="section-heading">🔤 පදයෙන් පද අර්ථය</h3><p class="pv-hint">මෙය පරිවර්තනයක් නොවේ: එක් එක් පදයේ සුලබම අර්ථයයි; වාක්‍යය අනුව වෙනත් අර්ථයක් ගැළපිය හැක. පදයක් ස්පර්ශ කර සම්පූර්ණ පද විග්‍රහය බලන්න.</p><div class="vk-words">${T.words.map(tile).join('')}</div>${T.cut ? `<p class="pv-hint">මුල් පද ${MAXW} පමණක් දැක්වේ.</p>` : ''}</div>` : ''}
+            ${T.words.length ? `<div class="panel-card pv-card"><h3 class="section-heading">🔤 පදයෙන් පද අර්ථය</h3><p class="pv-hint">මෙය පරිවර්තනයක් නොවේ: එක් එක් පදයේ සුලබම අර්ථයයි. 🪷 = බුද්ධ ජයන්ති පරිවර්තනයේ ඒ පදයට යෙදූ වචන (ස්වයංක්‍රීයව සොයාගත්); වාක්‍යය අනුව වෙනත් අර්ථයක් ගැළපිය හැක. පදයක් ස්පර්ශ කර සම්පූර්ණ පද විග්‍රහය බලන්න.</p><div class="vk-words">${T.words.map(tile).join('')}</div>${T.cut ? `<p class="pv-hint">මුල් පද ${MAXW} පමණක් දැක්වේ.</p>` : ''}</div>` : ''}
             ${T.words.length && !T.busy ? `<div class="panel-card pv-card"><h3 class="section-heading">🤖 AI පරිවර්තනයක් අවශ්‍ය නම්</h3><p class="pv-hint">${allFound() ? 'ඉහත බුද්ධ ජයන්ති පරිවර්තනය ප්‍රමාණවත් නොවේ නම් පමණි. ' : ''}පාළි පාඨය හා පද විග්‍රහය පිටපත් කර ඔබ භාවිත කරන AI ඇප් එකක අලවන්න. <b>AI පරිවර්තන වැරදි විය හැක; ග්‍රන්ථ සමඟ සසඳන්න.</b></p><button type="button" class="pv-pdf" data-vk="ai" ${done < T.words.length ? 'disabled' : ''}>📋 AI සඳහා පිටපත් කරන්න</button><p class="vk-aimsg" role="status"></p></div>` : ''}
             <div class="panel-card pv-card pv-legend"><p>පාළි පෙළ හා සිංහල පරිවර්තනය: බුද්ධ ජයන්ති ත්‍රිපිටකය © <a href="https://tipitaka.lk/" target="_blank" rel="noopener noreferrer">tipitaka.lk</a> (<a href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank" rel="noopener noreferrer">CC BY-ND 4.0</a>) — පාඨය වෙනස් කර නැත${window.BJTMeta ? `; ${window.BJTMeta.date} දින පිටපත` : ''}. පද අර්ථ: Digital Pāḷi Dictionary (CC BY-NC-SA 4.0).</p></div>`;
         if (top) { const vp = document.getElementById('mainViewport'); if (vp) vp.scrollTop = 0; window.scrollTo(0, 0); }
@@ -98,6 +99,7 @@
         }
         const ai = document.querySelector('[data-vk=ai]'); if (ai) ai.disabled = false;
     }
+    window.VakyaUI = { paliHtml, mark, esc };
     window.showVakya = function (q, opts) {
         U.openPanel(); q = String(q || '').trim().slice(0, 8000);
         if (!(opts && opts.noHistory) && !window.__histRestoring && (history.state || {}).vakya !== (q || 1)) { try { history.pushState({ vakya: q || 1 }, ''); } catch (e) { /* ignore */ } }
@@ -114,7 +116,7 @@
             r.entries.forEach((e, i) => { B.push({ t: 'quote', runs: [[plain(e.pali), 'b']], cite: i === r.entries.length - 1 ? `${r.path.join(' › ')} · පි. ${r.page}` : '' }); if (e.sinh.trim()) B.push({ t: 'p', runs: plain(e.sinh) }); });
         });
         H('පදයෙන් පද අර්ථය');
-        T.words.filter(x => x.g).forEach((x, i) => B.push({ t: 'li', no: `${i + 1}.`, runs: [[S(x.r), 'b'], x.g.none ? '  —' : x.g.parts ? x.g.parts.map(p => `\n${p.w}: ${p.m}  (${p.l})`).join('') : `  ${x.g.m}`, x.g.l ? [`\n${x.g.l}`, 'm'] : ''] }));
+        T.words.filter(x => x.g).forEach((x, i) => B.push({ t: 'li', no: `${i + 1}.`, runs: [[S(x.r), 'b'], x.g.none ? '  —' : '', x.g.j ? `  ජයන්ති පරිවර්තනයේ: ${x.g.j}\n` : '', x.g.none ? '' : x.g.parts ? x.g.parts.map(p => `\n${p.w}: ${p.m}  (${p.l})`).join('') : `  ${x.g.m}`, x.g.l ? [`\n${x.g.l}`, 'm'] : ''] }));
         B.push({ t: 'note', runs: 'පාළි පෙළ හා සිංහල පරිවර්තනය: බුද්ධ ජයන්ති ත්‍රිපිටකය © tipitaka.lk — CC BY-ND 4.0 (creativecommons.org/licenses/by-nd/4.0). පද අර්ථ: Digital Pāḷi Dictionary © Bodhirasa Bhikkhu — CC BY-NC-SA 4.0. පදයෙන් පද අර්ථය පරිවර්තනයක් නොවේ.' });
         return { title: 'පාළි පරිවර්තනය', footer: 'රූපසිද්ධි සංහිතා — පාළි පරිවර්තනය', blocks: B };
     }

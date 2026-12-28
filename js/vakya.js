@@ -105,7 +105,24 @@
         }
         return out.sort((a, b) => b.cover - a.cover || a.late - b.late || Math.round(a.len / 60) - Math.round(b.len / 60) || a.id - b.id);
     }
-    root.Vakya = { find, tokens, norm, picks, pairs, ready, _postings: postings, _doc: doc, setLoader(f) { load = f; }, 
+    /* පරිවර්තනයේ පදයක් සිංහලයට නඟා ඇති වචන හා උදාහරණ ඡේද (tools/build_bjt_words.py) */
+    const wd = new Map();
+    async function words(keys) {
+        await ready(); const out = { words: [], ids: [] };
+        for (const k of [...new Set(keys)].filter(Boolean)) {
+            const s = fnv(k.replace(/ṃ/g, 'M')) % 32;
+            if (!wd.has(s)) wd.set(s, JSON.parse(new TextDecoder().decode(await file(`wd_${String(s).padStart(2, '0')}.bin`))));
+            const d = wd.get(s), e = Object.prototype.hasOwnProperty.call(d, k) && d[k]; if (!e) continue;
+            e[0].forEach(x => { if (!out.words.includes(x)) out.words.push(x); }); e[1].forEach(x => { if (!out.ids.includes(x)) out.ids.push(x); });
+        }
+        out.ids = out.ids.slice(0, 4); return out;
+    }
+    async function passages(ids) {
+        await ready(); const out = [];
+        for (const id of ids) { const fi = fileOf(id), d = await doc(fi), i = id - META.files[fi][1], e = d.e[i]; out.push({ path: pathOf(fi, d, i), page: e[0], pali: e[3], sinh: e[4] }); }
+        return out;
+    }
+    root.Vakya = { find, words, passages, tokens, norm, picks, pairs, ready, _postings: postings, _doc: doc, setLoader(f) { load = f; }, 
         // කෙටි පාඨයක අහඹු ගැළපීම් වැළැක්වීමට දැඩි සීමාවක්
         enough: (r, t) => { const n = tokens(t).length; return r.cover >= (n <= 4 ? 0.99 : n <= 7 ? 0.8 : 0.6); } };
 })(typeof window !== 'undefined' ? window : globalThis);

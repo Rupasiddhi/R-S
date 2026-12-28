@@ -4,7 +4,7 @@
 මූලාශ්‍රය: https://github.com/pathnirvana/tipitaka.lk  (public/static/text/*.json)
 බලපත්‍රය:  CC BY-ND 4.0 — tipitaka.lk සඳහන් කළ යුතුය; පාඨය කිසිසේත් වෙනස් නොකළ යුතුය;
            ඔවුන් කරන නිවැරදි කිරීම් මෙහිද යාවත්කාලීන කළ යුතුය (එබැවින් කලින් කලට මෙය නැවත ධාවනය කරන්න).
-භාවිතය:   git clone --depth 1 https://github.com/pathnirvana/tipitaka.lk ; python3 tools/build_bjt.py <tipitaka.lk path>
+භාවිතය:   git clone --depth 1 https://github.com/pathnirvana/tipitaka.lk ; python3 tools/build_bjt.py <tipitaka.lk path> ; python3 tools/build_bjt_words.py
 
 අටුවා (atta-*) එම බලපත්‍රයට අයත් නැති නිසාත්, පට්ඨානයේ (ap-pat*) සිංහල පරිවර්තනයක් නැති නිසාත් ඇතුළත් නොවේ.
 ගොනු: tx_<නම>.bin (gzip JSON: පාඨය එසේම), ix_NNN.bin (gzip: පද-යුගල දර්ශකය), meta.js

@@ -86,6 +86,8 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     assert(/ධම්මපද/.test(d1[0].path.join()) && /^1\.\(1\)/.test(d1[0].entries[0].pali) && /^2\.\(2\)/.test(d1[1].entries[0].pali) && /සිත පෙරටු/.test(d1[0].entries[0].sinh));
     assert((await top('ekāyano ayaṃ, bhikkhave, maggo sattānaṃ visuddhiyā sokaparidevānaṃ samatikkamāya'))[0].path.join().includes('සතිපට්ඨාන'));   // CST / BJT පාඨ වෙනස
     for (const t of ['පුරිසො රුක්ඛං ඡින්දති', 'පුරිසො රුක්ඛං ඡින්දති ඵලං ච ඛාදති']) assert.strictEqual((await top(t)).length, 0);
+    const ud = await V.words(['udaka']); assert(ud.words.includes('දිය') && ud.words.includes('ජලය')); assert((await V.passages(ud.ids)).every(e => /udak|udak/.test(P.toRoman(e.pali)) && e.sinh && e.path.length));
+    assert(!(await V.words(['constructor', 'xyz'])).ids.length);
     // දර්ශකය සෑදූ Python norm() හා JS norm() සමාන දැයි: ගොනු 3ක සෑම දිගු ඡේදයක්ම දර්ශකයෙන් හමු විය යුතුය
     await V.ready();
     for (const nm of ['kn-dhp', 'mn-1', 'an-4']) {
