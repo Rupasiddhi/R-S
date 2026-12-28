@@ -65,18 +65,18 @@
         }
         function para(runs, o) {
             o = Object.assign({ px: 25, lh: 1.72, x: MX, w: CW, after: 10 }, o);
-            const h = o.px * o.lh, ls = wrap(runs, o.px, o.w);
-            ls.forEach((L, i) => { need(h); if (o.mark && !i) { g.font = font(o.px, 'b'); g.fillStyle = COL.acc; g.fillText(o.mark, o.x - o.markW, y + h * .7); } if (o.bar) { g.fillStyle = COL.gold; g.fillRect(o.x - 18, y + 2, 5, h); } line(L, o.x, y + h * .7, o.px, o.color, o.align, o.w); y += h; });
+            const h = o.px * o.lh, fl = o.just && flow(runs, o.px, o.w), ls = fl || wrap(runs, o.px, o.w);
+            ls.forEach((L, i) => { need(h); if (o.mark && !i) { g.font = font(o.px, 'b'); g.fillStyle = COL.acc; g.fillText(o.mark, o.x - o.markW, y + h * .7); } if (o.bar) { g.fillStyle = COL.gold; g.fillRect(o.x - 18, y + 2, 5, h); } if (fl) just(L, o.x, y + h * .7, o.px, o.w, o.color); else line(L, o.x, y + h * .7, o.px, o.color, o.align, o.w); y += h; });
             y += o.after;
         }
         const rule = c => { g.strokeStyle = c || COL.line; g.lineWidth = 1.5; g.beginPath(); g.moveTo(MX, y); g.lineTo(W - MX, y); g.stroke(); };
         // තීරු කිහිපයක පේළියක් (එක් පේළියක් පිටු දෙකකට නොබෙදේ)
-        function row(cells, xs, ws, px, fill) {
+        function row(cells, xs, ws, px, fill, color) {
             const h = px * 1.68, ls = cells.map((c, i) => wrap(c, px, ws[i])), n = Math.max(1, ...ls.map(l => l.length)), tall = n * h + 14;
             if (tall < BOT - TOP) need(tall);
             if (fill) { g.fillStyle = fill; g.fillRect(MX, y, CW, tall); }
-            for (let k = 0; k < n; k++) { if (y + h > BOT) newPage(); ls.forEach((l, i) => l[k] && line(l[k], xs[i], y + 7 + h * .7, px, null)); y += h; }
-            y += 14; rule();
+            for (let k = 0; k < n; k++) { if (y + h > BOT) newPage(); ls.forEach((l, i) => l[k] && line(l[k], xs[i], y + 7 + h * .7, px, color)); y += h; }
+            y += 14; if (!color) rule();
         }
         const draw = {
             title: b => para([[b.text, 'b']], { px: 56, lh: 1.5, align: 'center', color: COL.acc, after: 0 }),
@@ -84,15 +84,15 @@
             lead: b => para(b.text, { px: 28, align: 'center', after: 16 }),
             h: b => { need(270); y += 18; g.fillStyle = COL.tint; const ls = wrap([[b.text, 'b']], 29, CW - 40), h = ls.length * 48 + 12; g.fillRect(MX, y, CW, h); g.fillStyle = COL.acc; g.fillRect(MX, y, 7, h); ls.forEach((L, i) => line(L, MX + 24, y + 42 + i * 48, 29, COL.acc)); y += h + 14; },
             sub: b => { need(90); para([[b.text, 'b']], { px: 25, after: 4, color: COL.acc }); },
-            p: b => para(b.runs, { after: b.after === undefined ? 10 : b.after }),
+            p: b => para(b.runs, { just: 1, after: b.after === undefined ? 10 : b.after }),
             note: b => para(b.runs, { px: 21, lh: 1.65, color: COL.mute, after: 10 }),
             li: b => { need(60); para(b.runs, { x: MX + 46, w: CW - 46, mark: b.no, markW: 46, after: 4 }); },
-            inner: b => para(b.runs, { px: 23, x: MX + 70, w: CW - 70, bar: 1, after: 6 }),
+            inner: b => para(b.runs, { just: 1, px: 23, x: MX + 70, w: CW - 70, bar: 1, after: 6 }),
             kv: b => { need(70); rule(); y += 6; const s = y, pg = pages.length; para(b.key, { px: 21, w: 250, color: COL.mute, after: 0 }); const e = y; if (pages.length === pg) { y = s; para(b.runs, { x: MX + 270, w: CW - 270, after: 6 }); if (pages.length === pg) y = Math.max(y, e); } else para(b.runs, { x: MX + 270, w: CW - 270, after: 6 }); },
-            quote: b => { need(110); para(b.runs, { x: MX + 26, w: CW - 26, bar: 1, after: 0 }); para(b.cite, { px: 20, lh: 1.6, x: MX + 26, w: CW - 26, color: COL.mute, bar: 1, after: 14 }); },
-            step: b => row([[[b.no, 'm']], b.runs, b.rule], [MX + 8, MX + 58, MX + 520], [44, 445, CW - 530], 23),
-            result: b => { need(80); y += 10; g.fillStyle = COL.tint; g.strokeStyle = COL.gold; g.lineWidth = 2; g.fillRect(MX, y, CW, 62); g.strokeRect(MX, y, CW, 62); line(wrap([['සිද්ධ රූපය:  ', 'm'], [b.text, 'ab']], 28, CW - 40)[0] || [], MX + 20, y + 42, 28); y += 80; },
-            table: b => { const c = [MX + 12, MX + 212, MX + 640], w = [190, 415, CW - 655]; need(130); row(b.head.map(x => [[x, 'b']]), c, w, 23, COL.tint); b.rows.forEach(r => row(r, c, w, 23)); y += 12; }
+            quote: b => { need(110); para(b.runs, { just: 1, x: MX + 26, w: CW - 26, bar: 1, after: 0 }); para(b.cite, { px: 20, lh: 1.6, x: MX + 26, w: CW - 26, color: COL.mute, bar: 1, after: 14 }); },
+            step: b => { if (b.end) need(170); row([[[b.no, 'ab']], b.runs, b.rule], [MX + 18, MX + 62, MX + 520], [40, 441, CW - 535], 23, +b.no % 2 ? '' : '#FCF8EE'); },
+            result: b => { need(90); y += 12; box(MX, y, CW, 66, 18, COL.acc); g.font = font(23, 'b'); g.fillStyle = '#F3D58A'; const t = 'සිද්ධ රූපය'; g.fillText(t, MX + 26, y + 42); line(wrap([[b.text, 'b']], 29, CW - 260)[0] || [], MX + 50 + g.measureText(t).width, y + 44, 29, '#FFFFFF'); y += 88; },
+            table: b => { const c = [MX + 18, MX + 218, MX + 645], w = [185, 410, CW - 665], head = () => row(b.head.map(x => [[x, 'b']]), c, w, 23, COL.acc, '#FFFFFF'); need(170); head(); b.rows.forEach((r, i) => { const n = Math.max(...r.map((x, k) => wrap(x, 23, w[k]).length)) * 23 * 1.68 + 14; if (y + n > BOT) { newPage(); head(); } row(r, c, w, 23, i % 2 ? '#FCF8EE' : ''); }); y += 12; }
         };
         /* ---------- වාක්‍ය පරිවර්තන පිටුව ---------- */
         const box = (x, t, w, h, r, fill, stroke, lw) => { g.beginPath(); g.moveTo(x + r, t); g.arcTo(x + w, t, x + w, t + h, r); g.arcTo(x + w, t + h, x, t + h, r); g.arcTo(x, t + h, x, t, r); g.arcTo(x, t, x + w, t, r); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 1.5; g.stroke(); } };
@@ -107,7 +107,7 @@
         function just(o, x0, base, px, width, color, align) {
             const L = o.L.map(q => Object.assign({}, q)), e = L[L.length - 1]; e.s = e.s.replace(/\s+$/, '');
             const wd = []; L.forEach(q => q.s.split(/(\s+)/).forEach(k => { if (k) { g.font = font(px, q.st); wd.push({ s: k, st: q.st, sp: /^\s/.test(k), w: g.measureText(k).width }); } }));
-            const tot = wd.reduce((a, q) => a + q.w, 0), n = wd.filter(q => q.sp).length, gap = align === 'center' || o.last || !n ? 0 : (width - tot) / n;
+            const tot = wd.reduce((a, q) => a + q.w, 0), n = wd.filter(q => q.sp).length, g0 = align === 'center' || o.last || !n ? 0 : (width - tot) / n, gap = g0 > px * 0.9 ? 0 : g0;   // දිගු පද නිසා හිඩැස් විශාල නම් සම නොකරයි
             let x = align === 'center' ? x0 + (width - tot) / 2 : x0;
             wd.forEach(q => { if (!q.sp) { g.font = font(px, q.st); g.fillStyle = /a/.test(q.st) ? COL.acc : /m/.test(q.st) ? COL.mute : color || COL.text; g.fillText(q.s, x, base); } x += q.w + (q.sp ? gap : 0); });
         }
@@ -139,10 +139,10 @@
                 g.fillStyle = COL.acc; g.fillRect(0, 0, W, 212); g.fillStyle = COL.gold; g.fillRect(0, 212, W, 6);
                 if (ICON) { g.save(); box(MX, 40, 132, 132, 28); g.clip(); g.drawImage(ICON, MX, 40, 132, 132); g.restore(); box(MX, 40, 132, 132, 28, null, '#E8C66A', 3); } else wheel(MX + 58, 106, 52, '#E8C66A'); line(wrap([[b.text, 'b']], 50, CW - 180)[0], MX + 164, 104, 50, '#FFFFFF'); line(wrap(b.sub, 23, CW - 180)[0], MX + 164, 154, 23, '#F0DDC0'); y = 258;
             },
-            pali: b => panel({ runs: [[b.text, 'b']], px: 32, lh: 1.75, align: b.center ? 'center' : '', label: b.label, fill: COL.tint, stroke: COL.gold, inner: '#E9D6A8' }),
+            pali: b => panel({ runs: [[b.text, 'b']], px: b.big ? (b.text.length > 34 ? 34 : 46) : 32, lh: 1.75, align: b.center ? 'center' : '', label: b.label, fill: COL.tint, stroke: COL.gold, inner: '#E9D6A8' }),
             hero: b => panel(Object.assign({ runs: b.runs, label: b.label }, String(b.runs).length > 500 ? { px: 27, lh: 1.8, fill: '#FBF3F3', stroke: COL.acc } : { px: 30, lh: 1.8, labColor: '#F3D58A', fill: COL.acc, color: '#FFFFFF' })),   // දිගු නම් ලා පසුබිම: කියවීමට හා මුද්‍රණයට පහසුයි
             sen: b => { need(330); y += 16; box(MX, y, CW, 60, 30, '#F1E1E3'); line(wrap([[b.text, 'b']], 27, CW - 60)[0], MX, y + 41, 27, COL.acc, 'center', CW); y += 80; },
-            num: b => { need(b.keep || 170); y += 14; g.fillStyle = COL.acc; g.beginPath(); g.arc(MX + 23, y + 23, 23, 0, 7); g.fill(); g.font = font(25, 'b'); g.fillStyle = '#FFFFFF'; const n = String(b.no); g.fillText(n, MX + 23 - g.measureText(n).width / 2, y + 32); line(wrap([[b.text, 'b']], 29, CW - 70)[0], MX + 62, y + 33, 29, COL.acc); g.font = font(29, 'b'); const x = MX + 62 + g.measureText(b.text).width + 22; g.fillStyle = COL.line; g.fillRect(x, y + 23, Math.max(0, W - MX - x), 2); y += 64; },
+            num: b => { need(b.keep || 170); y += 14; g.fillStyle = COL.acc; g.beginPath(); g.arc(MX + 23, y + 23, 23, 0, 7); g.fill(); g.font = font(25, 'b'); g.fillStyle = '#FFFFFF'; const n = String(b.no); g.fillText(n, MX + 23 - g.measureText(n).width / 2, y + 32); { let z = 29; while (z > 20 && wrap([[b.text, 'b']], z, CW - 80).length > 1) z--; line(wrap([[b.text, 'b']], z, CW - 70)[0], MX + 62, y + 33, z, COL.acc); } g.font = font(29, 'b'); const x = MX + 62 + g.measureText(b.text).width + 22; g.fillStyle = COL.line; g.fillRect(x, y + 23, Math.max(0, W - MX - x), 2); y += 64; },
             words: b => { chips(b.list.map(x => [[x, 'b']]), { fill: '#FFFFFF', stroke: '#DDC9A0' }); y += 6; },
             anvaya: b => {
                 b.clauses.forEach((c, i) => { need(80); const many = b.clauses.length > 1; if (many) { g.fillStyle = COL.gold; g.fillRect(MX, y + 4, 5, 46); } chips(c.map(t => t.split(/(\([^)]*\))/).filter(Boolean).map(q => [q, /^\(/.test(q) ? 'm' : 'b'])), { x: many ? 24 : 0, fill: COL.tint, stroke: COL.gold, arrow: 1 }); if (i < b.clauses.length - 1) y += 8; });
