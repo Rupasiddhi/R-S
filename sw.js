@@ -8,7 +8,7 @@
 // නව ගොනුවක් index.html වෙත එක් කරන විට එය ASSETS_TO_CACHE ලැයිස්තුවටද එක් කරන්න.
 // ==========================================================================
 
-const CACHE_NAME = 'pada-rupasiddhi-v15.24.0';
+const CACHE_NAME = 'pada-rupasiddhi-v15.25.0';
 const FONT_CACHE = 'pada-rupasiddhi-fonts-v1';
 
 // Offline භාවිතය සඳහා Cache කරගත යුතු සියලුම අත්‍යවශ්‍ය ගොනු ලැයිස්තුව
@@ -30,6 +30,7 @@ const ASSETS_TO_CACHE = [
   './css/pada-sadhana.css',
   './css/karaka.css',
   './css/settings.css',
+  './css/apple.css',
   './css/pada-vigraha.css',
 
   // Core & View Scripts

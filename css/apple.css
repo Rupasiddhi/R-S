@@ -1,0 +1,151 @@
+/* ==========================================================================
+   නවීන පෙනුම (Apple ශෛලිය) — අවසානයට පූරණය වන නිසා අනෙක් ගොනුවල නීති අභිබවයි.
+   ඛාණ්ඩ අනුව වර්ණය (--theme-primary) එලෙසම; අනෙක් සියල්ල උදාසීන අළු/සුදු.
+   ========================================================================== */
+:root {
+    --header-height: 60px;
+    --radius-sm: 12px; --radius-md: 18px; --radius-lg: 24px;
+    --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 20px rgba(0, 0, 0, 0.04);
+    --shadow-elevated: 0 12px 40px rgba(0, 0, 0, 0.16);
+    --hair: rgba(60, 60, 67, 0.16);
+    --fill: rgba(118, 118, 128, 0.12);
+    --fill-2: rgba(118, 118, 128, 0.2);
+    --ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+body, body[data-theme] {
+    --theme-light: #F2F2F7; --surface-card: #FFFFFF; --surface-soft: #F7F7FA;
+    --border-soft: rgba(60, 60, 67, 0.16); --border-strong: rgba(60, 60, 67, 0.28); --border-color: rgba(60, 60, 67, 0.16);
+    --theme-tint: #F5F5F8; --theme-tint-strong: #ECECF1;
+    --theme-tint-strong: color-mix(in srgb, var(--theme-primary) 10%, #FFFFFF);
+    --theme-accent-light: color-mix(in srgb, var(--theme-primary) 14%, #FFFFFF);
+    --text-dark: #1C1C1E; --text-muted: #636366;
+    font-family: var(--font-sinhala); letter-spacing: 0; -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility;
+}
+body[data-theme="intro-shadakara"], body[data-theme="pada"] { --theme-accent: #A2324A; }
+::selection { background: color-mix(in srgb, var(--theme-primary) 22%, transparent); }
+button { -webkit-tap-highlight-color: transparent; }
+
+/* ඉහළ තීරුව */
+.app-header { background: rgba(249, 249, 251, 0.78); -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); color: var(--text-dark); border-bottom: 0.5px solid var(--hair); box-shadow: none; }
+.main-title { color: var(--text-dark); font-size: 1.18rem; font-weight: 700; }
+.dhamma-wheel-badge { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; font-size: 1.15rem; color: #FFFFFF; background: linear-gradient(160deg, color-mix(in srgb, var(--theme-primary) 72%, #FFFFFF), var(--theme-primary)); }
+.sidebar-toggle-btn, .settings-btn { width: 38px; height: 38px; border: 0; border-radius: 50%; background: var(--fill); color: var(--theme-primary); }
+.sidebar-toggle-btn:hover, .settings-btn:hover, .settings-btn[aria-expanded="true"] { background: var(--fill-2); }
+.sidebar-toggle-btn { gap: 4px; }
+.sidebar-toggle-btn .bar { width: 16px; background: var(--theme-primary); }
+.search-box-wrapper, .search-box-wrapper:focus-within { background: var(--fill); border: 0; border-radius: 12px; padding: 0.38rem 0.7rem; }
+.search-box-wrapper:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-primary) 26%, transparent); background: #FFFFFF; }
+.search-icon { font-size: 0; width: 16px; height: 16px; background: #8E8E93; -webkit-mask: var(--glass) center/contain no-repeat; mask: var(--glass) center/contain no-repeat; --glass: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m20 20-4.6-4.6'/%3E%3C/svg%3E"); }
+#globalSearchInput { color: var(--text-dark); font-size: 0.95rem; }
+#globalSearchInput::placeholder { color: #77777D; }
+.search-shortcut { color: #77777D; border-color: var(--hair); }
+.search-results, .settings-panel { border: 0.5px solid var(--hair); border-radius: 18px; box-shadow: var(--shadow-elevated); }
+
+/* වම් තීරුව */
+.sidebar-nav { background: rgba(242, 242, 247, 0.9); }
+.intro-card-btn, .kosa-card-btn { border: 0 !important; border-radius: 14px !important; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important; padding: 0.6rem 0.75rem; }
+.intro-card-btn:hover, .kosa-card-btn:hover { background: #FAFAFC; }
+.intro-card-btn.active, .kosa-card-btn.active { background: var(--theme-primary) !important; color: #FFFFFF !important; }
+.intro-btn-text strong { font-size: 1rem; font-weight: 600; }
+.intro-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; font-size: 1.05rem; background: var(--fill); }
+.active > .intro-icon { background: rgba(255, 255, 255, 0.22); }
+.khanda-node { border-radius: 14px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+.sutta-sub-item { border-radius: 10px; }
+.sidebar-edge-toggle { border: 0.5px solid var(--hair); box-shadow: var(--shadow-soft); }
+
+/* කාඩ්පත් හා මාතෘකා */
+.panel-card { border: 0 !important; border-radius: 18px; box-shadow: var(--shadow-soft); padding: 1.35rem 1.5rem; background-image: none; }
+.section-heading { border-bottom: 0; padding-bottom: 0; font-size: 1.15rem; color: var(--text-dark); }
+.sutta-heading, .pv-title { color: var(--text-dark); font-weight: 700; }
+.pv-title { font-size: 1.4rem; }
+.badge, .badge-khanda, .badge-subkhanda { border: 0; border-radius: 999px; background: var(--theme-tint-strong); font-weight: 600; }
+.sutta-vutti-box, .siddha-result-box { border: 0; border-radius: 14px; background: var(--theme-tint); }
+.data-table th { background: #F2F2F7; color: var(--text-muted); font-weight: 600; }
+.data-table td { border-bottom: 0.5px solid var(--hair); }
+.data-table tbody tr:nth-child(even) { background: transparent; }
+.data-table tbody tr:hover { background: var(--theme-tint); }
+.table-responsive { border-radius: 12px; }
+.rule-badge { border: 0; border-radius: 7px; background: var(--theme-tint-strong); }
+
+/* බොත්තම්, ටැබ්, චිප් */
+.example-tab-btn, .pv-tab, .sr-chip { border: 0 !important; border-radius: 999px !important; background: var(--fill) !important; color: var(--text-dark) !important; font-weight: 500; transition: background 0.2s, transform 0.2s var(--ease); }
+.example-tab-btn:hover, .pv-tab:hover, .sr-chip:hover { background: var(--fill-2) !important; }
+.example-tab-btn.active, .pv-tab.active { background: var(--theme-primary) !important; color: #FFFFFF !important; }
+.pv-tab { padding: 0.45rem 0.95rem; }
+.pv-inputrow button, #vakyaForm button, .pv-pdf, .install-help-box button { border-radius: 14px; font-weight: 600; min-height: 46px; background: var(--theme-primary); color: #FFFFFF; transition: transform 0.2s var(--ease), filter 0.2s; }
+.pv-inputrow button:hover, #vakyaForm button:hover, .pv-pdf:hover { filter: brightness(1.12); }
+button:active { transform: scale(0.975); }
+.pwa-install-btn:active, .sidebar-edge-toggle:active { transform: translateX(-50%) scale(0.975); }
+.pv-open { border: 0; border-radius: 12px; background: var(--theme-tint-strong); }
+.pv-inputrow input, #vakyaInput { border: 0; border-radius: 14px; background: var(--fill); padding: 0.75rem 1rem; }
+.pv-inputrow input:focus, #vakyaInput:focus { outline: 0; background: #FFFFFF; box-shadow: 0 0 0 1.5px var(--theme-primary), 0 0 0 5px color-mix(in srgb, var(--theme-primary) 18%, transparent); }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--theme-primary) 55%, transparent); outline-offset: 2px; }
+
+/* විවෘත වන කොටස්: Apple chevron */
+.view-pada summary { list-style: none; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.view-pada summary::-webkit-details-marker { display: none; }
+.view-pada summary::after { content: ''; margin-left: auto; width: 8px; height: 8px; flex: none; border: solid #AEAEB2; border-width: 2.2px 2.2px 0 0; transform: rotate(45deg); transition: transform 0.25s var(--ease); margin-right: 4px; }
+.view-pada details[open] > summary::after { transform: rotate(135deg); }
+.pv-filter, .vk-sent, .vk-other, .pv-atn, .pv-hr { border-top: 0.5px solid var(--hair); }
+
+/* පද විග්‍රහ පිටුව */
+.pv-word { color: var(--text-dark); font-size: 2.1rem; letter-spacing: -0.01em; }
+.pv-mean, .vk-w, .pv-part, .pv-warn, .pv-dhatu { border: 0; border-radius: 14px; background: var(--theme-tint); }
+.pv-mean.active { box-shadow: inset 0 0 0 1.5px var(--theme-primary); }
+.pv-q, .vk-sinh, .vk-ansi > div { border-left: 0; border-radius: 14px; background: var(--theme-tint); padding: 0.75rem 1rem; }
+.pv-q.pv-exact, .vk-ansi > div { background: var(--theme-tint-strong); }
+.pv-bjt .vk-sinh { background: #FFFFFF; }
+.pv-more { border-left: 2px solid var(--hair); }
+.pv-badge, .pv-un { border: 0; font-weight: 600; }
+.pv-un { background: var(--fill); }
+.pv-checks label { border: 0; border-radius: 12px; background: var(--theme-tint); }
+.pv-checks label.on { background: var(--theme-tint-strong); }
+.pv-sug { border: 0; background: var(--theme-tint); border-radius: 14px; }
+.pv-facts > div, .pv-step, .pv-tense { border-top: 0.5px solid var(--hair); }
+
+/* සැකසුම් */
+.settings-panel { border-top: 0.5px solid var(--hair); }
+.settings-title { color: var(--text-dark); }
+.settings-seg { background: var(--fill); padding: 3px; border-radius: 11px; gap: 0; }
+.settings-seg button, .settings-seg button:hover { border: 0; background: transparent; border-radius: 9px; }
+.settings-seg button[aria-pressed="true"] { background: #FFFFFF; color: var(--text-dark); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16); }
+.settings-stepper button, .settings-action, .settings-about a { border: 0; background: var(--fill); border-radius: 10px; }
+.settings-feedback { border: 0; border-radius: 14px; background: var(--theme-primary); box-shadow: none; }
+.settings-feedback-icon { color: #FFFFFF; background: rgba(255, 255, 255, 0.2); }
+.settings-feedback-arrow { color: rgba(255, 255, 255, 0.7); }
+
+/* පාවෙන දැනුම්දීම් */
+.dev-notice { background: rgba(255, 255, 255, 0.82); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: #636366; box-shadow: 0 0 0 0.5px var(--hair), 0 4px 14px rgba(0, 0, 0, 0.1); font-weight: 600; animation: devPopIn 0.6s var(--ease) 0.8s forwards; }
+.dev-notice-icon { animation: none; }
+.pwa-install-btn { border: 0; background: var(--theme-primary); color: #FFFFFF; font-size: 0.98rem; font-weight: 600; padding: 0.65rem 1.25rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22); animation: none; }
+.pwa-install-btn .install-icon { font-size: 1.1rem; }
+
+@media (max-width: 640px) {
+    .sidebar-toggle-btn, .settings-btn { width: 36px; height: 36px; }
+    .main-viewport, .layout-container.sidebar-hidden .main-viewport { padding: 0.6rem 0.5rem 6rem; }
+    .content-panel { gap: 0.7rem; }
+    .panel-card { border-radius: 16px; padding: 1rem 0.9rem; }
+    .pv-word { font-size: 1.75rem; }
+}
+
+/* රාත්‍රී: මුළු පිටුවම invert වන නිසා ඉහළ තීරුව නැවත පෙරළීම අනවශ්‍යයි; කාඩ්පත පසුබිමට වඩා මදක් ලා පාටයි */
+html.night-mode .app-header, html.night-mode .app-header .settings-panel, html.night-mode .app-header .search-results { filter: none; }
+html.night-mode body, html.night-mode body[data-theme] { --theme-light: #FFFFFF; --surface-card: #F1F1F4; --surface-soft: #F1F1F4; --theme-tint: #E6E6EB; }
+html.night-mode .intro-card-btn, html.night-mode .kosa-card-btn, html.night-mode .khanda-node { background: #F1F1F4; }
+html.night-mode .sidebar-nav { background: rgba(255, 255, 255, 0.92); }
+html.night-mode .panel-card { box-shadow: none; }
+
+/* මුල් පිටුව */
+#viewIntroPanel > .panel-card, #viewIntroPanel .panel-card { background: var(--surface-card) !important; }
+@media (max-width: 640px) { .dhamma-wheel-badge { display: none; } .search-box-wrapper { max-width: 44vw; } .main-title { font-size: 1.05rem; } }
+
+/* සූත්‍ර පිටු: තේරුම හා වෘත්ති කොටු (ඛාණ්ඩ සියල්ලේ පොදු) */
+.panel-card[class*="-banner-card"] { background: var(--surface-card); }
+.main-viewport [class*="-meaning-container"], .main-viewport [class*="-meaning-box"] { border: 0 !important; border-radius: 14px !important; background: var(--theme-tint-strong) !important; }
+.main-viewport [class*="-vutti-container"], .main-viewport [class*="-vutti-box"], .main-viewport .appeal-box, .main-viewport .sub-verse-box { border: 0 !important; border-radius: 14px !important; background: var(--theme-tint) !important; }
+.main-viewport hr { border: 0; border-top: 0.5px solid var(--hair); }
+.appeal-box, .appeal-box p { color: var(--text-dark) !important; }
+.shx-all { border: 0 !important; background: var(--theme-tint-strong) !important; border-radius: 999px !important; }
+.main-viewport details.kk-tika, .main-viewport .kkn-card { border: 0 !important; border-radius: 14px !important; background: var(--theme-tint) !important; }
+.main-viewport [class*="-siddha-box"] { border: 0 !important; border-radius: 14px !important; background: var(--theme-tint-strong) !important; }
+.panel-card[class*="-formed-card"] { background: var(--surface-card); }

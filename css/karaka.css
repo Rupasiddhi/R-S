@@ -3,26 +3,26 @@
    ========================================================================== */
 
 .kk-page { padding: 1.4rem 1.6rem; }
-.kk-lead { color: var(--text-muted, #6E6153); margin-bottom: 0.4rem; }
+.kk-lead { color: var(--text-muted, #636366); margin-bottom: 0.4rem; }
 .kk-lead .kk-pali { border-left: 0; padding-left: 0; font-weight: 600; }
-.kk-head { border-bottom: 2px solid var(--border-soft, #EADBBE); padding-bottom: 0.7rem; margin-bottom: 1rem; }
+.kk-head { border-bottom: 2px solid var(--border-soft, #E5E5EA); padding-bottom: 0.7rem; margin-bottom: 1rem; }
 .kk-title { margin: 0; font-size: 1.45rem; line-height: 1.6; color: var(--theme-primary, #4A2C6B); word-break: break-word; }
 .kk-no { font-family: system-ui, sans-serif; font-weight: 800; }
 .kk-metas { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.45rem; }
 .kk-meta {
     font-size: 0.78rem; padding: 0.1rem 0.6rem; border-radius: 20px;
-    background: var(--theme-light, #FAF4E6); border: 1px solid var(--border-soft, #EADBBE); color: var(--text-muted, #6E6153);
+    background: var(--theme-light, #F2F2F7); border: 1px solid var(--border-soft, #E5E5EA); color: var(--text-muted, #636366);
 }
 .kk-headnote { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem; }
 .kk-headnote p { margin: 0.15rem 0; }
 
 .kk-text { font-size: 1.02rem; line-height: 1.95; }
 .kk-pali {
-    font-weight: 700; color: #2B2118; margin: 0.9rem 0 0.3rem;
+    font-weight: 700; color: #1C1C1E; margin: 0.9rem 0 0.3rem;
     padding-left: 0.75rem; border-left: 3px solid var(--theme-accent, #C59B27);
 }
 .kk-pali p { margin: 0; }
-.kk-anu { border-left-style: dashed; font-weight: 600; color: var(--text-muted, #6E6153); }
+.kk-anu { border-left-style: dashed; font-weight: 600; color: var(--text-muted, #636366); }
 .kk-sanna p { margin: 0.3rem 0; }
 .kk-sanna strong { color: var(--theme-primary, #4A2C6B); }
 .kk-verse { margin: 0.7rem 0; text-align: center; font-style: italic; }
@@ -32,7 +32,7 @@
 .kk-list li { margin: 0.15rem 0; }
 .kk-table { margin: 0.6rem 0; }
 .kk-table table { border-collapse: collapse; width: 100%; }
-.kk-table td, .kk-table th { border: 1px solid var(--border-soft, #EADBBE); padding: 0.3rem 0.5rem; vertical-align: top; }
+.kk-table td, .kk-table th { border: 1px solid var(--border-soft, #E5E5EA); padding: 0.3rem 0.5rem; vertical-align: top; }
 .kk-subhead h2, .kk-subhead h3 { font-size: 1.1rem; color: var(--theme-primary, #4A2C6B); margin: 1rem 0 0.3rem; }
 .kk-text mark, .kk-fig-table mark { background: #FFF1B8; color: inherit; padding: 0 2px; border-radius: 2px; }
 .kk-text mark.kk-red { color: #C0262D; }
@@ -40,7 +40,7 @@
 .kk-mini-note td { color: #15803D; font-size: 0.85rem; }
 .kk-text a.footnote-ref { text-decoration: none; font-weight: 700; color: var(--theme-primary); }
 
-.kk-foot { margin-top: 1.2rem; border-top: 1px solid var(--border-soft, #EADBBE); padding-top: 0.6rem; font-size: 0.9rem; }
+.kk-foot { margin-top: 1.2rem; border-top: 1px solid var(--border-soft, #E5E5EA); padding-top: 0.6rem; font-size: 0.9rem; }
 .kk-foot summary { cursor: pointer; font-weight: 700; color: var(--theme-primary, #4A2C6B); }
 .kk-foot hr { display: none; }
 
@@ -55,7 +55,7 @@
 .kk-nav-btn {
     font-family: inherit; font-size: 0.8rem; font-weight: 700; color: var(--text-muted);
     text-align: left; padding: 0.6rem 0.85rem; border-radius: 10px; cursor: pointer;
-    border: 1px solid var(--border-soft, #EADBBE); background: var(--surface-card, #fff);
+    border: 1px solid var(--border-soft, #E5E5EA); background: var(--surface-card, #fff);
     display: flex; flex-direction: column; gap: 0.1rem; min-width: 0;
 }
 .kk-nav-btn:last-child { text-align: right; align-items: flex-end; }
@@ -74,7 +74,7 @@
 /* සංඥා ඛාණ්ඩයේ ආකෘතිය තුළ HTML අන්තර්ගතය */
 .kk-html p { margin: 0.25rem 0; }
 .kk-html mark { background: #FFF1B8; color: inherit; padding: 0 2px; border-radius: 2px; }
-.kk-lead-line { color: var(--text-muted, #6E6153); margin-bottom: 0.35rem; }
+.kk-lead-line { color: var(--text-muted, #636366); margin-bottom: 0.35rem; }
 .kk-foot-card { margin: 0; border-top: 0; padding-top: 0; }
 .sanna-commentary-box.kk-text .kk-pali:first-child { margin-top: 0; }
 
@@ -88,10 +88,10 @@
 .kk-sn-group .nama-vutti-text { margin: 0 0 0.45rem; }
 .kk-sn-body .nama-sanna-text { margin: 0 0 0.6rem; }
 .kk-sn-body .nama-sanna-text:last-child { margin-bottom: 0; }
-.kk-sn-center { text-align: center; font-weight: 600; color: #8C2D00; margin: 0.5rem 0; }
+.kk-sn-center { text-align: center; font-weight: 600; color: var(--theme-primary); margin: 0.5rem 0; }
 .kk-sn-verse { text-align: center; font-style: italic; color: var(--theme-primary); margin: 0.6rem 0; }
 .kk-sn-verse p { margin: 0.1rem 0; }
-.kk-sn-note { font-size: 0.85rem; color: var(--text-muted, #6E6153); border-top: 1px dotted #E2CEB1; padding-top: 0.35rem; margin: 0.5rem 0; }
+.kk-sn-note { font-size: 0.85rem; color: var(--text-muted, #636366); border-top: 1px dotted #E5E5EA; padding-top: 0.35rem; margin: 0.5rem 0; }
 @media (max-width: 640px) {
     .kk-sn-group .nama-vutti-text, .kk-sn-body .nama-sanna-text { text-align: left; }
 }
@@ -100,7 +100,7 @@
 .kk-pair .sanna-vutti-text p { margin: 0.2rem 0; }
 .kk-pair .sanna-sanna-text p { margin: 0.35rem 0; }
 .kk-pair .kk-lead-line { font-weight: 600; }
-.kk-anu-line { color: var(--text-muted, #6E6153); border-left: 3px dashed var(--theme-accent, #C59B27); padding-left: 0.6rem; margin: 0.3rem 0; }
+.kk-anu-line { color: var(--text-muted, #636366); border-left: 3px dashed var(--theme-accent, #C59B27); padding-left: 0.6rem; margin: 0.3rem 0; }
 .kk-pair .kk-verse { text-align: center; font-style: italic; }
 .sanna-banner-card .kk-subhead h2, .sanna-banner-card .kk-subhead h3 { margin: 1.2rem 0 0.2rem; }
 /* රූපයේ ආකාරයට: සන්නය එම කොටුව තුළම, තද පාළි පද + සිංහල තේරුම */
@@ -143,29 +143,29 @@
 .kk-note-head h2, .kk-note-head h3 { font-size: 0.95rem; margin: 0; }
 
 /* ===== කාරක හැඳින්වීම — විශේෂ සටහන් ===== */
-.kkn-source { font-size: 0.82rem; color: var(--text-muted, #6E6153); margin: -0.2rem 0 0.8rem; }
+.kkn-source { font-size: 0.82rem; color: var(--text-muted, #636366); margin: -0.2rem 0 0.8rem; }
 .kkn-toc { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
 .kkn-toc a { font-size: 0.85rem; padding: 0.25rem 0.7rem; border-radius: 20px; text-decoration: none;
     background: #F3F7FA; border: 1px solid #D5E2EC; color: #2F5E86; }
 .kkn-toc a:hover { background: #E4EEF6; }
-.kkn-card { border: 1px solid #E2D7C3; border-left: 4px solid #5B8DB8; border-radius: 8px; padding: 0.9rem 1.1rem; margin-top: 0.9rem; background: #FFFDF9; scroll-margin-top: 80px; }
+.kkn-card { border: 1px solid #E5E5EA; border-left: 4px solid #5B8DB8; border-radius: 8px; padding: 0.9rem 1.1rem; margin-top: 0.9rem; background: #FAFAFC; scroll-margin-top: 80px; }
 .kkn-title { display: flex; align-items: center; gap: 0.55rem; margin: 0 0 0.6rem; font-size: 1.05rem; color: var(--theme-primary, #4A2C6B); }
 .kkn-no { display: inline-flex; align-items: center; justify-content: center; min-width: 1.6rem; height: 1.6rem; border-radius: 50%;
     background: #5B8DB8; color: #fff; font-size: 0.8rem; font-family: system-ui, sans-serif; }
-.kkn-body { font-size: 0.98rem; line-height: 1.85; color: #2B2118; }
+.kkn-body { font-size: 0.98rem; line-height: 1.85; color: #1C1C1E; }
 .kkn-body p { margin: 0.35rem 0; }
 .kkn-body ul, .kkn-body ol { margin: 0.35rem 0; padding-left: 1.3rem; }
 .kkn-body li { margin: 0.2rem 0; }
 .kkn-body h5 { margin: 0.8rem 0 0.3rem; font-size: 0.95rem; color: #2F5E86; }
 .kkn-body i { color: var(--theme-primary); }
 .kkn-pali { font-weight: 700; color: #4D121D; padding-left: 0.7rem; border-left: 3px solid var(--theme-accent, #C59B27); }
-.kkn-mute { font-size: 0.88rem; color: var(--text-muted, #6E6153); }
-.kkn-callout { margin: 0.6rem 0; padding: 0.6rem 0.85rem; border-radius: 6px; background: #FFF8E6; border: 1px solid #EBD9A8; }
+.kkn-mute { font-size: 0.88rem; color: var(--text-muted, #636366); }
+.kkn-callout { margin: 0.6rem 0; padding: 0.6rem 0.85rem; border-radius: 6px; background: #F7F7FA; border: 1px solid #E5E5EA; }
 .kkn-table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; font-size: 0.93rem; }
-.kkn-table th, .kkn-table td { border: 1px solid #E2D7C3; padding: 0.4rem 0.55rem; vertical-align: top; text-align: left; }
-.kkn-table th { background: #F6F0E4; color: #4A2C6B; font-weight: 700; }
+.kkn-table th, .kkn-table td { border: 1px solid #E5E5EA; padding: 0.4rem 0.55rem; vertical-align: top; text-align: left; }
+.kkn-table th { background: #F7F7FA; color: #4A2C6B; font-weight: 700; }
 .kkn-two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.kkn-two > div { background: #F9F6F0; border: 1px solid #EADFCB; border-radius: 6px; padding: 0.5rem 0.9rem; }
+.kkn-two > div { background: #F7F7FA; border: 1px solid #E5E5EA; border-radius: 6px; padding: 0.5rem 0.9rem; }
 @media (max-width: 640px) {
     .kkn-two { grid-template-columns: 1fr; }
     .kkn-card { padding: 0.75rem 0.8rem; }
@@ -173,7 +173,7 @@
     .kkn-body { text-align: left; }
 }
 .night-mode .kkn-card { background: #221D18; border-color: #3E352B; }
-.night-mode .kkn-body { color: #E8DFD2; }
+.night-mode .kkn-body { color: #E5E5EA; }
 .night-mode .kkn-callout { background: #2E2717; border-color: #5A4A25; }
 .night-mode .kkn-two > div, .night-mode .kkn-table th { background: #2A241D; }
 .night-mode .kkn-table th, .night-mode .kkn-table td { border-color: #3E352B; }
@@ -191,7 +191,7 @@
 .kkt-d0 > li > .kkt-node .kkt-label { background: #5B8DB8; color: #fff; border-color: #5B8DB8; font-size: 1.05rem; }
 .kkt-d1 > li > .kkt-node .kkt-label { background: #E4EEF6; }
 .kkt-leaf .kkt-label { background: #fff; font-weight: 600; color: #2F5E86; }
-.kkt-ex { display: inline-flex; flex-direction: column; padding: 0.3rem 0.75rem; border-radius: 6px; border: 1px solid #EBD9A8; background: #FFF8E6; }
+.kkt-ex { display: inline-flex; flex-direction: column; padding: 0.3rem 0.75rem; border-radius: 6px; border: 1px solid #E5E5EA; background: #F7F7FA; }
 .kkt-pali { font-weight: 700; color: var(--theme-primary); }
 .kkt-si { color: #3A3128; font-size: 0.9rem; }
 @media (max-width: 640px) {
@@ -203,20 +203,20 @@
 .night-mode .kkt-label { background: #1C2630; border-color: #2E4252; color: #9CC3E4; }
 .night-mode .kkt-ex { background: #2E2717; border-color: #5A4A25; }
 .night-mode .kkt-pali { color: #E8B4B4; }
-.night-mode .kkt-si { color: #E8DFD2; }
+.night-mode .kkt-si { color: #E5E5EA; }
 
 /* දිගු පාළි සමාස පද කුඩා තිරයෙහි පිටාර නොයන ලෙස */
 .kk-pair, .kk-notes, .shadakara-dynamic-grid, .kkn-panel, .sanna-meaning-box, .kk-tika, .sanna-banner-card .sanna-sutta-title { overflow-wrap: anywhere; word-break: break-word; }
 
 /* ලේඛනයේ විශේෂ සටහන් කාඩ්පත් */
 .kkn-context { font-size: 0.85rem; color: var(--theme-primary); background: var(--theme-light); border-radius: 4px; padding: 0.25rem 0.6rem; margin: -0.2rem 0 0.6rem; }
-.kkn-context span { font-weight: 700; color: #6E6153; }
-.kk-notes-body .kk-note-line { padding: 0.1rem 0; border-bottom: 1px dashed #EADFCB; }
+.kkn-context span { font-weight: 700; color: #636366; }
+.kk-notes-body .kk-note-line { padding: 0.1rem 0; border-bottom: 1px dashed #E5E5EA; }
 .kk-notes-body .kk-note-line:last-child { border-bottom: 0; }
 .kk-notes-body .kk-note-line p { margin: 0.1rem 0; }
 .kk-notes-body mark { background: none; color: inherit; padding: 0; }
 .kk-notes-body table { border-collapse: collapse; width: 100%; margin: 0.4rem 0; }
-.kk-notes-body td, .kk-notes-body th { border: 1px solid #E2D7C3; padding: 0.3rem 0.5rem; vertical-align: top; }
+.kk-notes-body td, .kk-notes-body th { border: 1px solid #E5E5EA; padding: 0.3rem 0.5rem; vertical-align: top; }
 .kk-notes-body ul { padding-left: 1.3rem; }
 .kkn-card-refs { border-left-color: var(--theme-accent); }
 .kkn-refs { list-style: none; padding: 0; margin: 0; }
@@ -225,4 +225,4 @@
 
 /* ටීකා පාඨ — සාමාන්‍ය පාඨය සැහැල්ලුව, ලේඛනයේ bold කළ පාඨ පැහැදිලිව තදින් */
 .kk-tika-body .sanna-vutti-text { font-weight: 400; color: #3A2A1E; }
-.kk-tika-body .sanna-vutti-text strong, .kk-tika-body .sanna-vutti-text b { font-weight: 800; color: #8C2D00; }
+.kk-tika-body .sanna-vutti-text strong, .kk-tika-body .sanna-vutti-text b { font-weight: 800; color: var(--theme-primary); }

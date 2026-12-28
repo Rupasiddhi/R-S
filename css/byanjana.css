@@ -4,7 +4,7 @@
 
 /* 1. Byanjana Banner කාඩ්පත */
 .byanjana-banner-card {
-    background: linear-gradient(135deg, #FFFFFF 0%, #FDF8ED 100%);
+    background: linear-gradient(135deg, #FFFFFF 0%, #F7F7FA 100%);
     border-top: 5px solid var(--theme-primary);
     box-shadow: 0 4px 15px rgba(107, 29, 47, 0.06);
     padding: 1.4rem 1.6rem;
@@ -30,8 +30,8 @@
 
 /* සූත්‍ර අර්ථය පෙන්වන පෙට්ටිය */
 .byanjana-meaning-container {
-    background: #FFF9F2;
-    border: 1px solid #F3DFCA;
+    background: #F7F7FA;
+    border: 1px solid #E5E5EA;
     border-left: 4px solid var(--theme-accent);
     border-radius: 6px;
     padding: 0.85rem 1.1rem;
@@ -55,7 +55,7 @@
 
 /* වෘත්තිය සහ සන්නය පෙන්වන පෙට්ටිය */
 .byanjana-vutti-container {
-    background: #FFFDF9;
+    background: #FAFAFC;
     border: 1px dashed var(--theme-accent);
     border-left: 4px solid var(--theme-primary);
     border-radius: 6px;
@@ -85,7 +85,7 @@
 
 .byanjana-sanna-divider {
     border: 0;
-    border-top: 1px dashed #E2CEB1;
+    border-top: 1px dashed #E5E5EA;
     margin: 0.8rem 0;
 }
 
@@ -108,7 +108,7 @@
 
 .shad-aspect-card {
     background: #FFFFFF;
-    border: 1px solid #EADBCE;
+    border: 1px solid #E5E5EA;
     border-radius: 8px;
     padding: 1rem 1.15rem;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
@@ -121,7 +121,7 @@
     align-items: center;
     gap: 0.55rem;
     margin-bottom: 0.6rem;
-    border-bottom: 1px solid #F4EBE1;
+    border-bottom: 1px solid #E5E5EA;
     padding-bottom: 0.4rem;
 }
 
@@ -146,7 +146,7 @@
 }
 
 .shad-lakkhana-box {
-    background: #FDF9F2;
+    background: #F7F7FA;
     border-left: 3px solid var(--theme-accent);
     padding: 0.6rem 0.8rem;
     font-size: 0.94rem;
@@ -162,7 +162,7 @@
 .shad-card-desc {
     font-size: 0.92rem;
     line-height: 1.8;
-    color: #4A3E39;
+    color: #3A3A3C;
     text-align: justify !important;
     text-justify: inter-word;
     margin: 0;
@@ -170,7 +170,7 @@
 
 /* 3. සූත්‍රයෙන් සෑදෙන සියලු පද - Compact Wrapping Badge Layout */
 .byanjana-formed-card {
-    background: #FCFBF7;
+    background: #FAFAFC;
     border-left: 4px solid var(--theme-accent);
     padding: 1.2rem 1.4rem;
 }
@@ -183,7 +183,7 @@
 
 .byanjana-group-box {
     background: #FFFFFF;
-    border: 1px solid #EADBCE;
+    border: 1px solid #E5E5EA;
     border-radius: 6px;
     padding: 0.65rem 0.9rem;
 }
@@ -196,7 +196,7 @@
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    border-bottom: 1px dashed #EEDDC9;
+    border-bottom: 1px dashed #E5E5EA;
     padding-bottom: 0.25rem;
 }
 
@@ -213,8 +213,8 @@
 }
 
 .byanjana-word-badge {
-    background: #FFFDF9;
-    border: 1px solid #D9C8A9;
+    background: #FAFAFC;
+    border: 1px solid #D1D1D6;
     color: #4A121A;
     font-size: 0.9rem;
     font-weight: 600;
@@ -227,14 +227,14 @@
 
 .byanjana-word-badge:hover {
     background: var(--theme-primary);
-    color: #FFF9E6;
+    color: #FFFFFF;
     border-color: var(--theme-primary);
     transform: translateY(-1px);
 }
 
 /* 4. සෑදිය නොහැකි පද (Counter Examples) */
 .byanjana-counter-card {
-    background: #FFFDFC;
+    background: #FFFFFF;
     border-left: 4px solid #C53030;
 }
 
@@ -264,12 +264,12 @@
 
 .byanjana-commentary-text {
     background: #FFF;
-    border: 1px dashed #D9CEBD;
+    border: 1px dashed #E5E5EA;
     padding: 1rem 1.2rem;
     border-radius: 6px;
     font-size: 0.95rem;
     line-height: 1.85;
-    color: #4A3E39;
+    color: #3A3A3C;
     text-align: justify !important;
     text-justify: inter-word;
 }
@@ -277,7 +277,7 @@
 /* 6. සාධන වගුව හා අවසන් පදය */
 .byanjana-derivation-card {
     background: #FFF;
-    border: 1px solid var(--border-soft, #EADBCE);
+    border: 1px solid var(--border-soft, #E5E5EA);
     border-radius: 10px;
     padding: 1.4rem;
 }
@@ -290,7 +290,7 @@
 
 .byanjana-siddha-box {
     margin-top: 1.2rem;
-    background: linear-gradient(135deg, #FCFBF7 0%, #F5EFE3 100%);
+    background: linear-gradient(135deg, #FAFAFC 0%, #F2F2F7 100%);
     border: 1.5px solid var(--theme-accent);
     padding: 1rem 1.4rem;
     border-radius: 8px;
@@ -321,8 +321,8 @@
 }
 
 .example-tab-btn {
-    background: #FFFDF9;
-    border: 1px solid #D9C8A9;
+    background: #FAFAFC;
+    border: 1px solid #D1D1D6;
     color: #4D121D;
     padding: 0.45rem 1rem;
     border-radius: 6px;

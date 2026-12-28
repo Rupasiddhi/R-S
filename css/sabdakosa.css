@@ -15,12 +15,12 @@
     gap: 0.7rem;
     text-align: left;
     background: var(--surface-card, #FFF);
-    border: 1px solid var(--border-soft, #EADBBE);
+    border: 1px solid var(--border-soft, #E5E5EA);
     border-left: 4px solid #00A39B;
     border-radius: var(--radius-sm, 8px);
     padding: 0.7rem 0.85rem;
     cursor: pointer;
-    color: var(--text-dark, #2B2118);
+    color: var(--text-dark, #1C1C1E);
     transition: all 0.2s ease;
 }
 
@@ -61,7 +61,7 @@
 
 .kosa-banner-card .kosa-sub {
     font-size: 0.92rem;
-    color: var(--text-muted, #6E6153);
+    color: var(--text-muted, #636366);
     margin: 0 0 0.55rem;
     line-height: 1.6;
 }
@@ -93,13 +93,13 @@
 
 .kosa-tab {
     background: var(--surface-card, #FFF);
-    border: 1px solid var(--border-soft, #EADBBE);
+    border: 1px solid var(--border-soft, #E5E5EA);
     border-radius: 999px;
     padding: 0.35rem 0.9rem;
     font-family: var(--font-sinhala);
     font-size: 0.88rem;
     cursor: pointer;
-    color: var(--text-dark, #2B2118);
+    color: var(--text-dark, #1C1C1E);
 }
 
 .kosa-tab.active {
@@ -129,10 +129,10 @@
     font-family: var(--font-sinhala);
     font-size: 0.95rem;
     padding: 0.55rem 2.1rem 0.55rem 2.2rem;
-    border: 1px solid var(--border-soft, #EADBBE);
+    border: 1px solid var(--border-soft, #E5E5EA);
     border-radius: var(--radius-sm, 8px);
     background: var(--surface-card, #FFF);
-    color: var(--text-dark, #2B2118);
+    color: var(--text-dark, #1C1C1E);
 }
 
 .kosa-search-box input:focus {
@@ -156,11 +156,11 @@
     font-size: 1.1rem;
     line-height: 1;
     cursor: pointer;
-    color: var(--text-muted, #6E6153);
+    color: var(--text-muted, #636366);
 }
 
 .kosa-deep-btn {
-    border: 1px solid var(--border-soft, #EADBBE);
+    border: 1px solid var(--border-soft, #E5E5EA);
     background: var(--surface-card, #FFF);
     color: var(--theme-primary, #0D5C63);
     border-radius: var(--radius-sm, 8px);
@@ -185,7 +185,7 @@
 .kosa-hint {
     width: 100%;
     font-size: 0.8rem;
-    color: var(--text-muted, #6E6153);
+    color: var(--text-muted, #636366);
 }
 
 /* --- අකුරු තීරුව --- */
@@ -197,9 +197,9 @@
 
 .kosa-letter {
     min-width: 2.1rem;
-    border: 1px solid var(--border-soft, #EADBBE);
+    border: 1px solid var(--border-soft, #E5E5EA);
     background: var(--surface-card, #FFF);
-    color: var(--text-dark, #2B2118);
+    color: var(--text-dark, #1C1C1E);
     border-radius: var(--radius-sm, 8px);
     padding: 0.3rem 0.45rem;
     font-family: var(--font-sinhala);
@@ -235,9 +235,9 @@
 }
 
 .kosa-group {
-    border: 1px dashed var(--border-soft, #EADBBE);
-    background: var(--surface-soft, #FDFBF7);
-    color: var(--text-muted, #6E6153);
+    border: 1px dashed var(--border-soft, #E5E5EA);
+    background: var(--surface-soft, #FAFAFC);
+    color: var(--text-muted, #636366);
     border-radius: 999px;
     padding: 0.2rem 0.65rem;
     font-family: var(--font-sinhala);
@@ -263,9 +263,9 @@
 
 .kosa-word {
     text-align: left;
-    border: 1px solid var(--border-soft, #EADBBE);
+    border: 1px solid var(--border-soft, #E5E5EA);
     background: var(--surface-card, #FFF);
-    color: var(--text-dark, #2B2118);
+    color: var(--text-dark, #1C1C1E);
     border-radius: var(--radius-sm, 8px);
     padding: 0.4rem 0.6rem;
     font-family: var(--font-sinhala);
@@ -291,7 +291,7 @@
 .kosa-word .kosa-w-snip {
     display: block;
     font-size: 0.75rem;
-    color: var(--text-muted, #6E6153);
+    color: var(--text-muted, #636366);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -303,14 +303,14 @@
 
 .kosa-list-note {
     font-size: 0.84rem;
-    color: var(--text-muted, #6E6153);
+    color: var(--text-muted, #636366);
     margin-top: 0.6rem;
 }
 
 .kosa-more-btn {
     margin-top: 0.6rem;
-    border: 1px solid var(--border-soft, #EADBBE);
-    background: var(--surface-soft, #FDFBF7);
+    border: 1px solid var(--border-soft, #E5E5EA);
+    background: var(--surface-soft, #FAFAFC);
     color: var(--theme-primary, #0D5C63);
     border-radius: var(--radius-sm, 8px);
     padding: 0.45rem 0.9rem;
@@ -326,7 +326,7 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.5rem;
-    border-bottom: 1px solid var(--border-soft, #EADBBE);
+    border-bottom: 1px solid var(--border-soft, #E5E5EA);
     padding-bottom: 0.5rem;
     margin-bottom: 0.75rem;
 }
@@ -350,7 +350,7 @@
 .kosa-body {
     font-size: 1.02rem;
     line-height: 1.95;
-    color: var(--text-dark, #2B2118);
+    color: var(--text-dark, #1C1C1E);
 }
 
 .kosa-body .sk-p {
@@ -386,7 +386,7 @@
 }
 
 .kosa-body .sk-tbl td {
-    border: 1px solid var(--border-soft, #EADBBE);
+    border: 1px solid var(--border-soft, #E5E5EA);
     padding: 0.3rem 0.5rem;
     vertical-align: top;
 }
@@ -408,8 +408,8 @@
 
 .kosa-pager button {
     flex: 1 1 0;
-    border: 1px solid var(--border-soft, #EADBBE);
-    background: var(--surface-soft, #FDFBF7);
+    border: 1px solid var(--border-soft, #E5E5EA);
+    background: var(--surface-soft, #FAFAFC);
     color: var(--theme-primary, #0D5C63);
     border-radius: var(--radius-sm, 8px);
     padding: 0.5rem 0.7rem;
@@ -455,7 +455,7 @@
 }
 
 .kosa-front .sk-tbl td {
-    border: 1px solid var(--border-soft, #EADBBE);
+    border: 1px solid var(--border-soft, #E5E5EA);
     padding: 0.28rem 0.45rem;
     vertical-align: top;
 }
@@ -463,7 +463,7 @@
 .kosa-loading {
     padding: 1.2rem;
     text-align: center;
-    color: var(--text-muted, #6E6153);
+    color: var(--text-muted, #636366);
     font-size: 0.92rem;
 }
 
