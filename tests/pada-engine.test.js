@@ -153,6 +153,12 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     const ua = await At.find(['upādinna']), ut = await Promise.all(ua.t.slice(0, 2).map(At.para)); assert(ut.some(x => /^\*\*Upetena ādinnā upādinnā\*\*\. Kiṃ pana taṃ upetaṃ/.test(x.text) && x.page === 38 && /මූලටීකා/.test(x.book)));
     const ph = await At.para((await At.find(['phassa'])).a[0]); assert(/phusatīti \*\*phasso\*\*/.test(ph.text) && ph.layer === 'a');
     assert.strictEqual((await At.find(['constructor'])).total, 0); assert.strictEqual(await At.para(1e7), null);
+    // 5m. අට්ඨකථා හා ටීකාවල වාක්‍ය සෙවීම හා විවරණ
+    const sv = await At.search('යො කප්පකොටීහිපි අප්පමෙය්‍යං;\nකාලං කරොන්තො අතිදුක්කරානි;\nඛෙදං ගතො ලොකහිතාය නාථො;\nනමො මහාකාරුණිකස්ස තස්ස.');
+    assert(sv.found[0].cover === 1 && sv.found[0].paras.length === 4 && /සමන්තපාසාදිකා/.test(sv.found[0].paras[0].book)); assert(sv.notes.some(x => /වජිරබුද්ධි/.test(x.p.book)) && sv.notes.some(x => /සාරත්ථදීපනී/.test(x.p.book)));
+    assert((await At.search('අප්පමාදො අමතපදං පමාදො මච්චුනො පදං')).notes.some(x => /ධම්මපද අට්ඨකථා/.test(x.p.book) && /amataṃ vuccati nibbānaṃ/.test(x.p.text)));
+    assert((await At.search('තත්ථ යසොකරොති ධම්මෙ නියොජනවසෙන දෙවමනුස්සානං යසදායකො')).found[0].cover === 1);
+    const nf = await At.search('මිනිසා ගමට ගියේය'); assert(!nf.found.length && !nf.notes.length);
     // 5k. සමාන පද හා ලියන අතරතුර යෝජනා
     const sm = await P.similar('upādinna', ['upādinna']); assert(sm.starts.length > 1 && sm.starts.every(x => x.startsWith('upādinn')) && sm.has.includes('anupādinna'));
     assert((await P.similar('nibbana', [])).near.concat((await P.similar('nibbana', [])).starts).includes('nibbāna'));

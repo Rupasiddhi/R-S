@@ -26,5 +26,81 @@
         }
         return o;
     }
-    root.Atuwa = { find, para, ready, setLoader(f) { load = f; } };
+
+    /* ---------- වාක්‍ය සෙවීම (tools/build_commentary_index.py) ---------- */
+    const IX = new Map(), NIX = 256, WIN = 4;
+    async function raw(name) {
+        if (!IX.has(name)) { const p = load(name).then(async b => { const u = new Uint8Array(b); return u[0] === 0x1f && u[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; }); p.catch(() => IX.delete(name)); IX.set(name, p); if (IX.size > 90) IX.delete(IX.keys().next().value); }
+        return IX.get(name);
+    }
+    async function postings(h) {
+        const u = new Uint32Array(await raw(`ix_${String(h % NIX).padStart(3, '0')}.bin`)), n = u[0], k = Math.floor(h / NIX);
+        let a = 0, b = n - 1;
+        while (a <= b) { const m = (a + b) >> 1, x = u[2 + m]; if (x === k) { const o = 2 + n + m, s = 2 + n + n + 1; return u.subarray(s + u[o], s + u[o + 1]); } if (x < k) a = m + 1; else b = m - 1; }
+        return [];
+    }
+    // "kāla’’nti" → "kālaṃ ti", "gato**ti" → "gato ti" (build_commentary_index.py හි prep() හා සමානයි)
+    const prep = t => t.replace(/(?:’’|\*\*)+nti/g, 'ṃ ti').replace(/(?:’’|\*\*)+ti/g, ' ti');
+    const spans = t => [...t.matchAll(/\*\*(.+?)\*\*((?:’’|\*\*)*n?ti)?|‘‘(.+?)’’((?:\*\*)*n?ti)?/g)].map(m => ({ at: m.index, b: !!m[1] && !/^‘‘/.test(m[1]), s: (m[1] || m[3]).replace(/[’‘]{2}/g, '') + (/nti$/.test(m[2] || m[4] || '') ? 'ṃ' : '') }));
+    /* text → { found: [{ cover, paras }], notes: [{ p, at }] }
+       found: පාඨයම ඇති තැන් (අට්ඨකථා මුලින්); notes: පාඨයේ පද උපුටා විවරණය කරන ඡේද */
+    async function search(text) {
+        const V = root.Vakya; await ready();
+        const ts = V.tokens(text), out = { found: [], notes: [] }; if (ts.length < 2) return out;
+        // "යසොකරොති" = "යසොකරො + ති": මුද්‍රිත පෙළේ උපුටන පදය වෙන්ව ඇති නිසා දෙයාකාරයටම
+        const t2 = []; ts.forEach((t, i) => { if (/..ti$/.test(t.n)) t2.push({ n: t.n.slice(0, -2), i }, { n: 'ti', i }); else t2.push({ n: t.n, i }); });
+        const h1 = V.pairs(ts), PR = h1.map((h, i) => [h, i, i + 1]); V.pairs(t2).forEach((h, k) => { if (!h1.includes(h)) PR.push([h, t2[k].i, t2[k + 1].i]); });
+        const hs = PR.map(x => x[0]);
+        let q = [...new Set(hs)]; if (q.length > 48) q = [...new Set([...V.picks(h1, WIN), ...V.picks(V.pairs(t2), WIN)])]; if (q.length > 60) { const s = q.length / 60; q = Array.from({ length: 60 }, (_, i) => q[Math.floor(i * s)]); }
+        const need = new Set(hs), votes = new Map(), df = [];
+        (await Promise.all(q.map(postings))).forEach((ids, i) => { df[i] = ids.length; ids.forEach(id => { if (!votes.has(id)) votes.set(id, []); votes.get(id).push(i); }); });
+        const ps = new Map(), get = async i => { if (!ps.has(i)) { const p = await para(i); if (p) { const h = V.pairs(V.tokens(prep(p.text))); p.hit = new Set(h.filter(x => need.has(x))); } ps.set(i, p); } return ps.get(i); };
+        const cl = [];
+        [...votes.keys()].sort((a, b) => a - b).forEach(id => { const c = cl[cl.length - 1]; if (c && id - c.hi <= 2) { c.hi = id; votes.get(id).forEach(x => c.s.add(x)); } else cl.push({ lo: id, hi: id, s: new Set(votes.get(id)) }); });
+        const wt = i => 1 / Math.log2(df[i] + 2); cl.forEach(c => { c.v = [...c.s].reduce((a, i) => a + wt(i), 0); });
+        cl.sort((a, b) => b.v - a.v || (a.hi - a.lo) - (b.hi - b.lo) || a.lo - b.lo);
+        const top = cl.length ? cl[0].v : 0, used = new Set();
+        for (const c of cl.filter(c => c.v >= top * (hs.length > 14 ? 0.5 : 0.08)).slice(0, hs.length > 14 ? 16 : 40)) {
+            if (out.found.filter(r => r.cover === 1).length > 5) break;
+            const w = []; for (let i = Math.max(0, c.lo - 1); i <= Math.min(c.hi + 1, c.lo + 60); i++) { const p = await get(i); if (p) w.push(p); }
+            const got = new Set(), keep = [];
+            w.slice().sort((a, b) => b.hit.size - a.hit.size || a.i - b.i).forEach(p => { const f = [...p.hit].filter(x => !got.has(x)).length; if (f && (!keep.length || p.bi === keep[0].bi)) { keep.push(p); p.hit.forEach(x => got.add(x)); } });
+            if (!keep.length) continue;
+            const cov = new Set(); PR.forEach(([h, a, b]) => { if (got.has(h)) { cov.add(a); cov.add(b); } });
+            const r = { cover: cov.size / ts.length, paras: keep.sort((a, b) => a.i - b.i) }; if (V.enough(r, text)) out.found.push(r);
+        }
+        out.found.sort((a, b) => b.cover - a.cover || (a.paras[0].layer > b.paras[0].layer) - (a.paras[0].layer < b.paras[0].layer) || a.paras[0].i - b.paras[0].i);
+        if (out.found.length && out.found[0].cover > 0.9) out.found = out.found.filter(r => r.cover > out.found[0].cover - 0.15);     // පාඨයම ඇති තැනක් ඇත්නම්, පද කිහිපයක් පමණක් උපුටන ඡේද විවරණ ලෙස
+        out.found.length = Math.min(out.found.length, 5); out.found.forEach(r => r.paras.forEach(p => used.add(p.i)));
+        // විවරණය: දුර්ලභ යුගල වැඩි ඡේද හා ඒවාට යාබද ඡේද තෝරා, උපුටා දැක්වූ (තද / ‘‘ ’’) පද ගැළපීමෙන් තරා කිරීම
+        const sc = [...votes].map(([id, v]) => [id, v.reduce((a, i) => a + wt(i), 0)]).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 30);
+        const cand = new Set(); sc.forEach(([id], k) => { cand.add(id); if (k < 8) { cand.add(id - 1); cand.add(id + 1); cand.add(id + 2); } });
+        out.found.forEach(r => { const e = r.paras[r.paras.length - 1].i; for (let k = 1; k <= 8; k++) cand.add(e + k); });       // ගාථාවට පසුව එන විවරණය
+        const qw = new Set(ts.map(t => t.n).filter(n => n.length > 2)), list = [];
+        for (const id of cand) {
+            if (id < 0 || used.has(id)) continue; const p = await get(id); if (!p) continue;
+            const ws = new Set(), dn = new Set(); let at = -1, ok = 0, sco = 0;
+            spans(p.text).forEach(s => { const t = V.tokens(s.s), b = t.filter(x => qw.has(x.n)); if (b.length && b.length >= t.length * 0.5) {
+                const full = qw.size > 3 && new Set(b.map(x => x.n)).size >= qw.size * 0.7, k = b.map(x => x.n).join(' '); b.forEach(x => ws.add(x.n));
+                if (!dn.has(k)) { dn.add(k); sco += full ? 0.5 : s.b ? 2 + 0.5 * (b.length - 1) : 1; if (at < 0 || (!full && !ok)) { at = s.at; ok = full ? 0 : 1; } } } });
+            if (ws.size >= Math.min(2, qw.size) && sco >= 2) list.push({ p, at, score: sco, ws });
+        }
+        // එකම පද නැවත නැවත විවරණය කරන ඡේද වෙනුවට අලුත් පද එක් කරන ඒවාට මුල් තැන
+        const seen = new Map();
+        while (list.length && out.notes.length < 5) {
+            list.forEach(x => { x.v = x.score * [...x.ws].reduce((a, w) => a + 1 / (1 + (seen.get(w) || 0)), 0) / x.ws.size; }); list.sort((a, b) => b.v - a.v || a.p.i - b.p.i);
+            const x = list.shift(); out.notes.push({ p: x.p, at: x.at }); x.ws.forEach(w => seen.set(w, (seen.get(w) || 0) + 1));
+        }
+        out.notes.sort((a, b) => (a.p.layer > b.p.layer) - (a.p.layer < b.p.layer));                 // අට්ඨකථා, ඉන්පසු ටීකා
+        return out;
+    }
+    // දිගු ඡේදයක at අසල කොටස (වාක්‍ය සීමාවලින්); කෙටි නම් null
+    function excerpt(t, at, n) {
+        if (t.length <= n * 1.3) return null;
+        let s = at > n * 0.3 ? Math.max(t.lastIndexOf('. ', at), t.lastIndexOf('? ', at)) + 2 : 0; if (s < 2 || at - s > n * 0.6) s = at > n * 0.3 ? t.lastIndexOf(' ', at - 60) + 1 : 0;
+        let e = t.indexOf('. ', s + n * 0.8) + 1; if (!e || e - s > n * 1.4) e = t.indexOf(' ', s + n); if (e <= 0) e = t.length;
+        let c = t.slice(s, e); const odd = x => (x.match(/\*\*/g) || []).length % 2; if (odd(t.slice(0, s))) c = '**' + c; if (odd(c)) c += '**';
+        return (s ? '… ' : '') + c + (e < t.length ? ' …' : '');
+    }
+    root.Atuwa = { find, para, ready, search, excerpt, setLoader(f) { load = f; } };
 })(typeof window !== 'undefined' ? window : globalThis);
