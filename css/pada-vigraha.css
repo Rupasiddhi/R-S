@@ -175,3 +175,18 @@ button.pv-mean { cursor: pointer; }
 .pv-simrow small { color: var(--text-muted); }
 .pv-simrow .pv-ex { margin-top: 0.25rem; }
 #padaSim .sr-chip, .pv-sug .sr-chip { font-size: 0.98rem; padding: 0.35rem 0.8rem; }
+
+/* අට්ඨකථා / ටීකා සම්පූර්ණ පාඨය */
+#padaAtuwa:empty { display: none; }
+.pv-atb { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 0.3rem; }
+.pv-atn { border-top: 1px dashed var(--border-strong); margin-top: 0.6rem; padding-top: 0.6rem; }
+
+/* තොරතුරු පෙරහන */
+.pv-filter { margin-top: 0.9rem; border-top: 1px dashed var(--border-strong); padding-top: 0.7rem; }
+.pv-filter summary { cursor: pointer; line-height: 1.8; }
+.pv-filter summary b { color: var(--theme-primary); }
+.pv-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.4rem; margin: 0.7rem 0 0.5rem; }
+.pv-checks label { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.7rem; border: 1px solid var(--border-soft); border-radius: 8px; cursor: pointer; line-height: 1.5; }
+.pv-checks label.on { background: var(--theme-tint); border-color: var(--theme-accent); }
+.pv-checks input { width: 1.1rem; height: 1.1rem; accent-color: var(--theme-primary); flex: none; }
+@media (max-width: 640px) { .pv-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pv-checks label { font-size: 0.9rem; padding: 0.4rem 0.5rem; } }
