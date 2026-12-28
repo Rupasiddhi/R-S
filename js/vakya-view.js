@@ -167,16 +167,42 @@
         if (q && q === T.q && T.parts) { render(true); return; }
         T.q = q; if (V.tokens(q).length) run(); else { seq++; if (A) A.stop(); Object.assign(T, { parts: null, ai: null, words: [], busy: 0, err: 0 }); render(true); }
     };
+    // අන්වය පෙළ → උපවාක්‍ය [[පද සමූහය, …], …]; [ ] ඇතුළත [ ] තිබිය හැක
+    function anvayaGroups(t) {
+        const cl = [[]]; let d = 0, cur = '';
+        const flush = () => { const x = cur.replace(/\s+/g, ' ').trim().replace(/^[.,;]+$/, ''); if (x) cl[cl.length - 1].push(x); cur = ''; };
+        for (const c of t) {
+            if (c === '[') { if (!d++) flush(); else cur += c; } else if (c === ']') { if (d && !--d) flush(); else if (d) cur += c; }
+            else if ((c === '|' || c === '\n') && !d) { flush(); if (cl[cl.length - 1].length) cl.push([]); } else cur += c;
+        }
+        flush(); return cl.filter(x => x.length);
+    }
+    /* PDF පිළිවෙළ: පාළි පාඨය → පරිවර්තනය → (වාක්‍යයෙන් වාක්‍යයට) 1 පදච්ඡේදය, 2 පද සම්බන්ධය, 3 අන්වය → සටහන් → ජයන්ති පරිවර්තනය → මූලාශ්‍ර */
     function pdfModel() {
-        const B = [{ t: 'title', text: 'පාළි පරිවර්තනය' }], H = t => B.push({ t: 'h', text: t });
-        T.parts.forEach(p => {
-            const r = p.found[0];
-            if (!r) { H('පාළි පාඨය'); B.push({ t: 'quote', runs: [[plain(p.show), 'b']], cite: 'ත්‍රිපිටක පෙළේ හමු නොවීය' }); return; }
-            H('බුද්ධ ජයන්ති පරිවර්තනය');
-            r.entries.forEach((e, i) => { B.push({ t: 'quote', runs: [[plain(e.pali), 'b']], cite: i === r.entries.length - 1 ? `${r.path.join(' › ')} · පි. ${r.page}` : '' }); if (e.sinh.trim()) B.push({ t: 'p', runs: plain(e.sinh) }); });
-        });
-        if (T.ai && T.ai.done) { H('AI පරිවර්තනය'); B.push({ t: 'p', runs: [[`${T.ai.model} — AI පරිවර්තනයකි; වැරදි විය හැක. ග්‍රන්ථ සමඟ සසඳන්න.`, 'm']] }); aiParts(T.ai.text).forEach(p => { if (p.h) B.push({ t: 'sub', text: p.h }); p.lines.forEach(x => B.push({ t: 'p', runs: x })); p.rows.forEach(r => B.push({ t: 'p', runs: [[r[0], 'b'], ` — ${r[1] || ''}`, [r[2] || r[3] ? `  (${r.slice(2).filter(Boolean).join('; ')})` : '', 'm']] })); }); }
-        B.push({ t: 'note', runs: 'පාළි පෙළ හා සිංහල පරිවර්තනය: බුද්ධ ජයන්ති ත්‍රිපිටකය © tipitaka.lk — CC BY-ND 4.0 (creativecommons.org/licenses/by-nd/4.0). AI වෙත යවන පද විග්‍රහය: Digital Pāḷi Dictionary © Bodhirasa Bhikkhu — CC BY-NC-SA 4.0.' });
+        const ai = T.ai && T.ai.done, ps = ai ? aiParts(T.ai.text) : [], bj = T.parts.filter(p => p.found.length), date = new Date().toLocaleDateString('en-CA').replace(/-/g, '.');
+        const src = T.parts.map(p => plain(p.show).trim()).join('\n'), B = [{ t: 'cover', text: 'පාළි පරිවර්තනය', sub: `${ai ? 'පදච්ඡේදය, පද සම්බන්ධය හා අන්වය සහිතව' : 'බුද්ධ ජයන්ති ත්‍රිපිටක පරිවර්තනය'}  ·  ${date}` }];
+        B.push({ t: 'pali', label: 'පාළි පාඨය', text: src, center: src.length < 260 });
+        if (ai) {
+            const main = ps.find(p => /^පරිවර්තනය/.test(p.h)), miss = aiMissing(ps); let n = 0;
+            if (main) B.push({ t: 'hero', label: 'සිංහල පරිවර්තනය', runs: main.lines.join('\n') });
+            const notes = [];
+            ps.forEach(p => {
+                if (p === main) return;
+                if (p.sen) { B.push({ t: 'sen', text: p.h }); n = 0; p.lines.forEach(x => B.push({ t: 'text', runs: x })); return; }
+                if (/^සටහන්/.test(p.h)) { notes.push(...p.lines.filter(x => !/^නැත[.]?$/.test(x))); return; }
+                if (p.h) B.push({ t: 'num', no: ++n, text: p.h });
+                const tx = p.lines.join('\n');
+                if (/^පදච්/.test(p.h)) B.push({ t: 'words', list: tx.split(/[\s|+]+/).filter(x => /[\u0d80-\u0dff]/.test(x)) });
+                else if (/^අන්වය/.test(p.h) && /\[/.test(tx)) B.push({ t: 'anvaya', clauses: anvayaGroups(tx) });
+                else p.lines.forEach(x => B.push({ t: 'text', runs: x }));
+                if (p.rows.length) B.push({ t: 'rel', rows: p.rows });
+            });
+            if (notes.length) { B.push({ t: 'h', text: 'සටහන්' }); notes.forEach(x => B.push({ t: 'text', runs: x, dot: 1, after: 4 })); }
+            if (miss.length) B.push({ t: 'note', runs: `ස්වයංක්‍රීය පරීක්ෂාව: පදච්ඡේදයේ ඇති මේ පද අන්වයේ එසේම නැත — ${miss.join(', ')}. එම තැන් පරීක්ෂා කරන්න.` });
+        }
+        if (bj.length) B.push({ t: 'h', text: 'බුද්ධ ජයන්ති පරිවර්තනය' });
+        bj.forEach(p => { const r = p.found[0]; r.entries.forEach((e, i) => { B.push({ t: 'quote', runs: [[plain(e.pali), 'b']], cite: i === r.entries.length - 1 ? `${r.path.join(' › ')} · පි. ${r.page}` : '' }); if (e.sinh.trim()) B.push({ t: 'text', runs: plain(e.sinh), after: 18 }); }); });
+        B.push({ t: 'note', runs: [ai ? `පරිවර්තනය හා විග්‍රහය: ${T.ai.model} (AI). වැරදි තිබිය හැක; ග්‍රන්ථ සමඟ සසඳන්න. AI වෙත යැවූ පද විග්‍රහය: Digital Pāḷi Dictionary © Bodhirasa Bhikkhu — CC BY-NC-SA 4.0.` : '', bj.length ? `${ai ? '\n' : ''}පාළි පෙළ හා ජයන්ති පරිවර්තනය: බුද්ධ ජයන්ති ත්‍රිපිටකය © tipitaka.lk — CC BY-ND 4.0 (creativecommons.org/licenses/by-nd/4.0).` : ''].join('') });
         return { title: 'පාළි පරිවර්තනය', footer: 'රූපසිද්ධි සංහිතා — පාළි පරිවර්තනය', blocks: B };
     }
     async function copy(t) {

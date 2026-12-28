@@ -7,6 +7,7 @@
  *
  * PadaPdf.build({title, blocks, footer}) → Blob ;  PadaPdf.share(blob, name, title) → 'shared' | 'saved' | 'canceled' | 'tap'
  * blocks: {t:'title'|'roman'|'lead'|'h'|'sub'|'p'|'li'|'kv'|'quote'|'step'|'table'|'result'|'note', …}
+ * වාක්‍ය පරිවර්තනය: 'cover' | 'pali' | 'hero' | 'sen' | 'num' (අංකිත මාතෘකාව) | 'words' | 'rel' (පද සම්බන්ධ වගුව) | 'anvaya' | 'text'
  * පාඨ කොටස් (runs): string හෝ [string, style] ලැයිස්තුවක් — style: b තද, m අඳුරු අළු, a වර්ණ, x කැපූ අකුරු
  * ==========================================================================
  */
@@ -92,6 +93,76 @@
             result: b => { need(80); y += 10; g.fillStyle = COL.tint; g.strokeStyle = COL.gold; g.lineWidth = 2; g.fillRect(MX, y, CW, 62); g.strokeRect(MX, y, CW, 62); line(wrap([['සිද්ධ රූපය:  ', 'm'], [b.text, 'ab']], 28, CW - 40)[0] || [], MX + 20, y + 42, 28); y += 80; },
             table: b => { const c = [MX + 12, MX + 212, MX + 640], w = [190, 415, CW - 655]; need(130); row(b.head.map(x => [[x, 'b']]), c, w, 23, COL.tint); b.rows.forEach(r => row(r, c, w, 23)); y += 12; }
         };
+        /* ---------- වාක්‍ය පරිවර්තන පිටුව ---------- */
+        const box = (x, t, w, h, r, fill, stroke, lw) => { g.beginPath(); g.moveTo(x + r, t); g.arcTo(x + w, t, x + w, t + h, r); g.arcTo(x + w, t + h, x, t + h, r); g.arcTo(x, t + h, x, t, r); g.arcTo(x, t, x + w, t, r); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 1.5; g.stroke(); } };
+        function wheel(cx, cy, R, c) {
+            g.strokeStyle = g.fillStyle = c; g.lineWidth = R * .11; g.lineCap = 'round';
+            [R * .8, R * .2].forEach(q => { g.beginPath(); g.arc(cx, cy, q, 0, 7); g.stroke(); });
+            for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, X = Math.cos(a), Y = Math.sin(a); g.beginPath(); g.moveTo(cx + X * R * .2, cy + Y * R * .2); g.lineTo(cx + X * R * .8, cy + Y * R * .8); g.stroke(); g.beginPath(); g.arc(cx + X * R, cy + Y * R, R * .075, 0, 7); g.fill(); }
+        }
+        // දෙපස සමව (justify): ඡේදයේ අවසන් පේළිය හැර
+        const breaks = runs => { const T = [[]]; runsOf(runs).forEach(([t, st]) => t.split('\n').forEach((q, i) => { if (i) T.push([]); if (q) T[T.length - 1].push([q, st]); })); return T; };
+        function flow(runs, px, width) { const out = []; breaks(runs).forEach(q => { const ls = wrap(q, px, width).filter(L => L.length); ls.forEach((L, i) => out.push({ L, last: i === ls.length - 1 })); }); return out; }
+        function just(o, x0, base, px, width, color, align) {
+            const L = o.L.map(q => Object.assign({}, q)), e = L[L.length - 1]; e.s = e.s.replace(/\s+$/, '');
+            const wd = []; L.forEach(q => q.s.split(/(\s+)/).forEach(k => { if (k) { g.font = font(px, q.st); wd.push({ s: k, st: q.st, sp: /^\s/.test(k), w: g.measureText(k).width }); } }));
+            const tot = wd.reduce((a, q) => a + q.w, 0), n = wd.filter(q => q.sp).length, gap = align === 'center' || o.last || !n ? 0 : (width - tot) / n;
+            let x = align === 'center' ? x0 + (width - tot) / 2 : x0;
+            wd.forEach(q => { if (!q.sp) { g.font = font(px, q.st); g.fillStyle = /a/.test(q.st) ? COL.acc : /m/.test(q.st) ? COL.mute : color || COL.text; g.fillText(q.s, x, base); } x += q.w + (q.sp ? gap : 0); });
+        }
+        // පාට පසුබිමක් සහිත කොටුව; දිගු පාඨයක් පිටු කිහිපයකට නිසි ලෙස බෙදේ
+        function panel(o) {
+            const h = o.px * o.lh, ls = flow(o.runs, o.px, CW - 88); let i = 0;
+            while (i < ls.length) {
+                const lab = !i && o.label ? 46 : 0; if (y + 56 + lab + h * Math.min(2, ls.length - i) > BOT) newPage();
+                const n = Math.max(1, Math.min(ls.length - i, Math.floor((BOT - y - 56 - lab) / h))), H1 = n * h + 48 + lab;
+                box(MX, y, CW, H1, 20, o.fill, o.stroke, 2); if (o.inner) box(MX + 8, y + 8, CW - 16, H1 - 16, 14, null, o.inner, 1);
+                if (lab) { g.font = font(22, 'b'); g.fillStyle = o.labColor || COL.acc; const w = g.measureText(o.label).width; g.fillText(o.label, o.align === 'center' ? MX + (CW - w) / 2 : MX + 44, y + 50); }
+                for (let k = 0; k < n; k++) just(ls[i + k], MX + 44, y + 22 + lab + k * h + h * .7, o.px, CW - 88, o.color, o.align);
+                i += n; y += H1 + 22;
+            }
+        }
+        function chips(list, o) {                                         // [{runs}] එකින් එක; o.arrow නම් අතර ඊතල
+            const px = 25, H1 = 54, pad = 20, gap = o.arrow ? 40 : 14; let x = MX + (o.x || 0); need(H1 + 14);
+            const first = x; list.forEach((c, i) => {
+                const max = CW - (o.x || 0) - pad * 2, ls = wrap(c, px, max), w = Math.min(max, Math.max(...ls.map(L => L.reduce((a, q) => a + q.w, 0)))) + pad * 2, h = H1 + (ls.length - 1) * 42;
+                if (x > first && x + w > W - MX) { x = first; y += H1 + 14; }
+                need(h + 14); box(x, y, w, h, 16, o.fill, o.stroke, 1.5); ls.forEach((L, k) => line(L, x + pad, y + 37 + k * 42, px));
+                if (ls.length > 1) { y += h + 14; x = first; if (i < list.length - 1) need(H1 + 14); return; }
+                x += w; if (o.arrow && i < list.length - 1) { g.fillStyle = COL.gold; g.beginPath(); g.moveTo(x + 14, y + 18); g.lineTo(x + 27, y + 27); g.lineTo(x + 14, y + 36); g.fill(); } x += gap;
+            });
+            if (x > first) y += H1 + 14;
+        }
+        Object.assign(draw, {
+            cover: b => {
+                g.fillStyle = COL.acc; g.fillRect(0, 0, W, 212); g.fillStyle = COL.gold; g.fillRect(0, 212, W, 6);
+                wheel(MX + 58, 106, 52, '#E8C66A'); line(wrap([[b.text, 'b']], 50, CW - 170)[0], MX + 150, 104, 50, '#FFFFFF'); line(wrap(b.sub, 23, CW - 170)[0], MX + 150, 154, 23, '#F0DDC0'); y = 258;
+            },
+            pali: b => panel({ runs: [[b.text, 'b']], px: 32, lh: 1.75, align: b.center ? 'center' : '', label: b.label, fill: COL.tint, stroke: COL.gold, inner: '#E9D6A8' }),
+            hero: b => panel(Object.assign({ runs: b.runs, label: b.label }, String(b.runs).length > 500 ? { px: 27, lh: 1.8, fill: '#FBF3F3', stroke: COL.acc } : { px: 30, lh: 1.8, labColor: '#F3D58A', fill: COL.acc, color: '#FFFFFF' })),   // දිගු නම් ලා පසුබිම: කියවීමට හා මුද්‍රණයට පහසුයි
+            sen: b => { need(330); y += 16; box(MX, y, CW, 60, 30, '#F1E1E3'); line(wrap([[b.text, 'b']], 27, CW - 60)[0], MX, y + 41, 27, COL.acc, 'center', CW); y += 80; },
+            num: b => { need(b.keep || 170); y += 14; g.fillStyle = COL.acc; g.beginPath(); g.arc(MX + 23, y + 23, 23, 0, 7); g.fill(); g.font = font(25, 'b'); g.fillStyle = '#FFFFFF'; const n = String(b.no); g.fillText(n, MX + 23 - g.measureText(n).width / 2, y + 32); line(wrap([[b.text, 'b']], 29, CW - 70)[0], MX + 62, y + 33, 29, COL.acc); g.font = font(29, 'b'); const x = MX + 62 + g.measureText(b.text).width + 22; g.fillStyle = COL.line; g.fillRect(x, y + 23, Math.max(0, W - MX - x), 2); y += 64; },
+            words: b => { chips(b.list.map(x => [[x, 'b']]), { fill: '#FFFFFF', stroke: '#DDC9A0' }); y += 6; },
+            anvaya: b => {
+                b.clauses.forEach((c, i) => { need(80); const many = b.clauses.length > 1; if (many) { g.fillStyle = COL.gold; g.fillRect(MX, y + 4, 5, 46); } chips(c.map(t => t.split(/(\([^)]*\))/).filter(Boolean).map(q => [q, /^\(/.test(q) ? 'm' : 'b'])), { x: many ? 24 : 0, fill: COL.tint, stroke: COL.gold, arrow: 1 }); if (i < b.clauses.length - 1) y += 8; });
+                y += 6;
+            },
+            rel: b => {
+                const xs = [18, 210, 438, 796], ws = [180, 212, 336, 250], st = ['b', '', '', 'm'], px = [25, 24, 22, 21];
+                const head = () => { g.fillStyle = COL.acc; g.fillRect(MX, y, CW, 50); ['පදය', 'අර්ථය', 'සම්බන්ධය', 'ව්‍යාකරණය'].forEach((h, i) => line(wrap([[h, 'b']], 22, ws[i])[0], MX + xs[i], y + 34, 22, '#FFFFFF')); y += 50; };
+                need(170); head();
+                const R = b.rows.map(q => {
+                    const c = [q[0], q[1] || '', q[2] || '', q.slice(3).join(' · ')], ls = c.map((t, i) => wrap([[t, i ? st[i] : /^\(/.test(t) ? 'bm' : 'ba']], px[i], ws[i])), h = Math.max(...ls.map(l => l.length)) * 38 + 20; return { ls, h };
+                });
+                R.forEach(({ ls, h }, n) => {                              // අවසන් පේළි දෙක එකට: තනි පේළියක් ඊළඟ පිටුවට නොයයි
+                    if (y + h + (n === R.length - 2 && n ? R[n + 1].h : 0) > BOT) { newPage(); head(); }
+                    if (n % 2) { g.fillStyle = '#FCF8EE'; g.fillRect(MX, y, CW, h); }
+                    ls.forEach((l, i) => l.forEach((L, k) => line(L, MX + xs[i], y + 37 + k * 38, px[i]))); y += h; rule();
+                });
+                y += 16;
+            },
+            text: b => { const px = b.px || 25, h = px * 1.75; flow(b.runs, px, CW - 24).forEach((o, i) => { need(h); if (b.dot && !i) { g.fillStyle = COL.gold; g.beginPath(); g.arc(MX + 7, y + h * .5, 5, 0, 7); g.fill(); } just(o, MX + 24, y + h * .7, px, CW - 24, b.color); y += h; }); y += b.after === undefined ? 10 : b.after; }
+        });
         newPage();
         return {
             add(b) { draw[b.t](b); },
