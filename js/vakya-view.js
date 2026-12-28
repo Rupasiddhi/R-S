@@ -53,9 +53,9 @@
 
     // පද විග්‍රහ කොටුවට යටින් පෙනෙන වෙනම කාඩ්පත
     const keyBox = () => (window.PaliAI ? `<details class="vk-key pv-tense"><summary>🤖 AI යතුර: ${PaliAI.status()}</summary>${PaliAI.formHtml()}</details>` : '');
-    const boxCard = open => `<details class="panel-card pv-card vk-box" ${open ? 'open' : ''}><summary><h2 class="pv-title">📖 වාක්‍ය හා ඡේද පරිවර්තනය</h2></summary>
-            <form id="vakyaForm"><label for="vakyaInput">පාළි වාක්‍යයක් හෝ ඡේදයක් ලියන්න / අලවන්න</label><textarea id="vakyaInput" rows="4" maxlength="8000" placeholder="සිංහල හෝ Roman අකුරින්…">${esc(T.q)}</textarea><button type="submit">පරිවර්තනය කරන්න</button></form>
-            <div class="pv-ex">${EX.map(x => `<button type="button" class="sr-chip" data-vakya="${esc(x)}">${esc(x)}</button>`).join('')}</div>${keyBox()}</details>`;
+    const boxCard = (open, slim) => `<details class="panel-card pv-card vk-box" ${open ? 'open' : ''}><summary><h2 class="pv-title">📖 වාක්‍ය හා ඡේද පරිවර්තනය</h2></summary>
+            <form id="vakyaForm"><label for="vakyaInput">පාළි වාක්‍යයක් හෝ ඡේදයක් ලියන්න / අලවන්න</label><textarea id="vakyaInput" rows="${slim ? 2 : 4}" maxlength="8000" placeholder="සිංහල හෝ Roman අකුරින්…">${esc(T.q)}</textarea><button type="submit">පරිවර්තනය කරන්න</button></form>
+            ${slim ? '' : `<div class="pv-ex">${EX.map(x => `<button type="button" class="sr-chip" data-vakya="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}${slim ? '' : keyBox()}</details>`;
     /* AI පරිවර්තනය (js/ai.js) — පරිශීලකයාගේම API යතුරෙන්; ඔබන තෙක් කිසිවක් නොයවයි */
     const A = window.PaliAI;
     const copyBox = () => `<details class="pv-tense"><summary>යතුරක් නැතිව: පිටපත් කර වෙනත් AI ඇප් එකකට දමන්න</summary><p class="pv-hint">පාළි පාඨය, නීති හා පද විග්‍රහය පිටපත් වේ. එය ඔබ භාවිත කරන AI ඇප් එකක අලවන්න.</p><button type="button" class="pv-open" data-vk="ai" ${T.words.every(x => x.g) ? '' : 'disabled'}>පිටපත් කරන්න</button><p class="vk-aimsg" role="status"></p></details>`;
@@ -72,11 +72,10 @@
         const head = '<h3 class="section-heading">🤖 AI පරිවර්තනය</h3>', wrap = b => `<div class="panel-card pv-card" id="vkAi">${head}${b}</div>`;
         if (!A) return wrap(copyBox());
         if (!A.key()) return wrap(`<p class="pv-hint">ඔබේම <b>Google Gemini</b> යතුරකින් (නොමිලේ ලබාගත හැක) පරිවර්තනයක්, අන්වයක් හා පද සම්බන්ධයක් මෙතැනම ලබාගන්න.</p>${A.formHtml()}${copyBox()}`);
-        return wrap(`<p class="pv-hint">ඔබන විට පාළි පාඨය, පද විග්‍රහය${T.parts && T.parts.some(p => p.found.length) ? ', ජයන්ති පරිවර්තනය' : ''} හා අන්වය නීති ${esc(A.service())} වෙත යවයි.</p>
-            <div class="ai-act"><button type="button" class="pv-pdf" data-ai="${T.ai && T.ai.busy ? 'stop' : 'go'}">${T.ai && T.ai.busy ? 'නවත්වන්න' : T.ai && T.ai.done ? 'නැවත ලබාගන්න' : '🤖 AI පරිවර්තනය ලබාගන්න'}</button>
-            <select id="aiModel" aria-label="AI මොඩලය" ${T.ai && T.ai.busy ? 'disabled' : ''}>${A.models().map(m => `<option value="${m[0]}" ${m[0] === A.model() ? 'selected' : ''}>${m[1]}</option>`).join('')}</select></div>
-            <div id="aiOut" aria-live="polite">${aiOut()}</div>
-            ${copyBox()}`);
+        const a = T.ai, act = `<div class="ai-act"><button type="button" class="pv-pdf" data-ai="${a && a.busy ? 'stop' : 'go'}">${a && a.busy ? 'නවත්වන්න' : a && a.done ? 'නැවත ලබාගන්න' : '🤖 AI පරිවර්තනය ලබාගන්න'}</button>
+            <select id="aiModel" aria-label="AI මොඩලය" ${a && a.busy ? 'disabled' : ''}>${A.models().map(m => `<option value="${m[0]}" ${m[0] === A.model() ? 'selected' : ''}>${m[1]}</option>`).join('')}</select></div>`;
+        // පිළිතුර මුලින්, බොත්තම් ඊට පහළින්
+        return wrap(`${a ? '' : act}<div id="aiOut" aria-live="polite">${aiOut()}</div>${a ? act : `<p class="pv-hint">ඔබන විට පාළි පාඨය, පද විග්‍රහය${T.parts && T.parts.some(p => p.found.length) ? ', ජයන්ති පරිවර්තනය' : ''} හා අන්වය නීති ${esc(A.service())} වෙත යවයි.</p>`}${a ? '' : copyBox()}`);
     }
     const aiPaint = () => { const b = document.getElementById('vkAi'); if (b) b.outerHTML = aiCard(); };
     // AI වෙත යවන පණිවිඩය: පාඨය + පද විග්‍රහය (DPD) + ජයන්ති පරිවර්තනය + දළ අන්වය
@@ -92,7 +91,7 @@
         return `<pali_text>\n${T.q}\n</pali_text>\n\n<automatic_word_analysis>\n${rows.join('\n')}\n</automatic_word_analysis>${bj ? `\n\n<buddha_jayanti_translation>\n${bj}\n</buddha_jayanti_translation>` : ''}\n\nTranslate the text in <pali_text>.`;
     }
     async function aiRun() {
-        const my = seq, a = T.ai = { text: '', busy: 1 }; aiPaint(); let last = 0;
+        const my = seq, a = T.ai = { text: '', busy: 1 }; aiPaint(); toBox(); let last = 0;
         try {
             const r = await A.translate(await aiMessage(), t => { a.text = t; const n = Date.now(); if (T.ai === a && n - last > 120) { last = n; const o = document.getElementById('aiOut'); if (o) o.innerHTML = aiOut(); } }, st => { a.status = st; if (T.ai === a) { const o = document.getElementById('aiOut'); if (o) o.innerHTML = aiOut(); } });
             Object.assign(a, { text: r.text, done: r.text ? 1 : 0, err: r.note, free: r.free, swap: r.swap, model: r.model, cost: r.cost });
@@ -105,17 +104,19 @@
         const b = e.target.closest('[data-ai]'); if (!b) return;
         if (b.dataset.ai === 'go') { if (!T.ai || !T.ai.busy) aiRun(); } else if (b.dataset.ai === 'stop') A.stop();
     });
+    const toBox = () => { const b = document.querySelector('#viewPadaPanel .vk-box'); if (b) b.scrollIntoView({ block: 'start', behavior: 'instant' }); };
     function render(top) {
         const p = document.getElementById('viewPadaPanel');
         const done = T.words.filter(x => x.g).length;
-        p.innerHTML = `${U.wordHero()}${boxCard(true)}
+        p.innerHTML = `${U.wordHero()}${boxCard(true, T.words.length > 0)}
+            ${T.words.length && !T.busy ? aiCard() : ''}
             ${T.busy ? '<div class="panel-card pv-card pv-hint">⏳ ත්‍රිපිටක පෙළේ සොයමින්…</div>' : ''}
             ${T.err ? '<div class="panel-card pv-card"><p class="pv-warn">ත්‍රිපිටක දත්ත පූරණය කිරීමට නොහැකි විය. අන්තර්ජාල සබඳතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.</p></div>' : ''}
-            ${T.parts ? `<div class="panel-card pv-card pv-share"><button type="button" class="pv-pdf" data-vk="pdf">📤 PDF ලෙස බෙදාගන්න</button><p class="pv-pdfmsg" role="status"></p></div>${T.parts.map(partHtml).join('')}` : ''}
-            ${T.words.length && !T.busy ? aiCard() : ''}
+            ${T.parts ? T.parts.map(partHtml).join('') : ''}
             ${T.words.length ? `<div class="panel-card pv-card"><h3 class="section-heading">🔤 පදයෙන් පද අර්ථය</h3><p class="pv-hint">මෙය පරිවර්තනයක් නොවේ: එක් එක් පදයේ සුලබම අර්ථයයි. 🪷 = බුද්ධ ජයන්ති පරිවර්තනයේ ඒ පදයට යෙදූ වචන (ස්වයංක්‍රීයව සොයාගත්); වාක්‍යය අනුව වෙනත් අර්ථයක් ගැළපිය හැක. පදයක් ස්පර්ශ කර සම්පූර්ණ පද විග්‍රහය බලන්න.</p><div class="vk-words">${T.words.map(tile).join('')}</div>${T.cut ? `<p class="pv-hint">මුල් පද ${MAXW} පමණක් දැක්වේ.</p>` : ''}</div>` : ''}
+            ${T.parts ? '<div class="panel-card pv-card pv-share"><button type="button" class="pv-pdf" data-vk="pdf">📤 PDF ලෙස බෙදාගන්න</button><p class="pv-pdfmsg" role="status"></p></div>' : ''}
             <div class="panel-card pv-card pv-legend"><p>පාළි පෙළ හා සිංහල පරිවර්තනය: බුද්ධ ජයන්ති ත්‍රිපිටකය © <a href="https://tipitaka.lk/" target="_blank" rel="noopener noreferrer">tipitaka.lk</a> (<a href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank" rel="noopener noreferrer">CC BY-ND 4.0</a>) — පාඨය වෙනස් කර නැත${window.BJTMeta ? `; ${window.BJTMeta.date} දින පිටපත` : ''}. පද අර්ථ: Digital Pāḷi Dictionary (CC BY-NC-SA 4.0).</p></div>`;
-        if (top) { const vp = document.getElementById('mainViewport'); if (vp) vp.scrollTop = 0; window.scrollTo(0, 0); }
+        if (top) { const vp = document.getElementById('mainViewport'); if (vp) vp.scrollTop = 0; window.scrollTo({ top: 0, behavior: 'instant' }); if (T.q) toBox(); }
     }
     /* කොටස් වෙන් කිරීම: හිස් පේළිවලින්; මුළු කොටසම හමු නොවේ නම් වාක්‍ය වශයෙන් */
     async function search(q) {
@@ -141,7 +142,7 @@
         try { parts = await search(T.q); } catch (e) { console.error(e); err = 1; }
         if (my !== seq) return;
         const tk = V.tokens(T.q), by = new Map(); T.cut = tk.length > MAXW;
-        T.words = tk.slice(0, MAXW).map(x => ({ r: x.r })); T.parts = parts; T.err = err; T.busy = 0; render(false);
+        T.words = tk.slice(0, MAXW).map(x => ({ r: x.r })); T.parts = parts; T.err = err; T.busy = 0; render(true);
         for (let i = 0; i < T.words.length; i++) {
             const x = T.words[i];
             if (!by.has(x.r)) { let g; try { g = await gloss(x.r); } catch (e) { console.error(e); g = { none: 1 }; } by.set(x.r, g); }

@@ -244,3 +244,5 @@ html.night-mode .khanda-icon { filter: invert(1) hue-rotate(180deg); }
 .settings-panel { max-height: calc(100vh - var(--header-height) - 1rem); overflow-y: auto; }
 .settings-wrapper .settings-panel { width: 340px; }
 @media (max-width: 640px) { .settings-wrapper .settings-panel { width: auto; } }
+.vk-box { scroll-margin-top: calc(var(--header-height) + 0.6rem); }
+.ai-out + .pv-hint { margin-top: 0.4rem; } #aiOut:not(:empty) + .ai-act { margin-top: 0.9rem; border-top: 0.5px solid var(--hair); padding-top: 0.9rem; margin-bottom: 0; }
