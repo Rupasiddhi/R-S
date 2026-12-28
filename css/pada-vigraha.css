@@ -98,3 +98,13 @@
 .pv-kosa h4 { margin: 0 0 0.3rem; color: var(--theme-primary); font-size: 1.15rem; }
 .pv-kosa p { margin: 0 0 0.6rem; }
 #padaKosa:empty { display: none; }
+
+/* PDF බෙදාගැනීම */
+.pv-pdf { font: inherit; font-weight: 700; border: 0; border-radius: var(--radius-sm); padding: 0.65rem 1.2rem; background: var(--theme-primary); color: #FFF9E6; cursor: pointer; }
+.pv-pdf:disabled { opacity: 0.7; cursor: wait; }
+.pv-pdfopt { margin-top: 0.6rem; }
+.pv-pdfopt summary { cursor: pointer; color: var(--text-muted); font-size: 0.92rem; }
+.pv-pdfopt label { display: block; padding: 0.35rem 0; }
+.pv-pdfmsg { margin: 0.4rem 0 0; font-size: 0.92rem; }
+.pv-pdfmsg:empty { display: none; }
+@media (max-width: 640px) { .pv-pdf { width: 100%; } }
