@@ -163,3 +163,8 @@ html[data-paper="gray"] { --p-bg: #D9D9DE; --p-card: #EAEAED; --p-soft: #E1E1E5;
 .paper-row i { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(60, 60, 67, 0.25); }
 .paper-row button[aria-pressed="true"] { font-weight: 700; }
 .paper-row button[aria-pressed="true"] i { box-shadow: inset 0 0 0 1px rgba(60, 60, 67, 0.25), 0 0 0 2px var(--surface-card), 0 0 0 4.5px var(--theme-primary); }
+
+/* දිගු පාළි පද කොටුවෙන් පිටතට නොයා ඊළඟ පේළියට කැඩේ */
+.main-viewport, .sidebar-nav, .search-results { overflow-wrap: anywhere; }
+.main-viewport :is(p, div, span, li, h2, h3, h4, dd, blockquote, button, code) { overflow-wrap: inherit; }
+.main-viewport table { overflow-wrap: break-word; }
