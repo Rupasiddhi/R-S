@@ -8,7 +8,7 @@
         if (f === 'meta.js') return new Promise((ok, no) => { const s = document.createElement('script'); s.src = DIR + f; s.onload = () => ok(); s.onerror = () => { s.remove(); no(new Error(f)); }; document.head.appendChild(s); });
         const r = await fetch(DIR + f); if (!r.ok) throw new Error(f + ' ' + r.status); return r.arrayBuffer();
     });
-    const T = { q: '', parts: null, an: null, words: [], busy: 0, err: 0 }; let seq = 0;
+    const T = { q: '', parts: null, an: null, ai: null, words: [], busy: 0, err: 0 }; let seq = 0;
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const EX = ['මනොපුබ්බඞ්ගමා ධම්මා මනොසෙට්ඨා මනොමයා', 'Appamādo amatapadaṃ, pamādo maccuno padaṃ', 'සබ්බපාපස්ස අකරණං කුසලස්ස උපසම්පදා'];
 
@@ -67,6 +67,61 @@
             ${x.unsure.length ? `<p class="pv-hint">⚠️ මේ පදවල සිංහල අර්ථය ශබ්දකෝෂයෙන් ස්වයංක්‍රීයව ගත් එකකි; පරීක්ෂා කරන්න: <span lang="pi">${paliHtml(x.unsure.join(', '))}</span></p>` : ''}</div>`;
     }
     const anCard = () => (!T.an ? (T.words.length && !T.busy ? '<div class="panel-card pv-card pv-hint" id="vkAn">⏳ අන්වය සකසමින්…</div>' : '') : `<div class="panel-card pv-card" id="vkAn"><h3 class="section-heading">🔗 අන්වය හා සිංහල අර්ථය</h3><p class="pv-hint">පද සම්බන්ධය ගලපා, <b>ආලපන → කර්තෘ → කරණ → අවධි → සම්ප්‍රදාන → කර්ම → ආධාර → ආඛ්‍යාත</b> පිළිවෙළට සැකසූ ස්වයංක්‍රීය යෝජනාවකි. [ ] පද සමූහ, ( ) මූල පාඨයේ නැති අධ්‍යාහාර පද, | උපවාක්‍ය. ${allFound() ? 'ඉහත බුද්ධ ජයන්ති පරිවර්තනය සමඟ සසඳන්න.' : 'දළ අර්ථයක් බැවින් පද අර්ථ සමඟ පරීක්ෂා කරන්න.'}</p>${T.an.map(anItem).join('')}${T.anCut ? '<p class="pv-hint">මුල් වාක්‍ය 25 පමණක් අන්වය කර ඇත.</p>' : ''}</div>`);
+    /* AI පරිවර්තනය (js/ai.js) — පරිශීලකයාගේම API යතුරෙන්; ඔබන තෙක් කිසිවක් නොයවයි */
+    const A = window.PaliAI;
+    const copyBox = () => `<details class="pv-tense"><summary>යතුරක් නැතිව: පිටපත් කර වෙනත් AI ඇප් එකකට දමන්න</summary><p class="pv-hint">පාළි පාඨය, නීති හා පද විග්‍රහය පිටපත් වේ. එය ඔබ භාවිත කරන AI ඇප් එකක අලවන්න.</p><button type="button" class="pv-open" data-vk="ai" ${T.words.every(x => x.g) ? '' : 'disabled'}>පිටපත් කරන්න</button><p class="vk-aimsg" role="status"></p></details>`;
+    function aiText(t) {
+        const inl = x => { const h = esc(x).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*\*/g, ''); return h; };
+        return t.split(/^##\s*/m).filter(x => x.trim()).map((sec, i) => {
+            const k = sec.indexOf('\n'), has = /^##/m.test(t), h = has ? (k < 0 ? sec : sec.slice(0, k)).trim() : '', b = has ? (k < 0 ? '' : sec.slice(k + 1)) : sec;
+            const body = b.split(/\n+/).map(x => x.replace(/^\s*[-•]\s+/, '').trim()).filter(Boolean).map(x => `<p>${inl(x)}</p>`).join('');
+            return `<section class="ai-sec${/^පරිවර්තනය/.test(h) ? ' ai-main' : ''}">${h ? `<h4>${esc(h)}</h4>` : ''}${body}</section>`;
+        }).join('');
+    }
+    const aiOut = () => { const a = T.ai; return !a ? '' : `${a.text ? `<div class="ai-out" lang="si">${aiText(a.text)}</div>` : ''}${a.busy ? `<p class="pv-hint">⏳ ${a.text ? 'ලියමින්…' : 'AI විසින් වාක්‍යය විග්‍රහ කරමින්… මෙයට විනාඩියක් පමණ ගත විය හැක.'}</p>` : ''}${a.err ? `<p class="pv-warn">${esc(a.err)}</p>` : ''}${a.done ? `<p class="pv-hint">⚠️ <b>AI පරිවර්තනයකි; වැරදි විය හැක.</b> ග්‍රන්ථ සමඟ සසඳන්න. ${esc(a.model)} · දළ වියදම ඩොලර් ${a.cost < 0.01 ? a.cost.toFixed(4) : a.cost.toFixed(3)}</p>` : ''}`; };
+    function aiCard() {
+        const head = '<h3 class="section-heading">🤖 AI පරිවර්තනය</h3>', wrap = b => `<div class="panel-card pv-card" id="vkAi">${head}${b}</div>`;
+        if (!A) return wrap(copyBox());
+        if (!A.key()) return wrap(`<p class="pv-hint">ඔබේම Claude API යතුරකින් නිවැරදි පරිවර්තනයක් හා අන්වයක් මෙතැනම ලබාගත හැක. වියදම ඔබේ API ගිණුමට අය වේ (වාක්‍යයකට දළ වශයෙන් ඩොලර් 0.02 – 0.05).</p>
+            <details class="pv-tense" ${T.aiForm ? 'open' : ''}><summary>API යතුර එක් කරන්න</summary>
+            <ol class="ai-steps"><li><a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">Claude Console</a> වෙත ගොස් ගිණුමක් සාදා, Billing තුළ කුඩා මුදලක් දමන්න.</li><li>API Keys තුළ යතුරක් සාදා පිටපත් කරන්න. ගිණුමේ මාසික වියදම් සීමාවක්ද තබන්න.</li><li>එය පහත අලවන්න.</li></ol>
+            <form id="aiKeyForm"><label for="aiKey">API යතුර</label><div class="pv-inputrow ai-row"><input id="aiKey" type="password" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">තබන්න</button></div>
+            <label class="ai-keep"><input type="checkbox" id="aiKeep" checked> මේ උපාංගයේ මතක තබාගන්න</label><p class="vk-keymsg pv-warn" role="alert" hidden></p></form>
+            <p class="pv-hint">යතුර තැබෙන්නේ මේ උපාංගයේ බ්‍රවුසරයේ පමණයි; Anthropic සේවයට හැර වෙන කොහේටවත් නොයවයි. බෙදාගන්නා පරිගණකයක නම් “මතක තබාගන්න” ඉවත් කරන්න.</p></details>${copyBox()}`);
+        return wrap(`<p class="pv-hint">ඔබන විට පාළි පාඨය, පද විග්‍රහය${T.parts && T.parts.some(p => p.found.length) ? ', ජයන්ති පරිවර්තනය' : ''} හා අන්වය නීති Anthropic (Claude) වෙත යවයි.</p>
+            <div class="ai-act"><button type="button" class="pv-pdf" data-ai="${T.ai && T.ai.busy ? 'stop' : 'go'}">${T.ai && T.ai.busy ? 'නවත්වන්න' : T.ai && T.ai.done ? 'නැවත ලබාගන්න' : '🤖 AI පරිවර්තනය ලබාගන්න'}</button>
+            <select id="aiModel" aria-label="AI මොඩලය" ${T.ai && T.ai.busy ? 'disabled' : ''}>${A.MODELS.map(m => `<option value="${m[0]}" ${m[0] === A.model() ? 'selected' : ''}>${m[1]}</option>`).join('')}</select></div>
+            <div id="aiOut" aria-live="polite">${aiOut()}</div>
+            <details class="pv-tense"><summary>යතුර කළමනාකරණය</summary><p class="pv-hint">යතුර මේ උපාංගයේ තබා ඇත.</p><button type="button" class="pv-open" data-ai="forget">යතුර ඉවත් කරන්න</button></details>${copyBox()}`);
+    }
+    const aiPaint = () => { const b = document.getElementById('vkAi'); if (b) b.outerHTML = aiCard(); };
+    // AI වෙත යවන පණිවිඩය: පාඨය + පද විග්‍රහය (DPD) + ජයන්ති පරිවර්තනය + දළ අන්වය
+    async function aiMessage() {
+        const seen = new Set(), rows = [];
+        for (const w of T.words) {
+            if (seen.has(w.r)) continue; seen.add(w.r); const r = await E.analyze(w.r).catch(() => null); if (!r) continue;
+            const g = x => `${x.r.lemma} [${x.r.pos}] ${x.inflected.slice(0, 4).map(l => l.verb ? `${l.tense} ${l.person} ${l.num}` : l.kase ? `${l.gender || ''} ${l.kase} ${l.num}` : '').filter(Boolean).join(' / ')} = ${x.senses.slice(0, 2).map(s => s.en).filter(Boolean).join('; ')}`;
+            const t = r.analyses && r.analyses.length ? r.analyses.slice(0, 3).map(g).join(' || ') : r.splits && r.splits.length ? 'sandhi: ' + r.splits.slice(0, 2).map(s => s.parts.join(' + ')).join(' or ') : 'unknown';
+            const j = w.g && w.g.j ? ` {Jayanti uses: ${w.g.j}}` : ''; rows.push(`${S(w.r)} (${w.r}): ${t}${j}`);
+        }
+        const bj = (T.parts || []).filter(p => p.found.length).map(p => p.found[0].entries.map(e => `${plain(e.pali)}\n→ ${plain(e.sinh)}`).join('\n')).join('\n\n').slice(0, 9000);
+        const dr = (T.an || []).filter(x => x.anvaya).map(x => x.anvaya).join('\n');
+        return `<pali_text>\n${T.q}\n</pali_text>\n\n<automatic_word_analysis>\n${rows.join('\n')}\n</automatic_word_analysis>${dr ? `\n\n<automatic_anvaya_draft>\n${dr}\n</automatic_anvaya_draft>` : ''}${bj ? `\n\n<buddha_jayanti_translation>\n${bj}\n</buddha_jayanti_translation>` : ''}\n\nTranslate the text in <pali_text>.`;
+    }
+    async function aiRun() {
+        const my = seq, a = T.ai = { text: '', busy: 1 }; aiPaint(); let last = 0;
+        try {
+            const r = await A.translate(await aiMessage(), t => { a.text = t; const n = Date.now(); if (T.ai === a && n - last > 120) { last = n; const o = document.getElementById('aiOut'); if (o) o.innerHTML = aiOut(); } });
+            Object.assign(a, { text: r.text, done: r.text ? 1 : 0, err: r.note, model: r.model, cost: r.cost });
+        } catch (e) { if (!(window.AnthropicSDK && e instanceof AnthropicSDK.APIUserAbortError)) console.error('AI', e && e.status, e && e.name); a.err = A.explain(e); }
+        a.busy = 0; if (my === seq && T.ai === a) aiPaint();
+    }
+    document.addEventListener('submit', e => { if (e.target.id !== 'aiKeyForm') return; e.preventDefault(); const m = A.save(document.getElementById('aiKey').value, document.getElementById('aiKeep').checked); if (m) { const o = e.target.querySelector('.vk-keymsg'); o.textContent = m; o.hidden = false; return; } aiPaint(); });
+    document.addEventListener('change', e => { if (e.target.id === 'aiModel') A.setModel(e.target.value); });
+    document.addEventListener('click', e => {
+        const b = e.target.closest('[data-ai]'); if (!b) return;
+        if (b.dataset.ai === 'go') { if (!T.ai || !T.ai.busy) aiRun(); } else if (b.dataset.ai === 'stop') A.stop(); else if (b.dataset.ai === 'forget') { A.stop(); A.forget(); T.aiForm = 1; T.ai = null; aiPaint(); }
+    });
     function render(top) {
         const p = document.getElementById('viewPadaPanel');
         const done = T.words.filter(x => x.g).length;
@@ -74,9 +129,9 @@
             ${T.busy ? '<div class="panel-card pv-card pv-hint">⏳ ත්‍රිපිටක පෙළේ සොයමින්…</div>' : ''}
             ${T.err ? '<div class="panel-card pv-card"><p class="pv-warn">ත්‍රිපිටක දත්ත පූරණය කිරීමට නොහැකි විය. අන්තර්ජාල සබඳතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.</p></div>' : ''}
             ${T.parts ? `<div class="panel-card pv-card pv-share"><button type="button" class="pv-pdf" data-vk="pdf">📤 PDF ලෙස බෙදාගන්න</button><p class="pv-pdfmsg" role="status"></p></div>${T.parts.map(partHtml).join('')}` : ''}
+            ${T.words.length && !T.busy ? aiCard() : ''}
             ${T.err ? '' : anCard()}
             ${T.words.length ? `<div class="panel-card pv-card"><h3 class="section-heading">🔤 පදයෙන් පද අර්ථය</h3><p class="pv-hint">මෙය පරිවර්තනයක් නොවේ: එක් එක් පදයේ සුලබම අර්ථයයි. 🪷 = බුද්ධ ජයන්ති පරිවර්තනයේ ඒ පදයට යෙදූ වචන (ස්වයංක්‍රීයව සොයාගත්); වාක්‍යය අනුව වෙනත් අර්ථයක් ගැළපිය හැක. පදයක් ස්පර්ශ කර සම්පූර්ණ පද විග්‍රහය බලන්න.</p><div class="vk-words">${T.words.map(tile).join('')}</div>${T.cut ? `<p class="pv-hint">මුල් පද ${MAXW} පමණක් දැක්වේ.</p>` : ''}</div>` : ''}
-            ${T.words.length && !T.busy ? `<div class="panel-card pv-card"><h3 class="section-heading">🤖 AI පරිවර්තනයක් අවශ්‍ය නම්</h3><p class="pv-hint">${allFound() ? 'ඉහත බුද්ධ ජයන්ති පරිවර්තනය ප්‍රමාණවත් නොවේ නම් පමණි. ' : ''}පාළි පාඨය හා පද විග්‍රහය පිටපත් කර ඔබ භාවිත කරන AI ඇප් එකක අලවන්න. <b>AI පරිවර්තන වැරදි විය හැක; ග්‍රන්ථ සමඟ සසඳන්න.</b></p><button type="button" class="pv-pdf" data-vk="ai" ${done < T.words.length ? 'disabled' : ''}>📋 AI සඳහා පිටපත් කරන්න</button><p class="vk-aimsg" role="status"></p></div>` : ''}
             <div class="panel-card pv-card pv-legend"><p>පාළි පෙළ හා සිංහල පරිවර්තනය: බුද්ධ ජයන්ති ත්‍රිපිටකය © <a href="https://tipitaka.lk/" target="_blank" rel="noopener noreferrer">tipitaka.lk</a> (<a href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank" rel="noopener noreferrer">CC BY-ND 4.0</a>) — පාඨය වෙනස් කර නැත${window.BJTMeta ? `; ${window.BJTMeta.date} දින පිටපත` : ''}. පද අර්ථ: Digital Pāḷi Dictionary (CC BY-NC-SA 4.0).</p></div>`;
         if (top) { const vp = document.getElementById('mainViewport'); if (vp) vp.scrollTop = 0; window.scrollTo(0, 0); }
     }
@@ -99,7 +154,7 @@
         return out;
     }
     async function run() {
-        const my = ++seq; Object.assign(T, { parts: null, an: null, words: [], err: 0, busy: 1, cut: 0 }); render(true);
+        const my = ++seq; if (A) A.stop(); Object.assign(T, { parts: null, an: null, ai: null, words: [], err: 0, busy: 1, cut: 0 }); render(true);
         let parts = null, err = 0;
         try { parts = await search(T.q); } catch (e) { console.error(e); err = 1; }
         if (my !== seq) return;
@@ -121,7 +176,7 @@
         if (!(opts && opts.noHistory) && !window.__histRestoring && (history.state || {}).vakya !== (q || 1)) { try { history.pushState({ vakya: q || 1 }, ''); } catch (e) { /* ignore */ } }
         // ආපසු පැමිණි විට පෙර ප්‍රතිඵලය එසේම
         if (q && q === T.q && T.parts && T.words.every(x => x.g)) { render(true); return; }
-        T.q = q; if (V.tokens(q).length) run(); else { seq++; Object.assign(T, { parts: null, an: null, words: [], busy: 0, err: 0 }); render(true); }
+        T.q = q; if (V.tokens(q).length) run(); else { seq++; if (A) A.stop(); Object.assign(T, { parts: null, an: null, ai: null, words: [], busy: 0, err: 0 }); render(true); }
     };
     function pdfModel() {
         const B = [{ t: 'title', text: 'පාළි පරිවර්තනය' }], H = t => B.push({ t: 'h', text: t });
@@ -132,6 +187,7 @@
             r.entries.forEach((e, i) => { B.push({ t: 'quote', runs: [[plain(e.pali), 'b']], cite: i === r.entries.length - 1 ? `${r.path.join(' › ')} · පි. ${r.page}` : '' }); if (e.sinh.trim()) B.push({ t: 'p', runs: plain(e.sinh) }); });
         });
         if (T.an && T.an.length) { H('අන්වය හා සිංහල අර්ථය'); T.an.filter(x => !x.error).forEach(x => { const k = x.known; B.push({ t: 'quote', runs: [[/[\u0d80-\u0ddf]/.test(x.text) ? plain(x.text) : S(x.text.toLowerCase()), 'b']], cite: k ? `අන්වය ලේඛන නිදසුනකි — ${k[3]}` : '' }); B.push({ t: 'p', runs: [['අන්වය: ', 'm'], k ? k[1] : x.anvaya] }); B.push({ t: 'p', runs: [[k ? 'සිංහල අර්ථය: ' : 'සිංහල අර්ථය (දළ, ස්වයංක්‍රීය): ', 'm'], [k ? k[2] : x.si, 'b']] }); }); }
+        if (T.ai && T.ai.done) { H('AI පරිවර්තනය'); B.push({ t: 'p', runs: [[`${T.ai.model} — AI පරිවර්තනයකි; වැරදි විය හැක. ග්‍රන්ථ සමඟ සසඳන්න.`, 'm']] }); T.ai.text.replace(/\*\*/g, '').split('\n').map(x => x.trim()).filter(Boolean).forEach(x => (/^##/.test(x) ? B.push({ t: 'sub', text: x.replace(/^#+\s*/, '') }) : B.push({ t: 'p', runs: x }))); }
         H('පදයෙන් පද අර්ථය');
         T.words.filter(x => x.g).forEach((x, i) => B.push({ t: 'li', no: `${i + 1}.`, runs: [[S(x.r), 'b'], x.g.none ? '  —' : '', x.g.j ? `  ජයන්ති පරිවර්තනයේ: ${x.g.j}\n` : '', x.g.none ? '' : x.g.parts ? x.g.parts.map(p => `\n${p.w}: ${p.m}  (${p.l})`).join('') : `  ${x.g.m}`, x.g.l ? [`\n${x.g.l}`, 'm'] : ''] }));
         B.push({ t: 'note', runs: 'පාළි පෙළ හා සිංහල පරිවර්තනය: බුද්ධ ජයන්ති ත්‍රිපිටකය © tipitaka.lk — CC BY-ND 4.0 (creativecommons.org/licenses/by-nd/4.0). පද අර්ථ: Digital Pāḷi Dictionary © Bodhirasa Bhikkhu — CC BY-NC-SA 4.0. පදයෙන් පද අර්ථය පරිවර්තනයක් නොවේ.' });

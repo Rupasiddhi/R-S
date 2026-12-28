@@ -201,6 +201,7 @@ const ASSETS_TO_CACHE = [
   './js/vakya.js',
   './js/anvaya-lex.js',
   './js/anvaya.js',
+  './js/ai.js',
   './js/vakya-view.js',
   './data/9_padakosa/core.js',
   './data/10_atthakatha/index.js',
