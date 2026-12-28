@@ -77,6 +77,22 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     }
     const cs = P.displaySteps([{ formula: 'ධීමත් - ~අ~ + ඊ → ධීමතී', rule: 'සරලොපොමාදෙසප්පච්චයාදිම්හි සරලොපෙ තු පකති. නයෙ පරං යුත්තෙ.' }], 'ධීමතී');
     assert.strictEqual(Array.from(cs, s => s.formula).join('|'), 'ධීමත් - අ + ඊ|ධීමත් - ~අ~ + ඊ|ධීමත් + ඊ → ධීමතී');
+    // 5i. බුද්ධ ජයන්ති පරිවර්තනය සෙවීම (data/12_bjt/)
+    Object.assign(w, { Response, Blob, DecompressionStream, TextDecoder });
+    run('js/vakya.js'); const V = w.Vakya;
+    V.setLoader(async f => { if (f === 'meta.js') return run('data/12_bjt/meta.js'); const b = fs.readFileSync(path.join(root, 'data/12_bjt', f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); });
+    const top = async t => (await V.find(t)).filter(r => V.enough(r, t));
+    const d1 = await top('Manopubbaṅgamā dhammā, manoseṭṭhā manomayā;');
+    assert(/ධම්මපද/.test(d1[0].path.join()) && /^1\.\(1\)/.test(d1[0].entries[0].pali) && /^2\.\(2\)/.test(d1[1].entries[0].pali) && /සිත පෙරටු/.test(d1[0].entries[0].sinh));
+    assert((await top('ekāyano ayaṃ, bhikkhave, maggo sattānaṃ visuddhiyā sokaparidevānaṃ samatikkamāya'))[0].path.join().includes('සතිපට්ඨාන'));   // CST / BJT පාඨ වෙනස
+    for (const t of ['පුරිසො රුක්ඛං ඡින්දති', 'පුරිසො රුක්ඛං ඡින්දති ඵලං ච ඛාදති']) assert.strictEqual((await top(t)).length, 0);
+    // දර්ශකය සෑදූ Python norm() හා JS norm() සමාන දැයි: ගොනු 3ක සෑම දිගු ඡේදයක්ම දර්ශකයෙන් හමු විය යුතුය
+    await V.ready();
+    for (const nm of ['kn-dhp', 'mn-1', 'an-4']) {
+        const fi = w.BJTMeta.files.findIndex(f => f[0] === nm), doc = await V._doc(fi); let k = 0, miss = 0;
+        for (let i = 0; i < doc.e.length && k < 60; i += 7) { const hs = V.pairs(V.tokens(doc.e[i][3])); if (hs.length < 5) continue; k++; for (const h of V.picks(hs, 3)) { const ps = await V._postings(h); if (ps.length < 80 && !ps.includes(w.BJTMeta.files[fi][1] + i)) miss++; } }
+        assert(k > 20 && miss === 0, nm + ' දර්ශකය ' + miss);
+    }
     // 6. පදමාලාවේ නියැදියක් — දෝෂ නොමැති බව, සිංහල ↔ roman පරිවර්තනය
     const miss = [], all = fs.readFileSync(path.join(root, 'data/9_padakosa/core.js'), 'utf8').match(/"idx":"(.*)"/)[1].split('\\n').length;
     for (let k = 0; k * 1500 < all; k++) run(`data/9_padakosa/pk_${String(k).padStart(2, '0')}.js`);

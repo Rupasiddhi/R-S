@@ -518,7 +518,7 @@
     function render(scroll) {
         const p = document.getElementById('viewPadaPanel');
         const words = ST.words.length > 1 ? `<div class="pv-tabs pv-words">${ST.words.map((w, i) => `<button type="button" class="pv-tab ${i === ST.wi ? 'active' : ''}" data-act="word" data-i="${i}">${esc(w)}</button>`).join('')}</div>` : '';
-        p.innerHTML = `<div class="panel-card pv-card pv-hero"><h2 class="pv-title">🔬 පද විග්‍රහය</h2>${boxHtml('padaInput', ST.q)}${words}</div><div id="padaResult" aria-live="polite">${ST.busy ? '<div class="panel-card pv-card pv-hint">⏳ විග්‍රහ කරමින්…</div>' : resultHtml()}</div>`;
+        p.innerHTML = `<div class="panel-card pv-card pv-hero"><h2 class="pv-title">🔬 පද විග්‍රහය</h2>${modeTabs('pada')}${boxHtml('padaInput', ST.q)}${words}</div><div id="padaResult" aria-live="polite">${ST.busy ? '<div class="panel-card pv-card pv-hint">⏳ විග්‍රහ කරමින්…</div>' : resultHtml()}</div>`;
         p.insertAdjacentHTML('beforeend', '<div id="padaPack"></div>'); paintPack();
         if (scroll) { const vp = document.getElementById('mainViewport'); if (vp) vp.scrollTop = 0; window.scrollTo(0, 0); }
     }
@@ -541,8 +541,7 @@
         const b = document.getElementById('btnPadaVigraha'); if (b) b.classList.remove('active');
         seq++; ST.busy = 0;
     };
-    window.showPadaVigraha = function (q, opts) {
-        const o = opts || {};
+    function openPanel() {
         AppState.currentMode = 'pada'; AppState.activeKhandaKey = null; AppState.activeSubKhandaId = null;
         if (typeof hideKosaPanel === 'function') hideKosaPanel();
         if (typeof switchTheme === 'function') switchTheme('intro-shadakara');
@@ -553,6 +552,13 @@
         const b = document.getElementById('btnPadaVigraha'); if (b) b.classList.add('active');
         if (typeof renderKhandaTreeNavigation === 'function') renderKhandaTreeNavigation();
         if (typeof hideSidebarMenuNow === 'function' && isDrawerMode()) hideSidebarMenuNow();
+    }
+    // වාක්‍ය පරිවර්තන පිටුව (vakya-view.js) සමඟ බෙදා ගන්නා කොටස්
+    const modeTabs = on => `<div class="pv-tabs pv-mode" role="tablist"><button type="button" role="tab" aria-selected="${on === 'pada'}" class="pv-tab ${on === 'pada' ? 'active' : ''}" data-mode="pada">🔬 පදයක් විග්‍රහ කිරීම</button><button type="button" role="tab" aria-selected="${on === 'vakya'}" class="pv-tab ${on === 'vakya' ? 'active' : ''}" data-mode="vakya">📖 වාක්‍යයක් / ඡේදයක් පරිවර්තනය</button></div>`;
+    window.PadaUI = { openPanel() { seq++; ST.busy = 0; openPanel(); }, modeTabs, partMeaning, posOf, card };
+    window.showPadaVigraha = function (q, opts) {
+        const o = opts || {};
+        openPanel();
         q = String(q || '').trim();
         if (!o.noHistory && !window.__histRestoring && (history.state || {}).pada !== (q || 1)) { try { history.pushState({ pada: q || 1 }, ''); } catch (e) { /* ignore */ } }
         ST.q = q; ST.words = q.split(/[\s,;।]+/).filter(Boolean).slice(0, 30);

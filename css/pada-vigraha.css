@@ -140,3 +140,23 @@ button.pv-mean { cursor: pointer; }
 .pv-ch { margin: 0.7rem 0 0.3rem; font-size: 0.98rem; }
 .pv-attha ul { margin: 0.2rem 0 0; padding-left: 1.1rem; }
 .pv-attha li { line-height: 1.8; }
+
+/* වාක්‍ය පරිවර්තනය */
+.pv-mode { margin: 0.4rem 0 0.8rem; }
+#vakyaForm { display: flex; flex-direction: column; gap: 0.5rem; }
+#vakyaForm label { font-weight: 600; }
+#vakyaInput { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.05rem; line-height: 1.8; padding: 0.7rem 0.9rem; border: 2px solid var(--theme-accent); border-radius: var(--radius-sm); background: #fff; color: inherit; resize: vertical; }
+#vakyaForm button { align-self: flex-start; font: inherit; font-weight: 700; border: 0; border-radius: var(--radius-sm); padding: 0.65rem 1.4rem; background: var(--theme-primary); color: #FFF9E6; cursor: pointer; }
+.vk-pair { margin-bottom: 0.8rem; }
+.vk-pali { margin: 0 0 0.45rem; font-size: 1.08rem; line-height: 1.95; overflow-wrap: anywhere; }
+.vk-sinh { margin: 0; padding: 0.6rem 0.9rem; background: var(--theme-tint); border-left: 4px solid var(--theme-accent); border-radius: 8px; line-height: 1.95; font-size: 1.05rem; overflow-wrap: anywhere; }
+.vk-q { line-height: 1.9; font-weight: 600; overflow-wrap: anywhere; }
+.vk-other { border-top: 1px dashed var(--border-strong); padding-top: 0.7rem; margin-top: 0.7rem; }
+.vk-notes { font-size: 0.88rem; line-height: 1.7; padding-left: 1.1rem; }
+.vk-words { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.5rem; }
+.vk-w { font: inherit; color: inherit; text-align: left; background: var(--theme-tint); border: 1px solid var(--border-soft); border-radius: 8px; padding: 0.5rem 0.65rem; cursor: pointer; display: flex; flex-direction: column; gap: 0.1rem; overflow-wrap: anywhere; min-width: 0; }
+.vk-w b { color: var(--theme-primary); font-size: 1.05rem; }
+.vk-w span { font-size: 0.92rem; line-height: 1.6; }
+.vk-w small { color: var(--text-muted); font-size: 0.76rem; line-height: 1.5; }
+.vk-aimsg { margin: 0.4rem 0 0; font-size: 0.92rem; }
+@media (max-width: 640px) { #vakyaForm button { align-self: stretch; } .vk-words { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
