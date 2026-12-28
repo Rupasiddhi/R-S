@@ -87,6 +87,10 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     assert((await top('ekāyano ayaṃ, bhikkhave, maggo sattānaṃ visuddhiyā sokaparidevānaṃ samatikkamāya'))[0].path.join().includes('සතිපට්ඨාන'));   // CST / BJT පාඨ වෙනස
     for (const t of ['පුරිසො රුක්ඛං ඡින්දති', 'පුරිසො රුක්ඛං ඡින්දති ඵලං ච ඛාදති']) assert.strictEqual((await top(t)).length, 0);
     const ud = await V.words(['udaka']); assert(ud.words.includes('දිය') && ud.words.includes('ජලය')); assert((await V.passages(ud.ids)).every(e => /udak|udak/.test(P.toRoman(e.pali)) && e.sinh && e.path.length));
+    // පෙළේම ඇති නිර්වචනය: "කතමෙ වත්ථුකාමා? මනාපිකා රූපා …"
+    const vk = await V.words(['vatthukāma']), vd = await V.passages(vk.defs.slice(0, 1).map(d => d[0]));
+    assert(/කතමෙ වත්ථුකාමා\?? *:? *මනාපිකා රූපා/.test(vd[0].pali) && vk.words.some(x => /වස්තු/.test(x)));
+    for (const k of ['taṇhā', 'jarā', 'gāma', 'puthujjana', 'kusala']) assert((await V.words([k])).defs.length, k);
     assert(!(await V.words(['constructor', 'xyz'])).ids.length);
     // දර්ශකය සෑදූ Python norm() හා JS norm() සමාන දැයි: ගොනු 3ක සෑම දිගු ඡේදයක්ම දර්ශකයෙන් හමු විය යුතුය
     await V.ready();

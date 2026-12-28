@@ -105,11 +105,13 @@
     }
     /* ---------- බුද්ධ ජයන්ති පරිවර්තනය අනුව අර්ථය ---------- */
     function bjtHtml() {
-        const j = ST.bjt; if (!j || (!j.words.length && !j.ids.length)) return '';
+        const j = ST.bjt; if (!j || (!j.words.length && !j.ids.length && !j.defs.length)) return '';
         const U = window.VakyaUI, st = markOf(ST.res.analyses[ST.a]);
-        return `<div class="pv-mean pv-bjt"><span class="pv-mhead"><b>🪷 බුද්ධ ජයන්ති පරිවර්තනයේ</b></span>
+        const pass = e => `<div class="vk-other"><p class="vk-pali" lang="pi">${U.paliHtml(e.pali).replace(/class="pv-w" data-w="([^"]*)"/g, (m, w) => (st(w) ? `class="pv-w pv-hit" data-w="${w}"` : m))}</p>${e.sinh.trim() ? `<p class="vk-sinh" lang="si">${U.mark(U.esc(e.sinh))}</p>` : ''}<cite class="pv-src">${e.path.map(esc).join(' › ')} · පි. ${e.page}</cite></div>`;
+        const D = j.defx || [], defs = D.length ? `<div class="pv-mean pv-bjt pv-def"><span class="pv-mhead"><b>📖 ත්‍රිපිටකයේම දැක්වෙන අර්ථය</b></span><small>“කතමො …?”, “අයං වුච්චති …”, “… නාම” ආදී ලෙස පෙළේම පදය විවරණය කළ තැන්.</small>${D[0].map(pass).join('')}${D.length > 1 ? `<details class="pv-tense"><summary>තවත් විවරණ (${D.length - 1})</summary>${D.slice(1).map(x => x.map(pass).join('')).join('<hr class="pv-hr">')}</details>` : ''}<small>© tipitaka.lk — CC BY-ND 4.0</small></div>` : j.defs.length && !j.defx ? '<p class="pv-hint">⏳ ත්‍රිපිටකයේ අර්ථ විවරණ සොයමින්…</p>' : '';
+        return `${defs}<div class="pv-mean pv-bjt"><span class="pv-mhead"><b>🪷 බුද්ධ ජයන්ති පරිවර්තනයේ</b></span>
             ${j.words.length ? `<span class="pv-msi">${j.words.map(esc).join(' · ')}</span><small>පාළි පෙළ හා පරිවර්තනය සසඳා ස්වයංක්‍රීයව සොයාගත් වචන; පහත ඡේදවලින් තහවුරු කරගන්න.</small>` : '<small>මේ පදයට යෙදූ වචන නිශ්චිතව වෙන් කළ නොහැකි විය; ඡේද බලන්න.</small>'}
-            ${j.ids.length ? j.ex ? j.ex.map(e => `<div class="vk-other"><p class="vk-pali" lang="pi">${U.paliHtml(e.pali).replace(/class="pv-w" data-w="([^"]*)"/g, (m, w) => (st(w) ? `class="pv-w pv-hit" data-w="${w}"` : m))}</p><p class="vk-sinh" lang="si">${U.mark(U.esc(e.sinh))}</p><cite class="pv-src">${e.path.map(esc).join(' › ')} · පි. ${e.page}</cite></div>`).join('') + '<small>© tipitaka.lk — CC BY-ND 4.0</small>'
+            ${j.ids.length ? j.ex ? j.ex.map(pass).join('') + '<small>© tipitaka.lk — CC BY-ND 4.0</small>'
                 : `<button type="button" class="pv-open" data-act="bjt">${j.busy ? '⏳ පූරණය වෙමින්…' : `📖 යෙදෙන තැන් හා පරිවර්තනය බලන්න (${j.ids.length})`}</button>` : ''}</div>`;
     }
     /* ---------- සද්දනීති සම්පූර්ණ ග්‍රන්ථය: ධාතු අර්ථ හා පදය එන තැන් ---------- */
@@ -153,6 +155,9 @@
         const r = ST.res, my = seq; if (!window.Vakya) return;
         const j = await Vakya.words(r.analyses.length ? r.analyses.map(g => g.r.lemma) : [r.w]).catch(e => { console.error(e); return null; });
         if (my !== seq || !j) return; ST.bjt = j; paintBjt();
+        if (!j.defs.length) return;
+        try { const x = []; for (const [at, n] of j.defs) x.push(await Vakya.passages(Array.from({ length: n }, (_, k) => at + k))); j.defx = x; } catch (e) { console.error(e); j.defx = []; }
+        if (my === seq && ST.bjt === j) paintBjt();
     }
     async function openBjt() {
         const j = ST.bjt; if (!j || j.busy || j.ex) return; j.busy = 1; paintBjt();
@@ -491,6 +496,10 @@
             H('සද්දනීතිය අනුව');
             ST.sn.dh.forEach(x => { P([`${x.roots.map(S).join(' · ')} — ${S(x.artha)}`, 'b'], x.si ? ` — ${x.si}` : '', [`  (${x.ganaName} ගණය)`, 'm']); for (let i = 0; i < Math.min(x.n, 3); i++) snp(x.at + i); });
             ST.sn.men.filter(i => !ST.sn.dh.some(d => i >= d.at && i < d.at + d.n)).slice(0, 3).forEach(i => snp(i));
+        }
+        if (want.mean && ST.bjt && ST.bjt.defx && ST.bjt.defx.length) {
+            H('ත්‍රිපිටකයේම දැක්වෙන අර්ථය'); const c = t => t.replace(/\*\*|__|\$\$|\{[^}]*\}/g, '');
+            ST.bjt.defx[0].forEach(e => B.push({ t: 'quote', runs: [[c(e.pali), 'b'], `\n${c(e.sinh)}`], cite: `${e.path.join(' › ')} · පි. ${e.page} — © tipitaka.lk, CC BY-ND 4.0` }));
         }
         if (want.mean && ST.bjt && ST.bjt.words.length) {
             H('බුද්ධ ජයන්ති පරිවර්තනයේ යෙදූ වචන'); P([ST.bjt.words.join(' · '), 'b'], ['  (ස්වයංක්‍රීයව සොයාගත්)', 'm']);

@@ -108,14 +108,16 @@
     /* පරිවර්තනයේ පදයක් සිංහලයට නඟා ඇති වචන හා උදාහරණ ඡේද (tools/build_bjt_words.py) */
     const wd = new Map();
     async function words(keys) {
-        await ready(); const out = { words: [], ids: [] };
+        await ready(); const out = { words: [], ids: [], defs: [] };
         for (const k of [...new Set(keys)].filter(Boolean)) {
             const s = fnv(k.replace(/ṃ/g, 'M')) % 32;
             if (!wd.has(s)) wd.set(s, JSON.parse(new TextDecoder().decode(await file(`wd_${String(s).padStart(2, '0')}.bin`))));
             const d = wd.get(s), e = Object.prototype.hasOwnProperty.call(d, k) && d[k]; if (!e) continue;
+            (e[2] || []).forEach(x => { if (!out.defs.some(y => y[0] === x[0])) out.defs.push(x); });
             e[0].forEach(x => { if (!out.words.includes(x)) out.words.push(x); }); e[1].forEach(x => { if (!out.ids.includes(x)) out.ids.push(x); });
         }
-        out.ids = out.ids.slice(0, 4); return out;
+        out.defs = out.defs.slice(0, 4); const inDef = id => out.defs.some(d => id >= d[0] && id < d[0] + d[1]);
+        out.ids = out.ids.filter(x => !inDef(x)).slice(0, 4); return out;
     }
     async function passages(ids) {
         await ready(); const out = [];
