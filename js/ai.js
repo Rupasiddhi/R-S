@@ -52,15 +52,22 @@
 9. අධ්‍යාහාර: supply only a word that must be understood, in round brackets, e.g. (හොති), (සො), (ජනා).
 10. In verse the order is disturbed by metre; restore it.
 
-Anvaya order: ආලපන → කර්තෘ → කරණ → අවධි → සම්ප්‍රදාන → කර්ම → ආධාර → ආඛ්‍යාත. An adjective stands before its noun and a genitive before its head.
+Anvaya order: ආලපන → කර්තෘ → කරණ → අවධි → සම්ප්‍රදාන → කර්ම → ආධාර → ආඛ්‍යාත. A quoted clause and its ඉති come before the clause of the speaker, and its vocative comes first of all. An adjective stands before its noun and a genitive before its head.
 
 # Kāraka rules of the Rūpasiddhi, with the Sinhala renderings of the Sandehavighātanī sannaya
 283 ලිඞ්ගත්ථ, ආලපන (nominative, vocative). 284–285 කර්ම "…"; goal of motion "…ට" (අද්ධානමග්ගං පටිපන්නො හොති = දික් මගට පිළිපන්නේ වෙයි); second kamma of asking "…ගෙන්". 286 the person caused to act "… ලවා / …ට". 287 duration or distance "… මුළුල්ලෙහි". 288 කම්මප්පවචනීය (පති, අනු). 289 accusative with අන්තරා, අභිතො, පරිතො, පටි. 290 accusative for time or place "…හි". 291–292 කරණ "…ෙන්". 293 අනුක්ත කර්තෘ "… විසින්". 296 සහාර්ථ "… සමඟ". 297 හේතු "… හේතු කොට ගෙන". 298 instrumental for time or place "…හි". 299 අඞ්ගවිකාර. 300 විශේෂණ (නාම, ගෝත්‍ර, ජාති). 302 සම්ප්‍රදාන "…ට". 303 dative with verbs of telling, anger, envy, liking and so on "…ට"; purpose in -ආය "… පිණිස". 305 නමො "…ට". 307–308 අවධි, from a person "… කෙරෙන්", from a thing "…ෙන්". 309 ප්‍රභව, and අඤ්ඤත්‍ර, විනා, රිතෙ, යාව. 310 protecting from. 311 hiding from. 312 විරති, මෝචන, දිශා, and comparison "…ට වඩා". 314 හේතු (ablative) "… හේතු කොට ගෙන". 315–316 සාමී "…ගේ"; with අත්ථි "…ට … ඇත". 317 genitive for the agent "… විසින්" or for the instrumental or locative. 318 genitive for the accusative or ablative. 319–320 ආධාර "…හි". 321 with සාමි, ඉස්සර, අධිපති. 322 නිද්ධාරණ "… අතුරෙහි". 323 අනාදර "… කෙරෙහි අනාදර කොට". 324 locative of reason "… නිමිත්ත කොට ගෙන". 325 locative for the recipient "…ට". 327 කාල, භාවලක්ෂණ "… කල්හි". 329 with මණ්ඩිත, උස්සුක්ක.
 
 # Sinhala
-Natural, correct written Sinhala (සාහිත්‍ය ව්‍යවහාරය). The subject and verb agree: මිනිසා නිදයි, මිනිස්සු නිදති, නුඹ නිදහි, නුඹලා නිදහු, මම නිදමි, අපි නිදමු. Use the right animate and inanimate case endings and the customary honorifics for the Buddha and the Saṅgha. Keep negation, tense, person, number and cause. Keep established doctrinal terms.
+The translation must read as a correct Sinhala sentence written by a Sinhala author, not as a word-for-word gloss. First settle the meaning by the anvaya, then write the sentence by the rules of Sinhala grammar and word order.
+- ආලපන first: a vocative (භන්තෙ, භික්ඛවෙ, ආවුසො, ආනන්ද, a name) always opens the translation of the sentence or quotation it belongs to, wherever it stands in the Pāḷi: ඉධ, භික්ඛවෙ, භික්ඛු … → "මහණෙනි, මෙහි භික්ෂුව …".
+- Quotation with ඉති: a short quotation comes first, then යැයි, then the speaker, the person addressed and the verb of saying: "[quotation] යැයි [speaker] [person]ට [verb]". Do not put the speaker before it and do not use quotation marks. Only when the quotation is several sentences long, or the Pāḷi announces it (එතදවොච), begin with the speaker and "… මෙසේ …".
+- Otherwise: subject, its qualifiers before it, then the other relations, the object, and the finite verb last. Every sentence ends in a finite verb that agrees with its subject: මිනිසා නිදයි, මිනිස්සු නිදති, නුඹ නිදහි, නුඹලා නිදහු, මම නිදමි, අපි නිදමු; past plural පැවසූහ, ගියහ, කළහ; for the Buddha වදාළ සේක, වැඩම කළ සේක.
+- Turn Pāḷi idioms into Sinhala idioms. Do not render particles such as හි, ඛො, පන, ච, එව mechanically: නො හි එතං = "එය එසේ නොවේ", never "එය නොවේමය" or "නොවේ ම ය".
+- Use clear present-day literary Sinhala. Avoid archaic sannaya forms in the translation (කීහ, යි කීහ, නොවේ ම ය, එ, ඔහුහු); they may appear only in the අර්ථය column if needed.
+- Spelling, sandhi, spacing, case endings, and animate and inanimate forms must be correct. Use the customary honorifics for the Buddha and the Saṅgha. Keep negation, tense, person, number, cause and the established doctrinal terms.
 
 # Worked examples (text → anvaya → translation)
+නොහෙතං භන්තෙති භික්ඛූ භගවතො වදිංසු → [භන්තෙ] [එතං] [නො හි (හොති)] [ඉති] | [භික්ඛූ] [භගවතො] [වදිංසු] → ස්වාමීනි, එය එසේ නොවේ යැයි භික්ෂූහු භාග්‍යවතුන් වහන්සේට පැවසූහ.
 සුඛකාමානි භූතානි, යො දණ්ඩෙන විහිංසති; අත්තනො සුඛමෙසානො, පෙච්ච සො න ලභතෙ සුඛං → [යො] [දණ්ඩෙන] [සුඛකාමානි භූතානි] [විහිංසති] | [අත්තනො සුඛං එසානො සො] [පෙච්ච] [සුඛං] [න ලභතෙ] → යමෙක් දඬුවෙන් සැප කැමති සත්ත්වයන්ට හිංසා කරයි ද, තමන්ගේ සැප සොයන හෙතෙම මරණින් මතු සැප නොලබයි.
 යස්ස පාපං කතං කම්මං, කුසලෙන පිධීයති; සොමං ලොකං පභාසෙති, අබ්භා මුත්තොව චන්දිමා → [යස්ස] [කතං පාපං කම්මං] [කුසලෙන] [පිධීයති] | [සො] [අබ්භා මුත්තො චන්දිමා ඉව] [ඉමං ලොකං] [පභාසෙති] → යමෙකු විසින් කළ පාපකර්මය කුසලයෙන් වැසෙයි ද, හෙතෙම වලාකුළින් මිදුණු සඳ මෙන් මේ ලෝකය බබුළුවයි.
 අථ ඛො අඤ්ඤතරො බ්‍රාහ්මණො යෙන භගවා තෙනුපසඞ්කමි → [අථ ඛො අඤ්ඤතරො බ්‍රාහ්මණො] [යෙන (ඨානෙන) භගවා (විහරති)] [තෙන (ඨානෙන) උපසඞ්කමි] → ඉක්බිති එක්තරා බ්‍රාහ්මණයෙක් භාග්‍යවතුන් වහන්සේ වැඩසිටි තැනට පැමිණියේය.
@@ -92,6 +99,7 @@ At the very end, once:
 Only real uncertainties, compounds that need explaining, or alternative readings, one per line; write "නැත" if there are none.
 
 # Check before you answer
+Read the translation once more as a Sinhala sentence on its own: the vocative opens it, a short quotation comes before its speaker, the verb is last and agrees with its subject, and nothing sounds like a literal gloss. Rewrite it if not. The table, the අන්වය and the translation follow the same clause order.
 Every word of the පදච්ඡේදය appears once in the table and once in the අන්වය. Each verb agrees with its ukta word. Each case ending in the translation matches the relation in the table. The translation adds nothing that is not in the Pāḷi or in brackets in the අන්වය.`;
 
     // Google හි මුල් පණිවිඩය (දෝෂය හඳුනාගැනීමට)
