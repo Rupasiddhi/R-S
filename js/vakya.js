@@ -119,12 +119,23 @@
         out.defs = out.defs.slice(0, 4); const inDef = id => out.defs.some(d => id >= d[0] && id < d[0] + d[1]);
         out.ids = out.ids.filter(x => !inDef(x)).slice(0, 4); return out;
     }
+    // පෙළේ පදය එන ඡේද: { total, ids } (විවරණය කළ තැන් මුලින්)
+    async function pali(keys) {
+        await ready(); const o = { total: 0, ids: [] };
+        for (const k of [...new Set(keys)].filter(Boolean)) {
+            const n = `lx_${String(fnv(k.replace(/ṃ/g, 'M')) % 128).padStart(3, '0')}.bin`;
+            if (!wd.has(n)) wd.set(n, JSON.parse(new TextDecoder().decode(await file(n))));
+            const d = wd.get(n), e = Object.prototype.hasOwnProperty.call(d, k) && d[k]; if (!e) continue;
+            o.total = Math.max(o.total, e[0]); e[1].forEach(x => { if (!o.ids.includes(x)) o.ids.push(x); });
+        }
+        return o;
+    }
     async function passages(ids) {
         await ready(); const out = [];
         for (const id of ids) { const fi = fileOf(id), d = await doc(fi), i = id - META.files[fi][1], e = d.e[i]; out.push({ path: pathOf(fi, d, i), page: e[0], pali: e[3], sinh: e[4] }); }
         return out;
     }
-    root.Vakya = { find, words, passages, tokens, norm, picks, pairs, ready, _postings: postings, _doc: doc, setLoader(f) { load = f; }, 
+    root.Vakya = { find, words, pali, passages, tokens, norm, picks, pairs, ready, _postings: postings, _doc: doc, setLoader(f) { load = f; }, 
         // කෙටි පාඨයක අහඹු ගැළපීම් වැළැක්වීමට දැඩි සීමාවක්
         enough: (r, t) => { const n = tokens(t).length; return r.cover >= (n <= 4 ? 0.99 : n <= 7 ? 0.8 : 0.6); } };
 })(typeof window !== 'undefined' ? window : globalThis);

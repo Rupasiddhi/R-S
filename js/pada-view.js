@@ -107,6 +107,7 @@
         if (!ST.att) loadAtt();
         if (!ST.mg && on('dict', 'att', 'tik', 'sim')) loadMean();
         if (!ST.bjt && on('pali')) loadBjt();
+        if (!ST.pl && on('pali')) loadPl();
         if (on('sadd') && !ST.sn || !ST.res.analyses.length) loadSn();
         if (!ST.sim && on('sim')) loadSim();
         if (!ST.at && on('att', 'tik')) loadAt();
@@ -298,24 +299,38 @@
     const refName = r => { const m = String(r).trim().match(/^([A-Za-z]+[12]?a?t?)\s*(.*)$/), k = m && (REF[m[1]] ? m[1] : null); if (!k) { const n = String(r).match(/^([A-Z]+)([\d.]+)(.*)$/); return n && REF[n[1]] ? `${REF[n[1]]} ${n[2]}${n[3]}` : r; } return REF[k] + (m[2] ? ' ' + m[2] : ''); };
     const comLines = c => c.split('\n').map(l => l.match(/^\s*\(([^)]*)\)\s*(.*)$/) || [0, '', l]).filter(m => m[2].trim());
     const markOf = g => { const st = (g ? g.stem : ST.res.w).replace(/n$/, '').slice(0, Math.max(3, (g ? g.stem : ST.res.w).length)); return w => w === ST.res.w || (st.length > 2 && w.startsWith(st)); };
-    const LAYER = { u: ['🔎', 'අත්ථුද්ධාරය', 'එක් ශබ්දයක විවිධ අර්ථ අටුවා-ටීකා ආචාර්යයන් උදාහරණ සහිතව දැක්වූ තැන්'], m: ['📜', 'පෙළ', 'ත්‍රිපිටක පාළියේම ඇති පද විවරණ (විනය විභඞ්ග, නිද්දෙස …)'], a: ['📖', 'අට්ඨකථා', ''], t: ['📑', 'ටීකා', ''], b: ['📚', 'අභිධානප්පදීපිකා', 'ගාථා හා ටීකාව'], s: ['🧾', 'සද්දනීති', 'ධාතුමාලා, පදමාලා, පදරූපසිද්ධි'] };
+    const LAYER = { m: ['📜', 'පෙළ', 'ත්‍රිපිටක පාළියේ මේ පදය එන තැන් — පදය විවරණය කළ තැන් මුලින්, බුද්ධ ජයන්ති සිංහල පරිවර්තනය සමඟ'], u: ['🔎', 'අත්ථුද්ධාරය', 'එක් ශබ්දයක විවිධ අර්ථ අටුවා-ටීකා ආචාර්යයන් උදාහරණ සහිතව දැක්වූ තැන්'], a: ['📖', 'අට්ඨකථා', ''], t: ['📑', 'ටීකා', ''], b: ['📚', 'අභිධානප්පදීපිකා', 'ගාථා හා ටීකාව'], s: ['🧾', 'සද්දනීති', 'ධාතුමාලා, පදමාලා, පදරූපසිද්ධි'] };
     const citeHtml = x => `<cite>${esc(x.book)}${x.head ? ` · ${paliTitle(x.head)}` : ''}${x.num ? ` · ${x.kind === 'v' || x.layer === 'b' ? 'ගාථා' : '§'} ${esc(x.num)}` : ''}${x.page ? ` · පි. ${x.page}${x.vol > 1 ? ` (කාණ්ඩ ${x.vol})` : ''}` : ''}</cite>`;
     const paliTitle = h => esc(h.replace(PALI, w => S(w.toLowerCase().replace(/[’']/g, ''))));
+    // පෙළ පාඨ: බුද්ධ ජයන්ති පාළිය + සිංහල පරිවර්තනය (වෙනස් නොකළ සම්පූර්ණ ඡේද)
+    function plHtml(d) {
+        const U = window.VakyaUI, mk = atMark(), got = d.ids.slice(0, d.n).map(i => d.p.get(i)).filter(Boolean);
+        return `${got.map(e => `<blockquote class="pv-q"><p class="vk-pali" lang="pi">${U.paliHtml(e.pali).replace(/class="pv-w" data-w="([^"]*)"/g, (m, w) => (mk(w) ? `class="pv-w pv-hit" data-w="${w}"` : m))}</p>${e.sinh.trim() ? `<p class="vk-sinh" lang="si">${U.mark(U.esc(e.sinh))}</p>` : ''}<cite>${e.path.map(esc).join(' › ')} · පි. ${e.page}</cite></blockquote>`).join('')}
+            ${d.ids.length > d.n ? `<button type="button" class="pv-open" data-act="plmore">${d.busy ? '⏳ පූරණය වෙමින්…' : `තවත් පෙළ පාඨ ${d.ids.length - d.n}ක් බලන්න`}</button>` : ''}<p class="pv-hint">පෙළ හා පරිවර්තනය: බුද්ධ ජයන්ති ත්‍රිපිටකය © tipitaka.lk — CC BY-ND 4.0; පිටු අංක ද එම මුද්‍රණයේය.${d.total > d.ids.length ? ` මුළු ඡේද ${d.total.toLocaleString('en')}න් තෝරාගත් ${d.ids.length}ක් පෙන්වයි.` : ''}</p>`;
+    }
+    async function plFetch(d) { for (const i of d.ids.slice(0, d.n)) if (!d.p.has(i)) d.p.set(i, (await Vakya.passages([i]))[0]); }
+    async function loadPl() {
+        const r = ST.res, my = seq; if (!window.Vakya) return;
+        try { const d = Object.assign(await Vakya.pali(r.analyses.length ? r.analyses.map(g => g.r.lemma) : [r.w]), { n: 4, p: new Map() }); await plFetch(d); if (my !== seq) return; ST.pl = d; paintAtt(); } catch (e) { console.error(e); }
+    }
+    async function plMore() { const d = ST.pl; if (!d || d.busy) return; d.busy = 1; paintAtt(); d.n += 5; try { await plFetch(d); } catch (e) { console.error(e); } d.busy = 0; if (d === ST.pl) paintAtt(); }
     const layOn = l => on(...({ u: ['att', 'tik'], m: ['pali'], a: ['att'], t: ['tik'], b: ['kosa'], s: ['sadd'] }[l] || ['att']));
     function attHtml() {
         const A = ST.att;
         if (!A) return '<p class="pv-hint">⏳ අටුවා-ටීකා සොයමින්…</p>';
         if (A.error) return '<p class="pv-warn">අටුවා-ටීකා දත්ත පූරණය කිරීමට නොහැකි විය.</p>';
         const by = {}; A.list.filter(x => x.kind !== 'w').forEach(x => { const l = x.kind === 'u' ? 'u' : x.layer; if (layOn(l)) (by[l] = by[l] || []).push(x); });
+        const pl = on('pali') && ST.pl && ST.pl.ids.length ? ST.pl : null; if (pl && !by.m) by.m = [];
         const ls = Object.keys(LAYER).filter(l => by[l]);
         if (!ls.length && A.list.some(x => x.kind !== 'w')) return '<p class="pv-hint">තෝරාගත් කොටස්වලට අදාළ විවරණයක් මෙහි නැත. ඉහළ “පෙන්විය යුතු තොරතුරු” හි තවත් කොටස් තෝරන්න.</p>';
         if (!ls.length) return '<p class="pv-hint">මේ පදය සඳහා අටුවා-ටීකා, අභිධානප්පදීපිකා හෝ සද්දනීති විවරණයක් හමු නොවීය.</p>';
         const L = ls.includes(ST.layer) ? ST.layer : ls[0], w = ST.res.w, mk = markOf(ST.res.analyses[ST.a]);
         const rows = by[L].slice().sort((a, b) => (b.word === w) - (a.word === w));
         const n = ST.more ? rows.length : 5;
-        return `<div class="pv-tabs" role="tablist">${ls.map(l => `<button type="button" role="tab" aria-selected="${l === L}" class="pv-tab ${l === L ? 'active' : ''}" data-act="layer" data-l="${l}">${LAYER[l][0]} ${LAYER[l][1]} <small>${by[l].length}</small></button>`).join('')}</div>
+        return `<div class="pv-tabs" role="tablist">${ls.map(l => `<button type="button" role="tab" aria-selected="${l === L}" class="pv-tab ${l === L ? 'active' : ''}" data-act="layer" data-l="${l}">${LAYER[l][0]} ${LAYER[l][1]} <small>${l === 'm' && pl ? pl.total.toLocaleString('en') : by[l].length}</small></button>`).join('')}</div>
             ${LAYER[L][2] ? `<p class="pv-hint">${LAYER[L][2]}.</p>` : ''}
-            ${rows.slice(0, n).map(x => `<blockquote class="pv-q${x.word === w ? ' pv-exact' : ''}">${x.word === w && L !== 's' ? '<span class="pv-same">මේ රූපයම</span>' : ''}<p lang="pi">${paliHtml(x.text, mk)}</p>${citeHtml(x)}</blockquote>`).join('')}
+            ${L === 'm' && pl ? plHtml(pl) : ''}
+            ${rows.length && L === 'm' && pl ? '<h4 class="pv-ch">ඡට්ඨසඞ්ගායනා පෙළේ පද විවරණ</h4>' : ''}${rows.slice(0, n).map(x => `<blockquote class="pv-q${x.word === w ? ' pv-exact' : ''}">${x.word === w && L !== 's' ? '<span class="pv-same">මේ රූපයම</span>' : ''}<p lang="pi">${paliHtml(x.text, mk)}</p>${citeHtml(x)}</blockquote>`).join('')}
             ${rows.length > n ? `<button type="button" class="pv-open" data-act="more">තවත් ${rows.length - n}ක් බලන්න</button>` : ''}`;
     }
     /* ---------- ව්‍යාකරණ සද්දසින්ධු ---------- */
@@ -647,6 +662,7 @@
         if (want.att) {
             const by = {}; A.list.filter(x => x.kind !== 'w').forEach(x => { const l = x.kind === 'u' ? 'u' : x.layer; if (layOn(l)) (by[l] = by[l] || []).push(x); });
             const ls = Object.keys(LAYER).filter(l => by[l]);
+            if (on('pali') && ST.pl && ST.pl.ids.length) { H('පෙළ පාඨ (බුද්ධ ජයන්ති ත්‍රිපිටකය)'); const c = t => t.replace(/\*\*|__|\$\$|\{[^}]*\}/g, ''); ST.pl.ids.slice(0, ST.pl.n > 4 ? ST.pl.n : 3).map(i => ST.pl.p.get(i)).filter(Boolean).forEach(e => B.push({ t: 'quote', runs: [[c(e.pali), 'b'], `\n${c(e.sinh)}`], cite: `${e.path.join(' › ')} · පි. ${e.page} — © tipitaka.lk, CC BY-ND 4.0` })); }
             if (ls.length) { H('පෙළ · අටුවා · ටීකා අනුව අර්ථය'); ls.forEach(l => { B.push({ t: 'sub', text: LAYER[l][1] }); by[l].slice().sort((a, b) => (b.word === r.w) - (a.word === r.w)).slice(0, l === 'u' ? 2 : 5).forEach(x => B.push({ t: 'quote', runs: paliText(x.text), cite: citeText(x) })); }); }
         }
         if (want.sadh) {
@@ -683,7 +699,7 @@
         const msg = document.querySelector('.pv-pdfmsg'), say = t => { if (msg) msg.textContent = t; };
         if (btn.disabled) return;
         const want = { mean: true, att: true, sadh: on('sadh'), table: on('table'), sel: [...SEL].join() };
-        const key = JSON.stringify([ST.res.w, ST.a, ST.lab, ST.cell, ST.b, ST.sp, ST.g, want]);
+        const key = JSON.stringify([ST.pl && ST.pl.n, ST.res.w, ST.a, ST.lab, ST.cell, ST.b, ST.sp, ST.g, want]);
         btn.disabled = true; const label = btn.textContent;
         try {
             if (!pdfReady || pdfReady.key !== key) {
@@ -715,7 +731,7 @@
     let seq = 0;
     async function run(i) {
         const my = ++seq;
-        Object.assign(ST, { wi: i, a: 0, lab: 0, g: null, cell: null, b: 0, sp: 0, res: null, mg: null, at: null, atOpen: new Set(), atNext: {}, sim: null, sn: null, bjt: null, att: null, layer: null, more: false, busy: 1 });
+        Object.assign(ST, { wi: i, a: 0, lab: 0, g: null, cell: null, b: 0, sp: 0, res: null, mg: null, at: null, pl: null, atOpen: new Set(), atNext: {}, sim: null, sn: null, bjt: null, att: null, layer: null, more: false, busy: 1 });
         ST.fOpen = false; render(true);
         let res;
         try { res = await E.analyze(ST.words[i] || ''); } catch (e) { console.error(e); res = { error: 1 }; }
@@ -791,6 +807,7 @@
             case 'pdf': sharePdf(b); break;
             case 'packdel': if (confirm('අභිධාන දත්ත මේ උපාංගයෙන් ඉවත් කරන්නද?')) packChange(() => PadaPack.remove(), '✓ ඉවත් කළා.'); break;
             case 'bjt': openBjt(); break;
+            case 'plmore': plMore(); break;
             case 'preset': setFilter(PRESET[i][1]); break;
             case 'atfull': case 'atnext': case 'atmore': atAct(d.act, i, d.l); break;
             case 'snmore': ST.snMore = true; paintSn(); break;

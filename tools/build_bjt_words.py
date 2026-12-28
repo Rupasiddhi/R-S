@@ -99,6 +99,8 @@ def find_defs(d, base):
             elif len(ws) >= 2 and any(w in ('vuccati', 'vuccanti') for w in ws):
                 v = next(x for x, w in enumerate(ws) if w in ('vuccati', 'vuccanti'))
                 c = [w for w in ws[v + 1:] if w not in STOP]
+                # "තස්මා තථාගතොති වුච්චති", "රුප්පතීති ඛො තස්මා රූපන්ති වුච්චති"
+                if not c and v and unti(ws[v - 1]) and ws[v - 1][:-2] not in STOP and n >= 8: add(lem(ws[v - 1], True), i, 5 + ('tasmā' in ws or 'tena' in ws), n); continue
                 if 1 <= len(c) <= 3 and ws[0] in ('ayaṃ', 'idaṃ', 'ime', 'imā', 'imāni', 'yaṃ', 'evaṃ'):
                     for w in c:
                         k = lem(w)
@@ -200,6 +202,39 @@ for k, name in enumerate(Kn):
     if not ex and not df: continue
     nd += bool(df)
     sh[fnv(name.replace('ṃ', 'M')) % NSH][name] = [ws, ex] + ([df] if df else []); nw += bool(ws); nx += 1
+# ---- පෙළ පාඨ දර්ශකය: ප්‍රකෘතිය → [මුළු ඡේද ගණන, [ඡේද අංක — හොඳම ඒවා මුලින්]] (lx_NNN.bin) ----
+LATE = re.compile(r'^(kn-(mn|nc|ps|nett|petk|jat|ap)|ap|anya|vp-pv)(-|$)')
+dsc = defaultdict(dict)
+for k, l in DEF.items():
+    for sc, at, n in l:
+        if sc >= 3: dsc[k][at] = max(dsc[k].get(at, 0), sc)
+LX, LC = defaultdict(list), Counter()
+for fi, (name, base, cnt, _) in enumerate(meta['files']):
+    d = json.loads(gzip.decompress((OUT / f'tx_{name}.bin').read_bytes()))['e']
+    late = .8 if LATE.match(name) else 0
+    for i, (pg, ty, lv, p, s) in enumerate(d):
+        if ty in ('heading', 'centered'): continue
+        ws = [w for w in (roman(x) for x in SW.findall(re.sub('[’‘]', '', clean(p)))) if w]
+        if not ws: continue
+        n, tf = len(ws), Counter(lem(w) for w in ws)
+        b = -late - (2 if n < 5 else .6 if n < 8 else 0) - (2 if n > 250 else 1 if n > 120 else 0) - (1 if 'පෙ' in p and re.search('පෙ[ -]*-', p) else 0) + (1 if s.strip() else 0)
+        for k, c in tf.items():
+            if len(k) < 2: continue
+            LC[k] += 1; LX[k].append((round(b + min(2, .7 * c) + min(2, 10 * c / max(n, 10)) + (5 + dsc[k][base + i] if base + i in dsc.get(k, ()) else 0), 2), base + i, fi))
+            if len(LX[k]) > 1500: LX[k].sort(key=lambda x: (-x[0], x[1])); del LX[k][400:]
+lx = [dict() for _ in range(128)]
+for k, l in LX.items():
+    l.sort(key=lambda x: (-x[0], x[1])); out, sig, per = [], set(), Counter()
+    for sc, i, fi in l:
+        q = re.sub(r'[^\u0d80-\u0ddf]', '', PT[i])[:60]
+        if q in sig or per[fi] >= 4: continue               # එකම පාඨය හෝ එකම ගොනුවෙන් ඕනෑවට වඩා නොගැනීම
+        sig.add(q); per[fi] += 1; out.append(i)
+        if len(out) == 25: break
+    lx[fnv(k.replace('ṃ', 'M')) % 128][k] = [LC[k], out]
+for f in OUT.glob('lx_*.bin'): f.unlink()
+for i, d in enumerate(lx): (OUT / f'lx_{i:03d}.bin').write_bytes(gzip.compress(json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode(), 9, mtime=0))
+print('pali index', len(LX), 'MB', round(sum(f.stat().st_size for f in OUT.glob('lx_*')) / 1e6, 2))
+for w in sys.argv[2:]: print('LX', w, lx[fnv(w.replace('ṃ', 'M')) % 128].get(w, [0])[0], ' || '.join(PT[i][:70].replace('\n', ' ') for i in lx[fnv(w.replace('ṃ', 'M')) % 128].get(w, [0, []])[1][:3]))
 for f in OUT.glob('wd_*.bin'): f.unlink()
 for i, d in enumerate(sh): (OUT / f'wd_{i:02d}.bin').write_bytes(gzip.compress(json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode(), 9, mtime=0))
 print('passages', len(docs), 'links', len(ki), 'pali', nk, 'with words', nw, 'with examples', nx, 'with definitions', nd, 'MB', round(sum(f.stat().st_size for f in OUT.glob('wd_*')) / 1e6, 2))

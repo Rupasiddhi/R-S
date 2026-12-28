@@ -106,6 +106,12 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     const gm = Sn.dhatu(['gamu']); assert(gm.length === 2 && gm.every(e => e.artha === 'gatiyaṃ' && e.gana === 1 && e.si) && /Gacchati/.test(Sn.para(gm[0].at).text));
     assert(Sn.isRoot('paca') && !Sn.isRoot('buddhassa') && P.rootsNamed('gamu').length && Sn.mentions(['mātugāma']).length > 2);
     for (const e of SD.d) assert(e[3] < SD.p.length && e[4] >= 1 && e[2] >= 1 && e[2] <= 8);
+    // 5m. පෙළ පාඨ දර්ශකය
+    for (const k of ['tathāgata', 'dhamma', 'rukkha', 'upādinna', 'vatthukāma']) {
+        const q = await V.pali([k]); assert(q.total > 0 && q.ids.length && new Set(q.ids).size === q.ids.length, k);
+        const st = k.slice(0, -1); (await V.passages(q.ids.slice(0, 3))).forEach(e => assert(P.toRoman(e.pali.replace(/[’‘]|\*\*/g, '')).includes(st), k + ' ' + e.pali.slice(0, 60)));
+    }
+    assert.strictEqual((await V.pali(['constructor'])).total, 0);
     // 5l. අට්ඨකථා හා ටීකා සම්පූර්ණ පාඨය: ධම්මසඞ්ගණී-මූලටීකා, තිකමාතිකාපදවණ්ණනා, පි. 38
     run('js/atuwa.js'); const At = w.Atuwa;
     At.setLoader(async f => { if (f === 'meta.js') return run('data/14_atuwa/meta.js'); const b = fs.readFileSync(path.join(root, 'data/14_atuwa', f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); });
