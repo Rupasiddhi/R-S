@@ -153,20 +153,14 @@ button.pv-mean { cursor: pointer; }
 .vk-q { line-height: 1.9; font-weight: 600; overflow-wrap: anywhere; }
 .vk-other { border-top: 1px dashed var(--border-strong); padding-top: 0.7rem; margin-top: 0.7rem; }
 .vk-notes { font-size: 0.88rem; line-height: 1.7; padding-left: 1.1rem; }
-.vk-words { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.5rem; }
-.vk-w { font: inherit; color: inherit; text-align: left; background: var(--theme-tint); border: 1px solid var(--border-soft); border-radius: 8px; padding: 0.5rem 0.65rem; cursor: pointer; display: flex; flex-direction: column; gap: 0.1rem; overflow-wrap: anywhere; min-width: 0; }
-.vk-w b { color: var(--theme-primary); font-size: 1.05rem; }
-.vk-w span { font-size: 0.92rem; line-height: 1.6; }
-.vk-w small { color: var(--text-muted); font-size: 0.76rem; line-height: 1.5; }
 .vk-aimsg { margin: 0.4rem 0 0; font-size: 0.92rem; }
-@media (max-width: 640px) { #vakyaForm button { align-self: stretch; } .vk-words { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { #vakyaForm button { align-self: stretch; } }
 .pv-bjtbox:empty { display: none; }
 .pv-bjt { border-left-color: #C2607F; margin-bottom: 0.6rem; }
 .pv-bjt > small { display: block; color: var(--text-muted); font-size: 0.8rem; }
 .pv-bjt .pv-open { margin-top: 0.45rem; }
 .pv-bjt .vk-sinh { background: var(--surface-card, #FFFFFF); }
 .pv-bjtalone { padding: 0 1rem; }
-.vk-w em { font-style: normal; font-weight: 600; font-size: 0.92rem; line-height: 1.6; }
 
 /* සමාන පද හා යෝජනා */
 #padaSim:empty, .pv-sug:empty { display: none; }
