@@ -4,7 +4,8 @@
 මූලාශ්‍රය: ඡට්ඨසඞ්ගායනා පාඨය (CST) — https://github.com/VipassanaTech/tipitaka-xml
            © Vipassana Research Institute; වාණිජ නොවන භාවිතයට, මූලාශ්‍රය සඳහන් කර. (TPR ද මෙම පාඨයම භාවිත කරයි)
            DPD හි එක් එක් අර්ථයට ගැළපූ අටුවා විවරණ, උදාහරණ, සමාන/විරුද්ධ පද — CC BY-NC-SA 4.0
-භාවිතය:   python3 tools/build_atthakatha.py <tipitaka-xml path> <dpd-db path>      (build_padakosa.py ට පසුව)
+භාවිතය:   python3 tools/build_atthakatha.py <tipitaka-xml path> <dpd-db path> [peu_dump.js]   (build_padakosa.py ට පසුව)
+           peu_dump.js දුන් විට බුරුම අභිධානයේ විග්‍රහ මෙම පාඨයේ සොයා, හමු වන ඒවා මුල් ග්‍රන්ථයේ පිටුව සමඟ එක් කරයි
 
 පාඨය වෙනස් නොකරයි: වාක්‍ය සම්පූර්ණයෙන් ගනී; දිගු වාක්‍ය පමණක් "…" සලකුණින් කෙටි කරයි.
 """
@@ -48,6 +49,8 @@ def books():
     put(['විසුද්ධිමග්ග (1)', 'විසුද්ධිමග්ග (2)'], 'a', '', 'e0101n.mul e0102n.mul')
     put(['විසුද්ධිමග්ග මහාටීකා (1)', 'විසුද්ධිමග්ග මහාටීකා (2)'], 't', '', 'e0103n.att e0104n.att')
     put(['සද්දනීති පදමාලා', 'සද්දනීති ධාතුමාලා', 'පදරූපසිද්ධි'], 's', '', 'e0803n.nrf e0804n.nrf e0805n.nrf')
+    # විග්‍රහ සඳහා පමණි (VONLY)
+    put(['කච්චායන ව්‍යාකරණ', 'නිරුත්තිදීපනී', 'මොග්ගල්ලාන පඤ්චිකා ටීකා', 'පයොගසිද්ධි'], 's', '', 'e0802n.nrf e0201n.nrf e0806n.nrf e0807n.nrf')
     B['e0809n.nrf'] = ('b', 'අභිධානප්පදීපිකා'); B['e0810n.nrf'] = ('b', 'අභිධානප්පදීපිකා ටීකා')
     return B
 
@@ -271,6 +274,17 @@ NOMINAL = {'masc', 'fem', 'nt', 'adj', 'pp', 'ptp', 'prp', 'ordin', 'card'}
 FINITE = {'pr', 'aor', 'fut', 'opt', 'perf', 'imperf'}
 PRON_END = {'assa', 'assā', 'etassa', 'etassā', 'etesaṃ', 'tesaṃ', 'ettha', 'etena', 'etāya', 'etasmiṃ', 'etasmā', 'etehi', 'imassa', 'imasmiṃ', 'iminā', 'imāya', 'yassa', 'yena', 'yattha', 'yasmā', 'yasmiṃ', 'yesaṃ', 'yāya', 'so', 'sā', 'te', 'taṃ', 'bhāvo', 'ca', 'vā', 'atthi', 'santi', 'jāto', 'bhavo', 'yaṃ'}
 LEAD = re.compile(r'^(?:(?:tattha|ettha|tatra|atha vā|vā|pana|hi|ca|tasmā|yathā|apica|evampi|iti|itipi|tathā|tañhi|atha kho|vacanatthopi|vacanattho|panettha|kiñca|apare|keci|kathaṃ|evaṃ tāva|paṭhame|dutiye|tatiye|catutthe|pañcame|chaṭṭhe|sattame|aṭṭhame|navame|dasame|ayaṃ hi|evaṃ|idha|ayañhi|tathā hi|atthato|so|te|taṃ|sā)\s+)+', re.I)
+VONLY = {'e0802n.nrf', 'e0201n.nrf', 'e0806n.nrf', 'e0807n.nrf'}
+letters = lambda t: re.sub(f'[^{L}]', '', t.lower())
+CAND, nver = defaultdict(list), [0, 0]
+if len(sys.argv) > 3:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import build_abhidhan as AB
+    for w, con, tag, note, sense, cl in AB.parse(sys.argv[3]):
+        for t, ref in AB.viggaha(w, note + ' ' + sense):
+            a = letters(t)
+            if len(a) >= 10: CAND[a[-10:]].append((a, w)); nver[0] += 1
+found = set()
 VIG = defaultdict(dict)        # lemma → {letters: [count, f, page, num, head, word, text]}
 NOMC = {}
 def is_nom(w, l):
@@ -282,6 +296,7 @@ def all_lemmas(w):
     if w not in ALLC: ALLC[w] = list(dict.fromkeys(recs[i][0] for c in range(len(w) + 1) for i, p, fr in stems.get(w[:c], ()) if p >= 0 and w[c:] in ends[p]))
     return ALLC[w]
 RX = re.compile(f'(?=(?<![{L}{L.upper()}’])([{L}{L.upper()}’]+(?:[īūāe]ti|nti|oti)) ([{L}{L.upper()}’]{{3,}})(?=[ ,.;?!]|$))')
+word_of = lambda m: m[2].replace('’', '').lower()
 def viggaha(f):
     for rend, num, page, head, body in paragraphs(f):
         if 'ti ' not in body: continue
@@ -292,6 +307,19 @@ def viggaha(f):
             one = norm(snt)
             marks = [(len(norm(snt[:k.start()])), int(k[1])) for k in re.finditer('\x03(\\d+)\x04', snt)]
             for m in RX.finditer(one):
+                if CAND:
+                    # බුරුම අභිධානයේ විග්‍රහය මෙහි අකුරටම ඇත්දැයි බැලීම
+                    end = m.end(2); tail = letters(one[max(0, end - 420):end])
+                    for a, lem in CAND.get(tail[-10:], ()):
+                        if not tail.endswith(a): continue
+                        i, left_n = end, len(a)
+                        while left_n: i -= 1; left_n -= len(letters(one[i]))
+                        text = one[i:end]
+                        while i and one[i - 1] in '‘“(': i -= 1
+                        pno = ([here] + [n for x, n in marks if x <= i])[-1]
+                        old = VIG[lem].get(a)
+                        VIG[lem][a] = old or [3, f, pno, num, head, word_of(m), text]
+                        found.add((a, lem))
                 q, word = m[1].replace('’', '').lower(), m[2].replace('’', '').lower()
                 ls = [l for l in all_lemmas(word) if any(r[1] in NOMINAL for r in BYLEM[l]) and is_nom(word, l)]
                 if not ls: continue
@@ -342,7 +370,7 @@ def viggaha(f):
 
 for f in sorted((x for x in FILES if BOOKS[x][0] != 'm' and x != 'e0809n.nrf'), key=lambda x: 'abst'.index(BOOKS[x][0])): viggaha(f)
 for f in FILES:
-    if f != 'e0809n.nrf': gloss_entries(f)
+    if f != 'e0809n.nrf' and f not in VONLY: gloss_entries(f)
 dhatu_entries(); abhidhana()
 
 # ---------------- තෝරා ගැනීම ----------------
@@ -410,4 +438,4 @@ C2 = '// Digital Pāḷi Dictionary (DPD) © Bodhirasa Bhikkhu — CC BY-NC-SA 4
 for i, d in enumerate(shard): (OUT / f'at_{i:02d}.js').write_text(C1 + f'(window.AtthakathaData=window.AtthakathaData||{{}})[{i}]=' + dump(d) + ';\n', encoding='utf-8')
 for i in range(0, len(ext), XSH): (OUT / f'px_{i // XSH:02d}.js').write_text(C2 + f'(window.PadaKosaExt=window.PadaKosaExt||{{}})[{i // XSH}]=' + dump(ext[i:i + XSH]) + ';\n', encoding='utf-8')
 mb = lambda p: round(sum(f.stat().st_size for f in OUT.glob(p)) / 1e6, 1)
-print('viggaha', nv, 'lemmas', sum(1 for v in VIG.values() if v)); print('entries', total, 'keys', len(E), 'heads', len(heads), dict(stat)); print('MB: at', mb('at_*'), 'px', mb('px_*'), 'index', mb('index.js'))
+print('abhidhan viggaha verified', len(found), 'of', nver[0]); print('viggaha', nv, 'lemmas', sum(1 for v in VIG.values() if v)); print('entries', total, 'keys', len(E), 'heads', len(heads), dict(stat)); print('MB: at', mb('at_*'), 'px', mb('px_*'), 'index', mb('index.js'))

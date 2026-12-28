@@ -108,3 +108,11 @@
 .pv-pdfmsg { margin: 0.4rem 0 0; font-size: 0.92rem; }
 .pv-pdfmsg:empty { display: none; }
 @media (max-width: 640px) { .pv-pdf { width: 100%; } }
+
+/* බුරුම අභිධානය */
+.pv-ab { line-height: 1.85; overflow-wrap: anywhere; }
+.pv-ab h4 { margin: 0 0 0.2rem; color: var(--theme-primary); font-size: 1.12rem; }
+.pv-ab h4 small { font-weight: 400; color: var(--text-muted); font-size: 0.82rem; }
+.pv-ab p { margin: 0 0 0.45rem; }
+.pv-hr { border: 0; border-top: 1px dashed var(--border-strong); margin: 0.9rem 0; }
+#padaAbh:empty { display: none; }

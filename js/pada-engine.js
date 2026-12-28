@@ -151,6 +151,28 @@
         const need = new Set(ids.map(i => Math.floor(i / CORE.shard)));
         return Promise.all([...need].map(k => (root.PadaKosaData && root.PadaKosaData[k]) ? 0 : loader('pk_' + String(k).padStart(2, '0') + '.js')));
     }
+    /* ---------- බුරුම තිපිටක පාළි අභිධානය (data/11_abhidhan/) ---------- */
+    let abhLoader = null;
+    const ABN = 128, abShard = k => { let x = 7; for (const c of k) x = (x * 31 + c.codePointAt(0)) % 1000003; return x % ABN; };
+    const ABTAG = { pu: 'පුල්ලිඞ්ග', na: 'නපුංසකලිඞ්ග', 'thī': 'ඉත්ථිලිඞ්ග', ti: 'තිලිඞ්ග (විශේෂණ)', kri: 'ක්‍රියා පදය', bya: 'අබ්‍යය', vi: 'විශේෂණ', 'kā': 'කාරිත', kamma: 'කර්මණි' };
+    async function abhidhan(keys) {
+        const ks = [...new Set(keys)].filter(Boolean), sh = [...new Set(ks.map(abShard))];
+        await Promise.all(sh.map(s => (root.AbhidhanData && root.AbhidhanData[s]) ? 0 : abhLoader('ab_' + String(s).padStart(3, '0') + '.js')));
+        return ks.map(k => { const a = root.AbhidhanData[abShard(k)][k]; return a && { word: k, con: a[0], tag: a[1], tagText: a[1].split(/[,+]/).map(t => ABTAG[t] || '').filter(Boolean).join(', '), sense: a[2], note: a[3], cl: a[4], vig: a[5] || [] }; }).filter(Boolean);
+    }
+    // DPD හි නැති පදයක් අභිධානයේ ඇත්දැයි: රූපයම හෝ වරනැඟිලි නයින් ලැබෙන ප්‍රකෘතිය
+    async function abhidhanUnknown(w) {
+        const gs = guesses(w, 40), byStem = new Map();
+        gs.forEach(g => { if (!byStem.has(g.stem)) byStem.set(g.stem, []); byStem.get(g.stem).push(g); });
+        const es = await abhidhan([w, ...byStem.keys()]);
+        const G = { pu: 'masc', na: 'nt', 'thī': 'fem' };
+        return es.map(e => {
+            const tags = e.tag.split(/[,+]/), any = tags.includes('ti') || !tags.some(t => G[t]);
+            const forms = (byStem.get(e.word) || []).filter(g => any || tags.some(t => G[t] === g.gender)).map(g => Object.assign({}, g, { level: 'naya' }));
+            return Object.assign(e, { forms, exact: e.word === w });
+        }).filter(e => e.exact || e.forms.length).sort((a, b) => (b.word.length - a.word.length) || (b.exact - a.exact)).slice(0, 4);
+    }
+
     /* ---------- පෙළ · අටුවා · ටීකා විවරණ (data/10_atthakatha/) ---------- */
     let attLoader = null, attIndex = null;
     const attShard = k => { let x = 7; for (const c of k) x = (x * 31 + c.codePointAt(0)) % 1000003; return x % root.AtthakathaIndex.n; };
@@ -1032,7 +1054,7 @@
 
     /* ================= අනුමාන (ශබ්දකෝෂයේ නැති පද) ================= */
     const GUESS = [['a masc', 'masc', 'a'], ['a nt', 'nt', 'a'], ['ā fem', 'fem', 'ā'], ['i masc', 'masc', 'i'], ['i fem', 'fem', 'i'], ['ī masc', 'masc', 'ī'], ['ī fem', 'fem', 'ī'], ['u masc', 'masc', 'u'], ['ū masc', 'masc', 'ū'], ['ant adj', 'masc', 'antu']];
-    function guesses(w) {
+    function guesses(w, max) {
         const out = [];
         GUESS.forEach(([pat, g, th]) => {
             const m = ENDS[CORE.pats.indexOf(pat)];
@@ -1047,7 +1069,7 @@
                 if (good.length) out.push({ stem: Q + th, gender: g, decl, labels: good, score: phones(e).length });
             }
         });
-        return out.sort((a, b) => b.score - a.score).slice(0, 5).map(o => ({ level: 'guess', stem: o.stem, gender: o.gender, decl: o.decl, labels: o.labels, steps: nominalSteps(o.decl, w, o.labels[0], o.stem) }));
+        return out.sort((a, b) => b.score - a.score).slice(0, max || 5).map(o => ({ level: 'guess', stem: o.stem, gender: o.gender, decl: o.decl, labels: o.labels, steps: nominalSteps(o.decl, w, o.labels[0], o.stem) }));
     }
 
     /* ================= ප්‍රධාන විග්‍රහය ================= */
@@ -1134,8 +1156,9 @@
             await shards(ids);
             ps.forEach(p => { partInfo[p] = group(partInfo[p], p).slice(0, 3); });
         }
-        const g = !analyses.length && !sp.length && !book.length ? guesses(w) : [];
-        return { query: raw, w, si: S(w), book, analyses, splits: sp, partInfo, guesses: g, found: !!(analyses.length || book.length) };
+        const abh = !analyses.length && abhLoader ? await abhidhanUnknown(w).catch(() => []) : [];
+        const g = !analyses.length && !sp.length && !book.length && !abh.length ? guesses(w) : [];
+        return { abh, query: raw, w, si: S(w), book, analyses, splits: sp, partInfo, guesses: g, found: !!(analyses.length || book.length || abh.length) };
     }
 
     const API = {
@@ -1143,6 +1166,7 @@
         basicForm, samasaName, siPart, _joinAll: joinAll, CASE, CASE_ORDER, CASE_SENSE, GENDER, NUM, TENSE, PERSON, POS, PARA, paradigm, paradigmOf,
         root: k => CORE.roots[k], gana: n => GANA[n], pattern: p => CORE.pats[p],
         kosaEntries, kosaRoots, kosaParse, setKosaLoader(f) { kosaLoader = f; },
+        abhidhan, setAbhLoader(f) { abhLoader = f; },
         glosses, extras, viggahaNaya, bookViggaha, citedRoot: k => (CORE.roots[k] || [])[3] || '',
         setLoader(f) { loader = f; }, setAttLoader(f) { attLoader = f; }, get db() { return DB; }
     };
