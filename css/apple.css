@@ -221,3 +221,18 @@ html.night-mode body, html.night-mode body[data-theme] { --text-dark: #000000; -
 html.night-mode .pv-inputrow input::placeholder, html.night-mode #vakyaInput::placeholder, html.night-mode #globalSearchInput::placeholder { color: #4A4A4E; }
 html.night-mode .sidebar-title { color: #48484A; }
 html.night-mode .khanda-icon { filter: invert(1) hue-rotate(180deg); }
+
+/* ---------- AI පරිවර්තනය ---------- */
+.ai-act { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: center; margin-bottom: 0.8rem; }
+#aiModel { font: inherit; font-size: 0.95rem; color: var(--text-dark); background: var(--field, #FFFFFF); border: 0; box-shadow: inset 0 0 0 1px var(--hair); border-radius: 12px; padding: 0.65rem 0.9rem; max-width: 100%; min-height: 46px; }
+.ai-row input { padding-left: 1rem !important; background-image: none !important; }
+#aiKeyForm > label { display: block; margin: 0.6rem 0 0.35rem; }
+.ai-keep { display: flex !important; align-items: center; gap: 0.7rem; }
+.ai-steps { line-height: 1.9; padding-left: 1.3rem; } .ai-steps a { color: var(--theme-primary); }
+.ai-out { line-height: 1.95; }
+.ai-sec { padding: 0.7rem 0; border-top: 0.5px solid var(--hair); }
+.ai-sec h4 { margin: 0 0 0.3rem; font-size: 0.95rem; color: var(--theme-primary); }
+.ai-sec p { margin: 0 0 0.35rem; }
+.ai-main { border: 0; background: var(--theme-tint-strong); border-radius: 14px; padding: 0.9rem 1.1rem; margin-bottom: 0.4rem; }
+.ai-main p { font-size: 1.12rem; font-weight: 600; }
+.view-pada .pv-hint a { color: var(--theme-primary); }
