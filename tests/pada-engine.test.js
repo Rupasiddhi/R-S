@@ -53,6 +53,15 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     P.setKosaLoader(async l => run('data/8_sabdakosa/sk_' + String(w.SabdaKosaIndex.letters.find(x => x.l === l).f).padStart(2, '0') + '.js'));
     const kr = await P.kosaRoots((await P.analyze('dhammo')).analyses[0].r); assert(kr[0].own && kr[0].si === 'දැරීමෙහි' && kr[0].gana === 8);
     const ks = await P.kosaEntries(['sandhi', 'paca']); assert.strictEqual(ks[0].vig[0].text, 'සම්මා ධීයතීති සන්ධි'); assert(ks.some(e => e.type === 'dhatu' && e.forms.includes('පචති')));
+    // 5e. බුරුම අභිධානය — දත්ත repo එකේ නැත: ABHIDHAN_PACK=<ගොනුව> දුන් විට පමණි
+    if (process.env.ABHIDHAN_PACK) {
+        const L = require('zlib').gunzipSync(fs.readFileSync(process.env.ABHIDHAN_PACK)).toString().split('\n');
+        w.AbhidhanData = {};
+        P.setAbhLoader(async f => { const i = parseInt(f.slice(3), 10); w.AbhidhanData[i] = JSON.parse(L[i + 1]); });
+        const ab = (await P.abhidhan(['kusala']))[0]; assert(/Wholesome/.test(ab.sense) && ab.vig.length && ab.cl >= 7);
+        assert.strictEqual((await P.analyze('bhaggavimānānaṃ')).abh[0].word, 'bhaggavimāna');   // DPD හි නැති, අභිධානයේ ඇති
+        assert(!(await P.analyze('ඛ්රිස්තුවෙසු')).found);
+    }
     // 6. පදමාලාවේ නියැදියක් — දෝෂ නොමැති බව, සිංහල ↔ roman පරිවර්තනය
     const miss = [], all = fs.readFileSync(path.join(root, 'data/9_padakosa/core.js'), 'utf8').match(/"idx":"(.*)"/)[1].split('\\n').length;
     for (let k = 0; k * 1500 < all; k++) run(`data/9_padakosa/pk_${String(k).padStart(2, '0')}.js`);
