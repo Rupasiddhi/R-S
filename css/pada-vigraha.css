@@ -123,3 +123,13 @@
 .pv-packbtn { display: inline-block; position: relative; text-align: center; box-sizing: border-box; margin: 0 0.5rem 0.5rem 0; }
 .pv-packbtn input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .pv-packbtn:focus-within { outline: 2px solid var(--border-strong); outline-offset: 2px; }
+
+/* විය හැකි අර්ථ සියල්ල */
+.pv-means { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.6rem; }
+.pv-mean { display: block; width: 100%; box-sizing: border-box; text-align: left; font: inherit; color: inherit; background: var(--theme-tint); border: 1px solid transparent; border-left: 4px solid var(--border-strong); border-radius: 8px; padding: 0.55rem 0.8rem; line-height: 1.75; overflow-wrap: anywhere; }
+button.pv-mean { cursor: pointer; }
+.pv-mean.active { border-color: var(--theme-primary); }
+.pv-mean > span { display: block; }
+.pv-mhead b { color: var(--theme-primary); }
+.pv-mhead small { color: var(--text-muted); }
+.pv-msi { font-weight: 600; }
