@@ -7,6 +7,7 @@ for (const m of fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(
 run('js/pada-engine.js');
 const P = w.PadaEngine, D = w.SuttaDatabase, r = P.toRoman;
 P.setLoader(async f => run('data/9_padakosa/' + f));
+P.setAttLoader(async f => run('data/10_atthakatha/' + f));
 const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d]/g, '');
 
 (async () => {
@@ -38,6 +39,11 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     const u = await P.analyze('ඛ්රිස්තුවෙසු'); assert(!u.found && !u.splits.length && u.guesses.every(x => x.level === 'guess'));
     // 5. සංඝ / සඞ්ඝ, Roman ආදාන
     assert.strictEqual((await P.analyze('සංඝස්ස')).analyses.length > 0, true); assert.strictEqual((await P.analyze('Dhammassa.')).w, 'dhammassa');
+    // 5b. පෙළ / අටුවා / ටීකා / අභිධාන / සද්දනීති විවරණ
+    const G = await P.glosses(['dhamma', '√dhara']), has = (l, re) => assert(G.some(x => x.layer === l && re.test(x.text)), l + re);
+    has('a', /^Dhammasaddo panāyaṃ pariyattihetuguṇanissattanijjīvatādīsu dissati/); has('b', /^Dhammo sabhāve pariyattipaññā/); has('s', /^Dhara dharaṇe/); has('t', /./); has('m', /./);
+    assert.strictEqual(G.find(x => /^Dhammasaddo panāyaṃ pariyattihetu/.test(x.text) && x.layer === 'a').page, 81);   // TPR: Dhammasaṅgaṇī-aṭṭhakathā, p. 81
+    const dm = (await P.analyze('dhammo')).analyses[0], X = await P.extras(dm.senses.map(z => z.i)); assert(Object.values(X).some(z => /suttaṃ/.test(z.com)));
     // 6. පදමාලාවේ නියැදියක් — දෝෂ නොමැති බව, සිංහල ↔ roman පරිවර්තනය
     const miss = [], all = fs.readFileSync(path.join(root, 'data/9_padakosa/core.js'), 'utf8').match(/"idx":"(.*)"/)[1].split('\\n').length;
     for (let k = 0; k * 1500 < all; k++) run(`data/9_padakosa/pk_${String(k).padStart(2, '0')}.js`);
