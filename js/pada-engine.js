@@ -151,6 +151,30 @@
         const need = new Set(ids.map(i => Math.floor(i / CORE.shard)));
         return Promise.all([...need].map(k => (root.PadaKosaData && root.PadaKosaData[k]) ? 0 : loader('pk_' + String(k).padStart(2, '0') + '.js')));
     }
+    /* ---------- පෙළ · අටුවා · ටීකා විවරණ (data/10_atthakatha/) ---------- */
+    let attLoader = null, attIndex = null;
+    const attShard = k => { let x = 7; for (const c of k) x = (x * 31 + c.codePointAt(0)) % 1000003; return x % root.AtthakathaIndex.n; };
+    function attReady() { return attIndex || (attIndex = Promise.resolve(root.AtthakathaIndex || attLoader('index.js')).catch(e => { attIndex = null; throw e; })); }
+    // keys: ලෙමා / රූප / '√ධාතු' → [{layer, book, vol, page, num, head, word, text, kind}]
+    async function glosses(keys) {
+        await attReady();
+        const I = root.AtthakathaIndex, ks = [...new Set(keys)].filter(Boolean), sh = [...new Set(ks.map(attShard))];
+        await Promise.all(sh.map(s => (root.AtthakathaData && root.AtthakathaData[s]) ? 0 : attLoader('at_' + String(s).padStart(2, '0') + '.js')));
+        const seen = new Set(), out = [];
+        ks.forEach(k => (root.AtthakathaData[attShard(k)][k] || []).forEach(e => {
+            const id = e[0] + '|' + e[5]; if (seen.has(id)) return; seen.add(id);
+            out.push({ key: k, layer: I.books[e[0]][0], book: I.books[e[0]][1], vol: Math.floor(e[1] / 10000), page: e[1] % 10000, num: e[2], head: I.heads[e[3]], word: e[4], text: e[5], kind: e[6] });
+        }));
+        return out;
+    }
+    // එක් එක් අර්ථයට ගැළපූ අටුවා විවරණ, සමාන / විරුද්ධ පද, උදාහරණ (DPD)
+    async function extras(ids) {
+        const n = 1500, need = [...new Set(ids.map(i => Math.floor(i / n)))];
+        await Promise.all(need.map(k => (root.PadaKosaExt && root.PadaKosaExt[k]) ? 0 : attLoader('px_' + String(k).padStart(2, '0') + '.js')));
+        const o = {};
+        ids.forEach(i => { const a = root.PadaKosaExt[Math.floor(i / n)][i % n] || []; o[i] = { com: a[0] || '', syn: a[1] || '', ant: a[2] || '', ex: a[3] || '', src: a[4] || '', skt: a[5] || '' }; });
+        return o;
+    }
     function rec(i) {
         const a = root.PadaKosaData[Math.floor(i / CORE.shard)][i % CORE.shard];
         const g = n => a[n] || '';
@@ -936,7 +960,7 @@
             const r = rec(x.i), p = IDX[x.i].p;
             const key = [r.lemma, p, r.pos, r.root, r.con.split('\n')[0], p === -2 ? r.grammar : ''].join('|');
             if (!map.has(key)) map.set(key, { r, pat: p, stem: IDX[x.i].stem, freq: IDX[x.i].f, end: x.end, labels: (x.labels || []).map(parseLabel), fixed: !!x.fixed, senses: [], w });
-            map.get(key).senses.push({ si: r.si, siOk: r.siOk, en: r.en, lit: r.lit });
+            map.get(key).senses.push({ i: r.i, si: r.si, siOk: r.siOk, en: r.en, lit: r.lit });
         });
         let gs = [...map.values()];
         const lemmas = new Set(gs.filter(g => g.pat >= 0).map(g => g.r.lemma));
@@ -1020,7 +1044,8 @@
         analyze, ready, readQuery, toRoman, toSinhala, parseLabel, sadhana, declFor, patternTable, declension, nominalSteps, transposeSteps, splits, joins, forms, rec, bookHits,
         basicForm, samasaName, siPart, _joinAll: joinAll, CASE, CASE_ORDER, CASE_SENSE, GENDER, NUM, TENSE, PERSON, POS, PARA, paradigm, paradigmOf,
         root: k => CORE.roots[k], gana: n => GANA[n], pattern: p => CORE.pats[p],
-        setLoader(f) { loader = f; }, get db() { return DB; }
+        glosses, extras, citedRoot: k => (CORE.roots[k] || [])[3] || '',
+        setLoader(f) { loader = f; }, setAttLoader(f) { attLoader = f; }, get db() { return DB; }
     };
     root.PadaEngine = API;
     if (typeof module !== 'undefined' && module.exports) module.exports = API;

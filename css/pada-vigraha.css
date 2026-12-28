@@ -72,3 +72,17 @@
     .pv-table .ps-chip-row { gap: 0.25rem; }
     .pv-table td, .pv-table th { padding: 0.4rem 0.35rem; }
 }
+
+/* පෙළ · අටුවා · ටීකා */
+.pv-q { margin: 0 0 0.8rem; padding: 0.65rem 0.9rem; border-left: 4px solid var(--border-strong); background: var(--surface-soft); border-radius: 0 8px 8px 0; }
+.pv-q.pv-exact { border-left-color: var(--theme-primary); background: var(--theme-tint); }
+.pv-q p { margin: 0 0 0.35rem; font-size: 1.05rem; line-height: 1.95; overflow-wrap: anywhere; }
+.pv-att cite, .pv-more cite { font-style: normal; font-size: 0.82rem; color: var(--text-muted); }
+.pv-att cite { display: block; }
+.pv-same { float: right; font-size: 0.72rem; font-weight: 700; color: #FFF9E6; background: var(--theme-primary); border-radius: 999px; padding: 0 0.5rem; margin-left: 0.5rem; }
+.pv-w { cursor: pointer; border-radius: 3px; }
+.pv-w:hover { background: var(--theme-tint-strong); }
+.pv-hit { font-weight: 700; color: var(--theme-primary); }
+.pv-more { margin: 0.35rem 0 0.6rem; padding-left: 0.7rem; border-left: 2px solid var(--border-soft); font-size: 0.95rem; line-height: 1.85; }
+.pv-more > div { margin-bottom: 0.25rem; }
+.pv-more b { color: var(--text-muted); font-size: 0.85rem; }
