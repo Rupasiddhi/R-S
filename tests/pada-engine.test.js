@@ -64,6 +64,12 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     }
     // 5f. මුල් පදය ව්‍යුත්පන්නයට පෙර; සියලු විකල්ප ලැබිය යුතුය
     const ku = (await P.analyze('kusalā')).analyses; assert(ku[0].r.lemma === 'kusala' && ku.length === 4);
+    // 5g. අත්ථුද්ධාර වගුවේ සෑම පාළි අර්ථ පදයක්ම අටුවා-ටීකා පාඨයේ තිබිය යුතුය (සන්ධි නිසා මුල/අග අකුරක් වෙනස් විය හැක)
+    run('js/pada-attha.js');
+    for (const k in w.PadaAttha) {
+        const txt = (await P.glosses([k])).filter(x => x.kind === 'u' && 'at'.includes(x.layer)).map(x => x.text.toLowerCase().replace(/[^a-zāīūṅñṭḍṇḷṃ]/g, '')).join('|');
+        for (const [p, si] of w.PadaAttha[k]) assert(si && (txt.includes(p) || txt.includes(p.slice(0, -1)) || (p.length > 3 && txt.includes(p.slice(1)))), 'අත්ථුද්ධාර ' + k + ': ' + p);
+    }
     // 6. පදමාලාවේ නියැදියක් — දෝෂ නොමැති බව, සිංහල ↔ roman පරිවර්තනය
     const miss = [], all = fs.readFileSync(path.join(root, 'data/9_padakosa/core.js'), 'utf8').match(/"idx":"(.*)"/)[1].split('\\n').length;
     for (let k = 0; k * 1500 < all; k++) run(`data/9_padakosa/pk_${String(k).padStart(2, '0')}.js`);
