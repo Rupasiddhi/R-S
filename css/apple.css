@@ -251,3 +251,22 @@ html.night-mode .khanda-icon { filter: invert(1) hue-rotate(180deg); }
 .ai-tab > div:first-child { border-top: 0; }
 .ai-tab b { color: var(--theme-primary); } .ai-tab span { font-weight: 600; } .ai-tab i { font-style: normal; } .ai-tab small { color: var(--text-muted); font-size: 0.88rem; }
 @media (max-width: 640px) { .ai-tab > div { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); } .ai-tab i, .ai-tab small { grid-column: 1 / -1; font-size: 0.9rem; } .ai-tab small { margin-top: -0.2rem; } }
+
+/* ---------- AI බලා සිටීමේ සජීවිකරණය ---------- */
+.ai-wait { position: relative; overflow: hidden; border-radius: 18px; padding: 1.1rem 1.2rem 1.25rem; background: linear-gradient(120deg, var(--theme-tint-strong), var(--theme-tint) 45%, var(--theme-tint-strong)); background-size: 220% 100%; animation: aiFlow 6s ease-in-out infinite alternate; }
+.ai-top { display: flex; align-items: center; gap: 0.9rem; }
+.ai-wheel { width: 46px; height: 46px; flex: none; color: var(--theme-primary); animation: aiSpin 7s linear infinite; }
+.ai-st { display: block; font-size: 1.05rem; line-height: 1.6; } .ai-top small { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.ai-words { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; margin: 1rem 0 0.7rem; }
+.ai-words span { position: relative; padding: 0.3rem 0.85rem; border-radius: 999px; background: var(--surface-card); color: var(--text-muted); font-weight: 600; animation: aiWord calc(var(--n) * 0.55s + 0.8s) ease-in-out calc(var(--i) * 0.55s) infinite; }
+.ai-words span:not(:last-child)::after { content: ''; position: absolute; left: 100%; top: 50%; width: 0.9rem; height: 2px; border-radius: 2px; background: var(--theme-primary); transform: scaleX(0); transform-origin: left; animation: aiLink calc(var(--n) * 0.55s + 0.8s) ease-in-out calc(var(--i) * 0.55s + 0.25s) infinite; }
+.ai-tip { margin: 0; font-size: 0.92rem; color: var(--text-muted); transition: opacity 0.3s, transform 0.3s; } .ai-fade { opacity: 0; transform: translateY(6px); }
+.ai-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; overflow: hidden; background: var(--fill); }
+.ai-bar::after { content: ''; position: absolute; inset: 0; width: 35%; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--theme-primary), transparent); animation: aiBar 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+.ai-writing { margin-top: 0.7rem; padding: 0.7rem 1rem 0.85rem; } .ai-writing .ai-wheel { width: 30px; height: 30px; animation-duration: 3.5s; }
+@keyframes aiSpin { to { transform: rotate(360deg); } }
+@keyframes aiFlow { to { background-position: 100% 0; } }
+@keyframes aiBar { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+@keyframes aiWord { 0%, 22%, 100% { transform: none; background: var(--surface-card); color: var(--text-muted); box-shadow: none; } 9% { transform: translateY(-5px) scale(1.05); background: var(--theme-primary); color: #FFFFFF; box-shadow: 0 8px 18px color-mix(in srgb, var(--theme-primary) 30%, transparent); } }
+@keyframes aiLink { 0%, 24%, 100% { transform: scaleX(0); opacity: 0; } 8%, 16% { transform: scaleX(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ai-wait, .ai-wheel, .ai-words span, .ai-words span::after, .ai-bar::after { animation: none; } .ai-bar::after { width: 100%; opacity: 0.4; } }

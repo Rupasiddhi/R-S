@@ -81,7 +81,24 @@
         return ps.map(p => (p.sen ? `<h4 class="ai-sen">${esc(p.h)}</h4>` : '') + (p.sen && !p.lines.length && !p.rows.length ? '' : `<section class="ai-sec${/^පරිවර්තනය/.test(p.h) ? ' ai-main' : ''}">${p.h && !p.sen ? `<h4>${esc(p.h)}</h4>` : ''}${p.lines.map(x => `<p${pali.test(p.h) ? ' lang="pi"' : ''}>${esc(x)}</p>`).join('')}${p.rows.length ? `<div class="ai-tab" role="table">${p.rows.map(r => `<div role="row"><b role="cell" lang="pi">${esc(r[0])}</b><span role="cell">${esc(r[1] || '')}</span><i role="cell">${esc(r[2] || '')}</i><small role="cell">${esc(r.slice(3).join(' · '))}</small></div>`).join('')}</div>` : ''}</section>`)).join('')
             + (miss.length ? `<p class="pv-warn">⚠️ ස්වයංක්‍රීය පරීක්ෂාව: මේ පද පදච්ඡේදයේ ඇතත් අන්වයේ එසේම නැත — <span lang="pi">${esc(miss.join(', '))}</span>. එම තැන් පරීක්ෂා කරන්න, නැත්නම් නැවත ලබාගන්න.</p>` : '');
     }
-    const aiOut = () => { const a = T.ai; return !a ? '' : `${a.text ? `<div class="ai-out" lang="si">${aiText(a.text, a.done)}</div>` : ''}${a.busy ? `<p class="pv-hint">⏳ ${a.text ? 'ලියමින්…' : a.status ? esc(a.status) : 'AI විසින් වාක්‍යය විග්‍රහ කරමින්… මෙයට විනාඩියක් පමණ ගත විය හැක.'}</p>` : ''}${a.err ? `<p class="pv-warn">${esc(a.err)}</p>` : ''}${a.done ? `<p class="pv-hint">⚠️ <b>AI පරිවර්තනයකි; වැරදි විය හැක.</b> ග්‍රන්ථ සමඟ සසඳන්න. ${esc(a.model)}${a.swap ? ' (තේරූ මොඩලය නොලැබුණු නිසා)' : ''} · ${a.free ? 'නොමිලේ සීමාව තුළ නම් වියදමක් නැත; ගෙවන ගිණුමක නම් ' : ''}දළ වියදම ඩොලර් ${a.cost < 0.01 ? a.cost.toFixed(4) : a.cost.toFixed(3)}</p>` : ''}`; };
+    /* බලා සිටින සජීවිකරණය: කැරකෙන ධර්ම චක්‍රය + වාක්‍යයේ පද එකින් එක බැබළීම. ප්‍රගති ප්‍රතිශතයක් නොව, ගත වූ කාලය පමණක් පෙන්වයි */
+    const WHEEL = `<svg class="ai-wheel" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="4.5"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(d => `<path d="M24 19.5V6" transform="rotate(${d} 24 24)"/><circle cx="24" cy="2.6" r="1.5" fill="currentColor" stroke="none" transform="rotate(${d} 24 24)"/>`).join('')}</svg>`;
+    const TIPS = ['පඨමං කරෙ පදච්ඡෙදං — මුලින්ම පද වෙන් කරන්න', 'ආදො ක්‍රියා තතො කත්තා — ක්‍රියාව, ඉන්පසු කර්තෘ', 'කර්ම, කරණ, සම්ප්‍රදාන, අවධි, ආධාර ගලපන්න', 'තබ්බිසෙසනං — විශේෂණය විශේෂ්‍යයට යා කරන්න', 'අධ්‍යාහාර පද ( ) තුළ දක්වන්න', 'අන්වයට අනුව සිංහල අර්ථය ලියන්න'];
+    function aiWait(a) {
+        const ws = [...new Set(T.words.map(x => x.r))].slice(0, 12), n = ws.length;
+        return `<div class="ai-wait${a.text ? ' ai-writing' : ''}" role="status"><div class="ai-top">${WHEEL}<div><b class="ai-st">${esc(a.text ? 'පිළිතුර ලියමින්…' : a.status || 'AI වාක්‍යය විග්‍රහ කරමින්…')}</b><small><span class="ai-t" aria-hidden="true">${aiTime(a)}</span> · සාමාන්‍යයෙන් විනාඩියක් පමණ</small></div></div>
+            ${a.text ? '' : `<div class="ai-words" lang="pi" aria-hidden="true" style="--n:${n}">${ws.map((w, i) => `<span style="--i:${i}">${esc(S(w))}</span>`).join('')}</div><p class="ai-tip" aria-hidden="true">${TIPS[0]}</p>`}<div class="ai-bar" aria-hidden="true"></div></div>`;
+    }
+    const aiTime = a => { const t = Math.max(0, Math.round((Date.now() - a.t0) / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+    let tick = 0;
+    function aiTick(a) {                                                         // තත්පරයකට වරක් කාලය; තත්පර 5කට වරක් අන්වය ක්‍රමයේ ඊළඟ පියවර
+        clearInterval(tick); tick = setInterval(() => {
+            if (T.ai !== a || !a.busy) { clearInterval(tick); return; }
+            const t = document.querySelector('#aiOut .ai-t'), p = document.querySelector('#aiOut .ai-tip'), n = Math.round((Date.now() - a.t0) / 1000); if (t) t.textContent = aiTime(a);
+            if (p && n % 5 === 0) { p.classList.add('ai-fade'); setTimeout(() => { p.textContent = TIPS[(n / 5) % TIPS.length]; p.classList.remove('ai-fade'); }, 300); }
+        }, 1000);
+    }
+    const aiOut = () => { const a = T.ai; return !a ? '' : `<div class="ai-body">${a.text ? `<div class="ai-out" lang="si">${aiText(a.text, a.done)}</div>` : ''}</div>${a.busy ? aiWait(a) : ''}${a.err ? `<p class="pv-warn">${esc(a.err)}</p>` : ''}${a.done ? `<p class="pv-hint">⚠️ <b>AI පරිවර්තනයකි; වැරදි විය හැක.</b> ග්‍රන්ථ සමඟ සසඳන්න. ${esc(a.model)}${a.swap ? ' (තේරූ මොඩලය නොලැබුණු නිසා)' : ''} · ${a.free ? 'නොමිලේ සීමාව තුළ නම් වියදමක් නැත; ගෙවන ගිණුමක නම් ' : ''}දළ වියදම ඩොලර් ${a.cost < 0.01 ? a.cost.toFixed(4) : a.cost.toFixed(3)}</p>` : ''}`; };
     function aiCard() {
         const head = '<h3 class="section-heading">🤖 AI පරිවර්තනය</h3>', wrap = b => `<div class="panel-card pv-card" id="vkAi">${head}${b}</div>`;
         if (!A) return wrap(copyBox());
@@ -105,9 +122,11 @@
         return `<pali_text>\n${T.q}\n</pali_text>\n\n<automatic_word_analysis>\n${rows.join('\n')}\n</automatic_word_analysis>${bj ? `\n\n<buddha_jayanti_translation>\n${bj}\n</buddha_jayanti_translation>` : ''}\n\nTranslate the text in <pali_text>.`;
     }
     async function aiRun() {
-        const my = seq, a = T.ai = { text: '', busy: 1 }; aiPaint(); toBox(); let last = 0;
+        const my = seq, a = T.ai = { text: '', busy: 1, t0: Date.now() }; aiPaint(); toBox(); aiTick(a);
+        // සජීවිකරණය නැවත ආරම්භ නොවන සේ වෙනස් වූ කොටස පමණක් අලුත් කිරීම
+        const live = () => { const o = document.getElementById('aiOut'); if (!o || T.ai !== a) return; const w = o.querySelector('.ai-wait'), b = o.querySelector('.ai-body'); if (!w || !b || !!a.text !== w.classList.contains('ai-writing')) { o.innerHTML = aiOut(); return; } if (a.text) b.innerHTML = `<div class="ai-out" lang="si">${aiText(a.text)}</div>`; else w.querySelector('.ai-st').textContent = a.status || 'AI වාක්‍යය විග්‍රහ කරමින්…'; }; let last = 0;
         try {
-            const r = await A.translate(await aiMessage(), t => { a.text = t; const n = Date.now(); if (T.ai === a && n - last > 120) { last = n; const o = document.getElementById('aiOut'); if (o) o.innerHTML = aiOut(); } }, st => { a.status = st; if (T.ai === a) { const o = document.getElementById('aiOut'); if (o) o.innerHTML = aiOut(); } });
+            const r = await A.translate(await aiMessage(), t => { a.text = t; const n = Date.now(); if (!t || n - last > 120) { last = n; live(); } }, st => { a.status = st; live(); });
             Object.assign(a, { text: r.text, done: r.text ? 1 : 0, err: r.note, free: r.free, swap: r.swap, model: r.model, cost: r.cost });
         } catch (e) { if (!(window.AnthropicSDK && e instanceof AnthropicSDK.APIUserAbortError)) console.error('AI', e && e.status, e && e.name); a.err = A.explain(e); }
         a.busy = 0; if (my === seq && T.ai === a) aiPaint();
