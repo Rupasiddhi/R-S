@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="css/search.css">
 <link rel="stylesheet" href="css/karaka.css">
 <link rel="stylesheet" href="css/sabdakosa.css">
+<link rel="stylesheet" href="css/pada-vigraha.css">
 <link rel="stylesheet" href="css/settings.css">
 <script src="js/settings.js"></script>
 </head>
@@ -146,6 +147,17 @@
                 </button>
             </div>
 
+            <!-- 01. පද විග්‍රහය — ඕනෑම පදයක් -->
+            <div class="kosa-section-block" style="margin-top: 0.6rem;">
+                <button type="button" class="kosa-card-btn" id="btnPadaVigraha">
+                    <span class="intro-icon">🔬</span>
+                    <div class="intro-btn-text">
+                        <strong>පද විග්‍රහය</strong>
+                        <small>ඕනෑම පදයක තේරුම, විසන්ධිය, සාධනය</small>
+                    </div>
+                </button>
+            </div>
+
             <div class="section-divider"></div>
 
             <!-- ඛාණ්ඩ -> අනුඛාණ්ඩ -> සූත්‍ර Nested Tree -->
@@ -242,6 +254,9 @@
                     </div>
                 </div>
             </section>
+
+            <!-- පද විග්‍රහ View එක -->
+            <section class="content-panel view-pada" id="viewPadaPanel" style="display: none;"></section>
 
             <!-- 3. ශබ්දකෝෂ View එක (ව්‍යාකරණ සද්දසින්ධු) -->
             <section class="content-panel view-kosa" id="viewKosaPanel" style="display: none;">
@@ -363,6 +378,8 @@
     <script src="js/search.js"></script>
     <script src="js/app.js"></script>
     <script src="js/sabdakosa-view.js"></script>
+    <script src="js/pada-engine.js"></script>
+    <script src="js/pada-view.js"></script>
 
     <script>
       if ('serviceWorker' in navigator) {

@@ -982,6 +982,8 @@ window.addEventListener('popstate', (e) => {
             if (typeof showSabdaKosa === 'function') {
                 showSabdaKosa({ letter: st.kl, index: st.ki, noHistory: true });
             }
+        } else if (st.pada) {
+            if (typeof showPadaVigraha === 'function') showPadaVigraha(st.pada === 1 ? '' : st.pada, { noHistory: true });
         } else if (st.sub !== undefined) {
             navigateToSutta(st.khanda || AppState.activeKhandaKey, st.sub, st.num);
         } else {

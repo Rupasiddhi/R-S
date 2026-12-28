@@ -375,13 +375,21 @@ function renderSearchResults(query) {
         if (part.length) sections.push({ key: searchCat, items: part, more: res[searchCat].length - part.length });
     }
     sections.forEach(s => s.items.forEach(r => flat.push(r)));
+    // පද විග්‍රහය: ඕනෑම (ඇප් එකේ නැති) පදයක් සඳහා පළමු ප්‍රතිඵලය
+    const canAnalyze = typeof showPadaVigraha === 'function' && /[\u0d85-\u0dc6a-zāīū]/i.test(q) && normalizeSearchText(q).length > 1;
+    if (canAnalyze) flat.unshift({ entry: { type: 'pada', word: raw.trim() } });
     searchCurrentResults = flat;
-    searchActiveIndex = flat.length ? 0 : -1;
+    // නිශ්චිත සූත්‍ර නමක් / අංකයක් නම් Enter මගින් එයම විවෘත වේ
+    const exactSutta = canAnalyze && flat[1] && flat[1].entry.type === 'sutta' && flat[1].score >= 90;
+    searchActiveIndex = flat.length ? (exactSutta ? 1 : 0) : -1;
 
     const tabs = SEARCH_CATS.map(c => `<button type="button" class="sr-tab ${c.key === searchCat ? 'active' : ''}" data-cat="${c.key}" role="tab"><span>${c.icon}</span> ${c.label} <b>${counts[c.key]}</b></button>`).join('');
     const secTitle = { sutta: '📜 සූත්‍ර', word: '🔤 පද සාධන', content: '📖 අන්තර්ගතය', kosa: '📘 ශබ්දකෝෂය' };
-    let i = 0;
-    const body = flat.length ? sections.map(s => `
+    let i = canAnalyze ? 1 : 0;
+    const padaRow = canAnalyze ? `<button type="button" class="search-result-item sr-word${searchActiveIndex === 0 ? ' active' : ''}" role="option" data-idx="0">
+            <span class="sr-icon">🔬</span><span class="sr-main"><span class="sr-word-pill">${escapeHtml(q)}</span>
+            <span class="sr-sub">තේරුම, විසන්ධිය, පද සාධනය හා වරනැඟිල්ල</span></span><span class="sr-go">විග්‍රහය ›</span></button>` : '';
+    const body = sections.length ? sections.map(s => `
         <div class="sr-section">
             ${searchCat === 'all' ? `<div class="sr-section-title">${secTitle[s.key]} <span>${res[s.key].length}</span></div>` : ''}
             ${s.items.map(r => searchResultHtml(r, i++, q)).join('')}
@@ -392,7 +400,7 @@ function renderSearchResults(query) {
     box.innerHTML = `
         <div class="sr-head"><div class="sr-tabs" role="tablist">${tabs}</div>
         ${converted ? `<div class="sr-converted">🔁 සිංහලට හරවා සෙවීය: <b>${escapeHtml(converted)}</b></div>` : ''}</div>
-        <div class="sr-body">${body}</div>`;
+        <div class="sr-body">${padaRow}${body}</div>`;
     bindSearchBox(box);
     box.classList.add('open');
 }
@@ -440,6 +448,7 @@ function openSearchResult(idx) {
     const input = document.getElementById('globalSearchInput');
     if (input) input.blur();
 
+    if (e.type === 'pada') { showPadaVigraha(e.word); return; }
     if (e.type === 'kosa') {
         if (typeof navigateToKosaEntry === 'function') navigateToKosaEntry(e.letter, e.ki);
         return;
