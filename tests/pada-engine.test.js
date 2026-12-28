@@ -95,6 +95,13 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
         for (let i = 0; i < doc.e.length && k < 60; i += 7) { const hs = V.pairs(V.tokens(doc.e[i][3])); if (hs.length < 5) continue; k++; for (const h of V.picks(hs, 3)) { const ps = await V._postings(h); if (ps.length < 80 && !ps.includes(w.BJTMeta.files[fi][1] + i)) miss++; } }
         assert(k > 20 && miss === 0, nm + ' දර්ශකය ' + miss);
     }
+    // 5j. සද්දනීතිය: ධාතු හා සම්පූර්ණ පාඨය
+    run('js/saddaniti.js'); const Sn = w.Saddaniti;
+    Sn.setLoader(async f => { const b = fs.readFileSync(path.join(root, 'data/13_saddaniti', f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); });
+    const SD = await Sn.ready(); assert(SD.p.length > 6000 && SD.d.length >= 1400);
+    const gm = Sn.dhatu(['gamu']); assert(gm.length === 2 && gm.every(e => e.artha === 'gatiyaṃ' && e.gana === 1 && e.si) && /Gacchati/.test(Sn.para(gm[0].at).text));
+    assert(Sn.isRoot('paca') && !Sn.isRoot('buddhassa') && P.rootsNamed('gamu').length && Sn.mentions(['mātugāma']).length > 2);
+    for (const e of SD.d) assert(e[3] < SD.p.length && e[4] >= 1 && e[2] >= 1 && e[2] <= 8);
     // 6. පදමාලාවේ නියැදියක් — දෝෂ නොමැති බව, සිංහල ↔ roman පරිවර්තනය
     const miss = [], all = fs.readFileSync(path.join(root, 'data/9_padakosa/core.js'), 'utf8').match(/"idx":"(.*)"/)[1].split('\\n').length;
     for (let k = 0; k * 1500 < all; k++) run(`data/9_padakosa/pk_${String(k).padStart(2, '0')}.js`);

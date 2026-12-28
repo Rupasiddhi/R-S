@@ -1212,6 +1212,8 @@
         kosaEntries, kosaRoots, kosaParse, setKosaLoader(f) { kosaLoader = f; },
         abhidhan, setAbhLoader(f) { abhLoader = f; },
         glosses, extras, viggahaNaya, bookViggaha, citedRoot: k => (CORE.roots[k] || [])[3] || '',
+        // ධාතු පාඨයේ නමින් (gamu, paca …) ශබ්දකෝෂ ධාතු
+        rootsNamed: w => Object.keys(CORE.roots).filter(k => CORE.roots[k][3] === w).map(k => ({ key: k, gana: CORE.roots[k][0], en: CORE.roots[k][2], pali: CORE.roots[k][4] })),
         setLoader(f) { loader = f; }, setAttLoader(f) { attLoader = f; }, get db() { return DB; }
     };
     root.PadaEngine = API;
