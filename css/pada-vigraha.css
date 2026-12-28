@@ -203,3 +203,4 @@ button.pv-mean { cursor: pointer; }
 .vk-roles th, .vk-roles td { text-align: left; padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
 .vk-roles th { white-space: nowrap; color: var(--theme-primary); font-weight: 600; font-size: 0.9rem; }
 @media (max-width: 640px) { .vk-an { grid-template-columns: 1fr; } }
+.vk-roles th small { color: var(--text-muted); font-weight: 400; }
