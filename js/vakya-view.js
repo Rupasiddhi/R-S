@@ -79,7 +79,7 @@
             return `<section class="ai-sec${/^පරිවර්තනය/.test(h) ? ' ai-main' : ''}">${h ? `<h4>${esc(h)}</h4>` : ''}${body}</section>`;
         }).join('');
     }
-    const aiOut = () => { const a = T.ai; return !a ? '' : `${a.text ? `<div class="ai-out" lang="si">${aiText(a.text)}</div>` : ''}${a.busy ? `<p class="pv-hint">⏳ ${a.text ? 'ලියමින්…' : 'AI විසින් වාක්‍යය විග්‍රහ කරමින්… මෙයට විනාඩියක් පමණ ගත විය හැක.'}</p>` : ''}${a.err ? `<p class="pv-warn">${esc(a.err)}</p>` : ''}${a.done ? `<p class="pv-hint">⚠️ <b>AI පරිවර්තනයකි; වැරදි විය හැක.</b> ග්‍රන්ථ සමඟ සසඳන්න. ${esc(a.model)} · ${a.free ? 'නොමිලේ සීමාව තුළ නම් වියදමක් නැත; ගෙවන ගිණුමක නම් ' : ''}දළ වියදම ඩොලර් ${a.cost < 0.01 ? a.cost.toFixed(4) : a.cost.toFixed(3)}</p>` : ''}`; };
+    const aiOut = () => { const a = T.ai; return !a ? '' : `${a.text ? `<div class="ai-out" lang="si">${aiText(a.text)}</div>` : ''}${a.busy ? `<p class="pv-hint">⏳ ${a.text ? 'ලියමින්…' : a.status ? esc(a.status) : 'AI විසින් වාක්‍යය විග්‍රහ කරමින්… මෙයට විනාඩියක් පමණ ගත විය හැක.'}</p>` : ''}${a.err ? `<p class="pv-warn">${esc(a.err)}</p>` : ''}${a.done ? `<p class="pv-hint">⚠️ <b>AI පරිවර්තනයකි; වැරදි විය හැක.</b> ග්‍රන්ථ සමඟ සසඳන්න. ${esc(a.model)}${a.swap ? ' (තේරූ මොඩලය නොලැබුණු නිසා)' : ''} · ${a.free ? 'නොමිලේ සීමාව තුළ නම් වියදමක් නැත; ගෙවන ගිණුමක නම් ' : ''}දළ වියදම ඩොලර් ${a.cost < 0.01 ? a.cost.toFixed(4) : a.cost.toFixed(3)}</p>` : ''}`; };
     function aiCard() {
         const head = '<h3 class="section-heading">🤖 AI පරිවර්තනය</h3>', wrap = b => `<div class="panel-card pv-card" id="vkAi">${head}${b}</div>`;
         if (!A) return wrap(copyBox());
@@ -107,8 +107,8 @@
     async function aiRun() {
         const my = seq, a = T.ai = { text: '', busy: 1 }; aiPaint(); let last = 0;
         try {
-            const r = await A.translate(await aiMessage(), t => { a.text = t; const n = Date.now(); if (T.ai === a && n - last > 120) { last = n; const o = document.getElementById('aiOut'); if (o) o.innerHTML = aiOut(); } });
-            Object.assign(a, { text: r.text, done: r.text ? 1 : 0, err: r.note, free: r.free, model: r.model, cost: r.cost });
+            const r = await A.translate(await aiMessage(), t => { a.text = t; const n = Date.now(); if (T.ai === a && n - last > 120) { last = n; const o = document.getElementById('aiOut'); if (o) o.innerHTML = aiOut(); } }, st => { a.status = st; if (T.ai === a) { const o = document.getElementById('aiOut'); if (o) o.innerHTML = aiOut(); } });
+            Object.assign(a, { text: r.text, done: r.text ? 1 : 0, err: r.note, free: r.free, swap: r.swap, model: r.model, cost: r.cost });
         } catch (e) { if (!(window.AnthropicSDK && e instanceof AnthropicSDK.APIUserAbortError)) console.error('AI', e && e.status, e && e.name); a.err = A.explain(e); }
         a.busy = 0; if (my === seq && T.ai === a) aiPaint();
     }
