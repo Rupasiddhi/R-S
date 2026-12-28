@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""බුරුම "තිපිටක පාළි-මියන්මා අභිධාන" (වෙළුම් 23) — ඉංග්‍රීසි පරිවර්තනය (PM12E / PEU) → data/11_abhidhan/
+"""බුරුම "තිපිටක පාළි-මියන්මා අභිධාන" (වෙළුම් 23) — ඉංග්‍රීසි පරිවර්තනය (PM12E / PEU) → පෞද්ගලික ගොනුවක් (.json.gz)
 
 මූලාශ්‍රය: https://pm12e.pali.tools/dump  (TPR හි "Pali English Ultimate / Abhidhāna"; other-dictionaries/dictionaries/peu/peu.tar.zst)
-භාවිතය:   python3 tools/build_abhidhan.py <peu_dump.js>
+භාවිතය:   python3 tools/build_abhidhan.py <peu_dump.js> <output.json.gz>
+           ප්‍රතිඵලය ඇප් එකේ "ගොනුව තෝරන්න" මගින් උපාංගයට ඇතුළත් කරයි. බලපත්‍රයක් නැති නිසා repo එකට එක් නොකරන්න.
 
 ප්‍රවිෂ්ටවල විශ්වාස මට්ටම (CL 0–10) 7 හෝ ඊට වැඩි ඒවා පමණක් ගනී: අඩු ඒවා යන්ත්‍ර පරිවර්තන වන අතර බොහෝ විට වැරදිය.
 """
-import json, re, sys
+import gzip, json, re, sys
 from pathlib import Path
 
 L = 'a-zāīūṅñṭḍṇḷṃ'
-OUT = Path(__file__).resolve().parent.parent / 'data/11_abhidhan'
 NSH = 128
 MY = re.compile('[\u1000-\u109f\ue000-\uf8ff\u200b-\u200d]')
 
@@ -57,15 +57,16 @@ def shard(k):
 
 
 if __name__ == '__main__':
-    OUT.mkdir(parents=True, exist_ok=True)
-    sh, n, nv = [dict() for _ in range(NSH)], 0, 0
+    sh = [dict() for _ in range(NSH)]
     for w, con, tag, note, sense, cl in parse(sys.argv[1]):
         if not sense and not note: continue
         v = viggaha(w, note + ' ' + sense)[:4]
         r = [con, tag, sense, note, cl, v]
         if not v: r.pop()
-        sh[shard(w)][w] = r; n += 1; nv += bool(v)
-    for f in OUT.glob('*.js'): f.unlink()
-    C = '// තිපිටක පාළි-මියන්මා අභිධාන → ඉංග්‍රීසි (PM12E / PEU) — https://pm12e.pali.tools — tools/build_abhidhan.py\n'
-    for i, d in enumerate(sh): (OUT / f'ab_{i:03d}.js').write_text(C + f'(window.AbhidhanData=window.AbhidhanData||{{}})[{i}]=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
-    print('entries', n, 'with viggaha', nv, 'MB', round(sum(f.stat().st_size for f in OUT.glob('*.js')) / 1e6, 1))
+        d, rank = sh[shard(w)], lambda x: (x[4], len(x[2]) + len(x[3]))
+        if w not in d or rank(r) > rank(d[w]): d[w] = r      # එකම පදය දෙවරක්: වඩා විශ්වාසදායක, සම්පූර්ණ එක
+    n, nv = sum(map(len, sh)), sum(len(r) > 5 for d in sh for r in d.values())
+    head = {'format': 'rupasiddhi-abhidhan', 'version': 1, 'shards': NSH, 'entries': n, 'source': 'https://pm12e.pali.tools'}
+    text = '\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in [head] + sh)
+    Path(sys.argv[2]).write_bytes(gzip.compress(text.encode('utf-8'), 9, mtime=0))
+    print('entries', n, 'with viggaha', nv, 'MB', round(Path(sys.argv[2]).stat().st_size / 1e6, 1))

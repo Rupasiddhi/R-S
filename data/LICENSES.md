@@ -4,6 +4,6 @@
 |---|---|---|
 | `9_padakosa/`, `10_atthakatha/px_*.js` | [Digital Pāḷi Dictionary](https://github.com/digitalpalidictionary/dpd-db) © Bodhirasa Bhikkhu (සිංහල තේරුම් ඇතුළුව) | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) — මූලාශ්‍රය සඳහන් කිරීම, වාණිජ නොවන භාවිතය, එම බලපත්‍රයෙන්ම බෙදා හැරීම. තෝරා, සම්පීඩනය කර, සිංහල අකුරින් පෙන්වන සේ වෙනස් කර ඇත. |
 | `10_atthakatha/at_*.js`, `index.js` | [ඡට්ඨසඞ්ගායනා ත්‍රිපිටකය (CST)](https://github.com/VipassanaTech/tipitaka-xml) © Vipassana Research Institute | "freely available for non-commercial use", මූලාශ්‍රය සඳහන් කිරීම අවශ්‍යයි. උපුටා ගත් කොටස් පමණි. |
-| `11_abhidhan/` | [PM12E / Pali English Ultimate](https://pm12e.pali.tools/) — තිපිටක පාළි-මියන්මා අභිධානයේ ඉංග්‍රීසි පරිවර්තනය ([Tipiṭaka Pāḷi Reader](https://github.com/bksubhuti/tipitaka-pali-reader) හි ඇත) | **බලපත්‍රයක් ප්‍රසිද්ධියේ සඳහන් කර නැත.** ව්‍යාපෘතියෙන් අවසර තහවුරු කරගැනීම සුදුසුයි. විශ්වාස මට්ටම 7–10 ප්‍රවිෂ්ට පමණක් තෝරා ඇත. |
+| *(ඇතුළත් නැත)* | [PM12E / Pali English Ultimate](https://pm12e.pali.tools/) — තිපිටක පාළි-මියන්මා අභිධානයේ ඉංග්‍රීසි පරිවර්තනය ([Tipiṭaka Pāḷi Reader](https://github.com/bksubhuti/tipitaka-pali-reader) හි ඇත) | **බලපත්‍රයක් ප්‍රසිද්ධියේ සඳහන් කර නැත. එබැවින් දත්ත මේ repo එකේ, අඩවියේ හෝ APK එකේ නැත.** පරිශීලකයා තමා සතු ගොනුවක් තම උපාංගයට පමණක් ඇතුළත් කරයි (`js/pada-pack.js`). බෙදාහැරීමට ව්‍යාපෘතියේ අවසරය අවශ්‍යයි. |
 
 මෙම දත්ත ඇතුළත් ඇප් එක විකිණීමට හෝ වාණිජව භාවිත කිරීමට පෙර අයිතිකරුවන්ගේ ලිඛිත අවසර ලබා ගන්න.

@@ -151,14 +151,14 @@
         const need = new Set(ids.map(i => Math.floor(i / CORE.shard)));
         return Promise.all([...need].map(k => (root.PadaKosaData && root.PadaKosaData[k]) ? 0 : loader('pk_' + String(k).padStart(2, '0') + '.js')));
     }
-    /* ---------- බුරුම තිපිටක පාළි අභිධානය (data/11_abhidhan/) ---------- */
+    /* ---------- බුරුම තිපිටක පාළි අභිධානය (js/pada-pack.js) ---------- */
     let abhLoader = null;
     const ABN = 128, abShard = k => { let x = 7; for (const c of k) x = (x * 31 + c.codePointAt(0)) % 1000003; return x % ABN; };
     const ABTAG = { pu: 'පුල්ලිඞ්ග', na: 'නපුංසකලිඞ්ග', 'thī': 'ඉත්ථිලිඞ්ග', ti: 'තිලිඞ්ග (විශේෂණ)', kri: 'ක්‍රියා පදය', bya: 'අබ්‍යය', vi: 'විශේෂණ', 'kā': 'කාරිත', kamma: 'කර්මණි' };
     async function abhidhan(keys) {
         const ks = [...new Set(keys)].filter(Boolean), sh = [...new Set(ks.map(abShard))];
         await Promise.all(sh.map(s => (root.AbhidhanData && root.AbhidhanData[s]) ? 0 : abhLoader('ab_' + String(s).padStart(3, '0') + '.js')));
-        return ks.map(k => { const a = root.AbhidhanData[abShard(k)][k]; return a && { word: k, con: a[0], tag: a[1], tagText: a[1].split(/[,+]/).map(t => ABTAG[t] || '').filter(Boolean).join(', '), sense: a[2], note: a[3], cl: a[4], vig: a[5] || [] }; }).filter(Boolean);
+        return ks.map(k => { const a = root.AbhidhanData[abShard(k)][k]; return a && { word: k, con: a[0], tag: a[1], tagText: a[1].split(/[,+]/).map(t => ABTAG[t] || '').filter(Boolean).join(', '), sense: a[2], note: a[3], cl: +a[4] || 0, vig: a[5] || [] }; }).filter(Boolean);
     }
     // DPD හි නැති පදයක් අභිධානයේ ඇත්දැයි: රූපයම හෝ වරනැඟිලි නයින් ලැබෙන ප්‍රකෘතිය
     async function abhidhanUnknown(w) {

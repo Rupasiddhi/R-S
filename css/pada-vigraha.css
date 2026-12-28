@@ -116,3 +116,10 @@
 .pv-ab p { margin: 0 0 0.45rem; }
 .pv-hr { border: 0; border-top: 1px dashed var(--border-strong); margin: 0.9rem 0; }
 #padaAbh:empty { display: none; }
+
+/* අභිධාන ගොනුව */
+.pv-pack summary { cursor: pointer; font-weight: 700; color: var(--theme-primary); line-height: 1.8; }
+.pv-pack summary small { display: block; font-weight: 400; color: var(--text-muted); font-size: 0.85rem; }
+.pv-packbtn { display: inline-block; position: relative; text-align: center; box-sizing: border-box; margin: 0 0.5rem 0.5rem 0; }
+.pv-packbtn input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.pv-packbtn:focus-within { outline: 2px solid var(--border-strong); outline-offset: 2px; }

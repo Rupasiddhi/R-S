@@ -29,7 +29,7 @@
     }));
     E.setLoader(scriptLoader(DIR));
     E.setAttLoader(scriptLoader('data/10_atthakatha/'));
-    E.setAbhLoader(scriptLoader('data/11_abhidhan/'));
+    E.setAbhLoader(f => PadaPack.load(f));
     E.setKosaLoader(l => kosaLoadLetter(l));
 
     /* ---------- සූත්‍ර නම → සූත්‍ර පිටුව ---------- */
@@ -146,6 +146,25 @@
             ${e.con ? `<p><small>පද විභාගය:</small> <span lang="pi">${abCon(e.con)}</span></p>` : ''}
             ${ss.length > 1 ? `<ol class="pv-senses" lang="en">${ss.map(x => `<li>${abText(x)}</li>`).join('')}</ol>` : ss.length ? `<p lang="en">${abText(ss[0])}</p>` : ''}
             ${e.note ? `<details class="pv-tense"><summary>පාළි සටහන් හා මූලාශ්‍ර</summary><p lang="pi">${paliHtml(e.note)}</p></details>` : ''}</div>`;
+    }
+    // අභිධාන ගොනුව මේ උපාංගයට ඇතුළත් කිරීම
+    const PACK_ERR = { bad: 'මෙය නිවැරදි අභිධාන ගොනුවක් නොවේ, නැතහොත් ගොනුව අසම්පූර්ණයි.', old: 'මේ බ්‍රව්සරය පැරණි වැඩියි. බ්‍රව්සරය (හෝ Android System WebView) යාවත්කාලීන කරන්න.' };
+    async function paintPack(msg) {
+        const box = document.getElementById('padaPack'); if (!box) return;
+        const i = await PadaPack.info(); if (!box.isConnected) return;
+        box.innerHTML = `<details class="panel-card pv-card pv-pack" ${msg ? 'open' : ''}><summary>${AN} <small>${i ? `✓ ඇතුළත් කර ඇත · පද ${i.entries.toLocaleString('en')}` : 'ගොනුවක් ඇතුළත් කර නැත'}</small></summary>
+            <p class="pv-hint">අභිධාන ගොනුව (.json.gz) ඔබ සතු නම් මෙහි තෝරන්න. දත්ත මේ උපාංගයේ පමණක් තැන්පත් වේ; කිසිවකුට නොයවයි.</p>
+            <label class="pv-pdf pv-packbtn">📂 ${i ? 'වෙනත් ගොනුවක් තෝරන්න' : 'ගොනුව තෝරන්න'}<input type="file" id="padaPackFile"></label>
+            ${i ? '<button type="button" class="pv-tab" data-act="packdel">🗑 මේ උපාංගයෙන් ඉවත් කරන්න</button>' : ''}
+            <p class="pv-pdfmsg" id="padaPackMsg" role="status">${esc(msg || '')}</p></details>`;
+    }
+    async function packChange(job, done) {
+        const say = t => { const m = document.getElementById('padaPackMsg'); if (m) m.textContent = t; };
+        const inp = document.getElementById('padaPackFile'); if (inp) inp.disabled = true;
+        say('⏳ සකසමින්…');
+        try { await job(); } catch (e) { console.error(e); if (inp) { inp.disabled = false; inp.value = ''; } say('⚠️ ' + (PACK_ERR[e.code] || 'තැන්පත් කළ නොහැකි විය. උපාංගයේ ඉඩ ප්‍රමාණය බලා නැවත උත්සාහ කරන්න.')); return; }
+        if (ST.words.length) await run(ST.wi);
+        paintPack(done);
     }
     const abhCard = () => { const A = ST.att; return A && A.abh && A.abh.length ? card(AN, abWarn + A.abh.map(abEntry).join('')) : ''; };
     // DPD හි නැති නමුත් අභිධානයේ ඇති පද
@@ -326,7 +345,7 @@
         } else if (!r.found && !r.splits.length) h += `<div class="panel-card pv-card"><p class="pv-warn">“${esc(r.si)}” හඳුනාගත නොහැකි විය. අක්ෂර වින්‍යාසය පරීක්ෂා කරන්න.</p></div>`;
         return h + `<div class="panel-card pv-card pv-legend"><h3 class="section-heading">ℹ️ විශ්වාසනීයත්වය</h3>
             <ul>${['book', 'naya', 'dict', 'guess'].map(l => `<li>${badge(l)} ${LEVEL[l][2]}.</li>`).join('')}</ul>
-            <p>තේරුම් හා නිරුක්ති: <a href="https://digitalpalidictionary.github.io/" target="_blank" rel="noopener noreferrer">Digital Pāḷi Dictionary</a> © Bodhirasa Bhikkhu (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>). දත්ත මේ ඇප් එකට ගැළපෙන සේ සකස් කර ඇත. පෙළ, අට්ඨකථා, ටීකා, අභිධානප්පදීපිකා හා සද්දනීති පාඨ: ඡට්ඨසඞ්ගායනා සංස්කරණය © <a href="https://tipitaka.org/" target="_blank" rel="noopener noreferrer">Vipassana Research Institute</a> (වාණිජ නොවන භාවිතය සඳහා). තිපිටක පාළි-මියන්මා අභිධානය: <a href="https://pm12e.pali.tools/" target="_blank" rel="noopener noreferrer">PM12E ව්‍යාපෘතිය</a> (Tipiṭaka Pāḷi Reader හි PEU). ධාතු අර්ථ හා පාරිභාෂික පද: <b>ව්‍යාකරණ සද්දසින්ධු</b> — විදුරුපොල පියතිස්ස මහානායක ස්ථවිරයන් වහන්සේ. <span class="pv-ok">✓</span> තහවුරු කළ සිංහල තේරුම්; <span class="pv-un">නොතහවුරු</span> තහවුරු නොකළ පරිවර්තන.</p></div>`;
+            <p>තේරුම් හා නිරුක්ති: <a href="https://digitalpalidictionary.github.io/" target="_blank" rel="noopener noreferrer">Digital Pāḷi Dictionary</a> © Bodhirasa Bhikkhu (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>). දත්ත මේ ඇප් එකට ගැළපෙන සේ සකස් කර ඇත. පෙළ, අට්ඨකථා, ටීකා, අභිධානප්පදීපිකා හා සද්දනීති පාඨ: ඡට්ඨසඞ්ගායනා සංස්කරණය © <a href="https://tipitaka.org/" target="_blank" rel="noopener noreferrer">Vipassana Research Institute</a> (වාණිජ නොවන භාවිතය සඳහා). තිපිටක පාළි-මියන්මා අභිධානය (ගොනුවක් ඇතුළත් කළ විට පමණි): <a href="https://pm12e.pali.tools/" target="_blank" rel="noopener noreferrer">PM12E ව්‍යාපෘතිය</a> (Tipiṭaka Pāḷi Reader හි PEU). ධාතු අර්ථ හා පාරිභාෂික පද: <b>ව්‍යාකරණ සද්දසින්ධු</b> — විදුරුපොල පියතිස්ස මහානායක ස්ථවිරයන් වහන්සේ. <span class="pv-ok">✓</span> තහවුරු කළ සිංහල තේරුම්; <span class="pv-un">නොතහවුරු</span> තහවුරු නොකළ පරිවර්තන.</p></div>`;
     }
     /* ---------- PDF ලෙස බෙදාගැනීම ---------- */
     const PDF_PARTS = [['mean', 'තේරුම හා ව්‍යාකරණය'], ['att', 'පෙළ · අටුවා · ටීකා'], ['sadh', 'පද සාධන'], ['table', 'වරනැඟිල්ල']];
@@ -438,6 +457,7 @@
         const p = document.getElementById('viewPadaPanel');
         const words = ST.words.length > 1 ? `<div class="pv-tabs pv-words">${ST.words.map((w, i) => `<button type="button" class="pv-tab ${i === ST.wi ? 'active' : ''}" data-act="word" data-i="${i}">${esc(w)}</button>`).join('')}</div>` : '';
         p.innerHTML = `<div class="panel-card pv-card pv-hero"><h2 class="pv-title">🔬 පද විග්‍රහය</h2>${boxHtml('padaInput', ST.q)}${words}</div><div id="padaResult" aria-live="polite">${ST.busy ? '<div class="panel-card pv-card pv-hint">⏳ විග්‍රහ කරමින්…</div>' : resultHtml()}</div>`;
+        p.insertAdjacentHTML('beforeend', '<div id="padaPack"></div>'); paintPack();
         if (scroll) { const vp = document.getElementById('mainViewport'); if (vp) vp.scrollTop = 0; window.scrollTo(0, 0); }
     }
     let seq = 0;
@@ -485,7 +505,7 @@
         const i = e.target.querySelector('input'); i.blur();
         if (i.value.trim()) showPadaVigraha(i.value);
     });
-    document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.pdfpart; if (k) ST.pdf[k] = e.target.checked; });
+    document.addEventListener('change', e => { if (e.target.id === 'padaPackFile') { const f = e.target.files[0]; if (f) packChange(() => PadaPack.importFile(f), '✓ අභිධානය ඇතුළත් කළා.'); return; } const k = e.target.dataset && e.target.dataset.pdfpart; if (k) ST.pdf[k] = e.target.checked; });
     document.addEventListener('click', e => {
         const ex = e.target.closest('[data-pada]');
         if (ex) { showPadaVigraha(ex.dataset.pada); return; }
@@ -503,6 +523,7 @@
             case 'ana': { ST.a = i; ST.lab = 0; ST.cell = null; const g = ST.res.analyses[i]; ST.g = g.inflected[0] ? g.inflected[0].gender : null; ST.att = null; keep(); loadAtt(); break; }
             case 'layer': ST.layer = d.l; ST.more = false; paintAtt(); break;
             case 'pdf': sharePdf(b); break;
+            case 'packdel': if (confirm('අභිධාන දත්ත මේ උපාංගයෙන් ඉවත් කරන්නද?')) packChange(() => PadaPack.remove(), '✓ ඉවත් කළා.'); break;
             case 'vigmore': ST.vigMore = true; paintAtt(); break;
             case 'more': ST.more = true; paintAtt(); break;
             case 'lab': ST.lab = i; ST.g = ST.res.analyses[ST.a].inflected[i].gender || ST.g; keep(); break;
