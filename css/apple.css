@@ -168,3 +168,56 @@ html[data-paper="gray"] { --p-bg: #D9D9DE; --p-card: #EAEAED; --p-soft: #E1E1E5;
 .main-viewport, .sidebar-nav, .search-results { overflow-wrap: anywhere; }
 .main-viewport :is(p, div, span, li, h2, h3, h4, dd, blockquote, button, code) { overflow-wrap: inherit; }
 .main-viewport table { overflow-wrap: break-word; }
+
+/* ---------- අයිකන (js/icons.js) ---------- */
+.ic { width: 1.15em; height: 1.15em; display: block; }
+.ic-w { display: inline-grid; place-items: center; flex: none; vertical-align: -0.28em; margin-right: 0.55rem; color: var(--theme-primary); }
+.pv-title .ic-w, .section-heading > .ic-w, .heading-icon .ic-w { width: 1.75em; height: 1.75em; border-radius: 0.5em; background: var(--theme-tint-strong); }
+.heading-icon .ic-w, .intro-icon .ic-w, .install-icon .ic-w, .dev-notice-icon .ic-w { margin: 0; }
+.intro-icon .ic-w, .install-icon .ic-w, .dev-notice-icon .ic-w, .pv-pdf .ic-w { color: inherit; }
+.intro-icon { color: var(--theme-primary); } .active > .intro-icon { color: #FFFFFF; }
+.pv-title { display: flex; align-items: center; } .vk-box summary .pv-title { display: flex; margin: 0; }
+
+/* ---------- පද විග්‍රහ පිටුව: නවීන ආදාන හා පෙරහන ---------- */
+body[data-theme] { --fill: color-mix(in srgb, var(--theme-primary) 7%, transparent); --fill-2: color-mix(in srgb, var(--theme-primary) 13%, transparent); }
+.pv-hero, .vk-box { padding: 1.6rem 1.7rem; }
+.pv-hero .pv-title, .vk-box .pv-title { font-size: 1.5rem; }
+.pv-label, #vakyaForm label { font-size: 0.95rem; font-weight: 500; color: var(--text-muted); }
+.pv-inputrow input, #vakyaInput { background: var(--field, #FFFFFF); box-shadow: inset 0 0 0 1px var(--hair), 0 1px 2px rgba(0, 0, 0, 0.04); font-size: 1.12rem; }
+.pv-inputrow input::placeholder, #vakyaInput::placeholder { color: #75757A; }
+.pv-inputrow input { padding-left: 2.9rem; background: var(--field, #FFFFFF) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m20 20-4.7-4.7'/%3E%3C/svg%3E") 1rem center / 1.15rem no-repeat; }
+.pv-inputrow input:focus { padding-left: 1rem; background: var(--field, #FFFFFF); }
+.pv-inputrow button, #vakyaForm button, .pv-pdf { border-radius: 999px; padding: 0.7rem 1.6rem; }
+.pv-ex .sr-chip { padding: 0.35rem 0.95rem; font-size: 0.92rem; }
+.pv-filter { margin-top: 1.1rem; padding-top: 0.9rem; }
+.pv-filter summary b { background: var(--theme-tint-strong); border-radius: 999px; padding: 0.05rem 0.75rem; font-size: 0.9rem; font-weight: 600; }
+.pv-filter .pv-ex { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 15px; background: var(--fill); max-width: 100%; }
+.pv-filter .pv-tab { background: transparent !important; border-radius: 12px !important; padding: 0.42rem 1rem; }
+.pv-filter .pv-tab.active { background: var(--surface-card) !important; color: var(--theme-primary) !important; font-weight: 600; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16); }
+.pv-checks { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 0 1.6rem; margin: 0.8rem 0 0.9rem; }
+.pv-checks label, .pv-checks label.on { background: none; border-radius: 0; border-bottom: 0.5px solid var(--hair); padding: 0.6rem 0.1rem; gap: 0.2rem; min-height: 50px; }
+.pv-checks label input { order: 9; margin-left: auto; }
+.pv-checks .ic-w { width: 1.9rem; height: 1.9rem; border-radius: 0.55rem; background: var(--fill); color: var(--text-muted); transition: background 0.2s, color 0.2s; }
+.pv-checks label.on .ic-w { background: var(--theme-primary); color: #FFFFFF; }
+/* iOS ශෛලියේ ස්විචය */
+.view-pada input[type="checkbox"] { -webkit-appearance: none; appearance: none; width: 44px; height: 26px; border-radius: 999px; background: rgba(120, 120, 128, 0.32); position: relative; flex: none; cursor: pointer; transition: background 0.25s var(--ease); }
+.view-pada input[type="checkbox"]::after { content: ''; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28); transition: transform 0.25s var(--ease); }
+.view-pada input[type="checkbox"]:checked { background: var(--theme-primary); }
+.view-pada input[type="checkbox"]:checked::after { transform: translateX(18px); }
+.pv-pdfopt label { display: flex; align-items: center; gap: 0.7rem; }
+@media (max-width: 640px) {
+    .pv-hero, .vk-box { padding: 1.1rem 1rem; }
+    .pv-hero .pv-title, .vk-box .pv-title { font-size: 1.3rem; }
+    .pv-checks { grid-template-columns: minmax(0, 1fr); } .pv-checks label { font-size: 0.98rem; padding: 0.45rem 0.1rem; min-height: 46px; }
+    .pv-filter .pv-ex { display: flex; }
+}
+html[data-paper]:not(.night-mode) body[data-theme] { --field: color-mix(in srgb, var(--p-card) 45%, #FFFFFF); }
+
+/* ---------- පැහැදිලිතාව: දුර්වල පාට ---------- */
+.ps-step-no, .kkn-no { background: var(--theme-primary) !important; color: #FFFFFF !important; }
+.ps-refs, .kk-tika-hint { color: var(--text-muted) !important; opacity: 1; }
+.ki-op, .vutti-label, .kkn-title { color: var(--theme-primary-dark, var(--theme-primary)) !important; }
+html.night-mode body, html.night-mode body[data-theme] { --text-dark: #000000; --text-muted: #3E3E41; --hair: rgba(60, 60, 67, 0.3); --border-soft: rgba(60, 60, 67, 0.3); --field: #E2E2E7; --theme-tint: #E4E4E9; }
+html.night-mode .pv-inputrow input::placeholder, html.night-mode #vakyaInput::placeholder, html.night-mode #globalSearchInput::placeholder { color: #4A4A4E; }
+html.night-mode .sidebar-title { color: #48484A; }
+html.night-mode .khanda-icon { filter: invert(1) hue-rotate(180deg); }
