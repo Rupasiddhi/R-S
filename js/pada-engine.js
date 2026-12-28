@@ -1161,8 +1161,52 @@
         return { abh, query: raw, w, si: S(w), book, analyses, splits: sp, partInfo, guesses: g, found: !!(analyses.length || book.length || abh.length) };
     }
 
+    /* ================= පියවර පෙන්වන ආකාරය (පොතේ සංකේත) =================
+       • "නයෙ පරං යුත්තෙ" සෑම විටම  ව්‍යඤ්ජනය + ස්වරය → රූපය  ලෙස
+       • එක පියවරකට ගොනු වූ ස්වර ලොපය + නයෙ: වියොජය / ලොපය / එක් කිරීම ලෙස වෙන් කර
+       එකතුවෙන් ලැබෙන්නේ එම රූපයම නම් පමණක් ඊතලය යොදයි. */
+    function displaySteps(steps, final) {
+        const isNaye = r => /^\s*නයෙ\s*පරං/.test(r || ''), flat = s => toRoman(s).replace(/[^a-zāīūṅñṭḍṇḷṃ]/g, '');
+        const OPS = /[+→\-~\[\]]/, V = '[අආඉඊඋඌඑඔ]';
+        const reduce = f => f.replace(/\s?[-+]\s?~[^~]*~/g, '').replace(/~[^~]*~/g, '').replace(/\[[^\]]*→\s*([^\]]*)\]/g, '$1')
+            .replace(/\([^()]*\)\s*→\s*(\S+)/g, '$1').replace(/[^\s+→]+→([^\s+→]+)/g, '$1').replace(/[()]/g, '').replace(/\s+/g, ' ').trim();
+        const joined = (lhs, res) => /\s[+-]\s/.test(lhs) && !/[~→\[]/.test(lhs) && flat(lhs) === flat(res);
+        const out = [];
+        steps.forEach(s0 => {
+            // "අභික්කම-~අ~" → "අභික්කම් - ~අ~"
+            const s = Object.assign({}, s0, { formula: String(s0.formula || '').replace(new RegExp('([ක-ෆ])්?\\s?-\\s?(?=~' + V + '~)', 'g'), '$1් - ') });
+            if (!(s.rule || '').startsWith(R.saralopo) || s.rule.indexOf(R.naye) < 0) { out.push(s); return; }
+            let [, lhs, res] = s.formula.match(/^(.*) → ([^→]+)$/) || [0, s.formula, ''];
+            if (lhs.indexOf('~') < 0) {
+                const m = lhs.match(/^(.* )?(\S+) \+ (\S+)$/), a = m && toRoman(m[2]);
+                if (m && /[aāiīuūeo]$/.test(a) && new RegExp('^' + V).test(m[3])) lhs = `${m[1] || ''}${S(a.slice(0, -1))} - ~${S(a.slice(-1))}~ + ${m[3]}`;
+            }
+            const tail = r => (res ? r + ' → ' + res : r);
+            if (lhs.indexOf('~') >= 0) {
+                if (!out.length || out[out.length - 1].rule !== R.viyoj) out.push(st(lhs.replace(/~/g, ''), R.viyoj));
+                out.push(st(lhs, R.saralopo)); lhs = reduce(lhs);
+            }
+            out.push(st(tail(lhs), R.naye, s.note));
+        });
+        out.forEach((s, i) => {
+            if (!isNaye(s.rule)) return;
+            const f = s.formula, same = f.match(/^(\S+) → (\S+)$/);
+            if (same && same[1] === same[2]) { s.formula = same[1]; return; }
+            if (f.indexOf('→') >= 0) return;
+            const nx = out[i + 1];
+            if (OPS.test(f)) {
+                const res = nx ? nx.formula : final;
+                if (res && !OPS.test(res) && joined(f, res)) s.formula = f + ' → ' + res;
+            } else if (i) {
+                const lhs = reduce(out[i - 1].formula);
+                if (joined(lhs, f)) s.formula = lhs + ' → ' + f;
+            }
+        });
+        return out;
+    }
+
     const API = {
-        analyze, ready, readQuery, toRoman, toSinhala, parseLabel, sadhana, declFor, patternTable, declension, nominalSteps, transposeSteps, splits, joins, forms, rec, bookHits,
+        displaySteps, analyze, ready, readQuery, toRoman, toSinhala, parseLabel, sadhana, declFor, patternTable, declension, nominalSteps, transposeSteps, splits, joins, forms, rec, bookHits,
         basicForm, samasaName, siPart, _joinAll: joinAll, CASE, CASE_ORDER, CASE_SENSE, GENDER, NUM, TENSE, PERSON, POS, PARA, paradigm, paradigmOf,
         root: k => CORE.roots[k], gana: n => GANA[n], pattern: p => CORE.pats[p],
         kosaEntries, kosaRoots, kosaParse, setKosaLoader(f) { kosaLoader = f; },

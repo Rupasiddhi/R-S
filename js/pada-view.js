@@ -53,7 +53,7 @@
         }).join(' ')).join(' <i class="pv-or">හෝ</i> ');
     }
     function stepsHtml(steps, final) {
-        return `<div class="pv-steps">${steps.map((s, i) => `
+        return `<div class="pv-steps">${E.displaySteps(steps, final).map((s, i) => `
             <div class="pv-step"><span class="pv-no">${i + 1}</span>
                 <span class="pv-f">${formatNamaFormula(esc(s.formula).replace(/&#39;/g, "'"), s.rule || '')}</span>
                 <span class="pv-r">${ruleHtml(s.rule)}${s.note ? `<small>${esc(s.note)}</small>` : ''}</span></div>`).join('')}</div>
@@ -411,7 +411,7 @@
     function pdfModel(want) {
         const r = ST.res, g = r.analyses[ST.a], A = ST.att && !ST.att.error ? ST.att : { list: [], ex: {}, kosa: [], dhatu: [], abh: [] }, B = [];
         const H = t => B.push({ t: 'h', text: t }), P = (...runs) => B.push({ t: 'p', runs });
-        const steps = (ss, final) => { ss.forEach((s, i) => B.push({ t: 'step', no: String(i + 1), runs: formulaRuns(s.formula), rule: ruleText(s.rule, s.note) })); B.push({ t: 'result', text: final }); };
+        const steps = (ss, final) => { E.displaySteps(ss, final).forEach((s, i) => B.push({ t: 'step', no: String(i + 1), runs: formulaRuns(s.formula), rule: ruleText(s.rule, s.note) })); B.push({ t: 'result', text: final }); };
         const lv = l => `[${LEVEL[l][1]}] ${LEVEL[l][2]}.`, sp = !g && r.splits[ST.sp];
         B.push({ t: 'title', text: r.si }, { t: 'roman', text: r.w });
         const lead = !g && sp ? sp.parts.map(S).join(' + ') : ''; if (lead) B.push({ t: 'lead', text: lead });

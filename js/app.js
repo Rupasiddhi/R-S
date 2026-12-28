@@ -191,18 +191,20 @@ function markSandhiLetters(raw, html, noJoin) {
     if (!hasArrow && new RegExp('(' + SANDHI_CONS + ')් \\+ (' + SANDHI_VOW + ') \\+ ').test(raw)) return html;
     const m = raw.match(new RegExp('(' + SANDHI_CONS + ')් ' + sep + ' (' + SANDHI_VOW + ')([^\\s+\\-→~]*)'));
     if (m && !noJoin) {
-        const joinRe = new RegExp('(' + SANDHI_CONS + '්) ' + sep + ' (' + SANDHI_VOW + ')', 'g');
+        const joinRe = new RegExp('(' + SANDHI_CONS + '්) ' + sep + ' (' + SANDHI_VOW + 'ං?)', 'g');
         html = html.replace(joinRe, (x, c, v) =>
             '<span class="ltr-join" title="ව්‍යඤ්ජනයට ස්වරය එක් වේ">' + box('ltr-c', c) +
             '<span class="ltr-plus">+</span><span class="ltr-link" aria-hidden="true"></span>' + box('ltr-v', v) + '</span>');
         // සිද්ධ වූ අකුර (ව්‍යඤ්ජනය + ස්වරය) අවසන් රූපයේ සලකුණු කිරීම
-        const glyph = m[1] + (SANDHI_SIGN[m[2]] || '');
+        // බින්දුව (ං) අකුරෙන් වෙන් නොවිය යුතුය
+        const nig = m[3][0] === 'ං' ? 'ං' : '';
+        const glyph = m[1] + (SANDHI_SIGN[m[2]] || '') + nig;
         const rest = m[3];
         const cut = html.lastIndexOf('➔</span>');
         if (hasArrow && cut !== -1 && rest) {
             const head = html.slice(0, cut + 8), tail = html.slice(cut + 8);
             if (tail.indexOf('<') === -1) {
-                const at = tail.indexOf(glyph + rest);
+                const at = tail.indexOf(glyph + rest.slice(nig.length));
                 if (at !== -1) html = head + tail.slice(0, at) + box('ltr-r', glyph) + tail.slice(at + glyph.length);
             }
         }

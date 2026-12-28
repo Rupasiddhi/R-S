@@ -70,6 +70,13 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
         const txt = (await P.glosses([k])).filter(x => x.kind === 'u' && 'at'.includes(x.layer)).map(x => x.text.toLowerCase().replace(/[^a-zāīūṅñṭḍṇḷṃ]/g, '')).join('|');
         for (const [p, si] of w.PadaAttha[k]) assert(si && (txt.includes(p) || txt.includes(p.slice(0, -1)) || (p.length > 3 && txt.includes(p.slice(1)))), 'අත්ථුද්ධාර ' + k + ': ' + p);
     }
+    // 5h. "නයෙ පරං යුත්තෙ" පොතේ සංකේත සහිතව (ව්‍යඤ්ජනය + ස්වරය → රූපය)
+    for (const [q, f] of [['mānattaṃ', 'මානත්ත් + අං → මානත්තං'], ['rukkho', 'රුක්ඛ් + ඔ → රුක්ඛො'], ['dhammassa', 'ධම්ම + ස් + ස → ධම්මස්ස'], ['bhikkhūhi', 'භික්ඛූ + හි → භික්ඛූහි']]) {
+        const x = (await P.analyze(q)).analyses[0], sd = P.sadhana(x, x.inflected[0]);
+        assert.strictEqual(P.displaySteps(sd.steps, sd.final).filter(s => /^නයෙ/.test(s.rule)).pop().formula, f);
+    }
+    const cs = P.displaySteps([{ formula: 'ධීමත් - ~අ~ + ඊ → ධීමතී', rule: 'සරලොපොමාදෙසප්පච්චයාදිම්හි සරලොපෙ තු පකති. නයෙ පරං යුත්තෙ.' }], 'ධීමතී');
+    assert.strictEqual(Array.from(cs, s => s.formula).join('|'), 'ධීමත් - අ + ඊ|ධීමත් - ~අ~ + ඊ|ධීමත් + ඊ → ධීමතී');
     // 6. පදමාලාවේ නියැදියක් — දෝෂ නොමැති බව, සිංහල ↔ roman පරිවර්තනය
     const miss = [], all = fs.readFileSync(path.join(root, 'data/9_padakosa/core.js'), 'utf8').match(/"idx":"(.*)"/)[1].split('\\n').length;
     for (let k = 0; k * 1500 < all; k++) run(`data/9_padakosa/pk_${String(k).padStart(2, '0')}.js`);
