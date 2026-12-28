@@ -55,11 +55,71 @@ def cognate(k, w):
     return SequenceMatcher(None, skel(k), skel(w)).ratio()
 
 
+# ---- පෙළේම ඇති නිර්වචන: "කතමො X? …", "අයං වුච්චති X", "X නාම …", "Xති …" ----
+STOP = set('ca pana bhikkhave bhikkhu āvuso panāvuso tattha tasmiṃ samaye hoti honti te so sā taṃ tāni ānanda gahapati brāhmaṇa mahārāja bhante gotama kho hi vā ti eva idha ime imā imāni ayaṃ idaṃ imaṃ katame katamo katamā katamaṃ katamāni katamañca katamañcāvuso katamā dve tayo tīṇi cattāro cattāri pañca cha satta aṭṭha nava dasa tisso catasso atthi nāma vuccati vuccanti sāriputta visākha moggallāna yo yā yaṃ ye etaṃ esa etā ete evaṃ pe na no me siyā yathā tathā iti api pi'.split())
+
+
+def unti(w):
+    """ඉති-යුක්ත පදයකින් මුල් රූපය: kāmāti → kāmā / kāma, rūpanti → rūpaṃ"""
+    if w.endswith('nti'): return [w[:-3] + 'ṃ']
+    if w.endswith('ti') and len(w) > 4:
+        b = w[:-2]; return [b, b[:-1] + {'ā': 'a', 'ī': 'i', 'ū': 'u'}.get(b[-1], b[-1])]
+    return []
+
+
+def lem(w, ti=False):
+    for x in ([] if ti else [w]) + unti(w):
+        if x in FORM: return FORM[x][1]
+    return (unti(w) or [w])[0] if ti else w
+
+
+def sents(t):
+    t = re.sub('[’‘“”\\u200d]', '', clean(t))
+    return [([w for w in (roman(x) for x in re.findall('[\u0d80-\u0ddf]+', s)) if w], d) for s, d in re.findall(r'([^.?!:;]+)([.?!:;]*)', t)]
+
+
+DEF = defaultdict(list)
+
+
+def find_defs(d, base):
+    pend = {}                                                    # අසන ලද නමුත් තවම "වුච්චති" නොකළ පද
+    for i, (pg, ty, lv, p, s) in enumerate(d):
+        if ty in ('heading', 'centered'): pend = {}; continue
+        ss = [x for x in sents(p) if x[0]]; n = sum(len(x[0]) for x in ss)
+        pe = len(re.findall('පෙ[ -]*-|-[ ]*පෙ', p))
+        ok = 1 if s.strip() else 0
+        def add(k, at, sc, words): DEF[k].append((sc - 1.5 * bool(pe) - (1 if words > 260 else 0) - (1.5 if words < 9 else 0) + ok, base + at, i - at + 1))
+        for j, (ws, dl) in enumerate(ss):
+            if ws and any(w.startswith('katam') for w in ws[:3]) and len(ws) <= 12:
+                c = [w for w in ws if w not in STOP and not w.startswith('katam')]
+                rest = sum(len(x[0]) for x in ss[j + 1:])
+                for w in c[-1:]:
+                    k = lem(w); pend[k] = (i, n)
+                    if rest >= 5: add(k, i, 6 - len(c) * 1.2, n)
+            elif len(ws) >= 2 and any(w in ('vuccati', 'vuccanti') for w in ws):
+                v = next(x for x, w in enumerate(ws) if w in ('vuccati', 'vuccanti'))
+                c = [w for w in ws[v + 1:] if w not in STOP]
+                if 1 <= len(c) <= 3 and ws[0] in ('ayaṃ', 'idaṃ', 'ime', 'imā', 'imāni', 'yaṃ', 'evaṃ'):
+                    for w in c:
+                        k = lem(w)
+                        if k in pend and i - pend[k][0] <= 3:
+                            a = pend[k][0]
+                            if a < i: add(k, a, 6, n + pend[k][1])
+                            else: add(k, i, 6.8 - len(c) * 1.2, n)
+                        elif n - len(ws) >= 5: add(k, i, 5 - len(c) * 1.1, n)
+            elif len(ws) >= 4 and ws[1] == 'nāma' and ws[0] not in STOP: add(lem(ws[0]), i, 4.5 if j == 0 else 3, n)
+            elif ty == 'gatha': continue
+            elif j == 0 and ws[0].endswith('ti') and unti(ws[0]) and (len(ws) >= 4 or n >= 6) and ws[0][:-2] not in STOP and ws[0] not in FORM: add(lem(ws[0], True), i, 3.2, n)
+            elif 0 < j and len(ws) >= 4 and ws[0].endswith('ti') and len(ws[0]) > 5 and ws[0] not in FORM and i and ss[0][0][-1].endswith('ti'): add(lem(ws[0], True), i, 3, n)
+        pend = {k: v for k, v in pend.items() if i - v[0] < 3}
+
+
 meta = json.loads((OUT / 'meta.js').read_text(encoding='utf-8').split('BJTMeta=', 1)[1].rstrip().rstrip(';'))
-K, Q, seen = {}, {}, set()
+K, Q, seen, PT = {}, {}, set(), []
 surf, docs, ent = defaultdict(Counter), [], []
 for fi, (name, base, cnt, _) in enumerate(meta['files']):
     d = json.loads(gzip.decompress((OUT / f'tx_{name}.bin').read_bytes()))['e']
+    find_defs(d, base); PT += [clean(x[3]) for x in d]
     for i, (pg, ty, lv, p, s) in enumerate(d):
         a = [roman(w) for w in SW.findall(re.sub('[’‘]', '', clean(p)))]; b = SW.findall(clean(s))
         a = [w for w in a if w]
@@ -72,6 +132,7 @@ for fi, (name, base, cnt, _) in enumerate(meta['files']):
         for w in b:
             q = Q.setdefault(stem(w), len(Q)); qs.add(q); surf[q][w.strip('\u200d')] += 1
         docs.append((np.fromiter(ks, np.int64), np.fromiter(qs, np.int64))); ent.append((fi, i, len(a)))
+for k in DEF: K.setdefault(k, len(K))
 nk, nq = len(K), len(Q)
 ki = np.concatenate([np.repeat(k, len(q)) for k, q in docs]); qi = np.concatenate([np.tile(q, len(k)) for k, q in docs])
 code, link = np.unique(ki * nq + qi, return_inverse=True)
@@ -102,6 +163,7 @@ dk = defaultdict(list)
 for n, (k, q) in enumerate(docs):
     for x in k: dk[int(x)].append(n)
 sh, nw, nx = [dict() for _ in range(NSH)], 0, 0
+nd = 0
 for k, name in enumerate(Kn):
     if len(name) < 2: continue
     cand = sorted(by.get(k, []), reverse=True); best = cand[0][0] if cand else 0
@@ -120,10 +182,28 @@ for k, name in enumerate(Kn):
         for n in ds:
             if n not in used and (q is None or q in docs[n][1]): used.add(n); ex.append(meta['files'][ent[n][0]][1] + ent[n][1]); break
         if len(ex) == 4: break
-    if not ex: continue
-    sh[fnv(name.replace('ṃ', 'M')) % NSH][name] = [ws, ex]; nw += bool(ws); nx += 1
+    # වචන නොලැබුණු පදවලට: එම ඡේදවල ඇති, පාළි පදයටම සමාන තත්සම වචනය (vatthukāma → වස්තුකාම…)
+    # (මුල් අකුර සමාන විය යුතුය: අපරිපුණ්ණ → පරිපූර්ණ, අපාය → උපාය වැනි විරුද්ධ / වෙනස් පද වැළැක්වීමට)
+    if not ws and len(skel(name)) >= 4:
+        f0 = lambda x: roman(x.replace('\u200d', '').replace('ශ', 'ස').replace('ෂ', 'ස'))[:1].translate(str.maketrans('āīū', 'aiu'))
+        qq = Counter(int(q) for n in ds[:60] for q in docs[n][1] if f0(surf[int(q)].most_common(1)[0][0]) == name[0].translate(str.maketrans('āīū', 'aiu')))
+        c = max(((cognate(name, surf[q].most_common(1)[0][0]), m, -q) for q, m in qq.items() if abs(len(Qn[q]) - len(name)) < 7), default=(0, 0, 0))
+        if c[0] >= 0.88: ws.append(surf[-c[2]].most_common(1)[0][0]); nw += 1
+    # හොඳම නිර්වචන 3ක් (එකිනෙකට සමාන නොවන)
+    df, sg, top = [], set(), 0
+    for sc, at, n in sorted(DEF.get(name, []), key=lambda x: (-x[0], x[1])):
+        if sc < 3 or df and sc < top - 2.2 or any(abs(at - a) < 3 for a, _ in df): continue
+        q = PT[at][:70]
+        if q in sg: continue
+        top = top if df else sc; sg.add(q); df.append([at, n])
+        if len(df) == 3: break
+    if not ex and not df: continue
+    nd += bool(df)
+    sh[fnv(name.replace('ṃ', 'M')) % NSH][name] = [ws, ex] + ([df] if df else []); nw += bool(ws); nx += 1
 for f in OUT.glob('wd_*.bin'): f.unlink()
 for i, d in enumerate(sh): (OUT / f'wd_{i:02d}.bin').write_bytes(gzip.compress(json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode(), 9, mtime=0))
-print('passages', len(docs), 'links', len(ki), 'pali', nk, 'with words', nw, 'with examples', nx, 'MB', round(sum(f.stat().st_size for f in OUT.glob('wd_*')) / 1e6, 2))
+print('passages', len(docs), 'links', len(ki), 'pali', nk, 'with words', nw, 'with examples', nx, 'with definitions', nd, 'MB', round(sum(f.stat().st_size for f in OUT.glob('wd_*')) / 1e6, 2))
 if len(sys.argv) > 2:
-    for w in sys.argv[2:]: print(w, sh[fnv(w.replace('ṃ', 'M')) % NSH].get(w, ['-'])[0])
+    for w in sys.argv[2:]:
+        e = sh[fnv(w.replace('ṃ', 'M')) % NSH].get(w, [[], []]); print('##', w, e[0])
+        for at, n in (e[2] if len(e) > 2 else []): print('   ', n, ' '.join(PT[at:at + n])[:230].replace('\n', ' '))
