@@ -722,6 +722,47 @@
         return KITA[n] ? n : '';
     }
 
+    /* ================= පාළි විග්‍රහය (පොතේ විග්‍රහ නයින්) =================
+     * ග්‍රන්ථවලින් උපුටාගත් විග්‍රහයක් නැති විට පමණි; නය නිසැක වර්ගවලට පමණක් සාදයි. */
+    function nomOf(lemma, pat) {
+        const g = pat.split(' ')[1];
+        if (/ar$/.test(lemma)) return lemma.slice(0, -2) + 'ā';
+        if (/[vm]ant$/.test(lemma)) return lemma.slice(0, -3) + 'ā';
+        if (/a$/.test(lemma)) return lemma.slice(0, -1) + (g === 'nt' ? 'aṃ' : 'o');
+        return /[āiīuū]$/.test(lemma) ? lemma : null;
+    }
+    const nounPat = w => { const f = forms(w).filter(x => x.labels && /^(a|ā|i|ī|u|ū) (masc|nt|fem)$/.test(CORE.pats[IDX[x.i].p]) && rebuilds(x, w)).sort((a, b) => IDX[b.i].f - IDX[a.i].f)[0]; return f ? CORE.pats[IDX[f.i].p] : null; };
+    const rebuilds = (x, w) => IDX[x.i].stem + CORE.pats[IDX[x.i].p].split(' ')[0] === w;
+    function viggahaNaya(g) {
+        const r = g.r, pat = CORE.pats[g.pat]; if (!pat) return null;
+        const N = nomOf(r.lemma, pat); if (!N) return null;
+        const out = t => ({ text: `${t} ${N}`, level: 'naya' });
+        if (/tappurisa$/.test(r.ctype) && !/alutta|tuṃ/.test(r.ctype) && /<b>/.test(r.ccon)) {
+            const p = r.ccon.replace(/<\/?b>/g, '').split(' + ').map(x => x.trim());
+            if (p.length !== 2 || p.some(x => !/^[a-zāīūṅñṭḍṇḷṃ]+$/.test(x)) || p[1].slice(-1) !== r.lemma.slice(-1)) return null;
+            if (/^dutiyā/.test(r.ctype) && !/(ta|nna|ṇṇa|ṭṭha|ddha)$/.test(p[1])) return null;
+            const B = nomOf(p[1], pat); return B ? out(`${p[0]} ${B}`) : null;
+        }
+        if (r.ctype || !/^[a-zāīūṅñṭḍṇḷṃ]+$/.test(r.from)) return null;
+        if (r.deriv === 'taddhita') {
+            const p = nounPat(r.from);
+            if (/^(vant|mant|vī|ī)$/.test(r.suffix) && p && /^(masc|adj)$/.test(r.pos)) { const A = nomOf(r.from, p); return A ? out(`${A} assa atthīti`) : null; }
+            if (/^(tā|tta)$/.test(r.suffix) && /a$/.test(r.from)) return out(`${r.from}ssa bhāvo`);
+        }
+        if (r.deriv === 'kita' && /^\*?(aka|tar|itar)$/.test(r.suffix) && /[aeoā]ti$/.test(r.from) && /^(masc|adj)$/.test(r.pos)) return out(`${r.from.slice(0, -1)}īti`);
+        return null;
+    }
+    // ඇප් එකේ ග්‍රන්ථ පිටුවල "විග්‍රහය: …" (සමාස / තද්ධිත සාධන)
+    let VIGB = null;
+    function bookViggaha(g) {
+        if (!VIGB) {
+            VIGB = new Map();
+            Object.keys(DB).forEach(sub => { if (/_sadhana$/.test(sub)) (DB[sub] || []).forEach(s => { const m = String(s.meaning || '').match(/^\s*විග්‍රහය:\s*(.+)$/); if (m && !/ධාතු|ප්‍රත්‍යය|\(/.test(m[1])) VIGB.set(toRoman(s.word), { text: m[1].replace(/<[^>]*>/g, ''), word: s.word, sub, num: s.sutta_number }); }); });
+        }
+        const pat = CORE.pats[g.pat], N = pat && nomOf(g.r.lemma, pat);
+        return [N, g.r.lemma].map(k => VIGB.get(k)).find(Boolean) || null;
+    }
+
     /* ================= සන්ධි ================= */
     const LONG = { a: 'ā', i: 'ī', u: 'ū' }, SHORT = { 'ā': 'a', 'ī': 'i', 'ū': 'u' };
     const cls = c => ({ a: 'a', 'ā': 'a', i: 'i', 'ī': 'i', u: 'u', 'ū': 'u' }[c] || c);
@@ -1044,7 +1085,7 @@
         analyze, ready, readQuery, toRoman, toSinhala, parseLabel, sadhana, declFor, patternTable, declension, nominalSteps, transposeSteps, splits, joins, forms, rec, bookHits,
         basicForm, samasaName, siPart, _joinAll: joinAll, CASE, CASE_ORDER, CASE_SENSE, GENDER, NUM, TENSE, PERSON, POS, PARA, paradigm, paradigmOf,
         root: k => CORE.roots[k], gana: n => GANA[n], pattern: p => CORE.pats[p],
-        glosses, extras, citedRoot: k => (CORE.roots[k] || [])[3] || '',
+        glosses, extras, viggahaNaya, bookViggaha, citedRoot: k => (CORE.roots[k] || [])[3] || '',
         setLoader(f) { loader = f; }, setAttLoader(f) { attLoader = f; }, get db() { return DB; }
     };
     root.PadaEngine = API;

@@ -1,7 +1,7 @@
 /**
  * ==========================================================================
  * පද විග්‍රහය — තිර පිටුව (js/pada-view.js)
- * මුල් පිටුවේ කොටුවෙන්, ප්‍රධාන සෙවුමෙන් හෝ පැති මෙනුවෙන් ඕනෑම පදයක් විග්‍රහ කර පෙන්වයි.
+ * පැති මෙනුවේ බොත්තමෙන් හෝ ප්‍රධාන සෙවුමෙන් ඕනෑම පදයක් විග්‍රහ කර පෙන්වයි.
  * ගණනය කිරීම් සියල්ල js/pada-engine.js තුළය.
  * ==========================================================================
  */
@@ -94,7 +94,7 @@
         const A = ST.att;
         if (!A) return '<p class="pv-hint">⏳ අටුවා-ටීකා සොයමින්…</p>';
         if (A.error) return '<p class="pv-warn">අටුවා-ටීකා දත්ත පූරණය කිරීමට නොහැකි විය.</p>';
-        const by = {}; A.list.forEach(x => { const l = x.kind === 'u' ? 'u' : x.layer; (by[l] = by[l] || []).push(x); });
+        const by = {}; A.list.filter(x => x.kind !== 'w').forEach(x => { const l = x.kind === 'u' ? 'u' : x.layer; (by[l] = by[l] || []).push(x); });
         const ls = Object.keys(LAYER).filter(l => by[l]);
         if (!ls.length) return '<p class="pv-hint">මේ පදය සඳහා අටුවා-ටීකා, අභිධානප්පදීපිකා හෝ සද්දනීති විවරණයක් හමු නොවීය.</p>';
         const L = ls.includes(ST.layer) ? ST.layer : ls[0], w = ST.res.w, mk = markOf(ST.res.analyses[ST.a]);
@@ -105,11 +105,23 @@
             ${rows.slice(0, n).map(x => `<blockquote class="pv-q${x.word === w ? ' pv-exact' : ''}">${x.word === w && L !== 's' ? '<span class="pv-same">මේ රූපයම</span>' : ''}<p lang="pi">${paliHtml(x.text, mk)}</p>${citeHtml(x)}</blockquote>`).join('')}
             ${rows.length > n ? `<button type="button" class="pv-open" data-act="more">තවත් ${rows.length - n}ක් බලන්න</button>` : ''}`;
     }
+    // පාළි විග්‍රහය: ග්‍රන්ථවලින් උපුටාගත් වාක්‍ය; නැත්නම් පමණක් පොතේ නයින් සෑදූ එක (ලේබලය සමඟ)
+    function vigHtml(g) {
+        const bk = E.bookViggaha(g), out = [];
+        if (bk) out.push(`<div class="pv-vig">${badge('book')} <p lang="pi">${paliHtml(E.toRoman(bk.text))} = <b>${esc(bk.word)}</b></p></div>`);
+        if (!ST.att) return out.join('') || '<span class="pv-hint">⏳ සොයමින්…</span>';
+        const w = ST.res.w, list = ST.att.list.filter(x => x.kind === 'w');
+        list.sort((a, b) => (b.word === w) - (a.word === w));
+        list.slice(0, ST.vigMore ? 9 : 3).forEach(x => out.push(`<div class="pv-vig"><p lang="pi">${paliHtml(x.text, v => v === x.word)}</p>${citeHtml(x)}</div>`));
+        if (!ST.vigMore && list.length > 3) out.push(`<button type="button" class="pv-link" data-act="vigmore">තවත් විග්‍රහ ${list.length - 3}ක් ›</button>`);
+        if (!out.length) { const n = E.viggahaNaya(g); if (n) out.push(`<div class="pv-vig"><p lang="pi">${paliHtml(n.text)}</p><cite>${badge('naya')} පොතේ විග්‍රහ නයින් සකස් කළේ; ග්‍රන්ථයකින් උපුටාගත් එකක් නොවේ.</cite></div>`); }
+        return out.join('') || '<span class="pv-hint">ග්‍රන්ථවලින් සෘජු විග්‍රහ වාක්‍යයක් හමු නොවීය.</span>';
+    }
     const attCard = () => card('📜 පෙළ · අටුවා · ටීකා අනුව අර්ථය', `<p class="pv-hint">ග්‍රන්ථවල ඇති පාළි විවරණ එසේම, මූලාශ්‍රය සමඟ. <b>ඕනෑම පදයක් ස්පර්ශ කර</b> එහි සිංහල තේරුම හා සාධනය බලන්න. පිටු අංකය: ඡට්ඨසඞ්ගායනා (TPR හි පිටු අංකයම).</p><div id="padaAtt">${attHtml()}</div>`, 'pv-att');
     // තේරූ විග්‍රහයට අදාළ විවරණ පසුව පූරණය කර එම කොටස පමණක් යාවත්කාලීන කිරීම
     async function loadAtt() {
         const r = ST.res, g = r.analyses[ST.a], my = seq, id = ST.a;
-        ST.att = null; ST.layer = null; ST.more = false;
+        ST.att = null; ST.layer = null; ST.more = false; ST.vigMore = false;
         try {
             const keys = g ? [g.r.lemma, E.basicForm(g)] : [r.w];
             if (g && g.r.root && E.citedRoot(g.r.root)) keys.push('√' + E.citedRoot(g.r.root));
@@ -122,6 +134,7 @@
     function paintAtt() {
         const box = document.getElementById('padaAtt'); if (box) box.innerHTML = attHtml();
         const g = ST.res && ST.res.analyses[ST.a]; if (!g || !ST.att) return;
+        const vb = document.getElementById('padaVig'); if (vb) vb.innerHTML = vigHtml(g);
         const mk = markOf(g), words = s => s.split(',').map(x => x.trim()).filter(x => /^[a-zāīūṅñṭḍṇḷṃ]+$/.test(x)).slice(0, 12).map(x => `<span class="pv-w" data-w="${x}">${S(x)}</span>`).join(', ');
         document.querySelectorAll('#padaResult [data-sense]').forEach(li => {
             const x = ST.att.ex[li.dataset.sense]; if (!x || li.querySelector('.pv-more')) return;
@@ -194,7 +207,8 @@
         if (r.ctype) add('සමාසය', esc(E.samasaName(r.ctype)));
         const root = r.root && E.root(r.root);
         if (root) add('ධාතුව', `<b>√${S(r.root.replace(/[√\d. ]/g, ''))}</b>${root[4] ? ` (${S(root[4])})` : ''}${E.gana(root[0]) ? ` — ${E.gana(root[0])[2]} ගණය` : ''} <span lang="en">${esc(root[2])}</span>`);
-        if (r.con) add('නිරුක්තිය', r.con.split('\n').map(l => esc(E.siPart(l)).replace(/&gt;/g, '→')).join('<br>'));
+        if (r.pos === 'sandhi') add('පාළි විග්‍රහය', 'සන්ධි පදයක් බැවින් විග්‍රහ වාක්‍යයක් නැත — පහත විසන්ධිය බලන්න. එක් එක් පදයේ විග්‍රහය එම පදය ස්පර්ශ කර බලන්න.');
+        else if (g.pat >= 0 && !E.TENSE[r.pos]) add('පාළි විග්‍රහය', `<div id="padaVig">${vigHtml(g)}</div>`);
         if (r.from && /^[a-zāīūṅñṭḍṇḷṃ]+$/.test(r.from)) add('මූල ශබ්දය', `<button type="button" class="pv-link" data-act="go" data-q="${esc(r.from)}">${S(r.from)}</button>`);
         if (g.labels.length) add('මේ රූපය', g.labels.map(l => esc(l.text)).join('<br>'));
         else if (g.fixed) add('මේ රූපය', esc(r.grammar));
@@ -328,6 +342,7 @@
             case 'word': run(i); break;
             case 'ana': { ST.a = i; ST.lab = 0; ST.cell = null; const g = ST.res.analyses[i]; ST.g = g.inflected[0] ? g.inflected[0].gender : null; ST.att = null; keep(); loadAtt(); break; }
             case 'layer': ST.layer = d.l; ST.more = false; paintAtt(); break;
+            case 'vigmore': ST.vigMore = true; paintAtt(); break;
             case 'more': ST.more = true; paintAtt(); break;
             case 'lab': ST.lab = i; ST.g = ST.res.analyses[ST.a].inflected[i].gender || ST.g; keep(); break;
             case 'gender': ST.g = d.g; keep(); break;
@@ -342,8 +357,6 @@
         }
     });
 
-    /* ---------- මුල් පිටුවේ කොටුව ---------- */
-    window.padaHomeCard = () => `<div class="panel-card pv-card pv-hero pv-home"><h2 class="pv-title">🔬 පද විග්‍රහය</h2>
-        <p class="pv-hint">පදයක් ලියා එහි තේරුම, විසන්ධිය, පද සාධනය සහ සම්පූර්ණ වරනැඟිල්ල සූත්‍ර සමඟ බලන්න. ඇප් එකේ නැති පදද විග්‍රහ කරයි.</p>${boxHtml('padaHomeInput')}</div>`;
+    /* ---------- පැති මෙනුවේ බොත්තම ---------- */
     document.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('btnPadaVigraha'); if (b) b.addEventListener('click', ev => { ev.stopPropagation(); showPadaVigraha(''); }); });
 })();
