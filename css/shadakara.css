@@ -50,7 +50,7 @@
 
 .verse-quote-box.sub-verse-box {
     margin: 1rem 0;
-    background: #F7F7FA;
+    background: var(--surface-soft, #F7F7FA);
 }
 
 .verse-label {
@@ -84,7 +84,7 @@
 
 .appeal-box {
     margin-top: 1.3rem;
-    background: #F7F7FA;
+    background: var(--surface-soft, #F7F7FA);
     border: 1px solid #E5E5EA;
     border-left: 5px solid var(--theme-accent);
     padding: 1.2rem 1.4rem;
@@ -115,7 +115,7 @@
 }
 
 .shad-step-card {
-    background: #FFFFFF;
+    background: var(--surface-card, #FFFFFF);
     border: 1px solid var(--border-soft);
     border-top: 4px solid var(--theme-primary);
     border-radius: 10px;
@@ -152,7 +152,7 @@
 }
 
 .shad-lakkhana-quote {
-    background: #F7F7FA;
+    background: var(--surface-soft, #F7F7FA);
     border-left: 3.5px solid var(--theme-accent);
     padding: 0.65rem 0.9rem;
     border-radius: 4px;
@@ -164,7 +164,7 @@
 
 /* 6. සූත්‍ර ව්‍යුහ කොටස් 4 */
 .sutta-sample-block {
-    background: #F7F7FA;
+    background: var(--surface-soft, #F7F7FA);
     padding: 1.1rem 1.3rem;
     border-radius: 8px;
     border: 1px solid var(--border-soft);
@@ -179,7 +179,7 @@
 }
 
 .part-mini-card {
-    background: #FFF;
+    background: var(--surface-card, #FFFFFF);
     border: 1px solid var(--border-soft);
     border-left: 4px solid var(--theme-primary);
     padding: 0.9rem 1.1rem;
@@ -210,7 +210,7 @@
 }
 
 .timeline-step-table tr {
-    background: #F7F7FA;
+    background: var(--surface-soft, #F7F7FA);
     box-shadow: 0 1px 4px rgba(0,0,0,0.02);
 }
 
@@ -244,7 +244,7 @@
 
 .paramparika-note-box {
     margin-top: 1.2rem;
-    background: #FAFAFC;
+    background: var(--surface-soft, #FAFAFC);
     border: 1px solid var(--border-soft);
     border-left: 4px solid var(--theme-accent);
     padding: 1rem 1.2rem;
@@ -263,14 +263,14 @@
 }
 
 .type-block {
-    background: #FFF;
+    background: var(--surface-card, #FFFFFF);
     border: 1px solid var(--border-soft);
     border-radius: 8px;
     overflow: hidden;
 }
 
 .type-block-header {
-    background: #F7F7FA;
+    background: var(--surface-soft, #F7F7FA);
     padding: 0.9rem 1.3rem;
     display: flex;
     justify-content: space-between;
@@ -298,7 +298,7 @@
 }
 
 .type-example-box {
-    background: #F7F7FA;
+    background: var(--surface-soft, #F7F7FA);
     border-left: 3.5px solid var(--theme-accent);
     padding: 0.7rem 1rem;
     border-radius: 4px;
@@ -309,7 +309,7 @@
 
 .sub-classification-box {
     margin-top: 0.9rem;
-    background: #FFF;
+    background: var(--surface-card, #FFFFFF);
     border: 1px dashed var(--theme-accent);
     padding: 0.9rem 1.1rem;
     border-radius: 6px;
@@ -324,7 +324,7 @@
 }
 
 .sub-mini-card {
-    background: #F7F7FA;
+    background: var(--surface-soft, #F7F7FA);
     border: 1px solid var(--border-soft);
     padding: 1rem;
     border-radius: 6px;
@@ -345,7 +345,7 @@
 }
 
 .parsing-column {
-    background: #F7F7FA;
+    background: var(--surface-soft, #F7F7FA);
     border: 1px solid var(--border-soft);
     border-radius: 8px;
     padding: 1.3rem;
@@ -371,7 +371,7 @@
     display: flex;
     align-items: center;
     gap: 0.8rem;
-    background: #FFF;
+    background: var(--surface-card, #FFFFFF);
     border: 1px solid var(--border-soft);
     padding: 0.65rem 0.95rem;
     border-radius: 6px;
@@ -394,7 +394,7 @@
 
 .parsing-note {
     margin-top: 0.8rem;
-    background: #FFF;
+    background: var(--surface-card, #FFFFFF);
     border-left: 3.5px solid var(--theme-accent);
     padding: 0.8rem;
     border-radius: 4px;
@@ -413,7 +413,7 @@
 /* 10. Colophon */
 .colophon-card {
     border-top: 4px solid var(--theme-accent);
-    background: #F7F7FA;
+    background: var(--surface-soft, #F7F7FA);
     padding: 1.4rem;
 }
 
@@ -438,7 +438,7 @@
     display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem;
     padding: 0.65rem 0.75rem 0.7rem 3rem;
     text-align: left; font: inherit; color: inherit;
-    background: #FFFFFF; border: 1px solid var(--border-soft, #E5E5EA); border-radius: 10px;
+    background: var(--surface-card, #FFFFFF); border: 1px solid var(--border-soft, #E5E5EA); border-radius: 10px;
     cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 .shx-tile:hover, .shx-tile:focus-visible { transform: translateY(-2px); box-shadow: 0 5px 14px rgba(0, 0, 0, 0.1); border-color: var(--theme-accent, #C59B27); }
@@ -480,10 +480,10 @@
 .shx-detail-title { margin: 0; font-size: 1.15rem; color: var(--theme-primary, #5C1422); }
 .shx-detail-hint {
     font-size: 0.78rem; padding: 0.1rem 0.55rem; border-radius: 999px;
-    background: #FFFFFF; border: 1px solid var(--border-soft, #E5E5EA); color: var(--text-muted, #636366);
+    background: var(--surface-card, #FFFFFF); border: 1px solid var(--border-soft, #E5E5EA); color: var(--text-muted, #636366);
 }
 .shx-pali {
-    margin: 0 0 0.7rem; padding: 0.6rem 0.85rem; background: #FFFFFF;
+    margin: 0 0 0.7rem; padding: 0.6rem 0.85rem; background: var(--surface-card, #FFFFFF);
     border-left: 3px solid var(--theme-primary, #5C1422); border-radius: 0 8px 8px 0;
     font-weight: 600; color: var(--theme-primary, #5C1422); line-height: 1.7;
 }
@@ -493,7 +493,7 @@
 .shx-nav-btn, .shx-all {
     font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
     padding: 0.4rem 0.85rem; border-radius: 8px; color: var(--theme-primary, #5C1422);
-    background: #FFFFFF; border: 1px solid var(--theme-accent, #C59B27);
+    background: var(--surface-card, #FFFFFF); border: 1px solid var(--theme-accent, #C59B27);
 }
 .shx-nav-btn:hover:not(:disabled), .shx-all:hover { background: var(--theme-primary, #5C1422); color: #F5F5F7; }
 .shx-nav-btn:disabled { opacity: 0.4; cursor: default; }

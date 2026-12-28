@@ -30,7 +30,7 @@
 
 /* සූත්‍රයේ තේරුම දැක්වෙන Box එක */
 .sanna-meaning-box {
-    background: #FAFAFC;
+    background: var(--surface-soft, #FAFAFC);
     border: 1px solid #E5E5EA;
     border-left: 4px solid var(--theme-accent);
     border-radius: 6px;
@@ -55,7 +55,7 @@
 
 /* සූත්‍ර වෘත්තිය සහ පදයෙන් පද සන්නය Box */
 .sanna-vutti-box {
-    background: #FAFAFC;
+    background: var(--surface-soft, #FAFAFC);
     border: 1px dashed var(--theme-accent, #C59B27);
     border-left: 4px solid var(--theme-primary, #6B1D2F);
     border-radius: 6px;
@@ -121,7 +121,7 @@
 }
 
 .shad-aspect-card {
-    background: #FFFFFF;
+    background: var(--surface-card, #FFFFFF);
     border: 1px solid #E5E5EA;
     border-radius: 8px;
     padding: 1rem 1.15rem;
@@ -160,7 +160,7 @@
 }
 
 .shad-lakkhana-box {
-    background: #F7F7FA;
+    background: var(--surface-soft, #F7F7FA);
     border-left: 3px solid var(--theme-accent);
     padding: 0.6rem 0.8rem;
     font-size: 0.94rem;
@@ -184,7 +184,7 @@
 
 /* 3. අක්ෂර මාලාව (41 Akkhara Chart) Card */
 .sanna-akkhara-card {
-    background: #FFFFFF;
+    background: var(--surface-card, #FFFFFF);
     border: 1.5px solid var(--border-soft, #E5E5EA);
     border-radius: 10px;
     padding: 1.4rem;
@@ -212,7 +212,7 @@
 }
 
 .sanna-letter-badge {
-    background: #F7F7FA;
+    background: var(--surface-soft, #F7F7FA);
     border: 1.5px solid #E5E5EA;
     color: var(--theme-primary, #6B1D2F);
     font-family: var(--font-sinhala);
@@ -236,20 +236,20 @@
 }
 
 .sanna-letter-badge.sara {
-    background: #F7F7FA;
+    background: var(--surface-soft, #F7F7FA);
     color: #8C5302;
     border-color: var(--theme-accent);
 }
 
 .sanna-letter-badge.niggahita {
-    background: #F7F7FA;
+    background: var(--surface-soft, #F7F7FA);
     color: var(--theme-primary);
     border-color: var(--theme-primary);
 }
 
 /* 4. ස්ථාන-කරණ-ප්‍රයත්න විවරණ වගුව */
 .sanna-phonetics-card {
-    background: #FFFFFF;
+    background: var(--surface-card, #FFFFFF);
     border: 1px solid var(--border-soft, #E5E5EA);
     border-radius: 10px;
     padding: 1.4rem;
@@ -261,7 +261,7 @@
     font-size: 1.25rem !important;
     font-weight: 700 !important;
     color: #7A2800 !important;
-    background: #FAFAFC !important;
+    background: var(--surface-soft, #FAFAFC) !important;
     border: 1.5px solid #E5E5EA !important;
     border-radius: 8px !important;
     padding: 0.55rem 1rem !important;
@@ -293,7 +293,7 @@
 }
 
 .sanna-rule-card {
-    background: #F7F7FA;
+    background: var(--surface-soft, #F7F7FA);
     border: 1px solid #E5E5EA;
     border-radius: 6px;
     padding: 0.8rem 1rem;
@@ -338,7 +338,7 @@
 .pa-counts .pa-total b { color: var(--theme-accent, #E8B04A); }
 .pa-hint { margin: 0.2rem 0 0.7rem; font-size: 0.9rem; color: var(--text-muted, #636366); }
 .pa-filters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.8rem; }
-.pa-filter { font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; padding: 0.3rem 0.8rem; border-radius: 999px; color: var(--theme-primary, #5C1422); background: #FFFFFF; border: 1px solid var(--theme-accent, #C59B27); }
+.pa-filter { font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; padding: 0.3rem 0.8rem; border-radius: 999px; color: var(--theme-primary, #5C1422); background: var(--surface-card, #FFFFFF); border: 1px solid var(--theme-accent, #C59B27); }
 .pa-filter:hover { background: var(--theme-tint, #F7F7FA); }
 .pa-filter.active { background: var(--theme-primary, #5C1422); color: #F5F5F7; }
 .pa-detail { display: flex; align-items: center; gap: 1rem; min-height: 5.2rem; padding: 0.7rem 1rem; margin-bottom: 0.9rem; background: var(--theme-tint, #F7F7FA); border: 1px solid var(--border-soft, #E5E5EA); border-left: 5px solid var(--theme-accent, #C59B27); border-radius: 10px; }
@@ -354,7 +354,7 @@
 .pa-th-group.pa-g-sara   { background: #E9F6EE; color: #1E6B3C; }
 .pa-th-group.pa-g-vagga  { background: #FBEFEF; color: #9B1C1C; }
 .pa-th-group.pa-g-avagga { background: #EEF1FB; color: #2B3F9B; }
-.pa-th-group.pa-g-nig    { background: #F7F7FA; color: #8A5A00; }
+.pa-th-group.pa-g-nig    { background: var(--surface-soft, #F7F7FA); color: #8A5A00; }
 .pa-th-group small, .pa-corner small { display: block; font-weight: 500; font-size: 0.72rem; opacity: 0.8; }
 .pa-th-col { min-width: 4.6rem; }
 .pa-th-si { display: block; font-size: 0.9rem; }
@@ -366,8 +366,8 @@
 .pa-td.pa-g-sara   { background: #F5FBF7; }
 .pa-td.pa-g-vagga  { background: #FFFAFA; }
 .pa-td.pa-g-avagga { background: #F8F9FE; }
-.pa-td.pa-g-nig    { background: #F7F7FA; }
-.pa-cell { display: inline-flex; flex-direction: column; align-items: center; min-width: 3.1rem; margin: 2px; padding: 0.25rem 0.4rem; font: inherit; cursor: pointer; background: #FFFFFF; border: 1px solid var(--border-soft, #E5E5EA); border-radius: 8px; transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.15s ease; }
+.pa-td.pa-g-nig    { background: var(--surface-soft, #F7F7FA); }
+.pa-cell { display: inline-flex; flex-direction: column; align-items: center; min-width: 3.1rem; margin: 2px; padding: 0.25rem 0.4rem; font: inherit; cursor: pointer; background: var(--surface-card, #FFFFFF); border: 1px solid var(--border-soft, #E5E5EA); border-radius: 8px; transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.15s ease; }
 .pa-cell:hover, .pa-cell:focus-visible { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12); border-color: var(--theme-accent, #C59B27); }
 .pa-si { font-size: 1.5rem; line-height: 1.2; font-weight: 600; color: #1C1C1E; }
 .pa-ro { font-size: 0.78rem; color: var(--text-muted, #636366); }

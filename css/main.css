@@ -83,7 +83,7 @@ input {
     display: block;
     width: 20px;
     height: 2px;
-    background: #FFFFFF;
+    background: var(--surface-card, #FFFFFF);
     border-radius: 2px;
 }
 
@@ -592,7 +592,7 @@ input {
 }
 
 .sutta-vutti-box {
-    background: #FAFAFC;
+    background: var(--surface-soft, #FAFAFC);
     border: 1px dashed var(--theme-accent, #C59B27);
     border-left: 4px solid var(--theme-primary, #5C1422);
     border-radius: 6px;
@@ -646,11 +646,11 @@ input {
 }
 
 .data-table tbody tr:nth-child(even) {
-    background: #FAFAFC;
+    background: var(--surface-soft, #FAFAFC);
 }
 
 .data-table tbody tr:hover {
-    background: #F2F2F7;
+    background: var(--surface-soft, #F2F2F7);
 }
 
 .rule-badge {
@@ -689,7 +689,7 @@ input {
 }
 
 .example-tab-btn {
-    background: #FAFAFC;
+    background: var(--surface-soft, #FAFAFC);
     border: 1px solid #D1D1D6;
     color: var(--theme-primary, #5C1422);
     padding: 0.42rem 1rem;
@@ -891,7 +891,7 @@ input {
 
 /* ඛාණ්ඩ කාඩ්පත: inset grouped */
 .khanda-node {
-    background: #FFFFFF;
+    background: var(--surface-card, #FFFFFF);
     border-radius: 12px;
     overflow: hidden;
     box-shadow: 0 0 0 0.5px rgba(60, 60, 67, 0.12), 0 1px 3px rgba(0, 0, 0, 0.05);
@@ -1063,7 +1063,7 @@ input {
 .install-help-box {
     max-width: 380px;
     width: 100%;
-    background: #FFFFFF;
+    background: var(--surface-card, #FFFFFF);
     color: #1C1C1E;
     border-radius: 16px;
     padding: 1.2rem 1.3rem;

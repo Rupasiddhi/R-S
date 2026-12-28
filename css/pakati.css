@@ -51,7 +51,7 @@
 }
 
 .pakati-vutti-container {
-    background: #FAFAFC;
+    background: var(--surface-soft, #FAFAFC);
     border: 1px dashed #34D399;
     border-left: 4px solid #059669;
     border-radius: 6px;
@@ -95,7 +95,7 @@
 }
 
 .pakati-group-box {
-    background: #FFFFFF;
+    background: var(--surface-card, #FFFFFF);
     border: 1px solid #D1FAE5;
     border-radius: 6px;
     padding: 0.65rem 0.9rem;
@@ -141,7 +141,7 @@
 }
 
 .pakati-counter-card {
-    background: #FFFFFF;
+    background: var(--surface-card, #FFFFFF);
     border-left: 4px solid #EF4444;
 }
 
@@ -157,7 +157,7 @@
 }
 
 .pakati-commentary-text {
-    background: #FFF;
+    background: var(--surface-card, #FFFFFF);
     border: 1px dashed #A7F3D0;
     padding: 1rem 1.2rem;
     border-radius: 6px;
@@ -168,7 +168,7 @@
 }
 
 .pakati-derivation-card {
-    background: #FFF;
+    background: var(--surface-card, #FFFFFF);
     border: 1px solid var(--border-soft, #D1FAE5);
     border-radius: 10px;
     padding: 1.4rem;

@@ -55,7 +55,7 @@
 
 /* වෘත්තිය සහ සන්නය පෙන්වන පෙට්ටිය */
 .niggahita-vutti-container {
-    background: #FFFFFF;
+    background: var(--surface-card, #FFFFFF);
     border: 1px dashed #CBD5E0;
     border-left: 4px solid #1A365D;
     border-radius: 6px;
@@ -107,7 +107,7 @@
 }
 
 .shad-aspect-card {
-    background: #FFFFFF;
+    background: var(--surface-card, #FFFFFF);
     border: 1px solid #E2E8F0;
     border-radius: 8px;
     padding: 1rem 1.15rem;
@@ -182,7 +182,7 @@
 }
 
 .niggahita-group-box {
-    background: #FFFFFF;
+    background: var(--surface-card, #FFFFFF);
     border: 1px solid #E2E8F0;
     border-radius: 6px;
     padding: 0.65rem 0.9rem;
@@ -213,7 +213,7 @@
 }
 
 .niggahita-word-badge {
-    background: #FFFFFF;
+    background: var(--surface-card, #FFFFFF);
     border: 1px solid #CBD5E0;
     color: #2D3748;
     font-size: 0.9rem;
@@ -234,7 +234,7 @@
 
 /* 4. සෑදිය නොහැකි පද (Counter Examples) */
 .niggahita-counter-card {
-    background: #FFFFFF;
+    background: var(--surface-card, #FFFFFF);
     border-left: 4px solid #C53030;
 }
 
@@ -263,7 +263,7 @@
 }
 
 .niggahita-commentary-text {
-    background: #FFF;
+    background: var(--surface-card, #FFFFFF);
     border: 1px dashed #CBD5E0;
     padding: 1rem 1.2rem;
     border-radius: 6px;
@@ -276,7 +276,7 @@
 
 /* 6. සාධන වගුව හා අවසන් පදය */
 .niggahita-derivation-card {
-    background: #FFF;
+    background: var(--surface-card, #FFFFFF);
     border: 1px solid #E2E8F0;
     border-radius: 10px;
     padding: 1.4rem;
@@ -321,7 +321,7 @@
 }
 
 .example-tab-btn {
-    background: #FFFFFF;
+    background: var(--surface-card, #FFFFFF);
     border: 1px solid #CBD5E0;
     color: #2D3748;
     padding: 0.45rem 1rem;

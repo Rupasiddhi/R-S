@@ -36,7 +36,7 @@
 .pv-badge { display: inline-block; font-size: 0.78rem; font-weight: 700; border-radius: 999px; padding: 0.05rem 0.6rem; border: 1px solid; white-space: nowrap; }
 .pv-book.pv-badge { background: #E7F5EC; color: #17633A; border-color: #9BD0B0; }
 .pv-naya { background: #E8F0FB; color: #1F4E8C; border-color: #A9C4EA; }
-.pv-dict { background: #F7F7FA; color: #8A4B08; border-color: #EBC48F; }
+.pv-dict { background: var(--surface-soft, #F7F7FA); color: #8A4B08; border-color: #EBC48F; }
 .pv-guess { background: #FBE9E7; color: #9A2A1C; border-color: #E9AFA6; }
 .pv-step { display: grid; grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 1.15fr); gap: 0.6rem; padding: 0.55rem 0; border-top: 1px solid var(--border-soft); align-items: start; }
 .pv-no { color: var(--text-muted); font-weight: 700; text-align: center; }
@@ -145,7 +145,7 @@ button.pv-mean { cursor: pointer; }
 .pv-mode { margin: 0.4rem 0 0.8rem; }
 #vakyaForm { display: flex; flex-direction: column; gap: 0.5rem; }
 #vakyaForm label { font-weight: 600; }
-#vakyaInput { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.05rem; line-height: 1.8; padding: 0.7rem 0.9rem; border: 2px solid var(--theme-accent); border-radius: var(--radius-sm); background: #fff; color: inherit; resize: vertical; }
+#vakyaInput { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.05rem; line-height: 1.8; padding: 0.7rem 0.9rem; border: 2px solid var(--theme-accent); border-radius: var(--radius-sm); background: var(--surface-card, #FFFFFF); color: inherit; resize: vertical; }
 #vakyaForm button { align-self: flex-start; font: inherit; font-weight: 700; border: 0; border-radius: var(--radius-sm); padding: 0.65rem 1.4rem; background: var(--theme-primary); color: #FFFFFF; cursor: pointer; }
 .vk-pair { margin-bottom: 0.8rem; }
 .vk-pali { margin: 0 0 0.45rem; font-size: 1.08rem; line-height: 1.95; overflow-wrap: anywhere; }
@@ -164,13 +164,13 @@ button.pv-mean { cursor: pointer; }
 .pv-bjt { border-left-color: #C2607F; margin-bottom: 0.6rem; }
 .pv-bjt > small { display: block; color: var(--text-muted); font-size: 0.8rem; }
 .pv-bjt .pv-open { margin-top: 0.45rem; }
-.pv-bjt .vk-sinh { background: #fff; }
+.pv-bjt .vk-sinh { background: var(--surface-card, #FFFFFF); }
 .pv-bjtalone { padding: 0 1rem; }
 .vk-w em { font-style: normal; font-weight: 600; font-size: 0.92rem; line-height: 1.6; }
 
 /* සමාන පද හා යෝජනා */
 #padaSim:empty, .pv-sug:empty { display: none; }
-.pv-sug { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; padding: 0.55rem; background: #fff; border: 1px solid var(--border-strong); border-radius: 8px; }
+.pv-sug { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; padding: 0.55rem; background: var(--surface-card, #FFFFFF); border: 1px solid var(--border-strong); border-radius: 8px; }
 .pv-simrow + .pv-simrow { margin-top: 0.7rem; }
 .pv-simrow small { color: var(--text-muted); }
 .pv-simrow .pv-ex { margin-top: 0.25rem; }
