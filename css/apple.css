@@ -200,10 +200,10 @@ body[data-theme] { --fill: color-mix(in srgb, var(--theme-primary) 7%, transpare
 .pv-checks .ic-w { width: 1.9rem; height: 1.9rem; border-radius: 0.55rem; background: var(--fill); color: var(--text-muted); transition: background 0.2s, color 0.2s; }
 .pv-checks label.on .ic-w { background: var(--theme-primary); color: #FFFFFF; }
 /* iOS ශෛලියේ ස්විචය */
-.view-pada input[type="checkbox"] { -webkit-appearance: none; appearance: none; width: 44px; height: 26px; border-radius: 999px; background: rgba(120, 120, 128, 0.32); position: relative; flex: none; cursor: pointer; transition: background 0.25s var(--ease); }
-.view-pada input[type="checkbox"]::after { content: ''; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28); transition: transform 0.25s var(--ease); }
-.view-pada input[type="checkbox"]:checked { background: var(--theme-primary); }
-.view-pada input[type="checkbox"]:checked::after { transform: translateX(18px); }
+:is(.view-pada, .ai-key) input[type="checkbox"] { -webkit-appearance: none; appearance: none; width: 44px; height: 26px; border-radius: 999px; background: rgba(120, 120, 128, 0.32); position: relative; flex: none; cursor: pointer; transition: background 0.25s var(--ease); }
+:is(.view-pada, .ai-key) input[type="checkbox"]::after { content: ''; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28); transition: transform 0.25s var(--ease); }
+:is(.view-pada, .ai-key) input[type="checkbox"]:checked { background: var(--theme-primary); }
+:is(.view-pada, .ai-key) input[type="checkbox"]:checked::after { transform: translateX(18px); }
 .pv-pdfopt label { display: flex; align-items: center; gap: 0.7rem; }
 @media (max-width: 640px) {
     .pv-hero, .vk-box { padding: 1.1rem 1rem; }
@@ -226,7 +226,12 @@ html.night-mode .khanda-icon { filter: invert(1) hue-rotate(180deg); }
 .ai-act { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: center; margin-bottom: 0.8rem; }
 #aiModel { font: inherit; font-size: 0.95rem; color: var(--text-dark); background: var(--field, #FFFFFF); border: 0; box-shadow: inset 0 0 0 1px var(--hair); border-radius: 12px; padding: 0.65rem 0.9rem; max-width: 100%; min-height: 46px; }
 .ai-row input { padding-left: 1rem !important; background-image: none !important; }
-#aiKeyForm > label { display: block; margin: 0.6rem 0 0.35rem; }
+.ai-form > label:first-child > span:first-child { display: block; margin: 0.6rem 0 0.35rem; font-size: 0.95rem; color: var(--text-muted); }
+.vk-key { margin-top: 0.9rem; } .ai-on { color: #1B6E3C; } .ai-off { color: var(--theme-primary); }
+.ai-set summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: 0.85rem; }
+.ai-set summary::-webkit-details-marker { display: none; } .ai-set summary .settings-label { margin: 0; }
+.ai-set summary::after { content: '›'; margin-left: auto; font-size: 1.3rem; line-height: 1; color: #8E8E93; transition: transform 0.25s; } .ai-set details[open] summary::after { transform: rotate(90deg); }
+.ai-set .pv-inputrow { flex-direction: column; } .ai-set .ai-key { font-size: 0.88rem; }
 .ai-keep { display: flex !important; align-items: center; gap: 0.7rem; }
 .ai-steps { line-height: 1.9; padding-left: 1.3rem; } .ai-steps a { color: var(--theme-primary); }
 .ai-out { line-height: 1.95; }
@@ -235,4 +240,7 @@ html.night-mode .khanda-icon { filter: invert(1) hue-rotate(180deg); }
 .ai-sec p { margin: 0 0 0.35rem; }
 .ai-main { border: 0; background: var(--theme-tint-strong); border-radius: 14px; padding: 0.9rem 1.1rem; margin-bottom: 0.4rem; }
 .ai-main p { font-size: 1.12rem; font-weight: 600; }
-.view-pada .pv-hint a { color: var(--theme-primary); }
+:is(.view-pada, .ai-key) .pv-hint a { color: var(--theme-primary); }
+.settings-panel { max-height: calc(100vh - var(--header-height) - 1rem); overflow-y: auto; }
+.settings-wrapper .settings-panel { width: 340px; }
+@media (max-width: 640px) { .settings-wrapper .settings-panel { width: auto; } }

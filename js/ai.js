@@ -148,5 +148,28 @@ Only real uncertainties or alternative readings; write "නැත" if there are 
             };
         } finally { if (live === stream) live = null; }
     }
-    window.PaliAI = { models, key, model, service, setModel, save, forget, translate, stop, explain, SYSTEM };
+    /* යතුර දමන පෝරමය: සැකසුම්, වාක්‍ය කොටුව හා AI කාඩ්පත තුළ එකම එකයි */
+    const has = () => models().length > 0;
+    const names = () => ['gemini', 'claude'].filter(keyOf).map(v => (v === 'gemini' ? 'Gemini' : 'Claude')).join(', ');
+    const status = () => (has() ? `<b class="ai-on">✓ ${names()} යතුර තබා ඇත</b>` : '<b class="ai-off">යතුරක් නැත</b>');
+    const formHtml = () => `<div class="ai-key">${has() ? '' : `<ol class="ai-steps"><li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a> වෙත ඔබේ Google ගිණුමෙන් පිවිසෙන්න.</li><li>“Create API key” ඔබා යතුර පිටපත් කරන්න. නොමිලේ සීමාවට සාමාන්‍යයෙන් බැංකු කාඩ්පතක් අවශ්‍ය නැත.</li><li>එය පහත අලවා “තබන්න” ඔබන්න.</li></ol>`}
+        <form class="ai-form"><label><span>${has() ? 'වෙනත් යතුරක් (Gemini හෝ Claude)' : 'API යතුර'}</span><span class="pv-inputrow ai-row"><input class="ai-in" type="password" placeholder="AIza… / AQ.… / sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">තබන්න</button></span></label>
+        <label class="ai-keep"><input type="checkbox" class="ai-mem" checked> මේ උපාංගයේ මතක තබාගන්න</label><p class="ai-msg pv-warn" role="alert" hidden></p></form>
+        <p class="pv-hint">යතුර තැබෙන්නේ මේ උපාංගයේ පමණයි; අදාළ AI සේවයට හැර වෙනත් server එකකට නොයවයි. බෙදාගන්නා පරිගණකයක නම් “මතක තබාගන්න” ඉවත් කරන්න. නොමිලේ Gemini සේවයේදී Google ඔබ යවන පාඨ ඔවුන්ගේ සේවා දියුණු කිරීමට යොදාගනී. <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">Claude යතුරක්</a> ද භාවිත කළ හැක (ගෙවිය යුතුයි).</p>
+        ${has() ? '<button type="button" class="pv-open" data-aikey="forget">තබා ඇති යතුරු ඉවත් කරන්න</button>' : ''}</div>`;
+    const changed = () => { paint(); document.dispatchEvent(new CustomEvent('paliai')); };
+    // සැකසුම් පැනලයේ පේළිය
+    let row = null;
+    function paint(open) { if (row) row.innerHTML = `<details ${open ? 'open' : ''}><summary><span class="settings-label">AI පරිවර්තන යතුර</span>${status()}</summary>${formHtml()}</details>`; }
+    document.addEventListener('DOMContentLoaded', () => {
+        const seg = document.getElementById('settingsAppearance'), at = seg && seg.closest('.settings-row'); if (!at) return;
+        row = document.createElement('div'); row.className = 'settings-row ai-set'; at.parentNode.insertBefore(row, at); paint();
+    });
+    document.addEventListener('submit', e => {
+        const f = e.target; if (!f.classList || !f.classList.contains('ai-form')) return; e.preventDefault();
+        const b = f.querySelector('button'), o = f.querySelector('.ai-msg'); b.disabled = true; o.hidden = true;
+        save(f.querySelector('.ai-in').value, f.querySelector('.ai-mem').checked).then(m => { b.disabled = false; if (m) { o.textContent = m; o.hidden = false; } else changed(); });
+    });
+    document.addEventListener('click', e => { if (e.target.closest('[data-aikey=forget]')) { e.stopPropagation(); stop(); forget(); changed(); } }, true);
+    window.PaliAI = { has, status, formHtml,  models, key, model, service, setModel, save, forget, translate, stop, explain, SYSTEM };
 })();
