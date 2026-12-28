@@ -3,8 +3,6 @@
    ඛාණ්ඩ අනුව වර්ණය (--theme-primary) එලෙසම; අනෙක් සියල්ල උදාසීන අළු/සුදු.
    ========================================================================== */
 :root {
-    --font-sinhala: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Noto Sans Sinhala', 'Sinhala Sangam MN', 'Segoe UI', 'Nirmala UI', 'Iskoola Pota', system-ui, sans-serif;
-    --font-brand: var(--font-sinhala);
     --header-height: 60px;
     --radius-sm: 12px; --radius-md: 18px; --radius-lg: 24px;
     --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 20px rgba(0, 0, 0, 0.04);
@@ -151,4 +149,3 @@ html.night-mode .panel-card { box-shadow: none; }
 .main-viewport details.kk-tika, .main-viewport .kkn-card { border: 0 !important; border-radius: 14px !important; background: var(--theme-tint) !important; }
 .main-viewport [class*="-siddha-box"] { border: 0 !important; border-radius: 14px !important; background: var(--theme-tint-strong) !important; }
 .panel-card[class*="-formed-card"] { background: var(--surface-card); }
-@media (max-width: 640px) { .main-viewport p, .main-viewport div { text-align-last: auto; } .main-viewport :is(p, [class*="-text"], [class*="-vutti"], [class*="-sanna"], [class*="-meaning"]) { text-align: left !important; } }
