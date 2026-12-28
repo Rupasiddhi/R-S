@@ -246,3 +246,8 @@ html.night-mode .khanda-icon { filter: invert(1) hue-rotate(180deg); }
 @media (max-width: 640px) { .settings-wrapper .settings-panel { width: auto; } }
 .vk-box { scroll-margin-top: calc(var(--header-height) + 0.6rem); }
 .ai-out + .pv-hint { margin-top: 0.4rem; } #aiOut:not(:empty) + .ai-act { margin-top: 0.9rem; border-top: 0.5px solid var(--hair); padding-top: 0.9rem; margin-bottom: 0; }
+.ai-sen { margin: 1.1rem 0 0.2rem; font-size: 1.05rem; color: var(--text-dark); }
+.ai-tab > div { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(8rem, 1.2fr) minmax(10rem, 1.6fr) minmax(10rem, 1.5fr); gap: 0.2rem 1rem; padding: 0.5rem 0; border-top: 0.5px solid var(--hair); line-height: 1.7; }
+.ai-tab > div:first-child { border-top: 0; }
+.ai-tab b { color: var(--theme-primary); } .ai-tab span { font-weight: 600; } .ai-tab i { font-style: normal; } .ai-tab small { color: var(--text-muted); font-size: 0.88rem; }
+@media (max-width: 640px) { .ai-tab > div { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); } .ai-tab i, .ai-tab small { grid-column: 1 / -1; font-size: 0.9rem; } .ai-tab small { margin-top: -0.2rem; } }

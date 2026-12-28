@@ -59,15 +59,29 @@
     /* AI පරිවර්තනය (js/ai.js) — පරිශීලකයාගේම API යතුරෙන්; ඔබන තෙක් කිසිවක් නොයවයි */
     const A = window.PaliAI;
     const copyBox = () => `<details class="pv-tense"><summary>යතුරක් නැතිව: පිටපත් කර වෙනත් AI ඇප් එකකට දමන්න</summary><p class="pv-hint">පාළි පාඨය, නීති හා පද විග්‍රහය පිටපත් වේ. එය ඔබ භාවිත කරන AI ඇප් එකක අලවන්න.</p><button type="button" class="pv-open" data-vk="ai" ${T.words.every(x => x.g) ? '' : 'disabled'}>පිටපත් කරන්න</button><p class="vk-aimsg" role="status"></p></details>`;
-    function aiText(t) {
-        const inl = x => { const h = esc(x).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*\*/g, ''); return h; };
-        return t.split(/^##\s*/m).filter(x => x.trim()).map((sec, i) => {
-            const k = sec.indexOf('\n'), has = /^##/m.test(t), h = has ? (k < 0 ? sec : sec.slice(0, k)).trim() : '', b = has ? (k < 0 ? '' : sec.slice(k + 1)) : sec;
-            const body = b.split(/\n+/).map(x => x.replace(/^\s*[-•]\s+/, '').trim()).filter(Boolean).map(x => `<p>${inl(x)}</p>`).join('');
-            return `<section class="ai-sec${/^පරිවර්තනය/.test(h) ? ' ai-main' : ''}">${h ? `<h4>${esc(h)}</h4>` : ''}${body}</section>`;
-        }).join('');
+    // AI පිළිතුර කොටස්වලට: { h: මාතෘකාව, lines, rows } — "# වාක්‍යය n" වාක්‍ය වෙන් කරයි
+    function aiParts(t) {
+        const out = []; let c = null; const cl = x => x.replace(/\*\*|__|`/g, '').trim();
+        t.split('\n').forEach(l => {
+            const m = l.match(/^\s*(#{1,4})\s*(.*)$/); if (m) { out.push(c = { h: cl(m[2]).replace(/^\d+[.)]\s*/, ''), sen: m[1].length === 1 || /^වාක්‍ය(ය)?\s*\d/.test(cl(m[2])), lines: [], rows: [] }); return; }
+            if (!l.trim()) return; if (!c) out.push(c = { h: '', lines: [], rows: [] });
+            if (/^\s*\|/.test(l)) { const r = l.trim().replace(/^\||\|$/g, '').split('|').map(cl); if (!r.every(x => /^:?-*:?$/.test(x)) && r[0] !== 'පදය') c.rows.push(r); } else c.lines.push(cl(l.replace(/^\s*[-•]\s+/, '')));
+        });
+        return out;
     }
-    const aiOut = () => { const a = T.ai; return !a ? '' : `${a.text ? `<div class="ai-out" lang="si">${aiText(a.text)}</div>` : ''}${a.busy ? `<p class="pv-hint">⏳ ${a.text ? 'ලියමින්…' : a.status ? esc(a.status) : 'AI විසින් වාක්‍යය විග්‍රහ කරමින්… මෙයට විනාඩියක් පමණ ගත විය හැක.'}</p>` : ''}${a.err ? `<p class="pv-warn">${esc(a.err)}</p>` : ''}${a.done ? `<p class="pv-hint">⚠️ <b>AI පරිවර්තනයකි; වැරදි විය හැක.</b> ග්‍රන්ථ සමඟ සසඳන්න. ${esc(a.model)}${a.swap ? ' (තේරූ මොඩලය නොලැබුණු නිසා)' : ''} · ${a.free ? 'නොමිලේ සීමාව තුළ නම් වියදමක් නැත; ගෙවන ගිණුමක නම් ' : ''}දළ වියදම ඩොලර් ${a.cost < 0.01 ? a.cost.toFixed(4) : a.cost.toFixed(3)}</p>` : ''}`; };
+    const aiWords = s => (s.replace(/\([^)]*\)/g, ' ').match(/[\u0d80-\u0ddf\u200d]+/g) || []).map(x => x.replace(/\u200d/g, ''));
+    // පරීක්ෂාව: පදච්ඡේදයේ සෑම පදයක්ම අන්වයේ ඇත්ද
+    function aiMissing(ps) {
+        const miss = []; let need = null;
+        ps.forEach(p => { if (/^පදච්/.test(p.h)) need = aiWords(p.lines.join(' ')); else if (/^අන්වය/.test(p.h) && need) { const h = aiWords(p.lines.join(' ')); need.forEach(w => { const k = h.indexOf(w); if (k < 0) miss.push(w); else h.splice(k, 1); }); need = null; } });
+        return miss;
+    }
+    function aiText(t, done) {
+        const ps = aiParts(t), miss = done ? aiMissing(ps) : [], pali = /^(පදච්|අන්වය)/;
+        return ps.map(p => (p.sen ? `<h4 class="ai-sen">${esc(p.h)}</h4>` : '') + (p.sen && !p.lines.length && !p.rows.length ? '' : `<section class="ai-sec${/^පරිවර්තනය/.test(p.h) ? ' ai-main' : ''}">${p.h && !p.sen ? `<h4>${esc(p.h)}</h4>` : ''}${p.lines.map(x => `<p${pali.test(p.h) ? ' lang="pi"' : ''}>${esc(x)}</p>`).join('')}${p.rows.length ? `<div class="ai-tab" role="table">${p.rows.map(r => `<div role="row"><b role="cell" lang="pi">${esc(r[0])}</b><span role="cell">${esc(r[1] || '')}</span><i role="cell">${esc(r[2] || '')}</i><small role="cell">${esc(r.slice(3).join(' · '))}</small></div>`).join('')}</div>` : ''}</section>`)).join('')
+            + (miss.length ? `<p class="pv-warn">⚠️ ස්වයංක්‍රීය පරීක්ෂාව: මේ පද පදච්ඡේදයේ ඇතත් අන්වයේ එසේම නැත — <span lang="pi">${esc(miss.join(', '))}</span>. එම තැන් පරීක්ෂා කරන්න, නැත්නම් නැවත ලබාගන්න.</p>` : '');
+    }
+    const aiOut = () => { const a = T.ai; return !a ? '' : `${a.text ? `<div class="ai-out" lang="si">${aiText(a.text, a.done)}</div>` : ''}${a.busy ? `<p class="pv-hint">⏳ ${a.text ? 'ලියමින්…' : a.status ? esc(a.status) : 'AI විසින් වාක්‍යය විග්‍රහ කරමින්… මෙයට විනාඩියක් පමණ ගත විය හැක.'}</p>` : ''}${a.err ? `<p class="pv-warn">${esc(a.err)}</p>` : ''}${a.done ? `<p class="pv-hint">⚠️ <b>AI පරිවර්තනයකි; වැරදි විය හැක.</b> ග්‍රන්ථ සමඟ සසඳන්න. ${esc(a.model)}${a.swap ? ' (තේරූ මොඩලය නොලැබුණු නිසා)' : ''} · ${a.free ? 'නොමිලේ සීමාව තුළ නම් වියදමක් නැත; ගෙවන ගිණුමක නම් ' : ''}දළ වියදම ඩොලර් ${a.cost < 0.01 ? a.cost.toFixed(4) : a.cost.toFixed(3)}</p>` : ''}`; };
     function aiCard() {
         const head = '<h3 class="section-heading">🤖 AI පරිවර්තනය</h3>', wrap = b => `<div class="panel-card pv-card" id="vkAi">${head}${b}</div>`;
         if (!A) return wrap(copyBox());
@@ -168,7 +182,7 @@
             H('බුද්ධ ජයන්ති පරිවර්තනය');
             r.entries.forEach((e, i) => { B.push({ t: 'quote', runs: [[plain(e.pali), 'b']], cite: i === r.entries.length - 1 ? `${r.path.join(' › ')} · පි. ${r.page}` : '' }); if (e.sinh.trim()) B.push({ t: 'p', runs: plain(e.sinh) }); });
         });
-        if (T.ai && T.ai.done) { H('AI පරිවර්තනය'); B.push({ t: 'p', runs: [[`${T.ai.model} — AI පරිවර්තනයකි; වැරදි විය හැක. ග්‍රන්ථ සමඟ සසඳන්න.`, 'm']] }); T.ai.text.replace(/\*\*/g, '').split('\n').map(x => x.trim()).filter(Boolean).forEach(x => (/^##/.test(x) ? B.push({ t: 'sub', text: x.replace(/^#+\s*/, '') }) : B.push({ t: 'p', runs: x }))); }
+        if (T.ai && T.ai.done) { H('AI පරිවර්තනය'); B.push({ t: 'p', runs: [[`${T.ai.model} — AI පරිවර්තනයකි; වැරදි විය හැක. ග්‍රන්ථ සමඟ සසඳන්න.`, 'm']] }); aiParts(T.ai.text).forEach(p => { if (p.h) B.push({ t: 'sub', text: p.h }); p.lines.forEach(x => B.push({ t: 'p', runs: x })); p.rows.forEach(r => B.push({ t: 'p', runs: [[r[0], 'b'], ` — ${r[1] || ''}`, [r[2] || r[3] ? `  (${r.slice(2).filter(Boolean).join('; ')})` : '', 'm']] })); }); }
         H('පදයෙන් පද අර්ථය');
         T.words.filter(x => x.g).forEach((x, i) => B.push({ t: 'li', no: `${i + 1}.`, runs: [[S(x.r), 'b'], x.g.none ? '  —' : '', x.g.j ? `  ජයන්ති පරිවර්තනයේ: ${x.g.j}\n` : '', x.g.none ? '' : x.g.parts ? x.g.parts.map(p => `\n${p.w}: ${p.m}  (${p.l})`).join('') : `  ${x.g.m}`, x.g.l ? [`\n${x.g.l}`, 'm'] : ''] }));
         B.push({ t: 'note', runs: 'පාළි පෙළ හා සිංහල පරිවර්තනය: බුද්ධ ජයන්ති ත්‍රිපිටකය © tipitaka.lk — CC BY-ND 4.0 (creativecommons.org/licenses/by-nd/4.0). පද අර්ථ: Digital Pāḷi Dictionary © Bodhirasa Bhikkhu — CC BY-NC-SA 4.0. පදයෙන් පද අර්ථය පරිවර්තනයක් නොවේ.' });
