@@ -52,9 +52,10 @@
     const prompt = () => `පහත පාළි පාඨය සිංහලයට පරිවර්තනය කරන්න. ථේරවාද අටුවා සම්ප්‍රදාය අනුව අර්ථය ගන්න; අවිනිශ්චිත තැන් වෙන්ව සඳහන් කරන්න; පාඨයේ නැති දේ එකතු නොකරන්න.\n\nක්‍රමය: (1) සන්ධි වෙන් කරන්න. (2) ආඛ්‍යාත හා කාලපූර්ව ක්‍රියා හඳුනාගන්න. (3) කර්තෘ, කර්ම, කරණ, සම්ප්‍රදාන, අවධි, ආධාර ක්‍රියාවට සම්බන්ධ කරන්න. (4) සමාන ලිඞ්ග-විභක්ති-වචන ඇති විශේෂණ-විශේෂ්‍ය එක් කරන්න. (5) යො–සො, යෙන–තෙන, යදා–තදා, යථා–එවං, සචෙ වැනි සාපේක්ෂ යුගල ගලපන්න. (6) අත්‍යවශ්‍ය අධ්‍යාහාර පද පමණක් ( ) තුළ දක්වන්න. (7) ආලපන → කර්තෘ → කරණ → අවධි → සම්ප්‍රදාන → කර්ම → ආධාර → ආඛ්‍යාත පිළිවෙළට අන්වය දක්වා, ඉන්පසු සිංහල අර්ථය දෙන්න.\n\nපාළි:\n${T.q}\n\nපද විග්‍රහය (ශබ්දකෝෂයෙන් — සන්දර්භයට ගැළපෙන අර්ථය තෝරන්න):\n${T.words.filter(x => x.g && !x.g.none).map(x => `${S(x.r)} — ${x.g.j ? `ජයන්ති පරිවර්තනයේ: ${x.g.j}; ` : ''}${x.g.parts ? x.g.parts.map(p => `${p.w}: ${p.m} [${p.l}]`).join(' + ') : `${x.g.m} [${x.g.l}]`}`).join('\n')}${T.an && T.an.some(x => x.anvaya) ? `\n\nස්වයංක්‍රීය අන්වය යෝජනාව (පරීක්ෂා කරන්න):\n${T.an.filter(x => x.anvaya).map(x => x.anvaya).join('\n')}` : ''}`;
 
     // පද විග්‍රහ කොටුවට යටින් පෙනෙන වෙනම කාඩ්පත
+    const keyBox = () => (window.PaliAI ? `<details class="vk-key pv-tense"><summary>🤖 AI යතුර: ${PaliAI.status()}</summary>${PaliAI.formHtml()}</details>` : '');
     const boxCard = open => `<details class="panel-card pv-card vk-box" ${open ? 'open' : ''}><summary><h2 class="pv-title">📖 වාක්‍ය හා ඡේද පරිවර්තනය</h2></summary>
             <form id="vakyaForm"><label for="vakyaInput">පාළි වාක්‍යයක් හෝ ඡේදයක් ලියන්න / අලවන්න</label><textarea id="vakyaInput" rows="4" maxlength="8000" placeholder="සිංහල හෝ Roman අකුරින්…">${esc(T.q)}</textarea><button type="submit">පරිවර්තනය කරන්න</button></form>
-            <div class="pv-ex">${EX.map(x => `<button type="button" class="sr-chip" data-vakya="${esc(x)}">${esc(x)}</button>`).join('')}</div></details>`;
+            <div class="pv-ex">${EX.map(x => `<button type="button" class="sr-chip" data-vakya="${esc(x)}">${esc(x)}</button>`).join('')}</div>${keyBox()}</details>`;
     /* අන්වය හා සිංහල අර්ථය (js/anvaya.js) */
     const roman = t => paliHtml(/[\u0d80-\u0ddf]/.test(t) ? t : S(t.toLowerCase()));
     function anItem(x) {
@@ -82,18 +83,12 @@
     function aiCard() {
         const head = '<h3 class="section-heading">🤖 AI පරිවර්තනය</h3>', wrap = b => `<div class="panel-card pv-card" id="vkAi">${head}${b}</div>`;
         if (!A) return wrap(copyBox());
-        const form = first => `<form id="aiKeyForm"><label for="aiKey">API යතුර${first ? '' : ' (Gemini හෝ Claude)'}</label><div class="pv-inputrow ai-row"><input id="aiKey" type="password" placeholder="AIza… / AQ.… / sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">තබන්න</button></div>
-            <label class="ai-keep"><input type="checkbox" id="aiKeep" checked> මේ උපාංගයේ මතක තබාගන්න</label><p class="vk-keymsg pv-warn" role="alert" hidden></p></form>
-            <p class="pv-hint">යතුර තැබෙන්නේ මේ උපාංගයේ බ්‍රවුසරයේ පමණයි; අදාළ AI සේවයට හැර අපේ හෝ වෙනත් server එකකට නොයවයි. බෙදාගන්නා පරිගණකයක නම් “මතක තබාගන්න” ඉවත් කරන්න.</p>`;
-        if (!A.key()) return wrap(`<p class="pv-hint">ඔබේම <b>Google Gemini</b> යතුරකින් (නොමිලේ ලබාගත හැක) පරිවර්තනයක්, අන්වයක් හා පද සම්බන්ධයක් මෙතැනම ලබාගන්න.</p>
-            <details class="pv-tense" ${T.aiForm ? 'open' : ''}><summary>API යතුර එක් කරන්න</summary>
-            <ol class="ai-steps"><li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a> වෙත ඔබේ Google ගිණුමෙන් පිවිසෙන්න.</li><li>“Create API key” ඔබා යතුර පිටපත් කරන්න. නොමිලේ සීමාවට සාමාන්‍යයෙන් බැංකු කාඩ්පතක් අවශ්‍ය නැත.</li><li>එය පහත අලවා “තබන්න” ඔබන්න.</li></ol>${form(1)}
-            <p class="pv-hint"><b>සැලකිය යුතුයි:</b> නොමිලේ Gemini සේවයේදී Google ඔබ යවන පාඨ ඔවුන්ගේ සේවා දියුණු කිරීමට යොදාගනී; පෞද්ගලික දේ නොයවන්න. නොමිලේ සීමාව Google විසින් වෙනස් කළ හැක. <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">Claude යතුරක්</a> ද භාවිත කළ හැක (ගෙවිය යුතුයි).</p></details>${copyBox()}`);
+        if (!A.key()) return wrap(`<p class="pv-hint">ඔබේම <b>Google Gemini</b> යතුරකින් (නොමිලේ ලබාගත හැක) පරිවර්තනයක්, අන්වයක් හා පද සම්බන්ධයක් මෙතැනම ලබාගන්න.</p>${A.formHtml()}${copyBox()}`);
         return wrap(`<p class="pv-hint">ඔබන විට පාළි පාඨය, පද විග්‍රහය${T.parts && T.parts.some(p => p.found.length) ? ', ජයන්ති පරිවර්තනය' : ''} හා අන්වය නීති ${esc(A.service())} වෙත යවයි.</p>
             <div class="ai-act"><button type="button" class="pv-pdf" data-ai="${T.ai && T.ai.busy ? 'stop' : 'go'}">${T.ai && T.ai.busy ? 'නවත්වන්න' : T.ai && T.ai.done ? 'නැවත ලබාගන්න' : '🤖 AI පරිවර්තනය ලබාගන්න'}</button>
             <select id="aiModel" aria-label="AI මොඩලය" ${T.ai && T.ai.busy ? 'disabled' : ''}>${A.models().map(m => `<option value="${m[0]}" ${m[0] === A.model() ? 'selected' : ''}>${m[1]}</option>`).join('')}</select></div>
             <div id="aiOut" aria-live="polite">${aiOut()}</div>
-            <details class="pv-tense"><summary>යතුරු කළමනාකරණය</summary>${form()}<button type="button" class="pv-open" data-ai="forget">තබා ඇති යතුරු ඉවත් කරන්න</button></details>${copyBox()}`);
+            ${copyBox()}`);
     }
     const aiPaint = () => { const b = document.getElementById('vkAi'); if (b) b.outerHTML = aiCard(); };
     // AI වෙත යවන පණිවිඩය: පාඨය + පද විග්‍රහය (DPD) + ජයන්ති පරිවර්තනය + දළ අන්වය
@@ -117,11 +112,11 @@
         } catch (e) { if (!(window.AnthropicSDK && e instanceof AnthropicSDK.APIUserAbortError)) console.error('AI', e && e.status, e && e.name); a.err = A.explain(e); }
         a.busy = 0; if (my === seq && T.ai === a) aiPaint();
     }
-    document.addEventListener('submit', e => { if (e.target.id !== 'aiKeyForm') return; e.preventDefault(); const f = e.target, b = f.querySelector('button'); b.disabled = true; A.save(f.querySelector('#aiKey').value, f.querySelector('#aiKeep').checked).then(m => { b.disabled = false; if (m) { const o = f.querySelector('.vk-keymsg'); o.textContent = m; o.hidden = false; return; } aiPaint(); }); });
+    document.addEventListener('paliai', () => { if (!A.key()) T.ai = null; aiPaint(); const k = document.querySelector('.vk-key'); if (k) k.outerHTML = keyBox(); });
     document.addEventListener('change', e => { if (e.target.id === 'aiModel') { A.setModel(e.target.value); aiPaint(); } });
     document.addEventListener('click', e => {
         const b = e.target.closest('[data-ai]'); if (!b) return;
-        if (b.dataset.ai === 'go') { if (!T.ai || !T.ai.busy) aiRun(); } else if (b.dataset.ai === 'stop') A.stop(); else if (b.dataset.ai === 'forget') { A.stop(); A.forget(); T.aiForm = 1; T.ai = null; aiPaint(); }
+        if (b.dataset.ai === 'go') { if (!T.ai || !T.ai.busy) aiRun(); } else if (b.dataset.ai === 'stop') A.stop();
     });
     function render(top) {
         const p = document.getElementById('viewPadaPanel');
