@@ -77,12 +77,50 @@
     const few = (a, n) => a.slice(0, n).join(' · ') + (a.length > n ? ` · … (+${a.length - n})` : '');
     const posOf = g => (E.POS[g.r.pos] || g.r.pos).split(' (')[0];
     const partMeaning = g => { const m = meanings(g); return few(m.si.length ? m.si : m.en, 4); };
+    // එම අර්ථයටම ගැළපූ අටුවා-ටීකා විවරණ (DPD)
+    const senseCom = g => { const o = []; if (ST.mg) g.senses.forEach(s => { const x = ST.mg.ex[s.i]; if (x) comLines(x.com).slice(0, 1).forEach(m => o.push(m)); }); return o; };
+    // අටුවා-ටීකා අනුව අර්ථ: අත්ථුද්ධාරය + කෙටි පද විවරණ
+    function comPicks() {
+        const G = ST.mg.list, w = ST.res.w, lt = t => t.toLowerCase().replace(/[^a-zāīūṅñṭḍṇḷṃ]/g, '');
+        const us = G.filter(x => x.kind === 'u' && 'at'.includes(x.layer)).map(x => ({ x, t: x.text.split(/(?<=\.)\s/)[0] })).filter(o => /sadd/i.test(o.t) && /(dissat|dissan|vattat)/i.test(o.t) && o.t.length < 420).sort((a, b) => a.t.length - b.t.length);
+        const same = x => /([a-zāīūṅñṭḍṇḷṃ]+)[.\s]*$/i.test(x.text) && RegExp.$1.toLowerCase() === x.word;
+        const seen = new Set(), short = l => G.filter(x => x.kind === 'g' && x.layer === l && x.text.length < 170 && lt(x.text).startsWith(lt(x.word).slice(0, -1)))
+            // "කුසලොති ඛන්ධාදීසු කුසලො" වැනි එම පදයම නැවත කියන විවරණ අවසානයට
+            .sort((a, b) => (same(a) - same(b)) || ((b.word === w) - (a.word === w)) || (/attho/.test(b.text) - /attho/.test(a.text)) || a.text.length - b.text.length)
+            .filter(x => { const k = lt(x.text); return !seen.has(k) && seen.add(k); });
+        const done = new Set(), attha = [];
+        ST.res.analyses.forEach(g => [g.r.lemma, E.basicForm(g)].forEach(k => { if (!done.has(k) && Object.prototype.hasOwnProperty.call(PadaAttha, k)) { done.add(k); attha.push([k, PadaAttha[k]]); } }));
+        const quote = o => Object.assign({}, o.x, { text: o.t + (o.x.text.length > o.t.length ? ' …' : '') });
+        const one = l => us.filter(o => o.x.layer === l).slice(0, 1).map(quote);
+        return { attha, a: [...one('a'), ...short('a').slice(0, 2)], t: [...one('t'), ...short('t').slice(0, 2)] };
+    }
+    function comMeanHtml() {
+        if (!ST.mg) return '<p class="pv-hint">⏳ අට්ඨකථා-ටීකා අර්ථ සොයමින්…</p>';
+        if (ST.mg.error) return '<p class="pv-warn">අට්ඨකථා-ටීකා දත්ත පූරණය කිරීමට නොහැකි විය.</p>';
+        const c = comPicks(), mk = markOf(ST.res.analyses[ST.a]);
+        if (!c.attha.length && !c.a.length && !c.t.length) return '<p class="pv-hint">මේ පදයට අට්ඨකථා-ටීකාවල කෙටි අර්ථ විවරණයක් හමු නොවීය.</p>';
+        const qs = (l, n) => l.length ? `<h4 class="pv-ch">${n}</h4>${l.map(x => `<blockquote class="pv-q"><p lang="pi">${paliHtml(x.text, mk)}</p>${citeHtml(x)}</blockquote>`).join('')}` : '';
+        return `<h4 class="pv-comt">📜 අට්ඨකථා · ටීකා අනුව අර්ථ</h4>${c.attha.map(([k, l]) => `<div class="pv-mean pv-attha"><span class="pv-mhead"><b>${S(k)}</b> <small>ශබ්දය යෙදෙන අර්ථ</small></span><ul>${l.map(([p, si]) => `<li><span class="pv-w" lang="pi" data-w="${p}">${S(p)}</span> — ${esc(si)}</li>`).join('')}</ul></div>`).join('')}
+            ${qs(c.a, '📖 අට්ඨකථා')}${qs(c.t, '📑 ටීකා')}<p class="pv-hint">පාළි පාඨ ග්‍රන්ථවල ඇති සැටියෙනි; පදයක් ස්පර්ශ කර තේරුම බලන්න.${c.attha.length ? ' අර්ථ ලැයිස්තුවේ සිංහල තේරුම් මේ ඇප් එකට සකස් කළ ඒවාය.' : ''}</p>`;
+    }
+    async function loadMean() {
+        const r = ST.res, my = seq; ST.mg = null;
+        if (!r.analyses || !r.analyses.length) return;
+        let mg;
+        try {
+            const [list, ex] = await Promise.all([E.glosses([].concat(...r.analyses.map(g => [g.r.lemma, E.basicForm(g)]))), E.extras([].concat(...r.analyses.map(g => g.senses.map(s => s.i))))]);
+            mg = { list, ex };
+        } catch (e) { console.error(e); mg = { error: 1, list: [], ex: {} }; }
+        if (my !== seq) return;
+        ST.mg = mg;
+        const b = document.getElementById('padaMean'); if (b) b.outerHTML = meanCard(r);
+    }
     function meanRow(g) {
         const m = meanings(g);
-        return `<span class="pv-mhead"><b>${S(E.basicForm(g))}</b> <small>${esc(posOf(g))}</small></span>${m.si.length ? `<span class="pv-msi">${esc(few(m.si, 10))}${g.senses.some(s => s.si && s.siOk) ? '' : ' <span class="pv-un">නොතහවුරු</span>'}</span>` : ''}<span class="pv-en" lang="en">${esc(few(m.en, 8))}</span>`;
+        return `<span class="pv-mhead"><b>${S(E.basicForm(g))}</b> <small>${esc(posOf(g))}</small></span>${m.si.length ? `<span class="pv-msi">${esc(few(m.si, 10))}${g.senses.some(s => s.si && s.siOk) ? '' : ' <span class="pv-un">නොතහවුරු</span>'}</span>` : ''}<span class="pv-en" lang="en">${esc(few(m.en, 8))}</span>${senseCom(g).slice(0, 2).map(x => `<span class="pv-mcom"><small>${/t$/.test(x[1].split(' ')[0]) ? 'ටීකා' : /a$/.test(x[1].split(' ')[0]) ? 'අටුවා' : 'පෙළ'}:</small> <span lang="pi">${esc(paliText(x[2]))}</span>${x[1] ? ` <cite>${esc(refName(x[1]))}</cite>` : ''}</span>`).join('')}`;
     }
-    const meanCard = r => `<div class="panel-card pv-card"><h3 class="section-heading">📚 මේ පදයේ විය හැකි අර්ථ</h3><p class="pv-hint">${r.analyses.length > 1 ? `මේ රූපයට විය හැකි පද ${r.analyses.length}ක් හමු විය. වාක්‍යයට ගැළපෙන්න තෝරන්න; පහත විග්‍රහය ඊට අනුව වෙනස් වේ.` : 'නිවැරදි අර්ථය වාක්‍යය අනුව තීරණය වේ.'}</p>
-        <div class="pv-means">${r.analyses.map((g, i) => r.analyses.length > 1 ? `<button type="button" class="pv-mean ${i === ST.a ? 'active' : ''}" aria-pressed="${i === ST.a}" data-act="ana" data-i="${i}">${meanRow(g)}</button>` : `<div class="pv-mean">${meanRow(g)}</div>`).join('')}</div></div>`;
+    const meanCard = r => `<div class="panel-card pv-card" id="padaMean"><h3 class="section-heading">📚 මේ පදයේ විය හැකි අර්ථ</h3><p class="pv-hint">${r.analyses.length > 1 ? `මේ රූපයට විය හැකි පද ${r.analyses.length}ක් හමු විය. වාක්‍යයට ගැළපෙන්න තෝරන්න; පහත විග්‍රහය ඊට අනුව වෙනස් වේ.` : 'නිවැරදි අර්ථය වාක්‍යය අනුව තීරණය වේ.'}</p>
+        <div class="pv-means">${r.analyses.map((g, i) => r.analyses.length > 1 ? `<button type="button" class="pv-mean ${i === ST.a ? 'active' : ''}" aria-pressed="${i === ST.a}" data-act="ana" data-i="${i}">${meanRow(g)}</button>` : `<div class="pv-mean">${meanRow(g)}</div>`).join('')}</div>${comMeanHtml()}</div>`;
 
     /* ---------- පෙළ · අටුවා · ටීකා ---------- */
     // පාළි පාඨයක් සිංහල අකුරින්; සෑම පදයක්ම ස්පර්ශ කළ විට එහි විග්‍රහයට යයි
@@ -381,6 +419,12 @@
             H('මේ පදයේ විය හැකි අර්ථ');
             r.analyses.forEach((x, i) => { const m = meanings(x); B.push({ t: 'li', no: `${i + 1}.`, runs: [[S(E.basicForm(x)), 'b'], [`  ${posOf(x)}${i === ST.a ? '  ← පහත විග්‍රහය' : ''}`, 'm'], m.si.length ? `\n${few(m.si, 10)}` : '', [`\n${few(m.en, 8)}`, 'm']] }); });
         }
+        if (g && want.mean && ST.mg && !ST.mg.error) {
+            const c = comPicks();
+            if (c.attha.length || c.a.length || c.t.length) H('අට්ඨකථා · ටීකා අනුව අර්ථ');
+            c.attha.forEach(([k, l]) => { P([S(k), 'b'], ['  ශබ්දය යෙදෙන අර්ථ', 'm']); l.forEach(([p, si], i) => B.push({ t: 'li', no: `${i + 1}.`, runs: [[S(p), 'b'], ` — ${si}`] })); });
+            [...c.a, ...c.t].forEach(x => B.push({ t: 'quote', runs: paliText(x.text), cite: `${x.book}${x.num ? ' · § ' + x.num : ''}${x.page ? ' · පි. ' + x.page : ''}${x.vol > 1 ? ` (කාණ්ඩ ${x.vol})` : ''}` }));
+        }
         const senses = (list, max) => list.slice(0, max).forEach((s, i) => {
             B.push({ t: 'li', no: `${i + 1}.`, runs: [[s.si, 'b'], s.si ? [s.siOk ? '  ✓' : '  (නොතහවුරු)', 'm'] : '', [`${s.si ? '\n' : ''}${s.en}`, 'm']] });
             const x = A.ex[s.i]; if (!x) return;
@@ -481,7 +525,7 @@
     let seq = 0;
     async function run(i) {
         const my = ++seq;
-        Object.assign(ST, { wi: i, a: 0, lab: 0, g: null, cell: null, b: 0, sp: 0, res: null, att: null, layer: null, more: false, busy: 1 });
+        Object.assign(ST, { wi: i, a: 0, lab: 0, g: null, cell: null, b: 0, sp: 0, res: null, mg: null, att: null, layer: null, more: false, busy: 1 });
         render(true);
         let res;
         try { res = await E.analyze(ST.words[i] || ''); } catch (e) { console.error(e); res = { error: 1 }; }
@@ -490,7 +534,7 @@
         const g = res.analyses && res.analyses[0];
         if (g && g.inflected[0]) ST.g = g.inflected[0].gender;
         render(false);
-        if (!res.empty && !res.error && res.w) loadAtt();
+        if (!res.empty && !res.error && res.w) { loadAtt(); loadMean(); }
     }
     window.hidePadaPanel = function () {
         const p = document.getElementById('viewPadaPanel'); if (p) p.style.display = 'none';
