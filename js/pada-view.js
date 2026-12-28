@@ -724,7 +724,7 @@
     function render(scroll) {
         const p = document.getElementById('viewPadaPanel');
         const words = ST.words.length > 1 ? `<div class="pv-tabs pv-words">${ST.words.map((w, i) => `<button type="button" class="pv-tab ${i === ST.wi ? 'active' : ''}" data-act="word" data-i="${i}">${esc(w)}</button>`).join('')}</div>` : '';
-        p.innerHTML = `<div class="panel-card pv-card pv-hero"><h2 class="pv-title">🔬 පද විග්‍රහය</h2>${modeTabs('pada')}${boxHtml('padaInput', ST.q)}${words}${filterHtml(ST.fOpen || !ST.words.length)}</div><div id="padaResult" aria-live="polite">${ST.busy ? '<div class="panel-card pv-card pv-hint">⏳ විග්‍රහ කරමින්…</div>' : resultHtml()}</div>`;
+        p.innerHTML = `${wordHero(ST.q, words + filterHtml(ST.fOpen))}${window.VakyaUI ? VakyaUI.card(!ST.words.length) : ''}<div id="padaResult" aria-live="polite">${ST.busy ? '<div class="panel-card pv-card pv-hint">⏳ විග්‍රහ කරමින්…</div>' : resultHtml()}</div>`;
         p.insertAdjacentHTML('beforeend', '<div id="padaPack"></div>'); paintPack();
         if (scroll) { const vp = document.getElementById('mainViewport'); if (vp) vp.scrollTop = 0; window.scrollTo(0, 0); }
     }
@@ -768,8 +768,8 @@
         if (typeof hideSidebarMenuNow === 'function' && isDrawerMode()) hideSidebarMenuNow();
     }
     // වාක්‍ය පරිවර්තන පිටුව (vakya-view.js) සමඟ බෙදා ගන්නා කොටස්
-    const modeTabs = on => `<div class="pv-tabs pv-mode" role="tablist"><button type="button" role="tab" aria-selected="${on === 'pada'}" class="pv-tab ${on === 'pada' ? 'active' : ''}" data-mode="pada">🔬 පදයක් විග්‍රහ කිරීම</button><button type="button" role="tab" aria-selected="${on === 'vakya'}" class="pv-tab ${on === 'vakya' ? 'active' : ''}" data-mode="vakya">📖 වාක්‍යයක් / ඡේදයක් පරිවර්තනය</button></div>`;
-    window.PadaUI = { openPanel() { seq++; ST.busy = 0; openPanel(); }, modeTabs, partMeaning, posOf, card };
+    const wordHero = (q, tail) => `<div class="panel-card pv-card pv-hero"><h2 class="pv-title">🔬 පද විග්‍රහය</h2>${boxHtml('padaInput', q)}${tail || ''}</div>`;
+    window.PadaUI = { openPanel() { seq++; ST.busy = 0; openPanel(); }, wordHero: () => wordHero(''), partMeaning, posOf, card };
     window.showPadaVigraha = function (q, opts) {
         const o = opts || {};
         openPanel();
