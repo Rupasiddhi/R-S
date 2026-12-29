@@ -282,3 +282,4 @@ html.night-mode .khanda-icon { filter: invert(1) hue-rotate(180deg); }
 .pv-secn { width: 2.3rem; height: 2.3rem; border-radius: 50%; background: var(--theme-primary); color: #FFFFFF; display: grid; place-items: center; font-weight: 700; flex: none; } .pv-sect b { display: block; font-size: 1.25rem; line-height: 1.5; } .pv-sect small { color: var(--text-muted); }
 .pv-secb { padding-top: 0.5rem; } .pv-sec:not(:has(.pv-card, .pv-bjt)) { display: none; } .pv-navcard { padding: 0.7rem 0.9rem; } .pv-navcard .pv-tabs { margin: 0; }
 .pv-ck dt small { display: block; font-weight: 400; } .pv-ck dd { font-weight: 600; } .pv-sd { display: block; color: var(--theme-primary); font-weight: 600; } .pv-sd i { font-weight: 400; color: var(--text-muted); }
+.pv-pdf.pv-dl { background: var(--theme-tint-strong); color: var(--text-dark); }

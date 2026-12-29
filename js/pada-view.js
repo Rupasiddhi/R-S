@@ -843,15 +843,15 @@ let SNO = null;
         B.push({ t: 'h', text: 'මූලාශ්‍ර' }, { t: 'note', runs: 'රූපසිද්ධි සංහිතා ඇප් එකෙන් සකස් කළ විග්‍රහයකි. සිංහල අර්ථ: පාලි-සිංහල අකාරාදිය (පොල්වත්තේ බුද්ධදත්ත හිමි), පාලි-සිංහල ශබ්දකෝෂය (මඩිතියවෙල සිරි සුමඞ්ගල හිමි) — github.com/pnfo/pali-sinhala-dictionary, CC BY-NC-ND 4.0. තේරුම් හා නිරුක්ති: Digital Pāḷi Dictionary © Bodhirasa Bhikkhu (CC BY-NC-SA 4.0). පෙළ, අට්ඨකථා, ටීකා, අභිධානප්පදීපිකා, සද්දනීති: ඡට්ඨසඞ්ගායනා © Vipassana Research Institute. තිපිටක පාළි-මියන්මා අභිධානය: PM12E (pm12e.pali.tools). ව්‍යාකරණ සද්දසින්ධු: විදුරුපොල පියතිස්ස මහානායක ස්ථවිරයන් වහන්සේ. ✓ තහවුරු කළ සිංහල තේරුම්. වාණිජ නොවන භාවිතය සඳහා පමණි.' });
         return { title: `${r.si} — පද විග්‍රහය`, footer: `රූපසිද්ධි සංහිතා — පද විග්‍රහය: ${r.si}`, blocks: B };
     }
-    const pdfCard = () => `<div class="panel-card pv-card pv-share"><button type="button" class="pv-pdf" data-act="pdf">📤 PDF ලෙස බෙදාගන්න</button>
+    const pdfCard = () => `<div class="panel-card pv-card pv-share"><div class="pv-pdfrow"><button type="button" class="pv-pdf" data-act="pdf">📤 PDF ලෙස බෙදාගන්න</button><button type="button" class="pv-pdf pv-dl" data-act="pdfdl">📥 PDF බාගන්න</button></div>
         <p class="pv-hint">ඉහළ “පෙන්විය යුතු තොරතුරු” හි තේරූ කොටස් පමණක් PDF එකට ඇතුළත් වේ.</p><p class="pv-pdfmsg" role="status"></p></div>`;
     let pdfReady = null;
-    async function sharePdf(btn) {
+    async function sharePdf(btn, dl) {
         const msg = document.querySelector('.pv-pdfmsg'), say = t => { if (msg) msg.textContent = t; };
         if (btn.disabled) return;
         const want = { mean: true, att: true, sadh: on('sadh'), table: on('table'), sel: [...SEL].join() };
         const key = JSON.stringify([ST.pl && ST.pl.n, ST.res.w, ST.a, ST.lab, ST.cell, ST.b, ST.sp, ST.g, want]);
-        btn.disabled = true; const label = btn.textContent;
+        const both = btn.parentNode.querySelectorAll('.pv-pdf'), label = btn.innerHTML; both.forEach(x => { x.disabled = true; });
         try {
             if (!pdfReady || pdfReady.key !== key) {
                 btn.textContent = '⏳ PDF සකසමින්…'; say('');
@@ -861,10 +861,10 @@ let SNO = null;
                 const m = pdfModel(want);
                 pdfReady = { key, title: m.title, blob: await PadaPdf.build(m), name: `pada-vigraha-${ST.res.w.normalize('NFD').replace(/[^a-z]/g, '').slice(0, 50) || 'pada'}.pdf` };
             }
-            const r = await PadaPdf.share(pdfReady.blob, pdfReady.name, pdfReady.title);
-            say({ shared: '', canceled: '', saved: `✓ PDF එක බාගත විය: ${pdfReady.name}`, tap: '✓ PDF සූදානම් — බෙදාගැනීමට බොත්තම නැවත ඔබන්න.' }[r]);
-        } catch (e) { console.error(e); say('PDF එක බෙදාගැනීමට නොහැකි විය. නැවත උත්සාහ කරන්න.'); }
-        btn.disabled = false; btn.textContent = label;
+            const r = await PadaPdf[dl ? 'download' : 'share'](pdfReady.blob, pdfReady.name, pdfReady.title);
+            say({ shared: '', canceled: '', saved: `✓ PDF එක බාගත විය: ${pdfReady.name}`, documents: `✓ PDF එක Documents ෆෝල්ඩරයේ සුරැකිණි: ${pdfReady.name}`, tap: '✓ PDF සූදානම් — බෙදාගැනීමට බොත්තම නැවත ඔබන්න.' }[r]);
+        } catch (e) { console.error(e); say(`PDF එක ${dl ? 'බාගැනීමට' : 'බෙදාගැනීමට'} නොහැකි විය. නැවත උත්සාහ කරන්න.`); }
+        both.forEach(x => { x.disabled = false; }); btn.innerHTML = label;
     }
 
     const boxHtml = (id, v) => `<form class="pv-box" data-pada-form><label for="${id}" class="pv-label">ඕනෑම පාළි පදයක් ලියන්න</label>
@@ -959,6 +959,7 @@ let SNO = null;
             case 'tosent': { const e = document.querySelector('.vk-box'); if (e) { e.open = true; e.scrollIntoView({ block: 'start', behavior: 'smooth' }); const t = document.getElementById('vakyaInput'); if (t) t.focus({ preventScroll: true }); } break; }
             case 'layer': ST.layer = d.l; ST.more = false; paintAtt(); break;
             case 'pdf': sharePdf(b); break;
+            case 'pdfdl': sharePdf(b, true); break;
             case 'packdel': if (confirm('අභිධාන දත්ත මේ උපාංගයෙන් ඉවත් කරන්නද?')) packChange(() => PadaPack.remove(), '✓ ඉවත් කළා.'); break;
             case 'bjt': openBjt(); break;
             case 'plmore': plMore(); break;

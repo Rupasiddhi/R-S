@@ -6,6 +6,7 @@
  * එබැවින් පිටු canvas මත ඇඳ, A4 PDF එකක පින්තූර ලෙස තබයි (අකුරු කිසිදා නොකැඩේ).
  *
  * PadaPdf.build({title, blocks, footer}) → Blob ;  PadaPdf.share(blob, name, title) → 'shared' | 'saved' | 'canceled' | 'tap'
+ * PadaPdf.download(blob, name, title) → 'saved' | 'documents' (Android) | share හි ප්‍රතිඵලය
  * blocks: {t:'title'|'roman'|'lead'|'h'|'sub'|'p'|'li'|'kv'|'quote'|'step'|'table'|'result'|'note', …}
  * වාක්‍ය පරිවර්තනය: 'cover' | 'pali' | 'hero' | 'sen' | 'num' (අංකිත මාතෘකාව) | 'words' | 'rel' (පද සම්බන්ධ වගුව) | 'anvaya' | 'text'
  * පාඨ කොටස් (runs): string හෝ [string, style] ලැයිස්තුවක් — style: b තද, m අඳුරු අළු, a වර්ණ, x කැපූ අකුරු
@@ -233,5 +234,13 @@
         }
         return save(blob, name);
     }
-    window.PadaPdf = { build, share, save, isNative: () => !!cap() };
+    /* බාගැනීම: වෙබ් හා desktop → Downloads; Android ඇප් එක → Documents (WebView එකේ a[download] ක්‍රියා නොකරයි) */
+    async function download(blob, name, title) {
+        const c = cap();
+        if (!c) return save(blob, name);
+        const data = await b64(blob);
+        try { await c.nativePromise('Filesystem', 'writeFile', { path: name, data, directory: 'DOCUMENTS', recursive: true }); return 'documents'; }
+        catch (e) { console.warn(e); return share(blob, name, title); }   // පැරණි Android වල අවසර නැත්නම් Share තිරයෙන් සුරැකිය හැක
+    }
+    window.PadaPdf = { build, share, save, download, isNative: () => !!cap() };
 })();
