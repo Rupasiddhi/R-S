@@ -11,14 +11,16 @@ const str = description => ({ type: 'string', description });
 
 const TOOLS = [
     { name: 'rs_guide', description: 'Overview of the Rupasiddhi app (Padarūpasiddhi Pāḷi grammar with Sinhala sannaya and the ṣaḍākāra method): section list with sutta ranges, how to cite, sources. With topic "shadakara", explains the six-part ṣaḍākāra method.', inputSchema: { type: 'object', properties: { topic: { type: 'string', enum: ['overview', 'shadakara'] } } }, annotations: ro('Rupasiddhi guide') },
-    { name: 'search', description: 'Search Rupasiddhi suttas, vutti, Sinhala sannaya, ṣaḍākāra, ṭīkā, examples and word derivations. Sinhala script or romanised Pāḷi (e.g. "සරා සරෙ ලොපං", "purisena", "13"). All words must occur in the same part. Returns ids for fetch.', inputSchema: { type: 'object', properties: { query: str('Pāḷi or Sinhala words, a word form, or a sutta number'), khanda: { type: 'string', enum: KH, description: 'Limit to one kaṇḍa' }, kind: { type: 'string', enum: ['sutta', 'pada'], description: 'sutta = rules and commentary; pada = declined/derived words' }, limit: { type: 'integer', minimum: 1, maximum: 50 } }, required: ['query'] }, annotations: ro('Search Rupasiddhi') },
-    { name: 'fetch', description: 'Read one item by the id that search returned: "sutta:13", "pada:01b_pullinga_sadhana:1", "intro:karaka", "alphabet".', inputSchema: { type: 'object', properties: { id: str('Item id'), offset: { type: 'integer', minimum: 0, description: 'Continue a long text from this character' } }, required: ['id'] }, annotations: ro('Read an item') },
+    { name: 'search', description: 'Search Rupasiddhi suttas, vutti, Sinhala sannaya, ṣaḍākāra, ṭīkā, examples, word derivations, and beginner textbooks. Sinhala script or romanised Pāḷi (e.g. "සරා සරෙ ලොපං", "purisena", "13"). All words must occur in the same part. Returns ids for fetch.', inputSchema: { type: 'object', properties: { query: str('Pāḷi or Sinhala words, a word form, or a sutta number'), khanda: { type: 'string', enum: KH, description: 'Limit to one kaṇḍa' }, kind: { type: 'string', enum: ['sutta', 'pada', 'book'], description: 'sutta = rules and commentary; pada = declined/derived words; book = beginner Pāḷi textbooks (lessons, exercises, vocabulary)' }, limit: { type: 'integer', minimum: 1, maximum: 50 } }, required: ['query'] }, annotations: ro('Search Rupasiddhi') },
+    { name: 'fetch', description: 'Read one item by the id that search returned: "sutta:13", "pada:01b_pullinga_sadhana:1", "intro:karaka", "alphabet", "book:palibhasavatarana-1:5".', inputSchema: { type: 'object', properties: { id: str('Item id'), offset: { type: 'integer', minimum: 0, description: 'Continue a long text from this character' } }, required: ['id'] }, annotations: ro('Read an item') },
     { name: 'rs_sutta', description: 'Read a sutta by its Rūpasiddhi number (1–684; upasagga "උ1"…, nipāta "නි1"…). By default gives the meaning, vutti, sannaya, ṣaḍākāra and examples; ask for "tika" or "notes" through parts.', inputSchema: { type: 'object', properties: { number: str('Sutta number, e.g. "13"'), parts: { type: 'array', items: { type: 'string', enum: PARTS } }, offset: { type: 'integer', minimum: 0 } }, required: ['number'] }, annotations: ro('Read a sutta') },
-    { name: 'rs_sadhana', description: 'Declension table and step-by-step derivation (pada sādhana) of a Pāḷi word, each step with its sutta. word is a headword or an inflected form, e.g. "පුරිස" or "purisena"; form selects one form or case ("තතියා එකවචන").', inputSchema: { type: 'object', properties: { word: str('Pāḷi word in Sinhala or roman script'), form: str('One form or case to derive fully'), offset: { type: 'integer', minimum: 0 } }, required: ['word'] }, annotations: ro('Derive a word') }
+    { name: 'rs_sadhana', description: 'Declension table and step-by-step derivation (pada sādhana) of a Pāḷi word, each step with its sutta. word is a headword or an inflected form, e.g. "පුරිස" or "purisena"; form selects one form or case ("තතියා එකවචන").', inputSchema: { type: 'object', properties: { word: str('Pāḷi word in Sinhala or roman script'), form: str('One form or case to derive fully'), offset: { type: 'integer', minimum: 0 } }, required: ['word'] }, annotations: ro('Derive a word') },
+    { name: 'rs_book', description: 'Beginner Pāḷi textbooks in Sinhala, for students: lessons on cases, declension, tenses, participles, numerals and passive, with exercises and Pāḷi–Sinhala / Sinhala–Pāḷi vocabulary (Pālibhāsāvataraṇaya 1 by Ven. Polwatte Buddhadatta). Without section, returns the table of contents; with section (e.g. "5" or "5-1"), the full lesson.', inputSchema: { type: 'object', properties: { book: str('Book id; default: the first book'), section: str('Section id from the contents, e.g. "5" or "11-4"'), offset: { type: 'integer', minimum: 0 } } }, annotations: ro('Read a textbook') }
 ].map(t => ({ name: t.name, title: t.annotations.title, ...t }));
 
 const INSTRUCTIONS = `Rupasiddhi gives read-only access to the රූපසිද්ධි සංහිතා app: all 684 suttas of Padarūpasiddhi with vutti, Sinhala sannaya, the ṣaḍākāra analysis, ṭīkā, and step-by-step word derivations. Use it for Pāḷi grammar questions: suttas, sandhi, declension, kāraka, samāsa, taddhita, ākhyāta, kitaka, or how a word is formed.
-Search or read before answering; do not give a sutta number or a derivation step from memory. Cite suttas as "රූ. 13". Say plainly when something is not in this data. Keep quoted Pāḷi and derivation steps exactly as returned. Answer in the user's language.`;
+Search or read before answering; do not give a sutta number or a derivation step from memory. Cite suttas as "රූ. 13". Say plainly when something is not in this data. Keep quoted Pāḷi and derivation steps exactly as returned. Answer in the user's language.
+It also holds beginner textbooks (rs_book, or search with kind "book"). For a beginner's question, an exercise, a simple declension or a vocabulary item, read the textbook too, and name the book and lesson. The textbook simplifies: where it differs from the suttas, follow Rūpasiddhi for grammar rules and say what differs. A textbook is not a source for sutta numbers. When a student asks about an exercise, explain the steps and mark an answer as yours, since the book gives no key.`;
 
 class UserError extends Error {}
 // inputSchema අනුව පරීක්ෂාව: වැරදි අගයක් නිහඬව නොසලකා, නිවැරදි කළ හැකි පණිවිඩයක් දෙයි
@@ -46,7 +48,8 @@ function overview() {
         out.push(`## ${D.KHANDA[k]} (khanda: ${k})`);
         db.sections.filter(s => s.khanda === k).forEach(s => out.push(s.pada ? `- ${s.name}: පද ${s.count} (rs_sadhana)` : s.first === 0 ? `- ${s.name}: id intro:${k.slice(2)}` : `- ${s.name}: ${s.first}–${s.last}`));
     }
-    out.push('', '## භාවිතය', '- සූත්‍ර දක්වන්නේ “රූ. 13” ලෙසයි. කච්චායන අංකය ඇත්නම් එය වෙනම දක්වා ඇත.', '- පාළි හෝඩිය: id alphabet. ෂඩාකාර ක්‍රමය: rs_guide topic "shadakara".', '- [සන්නය] / [සිංහල] ලෙස සලකුණු කර ඇත්තේ පාළියට අදාළ සිංහල කොටසයි.', '', '## මූලාශ්‍ර', `- ඇප් එක: ${D.SITE}`, '- “මහාරූපසිද්ධිටීකා” ලෙස දක්වා ඇති කොටස් එම ටීකාවෙනි; සද්දනීති පදමාලා රූප වෙනම සලකුණු කර ඇත.');
+    out.push('## පෙළපොත් (rs_book; search kind: book)', ...db.books.map(b => `- ${b.title} — ${b.author}; ${b.level}; book: ${b.id}; කොටස් ${b.items.length}`));
+    out.push('', '## භාවිතය', '- සූත්‍ර දක්වන්නේ “රූ. 13” ලෙසයි. කච්චායන අංකය ඇත්නම් එය වෙනම දක්වා ඇත.', '- පාළි හෝඩිය: id alphabet. ෂඩාකාර ක්‍රමය: rs_guide topic "shadakara".', '- [සන්නය] / [සිංහල] ලෙස සලකුණු කර ඇත්තේ පාළියට අදාළ සිංහල කොටසයි.', '', '## මූලාශ්‍ර', `- ඇප් එක: ${D.SITE}`, '- “මහාරූපසිද්ධිටීකා” ලෙස දක්වා ඇති කොටස් එම ටීකාවෙනි; පෙළපොත්වලින් ගත් කරුණු පොතේ නම සමඟ දක්වන්න.');
     return out.join('\n');
 }
 function get(id) {
@@ -65,12 +68,22 @@ function call(name, a) {
         return ok(JSON.stringify(s), s);                     // ChatGPT බලාපොරොත්තු වන search/fetch හැඩය
     }
     if (name === 'fetch') {
-        const e = get(a.id), t = page(e.r.derivations ? D.renderPada(e) : D.renderSutta(e, PARTS), a.offset);
-        const s = { id: e.id, title: e.title, text: t, url: D.SITE, metadata: { khanda: D.KHANDA[e.khanda] } };
+        const e = get(a.id), t = page(e.book ? D.renderBook(e) : e.r.derivations ? D.renderPada(e) : D.renderSutta(e, PARTS), a.offset);
+        const s = { id: e.id, title: e.title, text: t, url: D.SITE, metadata: { khanda: e.book ? 'පෙළපොත' : D.KHANDA[e.khanda] } };
         return ok(JSON.stringify(s), s);
     }
     if (name === 'rs_sutta') {
-        return ok(page(D.renderSutta(get(a.number), a.parts), a.offset));
+        const e = get(a.number);
+        if (e.book) throw new UserError('මෙය සූත්‍රයක් නොවේ; පෙළපොත් සඳහා rs_book භාවිත කරන්න.');
+        return ok(page(D.renderSutta(e, a.parts), a.offset));
+    }
+    if (name === 'rs_book') {
+        const B = D.load().books, b = a.book ? B.find(x => x.id === String(a.book).trim()) : B[0];
+        if (!b) throw new UserError('පොත හමු නොවීය. ඇති පොත්: ' + B.map(x => x.id).join(', '));
+        if (!a.section) return ok(page(D.renderContents(b), a.offset));
+        const e = b.items.find(x => x.s.id === String(a.section).trim());
+        if (!e) throw new UserError(`“${String(a.section).slice(0, 40)}” කොටස හමු නොවීය. පටුන සඳහා section නොදී rs_book අමතන්න.`);
+        return ok(page(D.renderBook(e), a.offset));
     }
     if (name === 'rs_sadhana') {
         const word = String(a.word).slice(0, 100), f = D.findPada(word), form = a.form ? D.sinhala(String(a.form).slice(0, 100)) : '';
@@ -90,7 +103,7 @@ function handle(m) {
     if (m.id === undefined) return null;                     // notification
     const done = result => ({ jsonrpc: '2.0', id: m.id, result }), p = m.params || {};
     switch (m.method) {
-        case 'initialize': return done({ protocolVersion: VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : VERSIONS[0], capabilities: { tools: {} }, serverInfo: { name: 'rupasiddhi', title: 'Rupasiddhi — රූපසිද්ධි', version: '1.1.0', websiteUrl: D.SITE + '/connect.html' }, instructions: INSTRUCTIONS });
+        case 'initialize': return done({ protocolVersion: VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : VERSIONS[0], capabilities: { tools: {} }, serverInfo: { name: 'rupasiddhi', title: 'Rupasiddhi — රූපසිද්ධි', version: '1.2.0', websiteUrl: D.SITE + '/connect.html' }, instructions: INSTRUCTIONS });
         case 'ping': return done({});
         case 'tools/list': return done({ tools: TOOLS });
         case 'tools/call':

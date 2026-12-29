@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "api/*.js": {
-      "includeFiles": "{index.html,data/[0-7]_*/*.js}",
+      "includeFiles": "{index.html,data/[0-7]_*/*.js,data/18_books/*.json}",
       "maxDuration": 30
     }
   },
