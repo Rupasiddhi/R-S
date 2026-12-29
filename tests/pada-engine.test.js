@@ -71,6 +71,9 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     for (const [q, re, ru, ty] of [['uparipāsādaṃ', /^පාසාදස්ස උපරි\|පාසාදස්ස \+ උපරි\|පාසාද~ස්ස~ \+ උපරි\|පාසාද ⇄ උපරි → උපරි \+ පාසාද\|උපරිපාසාද\|.*\|උපරිපාසාද \+ සි→අං\|.*\|උපරිපාසාදං$/, /^උපසග්ගනිපාතපුබ්බකො/, 'අබ්‍යයීභාව'], ['uparipāsāde', /\|පාසාද ⇄ උපරි → උපරි \+ පාසාද\|උපරිපාසාද\|.*\|උපරිපාසාදෙ$/, /^තදනුපරොධෙන/, 'තප්පුරිස'], ['antosamāpatti', /^සමාපත්තියා අන්තො\|.*\|සමාපත්ති ⇄ අන්තො → අන්තො \+ සමාපත්ති\|/, /^තදනුපරොධෙන/, 'තප්පුරිස'], ['upanagaraṃ', /\|නගර ⇄ උප → උප \+ නගර\|උපනගර\|/, /^උපසග්ගනිපාතපුබ්බකො/, '']]) {
         const x = await full(q), g = (await P.analyze(q)).analyses.find(y => y.stemSteps.length), k = g.stemSteps[0].steps.find(y => /⇄/.test(y.formula)); assert(re.test(x), q + ' ' + x); assert(ru.test(k.rule), k.rule); assert(!ty || g.stemSteps[0].type.includes(ty), g.stemSteps[0].type); }
     { const x = await full('buddhavacanaṃ'); assert(!/⇄/.test(x), x); }
+    // 3j. පද වර්ගය: නාම පදයක් (සමාස / තද්ධිත / කිතක නාම)
+    for (const [q, t, g] of [['uparipāsādaṃ', 'නාම පදයක් (සමාස නාම)', 'නපුංසකලිඞ්ග'], ['buddhavacanaṃ', 'නාම පදයක් (සමාස නාම)', 'නපුංසකලිඞ්ග'], ['nāviko', 'නාම පදයක් (තද්ධිත නාම)', 'පුල්ලිඞ්ග'], ['kārako', 'නාම පදයක් (කිතක නාම)', 'පුල්ලිඞ්ග'], ['gamanaṃ', 'නාම පදයක් (කිතක නාම)', 'නපුංසකලිඞ්ග'], ['rukkho', 'නාම පදයක්', 'පුල්ලිඞ්ග'], ['sabbe', 'නාම පදයක් (සබ්බනාම)', '']]) { const n = P.nounKind((await P.analyze(q)).analyses[0]); assert.strictEqual(n.t + '|' + n.g, t + '|' + g, q); }
+    assert.strictEqual(P.nounKind((await P.analyze('gacchati')).analyses[0]), null);
     // 4. නොදන්නා පදයකට තේරුමක් ගොතා නොදැක්විය යුතුය
     const u = await P.analyze('ඛ්රිස්තුවෙසු'); assert(!u.found && !u.splits.length && u.guesses.every(x => x.level === 'guess'));
     // 5. සංඝ / සඞ්ඝ, Roman ආදාන
