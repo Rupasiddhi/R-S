@@ -672,7 +672,7 @@ let SNO = null;
         }
         if (!r.analyses.length && !r.splits.length && !r.error) h += '<div id="padaKosa"></div>' + attCard();
         if (r.guesses.length) {
-            h += '<div id="padaGuess">' + card('⚠️ අනුමාන විග්‍රහය', `<p class="pv-warn">“${esc(r.si)}” පදය ග්‍රන්ථ සාධනවල හෝ ශබ්දකෝෂයේ නැත; දන්නා කොටස්වලට බෙදීමටද නොහැකි විය. එබැවින් <b>තේරුම දැක්විය නොහැක.</b> අවසාන අකුරු පොතේ වරනැඟිලි සමඟ සසඳා විය හැකි ව්‍යාකරණය පමණක් පහත දක්වා ඇත. අක්ෂර වින්‍යාසයද පරීක්ෂා කරන්න.</p>
+            h += '<div id="padaGuess">' + card('⚠️ අනුමාන විග්‍රහය', `<p class="pv-warn">“${esc(r.si)}” පදය ${r.rupa && r.rupa.length ? 'ශබ්දකෝෂයේ නැත (රූපසිද්ධියේ පාඨය ඉහත ඇත)' : 'ග්‍රන්ථ සාධනවල හෝ ශබ්දකෝෂයේ නැත'}; දන්නා කොටස්වලට බෙදීමටද නොහැකි විය. එබැවින් <b>තේරුම දැක්විය නොහැක.</b> අවසාන අකුරු පොතේ වරනැඟිලි සමඟ සසඳා විය හැකි ව්‍යාකරණය පමණක් පහත දක්වා ඇත. අක්ෂර වින්‍යාසයද පරීක්ෂා කරන්න.</p>
                 ${r.guesses.map(x => `<details class="pv-tense"><summary>${badge('guess')} ප්‍රකෘතිය “${S(x.stem)}” (${E.GENDER[x.gender]}) නම්: ${x.labels.map(l => esc(l.text)).join(' / ')}</summary>${stepsHtml(x.steps.steps, x.steps.final)}</details>`).join('')}`) + '</div>';
         } else if (!r.found && !r.splits.length && !r.dhatu) h += `<div class="panel-card pv-card"><p class="pv-warn">“${esc(r.si)}” හඳුනාගත නොහැකි විය. අක්ෂර වින්‍යාසය පරීක්ෂා කරන්න.</p></div>`;
         return h + `<div class="panel-card pv-card pv-legend"><h3 class="section-heading">ℹ️ විශ්වාසනීයත්වය</h3>
@@ -701,6 +701,7 @@ let SNO = null;
             [...(on('att') ? ST.at.a.slice(0, 2) : []), ...(on('tik') ? ST.at.t.slice(0, 2) : [])].map(i => ST.at.p.get(i)).filter(Boolean).forEach(x => B.push({ t: 'quote', runs: paliText((ST.atOpen.has(x.i) ? x.text : focusText(x.text, atMark()) || x.text).replace(/\*\*/g, '')), cite: citeText(x) }));
         }
         const snp = (i, b) => { const p = SN.para(i); B.push({ t: 'quote', runs: b ? [[paliText(p.text.replace(/\*\*/g, '')), 'b']] : paliText(p.text.replace(/\*\*/g, '')), cite: `${p.book} · පි. ${p.page}` }); };
+        if (r.rupa && r.rupa.length) { H('රූපසිද්ධියේ මේ පදය', 12); r.rupa.forEach(b => { if (b.v) P('විග්‍රහය: ', [b.v, 'b']); B.push({ t: 'quote', runs: b.t, cite: `පදරූපසිද්ධිය · ${kitaNo(b.n)}` }); }); }
         if (r.dhatu) {
             H('ධාතු අර්ථය', 11); r.dhatu.roots.forEach(x => P([x.pali ? S(x.pali) : '', 'b'], [`  ${x.en} (${(E.gana(x.gana) || [])[2] || ''} ගණය)`, 'm']));
             r.dhatu.kosa.forEach(e => P([`${e.h} — ${e.pali}`, 'b'], ` — ${e.si}`, [e.forms.length ? `\nරූප: ${e.forms.slice(0, 14).join(', ')}  (ව්‍යාකරණ සද්දසින්ධු)` : '  (ව්‍යාකරණ සද්දසින්ධු)', 'm']));
