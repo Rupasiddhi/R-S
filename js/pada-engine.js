@@ -89,7 +89,7 @@
         nama: 'තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච.', kvacidhatu: 'ක්වචි ධාතුවිභත්තිප්පච්චයානං දීඝවිපරීතාදෙසලොපාගමා ච.',
         parasara: 'වා පරො අසරූපා.', vuddhi: 'අසංයොගන්තස්ස වුද්ධි කාරිතෙ.', nalopo: 'කාරිතානං ණො ලොපං.', nanu: 'කාරිතං විය ණානුබන්ධො.',
         anaka: 'අනකා යුණ්වූනං.', annekita: 'අඤ්ඤෙ කිත.', kicca: 'තෙ කිච්චා.', yatha: 'යථාගමමිකාරො.', ikar: 'ඉකාරාගමො අසබ්බධාතුකම්හි.', akar: 'අකාරාගමො හිය්‍යත්තනී අජ්ජතනීකාලාතිපත්තීසු.',
-        digha: 'අකාරො දීඝං හිමිමෙසු.', hilopa: 'හිලොපං වා.', attp: 'අත්තනොපදානි පරස්සපදත්තං.', bhavk: 'භාවකම්මෙසු යො.',
+        vutt: 'වුත්තට්ඨානමප්පයොගො.', digha: 'අකාරො දීඝං හිමිමෙසු.', hilopa: 'හිලොපං වා.', attp: 'අත්තනොපදානි පරස්සපදත්තං.', bhavk: 'භාවකම්මෙසු යො.',
         vibhlopa: 'තෙසං විභත්තියො ලොපා ච. පකති චස්ස සරන්තස්ස.', dict: ''
     };
     const COMMON4 = ['ලිඞ්ගඤ්ච නිපච්චතෙ.', 'තතො ච විභත්තියො.', 'සියො අංයො නාහි සනං ස්මාහි සනං ස්මිංසු.', 'තදනුපරොධෙන.'];
@@ -638,6 +638,46 @@
     const cleanPali = s => s.replace(/<[^>]+>/g, '').replace(/[^a-zāīūṅñṭḍṇḷṃ+>√()*[\] \-]/g, '');
     const siPart = s => s.replace(/[a-zāīūṅñṭḍṇḷṃ]+/g, x => S(x));
 
+    /* ---------- රූපසිද්ධියේ කිබ්බිධානකණ්ඩය අනුව ප්‍රත්‍යය (data/7_kitaka/08_rupa_kita_index.js) ----------
+       පොතේ පදය ඇති සූත්‍රයට අදාළ ප්‍රත්‍යය විධි සූත්‍රය: [සිට, දක්වා, ප්‍රත්‍යය, විධි සූත්‍රය]; ත / තබ්බ / මාන / අන්ත ආදියට KITA වගුවම නිවැරදිය */
+    const GOV = [[561, 564, 'ණ', 561], [565, 566, 'අ', 565], [567, 567, 'ඉ', 567], [574, 574, 'රත්ථු', 574], [575, 575, 'රිතු', 575], [576, 576, 'රාතු', 576], [577, 579, 'ණ', 577], [580, 583, 'ණ', 580], [584, 588, 'ක්වි', 584], [589, 589, 'රම්ම', 589], [592, 592, 'රූ', 592], [593, 593, 'රූ', 593], [594, 594, 'ණුක', 594], [598, 598, 'ඉ', 598], [601, 601, 'රිරිය', 601], [602, 602, 'ඉන', 602], [603, 603, 'ඉන', 603], [604, 604, 'ඛ', 604], [679, 679, 'ඉ', 679]];
+    function bookKita(r) {
+        const x = (root.RupaKita || {})[r.lemma]; if (!x || !Object.prototype.hasOwnProperty.call(root.RupaKita, r.lemma) || r.ctype || r.deriv === 'taddhita') return null;
+        let g = GOV.find(y => x.n >= y[0] && x.n <= y[1]);
+        if (x.n >= 568 && x.n <= 573) g = [0, 0, /(aka|ika|ikā)$/.test(r.lemma) ? 'ණ්වු' : /tar$/.test(r.lemma) ? 'තු' : /āvī$/.test(r.lemma) ? 'ආවී' : /[aā]$/.test(r.lemma) ? 'අ' : '', 568];
+        if (x.n === 589 && !/ma$/.test(r.lemma)) g = null;
+        if (x.n === 591 || x.n === 596 || x.n === 597) g = [0, 0, 'යු', x.n];
+        return { x, p: g && g[2], gov: g && g[3] };
+    }
+    // පොත උපුටා දක්වන කෙටි සූත්‍ර නම → සම්පූර්ණ සූත්‍රය
+    let QN = null;
+    function quoted(q) {
+        sutta(1); if (!QN) QN = Object.keys(NUMS).map(n => [NUMS[n].replace(/[^\u0d80-\u0dff]/g, ''), +n]);
+        const k = q.replace(/[^\u0d80-\u0dff]/g, '').replace(/[ූාී්]$/, ''); if (k.length < 4) return '';
+        const l = QN.filter(x => x[0].startsWith(k)); return l.length ? sutta(l.sort((a, b) => (b[1] >= 545) - (a[1] >= 545) || a[1] - b[1])[0][1]) : '';
+    }
+    // ධාතුවේ අවසාන ස්වරය වෘද්ධි වූ රූපය (සංයෝගයකට පෙර නම් නැත); මහාප්‍රාණ අකුරු තනි ව්‍යඤ්ජනයක් ලෙස
+    const vuddhiOf = b => { const c = b.replace(/([kgcjṭḍtdpb])h/g, (m, x) => x.toUpperCase()), m = c.match(/[aiu](?=[^aāiīuūeo]?$)/); if (!m) return ''; return (c.slice(0, m.index) + { a: 'ā', i: 'e', u: 'o' }[m[0]] + c.slice(m.index + 1)).replace(/[KGCJṬḌTDPB]/g, x => x.toLowerCase() + 'h'); };
+    const vudOf = (b, w) => { const v = vuddhiOf(b); return !!v && w.includes(v.replace(/[^aāiīuūeo]*$/, '')); };
+    /* ---------- සමාස හා තද්ධිත: රූපසිද්ධිය අනුව (data/5_taddhita/08_rupa_tasa_index.js) ---------- */
+    // පොතේ සම්පූර්ණ සාධනය ඇති පද: නාමසඤ්ඤාව දක්වා ප්‍රකෘති පියවර එසේම
+    let BSTEM = null;
+    function bookStem(lemma) {
+        if (!BSTEM) {
+            BSTEM = new Map(); const nama = x => /^තද්ධිතසමාසකිතකා/.test(x.rule || '');
+            Object.keys(DB).filter(k => /samasa|taddhita|07b_kitaka/.test(k)).forEach(k => (DB[k] || []).forEach(it => [...(it.examples || []).map(e => [e.word, e.steps]), [it.word, it.stem_steps]].forEach(([w, ss]) => {
+                if (!w || !Array.isArray(ss)) return; const i = ss.findIndex(nama); if (i < 1) return; const key = toRoman(String(ss[i].formula).replace(/[^\u0d80-\u0dff\u200d]/g, ''));
+                if (key && !BSTEM.has(key)) BSTEM.set(key, { steps: ss.slice(0, i + 1).map(x => st(x.formula, x.rule, x.note)), n: /sadhana/.test(k) ? 0 : it.sutta_number, kind: /samasa/.test(k) ? 'samasa' : /taddhita/.test(k) ? 'taddhita' : 'kitaka', word: String(w).replace(/<[^>]*>/g, '') });
+            })));
+        }
+        return BSTEM.get(lemma) || null;
+    }
+    const tasa = (k, l) => { const x = (root.RupaTasa || {})[k]; return x && Object.prototype.hasOwnProperty.call(x, l) ? x[l] : null; };
+    // සමාස වර්ගය පොතේ සූත්‍ර පරාසයෙන්
+    const SGOV = [[330, 338, 0, 330], [339, 347, 5, 339], [348, 350, 2, 348], [351, 351, 4, 351], [352, 356, 1, 352], [357, 360, 3, 357]];
+    // තද්ධිත: ආදේශ / වෘද්ධි ආදී සූත්‍ර → ප්‍රත්‍යය විධි සූත්‍රය
+    const TGOV = n => (n <= 365 ? 361 : n === 369 || n === 370 ? 368 : n === 375 ? 374 : n === 377 ? 376 : n === 386 ? 385 : n >= 391 && n <= 397 ? 390 : n === 404 ? 403 : n === 408 ? 407 : n === 410 ? 409 : n);
+    const TPAC = { 366: x => (/āyana$/.test(x) ? 'ණායන' : 'ණාන'), 367: () => 'ණෙය්‍ය', 368: x => (/i$/.test(x) ? 'ණි' : 'ණ්‍ය'), 371: () => 'ණව', 372: () => 'ණෙර', 382: () => 'ආයිතත්ත', 389: () => 'කණ්', 401: () => 'ර', 406: () => 'ම', 412: () => 'ඊ', 422: () => 'ථං' };
     function stemSteps(r) {
         const out = [];
         const stem = r.lemma, lines = r.con.split('\n');
@@ -645,78 +685,136 @@
         const phon = r.phon ? r.phon.split('\n').map(x => siPart(cleanPali(x.replace(/\(.*?\)/g, '')).trim())).filter(x => x && /[>+]/.test(x)).map(x => x.replace(/>/g, '→')) : [];
         const phonSteps = () => phon.map(x => st(x, '', 'ශබ්ද විපර්යාසය (ශබ්දකෝෂ නිරුක්තියට අනුව)'));
 
+        const whole = bookStem(stem), bs = r.ctype || whole && whole.kind === 'samasa' ? tasa('S', stem) : null, bt = r.deriv === 'taddhita' ? tasa('T', stem) : null;
+        // පොතේ සාධනයම ඇති පද
+        if (whole && (whole.kind === 'samasa' ? r.ctype || !r.root && !r.deriv : whole.kind === 'taddhita' ? r.deriv === 'taddhita' : r.root && !TENSE[r.pos] && !r.ctype)) {
+            const nm = { samasa: 'සමාස', taddhita: 'තද්ධිත', kitaka: 'කිතක' }[whole.kind], bk = whole.kind === 'kitaka' ? bookKita(r) : null;
+            out.push({ kind: whole.kind, title: `${nm} සාධනය (රූපසිද්ධිය)${r.ctype && whole.kind === 'samasa' && !(bs && bs.length) ? ` — ${samasaName(r.ctype)}` : ''}`, vig: whole.steps[0].formula, steps: whole.steps, final: S(stem), level: 'book', books: bk ? [bk.x] : bs || bt || [] });
+            if (whole.kind !== 'samasa' || !r.root) return r.pos === 'sandhi' ? out : out;
+        }
         // සමාස
-        if (r.ctype) {
-            const s = SAMASA.find(y => y[0].test(r.ctype.split('>').pop())) || SAMASA.find(y => y[0].test(r.ctype));
-            const steps = [];
-            const vig = r.ccon ? siPart(cleanPali(r.ccon)).trim() : '';
-            const members = (r.ccon && !/ iti /.test(r.ccon) ? cleanPali(lines[0]) : cleanPali(lines[0])).split(' + ').map(x => lastForm(x)).filter(Boolean);
-            if (vig) steps.push(st(vig, R.jina));
-            const mem = members.map(S).join(' + ');
-            steps.push(st(mem, `${s ? s[2] : ''} නාමානං සමාසො යුත්තත්ථො. ${R.vibhlopa}`.trim(), `(${samasaName(r.ctype)})`));
+        if (r.ctype && !out.length) {
+            const own = SAMASA.find(y => y[0].test(r.ctype.split('>').pop())) || SAMASA.find(y => y[0].test(r.ctype)), g = bs && !(bs[0].n >= 331 && bs[0].n <= 334) && SGOV.find(y => bs[0].n >= y[0] && bs[0].n <= y[1]), byBook = g && SAMASA[[0, 1, 2, 3, 5, 4][g[2]]];
+            const s = byBook || own, steps = [], differ = byBook && own && byBook !== own;
+            const vig = bs && bs[0].v || (r.ccon ? siPart(cleanPali(r.ccon)).trim() : '');
+            const ln = lines.find(l => / \+ /.test(l) && !/[√*]/.test(l)) || lines[0];
+            // "න විජ්ජන්ති ආසවා …" → න + ආසව
+            const neg = /^a/.test(stem) && /[√*]/.test(ln) && (bs && /^න /.test(vig) || /^(na|a|an) /.test(cleanPali(ln))), nx = /^an[aāiīuūeo]/.test(stem), members = neg ? ['na', nx ? stem.slice(2) : stem.slice(1)] : cleanPali(ln).split(' + ').map(x => lastForm(x)).filter(Boolean);
+            if (vig) { steps.push(st(vig, R.jina)); if (bs && bs[0].v) { const keep = x => /^න$/.test(x) || members.some(m => m.length > 1 && toRoman(x).slice(0, Math.max(1, Math.min(3, m.length - 1))) === m.slice(0, Math.max(1, Math.min(3, m.length - 1)))), ws = vig.split(' '); if (ws.length < 3 || ws.some(x => !keep(x)) && ws.some(keep)) steps.push(st(ws.some(x => !keep(x)) && ws.some(keep) ? ws.map(x => (keep(x) ? x : `~${x}~`)).join(' ') : ws.join(' + '), R.vutt)); } }
+            const mem = members.map(S).join(' + '), name = differ || !own ? s ? s[1] : '' : samasaName(r.ctype);
+            steps.push(st(mem, `${s ? s[2] : ''} නාමානං සමාසො යුත්තත්ථො. ${R.vibhlopa}`.trim(), `(${name})`));
             let ok = true, acc = members[0];
             for (let i = 1; i < members.length; i++) {
-                const rest = members.slice(i + 1).join('');
                 const all = joins(acc, members[i]);
                 const j = all.find(x => stem.startsWith(x.w) && (i < members.length - 1 || x.w === stem)) || all.find(x => i < members.length - 1 && stem.startsWith(x.w.slice(0, -1)));
                 if (!j) { ok = false; break; }
                 if (j.rules.length) j.steps.forEach(x => steps.push(x));
                 acc = j.w;
             }
-            if (!ok || acc !== stem) { phonSteps().forEach(x => steps.push(x)); steps.push(st(`${mem} → ${S(stem)}`, 'ක්වචි සමාසන්තගතානමකාරන්තො. / සන්ධි විධි', 'සමාසාන්ත / සන්ධි වෙනස්කම් සහිතව')); }
+            if (!ok || acc !== stem) {
+                const AD = { 340: /^mah/, 344: /^a/, 345: /^an/, 346: /^kad/, 347: /^kā/, 350: /a$/, 342: /^pu/, 354: /./, 355: /dhan/, 356: /ka$/, 358: /^(jāni|jāyaṃ|tudaṃ)/ }, ad = neg ? sutta(nx ? 345 : 344) : bs && AD[bs[0].n] && AD[bs[0].n].test(stem) ? sutta(bs[0].n) : '';
+                if (!ad) phonSteps().forEach(x => steps.push(x));
+                steps.push(st(`${mem} → ${S(stem)}`, ad || 'ක්වචි සමාසන්තගතානමකාරන්තො. / සන්ධි විධි', ad ? '' : 'සමාසාන්ත / සන්ධි වෙනස්කම් සහිතව'));
+            }
             steps.push(st(S(stem), R.nama));
-            out.push({ kind: 'samasa', title: `සමාස සාධනය — ${samasaName(r.ctype)}`, vig, steps, final: S(stem), level: 'dict' });
+            out.push({ kind: 'samasa', title: `සමාස සාධනය — ${name}`, vig, steps, final: S(stem), level: bs ? 'naya' : 'dict', type: name, books: bs || [], differ: differ ? samasaName(r.ctype) : '' });
         }
         if (r.deriv === 'taddhita' && !r.ctype) {
             const line = lines.length > 1 ? lines[lines.length - 1] : lines[0];
             const parts = cleanPali(line).split(' + ').map(x => x.trim()).filter(Boolean);
-            const t = TADDHITA[r.suffix];
-            const b = parts.slice(0, -1).map(lastForm).map(x => siPart(x)).join(' + ') || S(r.from);
+            const gov = bt ? TGOV(bt[0].n) : 0, t0 = TADDHITA[r.suffix], t = gov && TPAC[gov] ? [TPAC[gov](stem), sutta(gov)] : t0 && gov ? [t0[0], sutta(gov)] : t0;
+            const bp = parts.slice(0, -1).map(x => lastForm(x).replace(/[*[\]]/g, '')), base = bp.join('') || r.from, b = bp.map(x => siPart(x)).join(' + ') || S(r.from);
             if (t && b) {
-                const steps = [st(b, R.jina), st(`${b} + ${t[0]}`, t[1])];
+                const sx = r.suffix.replace('*', ''), nt = /^[vm]ant$/.test(sx), sfx = nt ? t[0] : siPart(sx), fin = S(nt ? stem + 'u' : stem), steps = [], v = bt && bt[0].v;
+                if (v) {
+                    // විග්‍රහය: ප්‍රකෘති පදය හැර ඉතිරිය (අපච්චං, අස්ස අත්ථි …) ප්‍රත්‍යයෙන්ම කියැවෙන බැවින් නොයෙදේ
+                    const hit = x => toRoman(x).slice(0, Math.max(2, base.length - 2)) === base.slice(0, Math.max(2, base.length - 2));
+                    steps.push(st(v, R.jina), st(`${v} + ${t[0]}`, t[1]));
+                    if (v.split(' ').some(hit)) steps.push(st(`${v.split(' ').map(x => (hit(x) ? x : `~${x}~`)).join(' ')} + ${t[0]}`, R.vutt));
+                } else steps.push(st(b, R.jina), st(`${b} + ${t[0]}`, t[1]));
                 steps.push(st(`${b} + ${t[0]}`, R.vibhlopa));
+                const pr = t[0].replace(/^ණ්(?=‍ය)/, '').replace(/^ණ(?=[ාිෙ])/, ''); let cur = base;
                 if (/^ණ/.test(t[0])) {
-                    steps.push(st(`${b} + ~ණ්~ ${siPart(r.suffix.replace('*', ''))}`, 'තෙසං ණො ලොපං.'));
-                    if (r.suffix[0] === '*') steps.push(st(`${b} → වුද්ධි`, 'වුද්ධාදිසරස්ස වාසංයොගන්තස්ස සණෙ ච. අයුවණ්ණානඤ්චායො වුද්ධී.'));
+                    steps.push(st(`${b} + ~ණ්~ ${sfx}`, 'තෙසං ණො ලොපං.'));
+                    const m = base.match(/^([^aāiīuūeo]*)([aiu])([^aāiīuūeo]*)/);
+                    if (m && r.suffix[0] === '*') { const to = m[1] + { a: 'ā', i: 'e', u: 'o' }[m[2]] + base.slice(m[1].length + 1); if (stem.startsWith((m[1] + { a: 'ā', i: 'e', u: 'o' }[m[2]]).slice(0, 4))) { steps.push(st(`[${S(base)} → ${S(to)}] + ${sfx}`, 'වුද්ධාදිසරස්ස වාසංයොගන්තස්ස සණෙ ච. අයුවණ්ණානඤ්චායො වුද්ධී.')); cur = to; } }
                 }
-                if (lines.length === 1) phonSteps().forEach(x => steps.push(x));
-                steps.push(st(`${b} + ${siPart(r.suffix.replace('*', ''))} → ${S(stem)}`, `${R.saralopo} ${R.naye}`));
-                steps.push(st(S(stem), R.nama));
-                out.push({ kind: 'taddhita', title: 'තද්ධිත සාධනය', steps, final: S(stem), level: 'dict' });
+                const TA = { 369: /ya$/, 370: /./, 375: /./, 377: /ā/, 386: /o/, 391: /^j/, 392: /^s/, 393: /^ned/, 394: /^sādh/, 395: /^kaṇ/, 396: /^ka/, 397: /./, 404: /^āyas/, 408: /^s/, 410: /^(du|ta)/ };
+                if (bt && bt[0].n !== gov && TA[bt[0].n] && TA[bt[0].n].test(stem) && stem !== cur + sx && stem !== cur.slice(0, -1) + sx) steps.push(st(`${S(cur)} + ${sfx}`, sutta(bt[0].n)));
+                else if (lines.length === 1 && stem !== cur + sx && stem !== cur.slice(0, -1) + sx) phonSteps().forEach(x => steps.push(x));
+                const vow = /^[aāiīuūeo]/.test(sx) && /[aāiīuūeo]$/.test(cur) && stem !== cur + sx;
+                if (vow) steps.push(st(`${S(cur.slice(0, -1))} - ~${S(cur.slice(-1))}~ + ${sfx}`, R.saralopo));
+                steps.push(st(`${S(vow ? cur.slice(0, -1) : cur)} + ${sfx} → ${fin}`, R.naye));
+                steps.push(st(fin, R.nama));
+                out.push({ kind: 'taddhita', title: `තද්ධිත සාධනය${bt ? ' (රූපසිද්ධිය අනුව)' : ''}`, steps, final: fin, level: bt ? 'naya' : 'dict', books: bt || [] });
             }
         }
         const rootLine = lines.find(l => l.indexOf('√') !== -1);
         const suffixKey = kitaSuffix(r);
-        if (r.root && suffixKey && !(TENSE[r.pos]) && r.deriv !== 'taddhita' && !r.ctype) {
-            const t = KITA[suffixKey];
+        const bk = r.root && !TENSE[r.pos] ? bookKita(r) : null;
+        if (bk && bk.p) {
+            // පොතේම ප්‍රත්‍යය හා පොත උපුටන සූත්‍ර
+            const x = bk.x, qs = (x.q || []).map(([q, c]) => [quoted(q), q, c]), han = qs.some(y => /^හනස්ස/.test(y[1])) && !/^han/.test(strip(r.root));
+            const pfx = prefixesOf(r).filter(y => y !== 'na'), pre = pfx.map(S).join(' + '), P = pre ? pre + ' + ' : '', bare = han ? 'han' : strip(r.root), steps = dhatuSteps(r.root, pre);
+            if (han) steps.forEach((s, i) => { s.formula = [`${P}√හන (හිංසාගතීසු)`, `${P}√හන (හිංසාගතීසු)`, `${P}හන් - ~අ~`, `${P}හන්`][i]; });
+            else if (x.d) steps.slice(0, 2).forEach(s => { s.formula = `${P}√${x.d[0]} (${x.d[1]})`; });
+            let cur = bare, eff = bk.p; const f = (a, e) => `${P}${a}${e ? ' + ' + e : ''}`;
+            steps.push(st(f(S(cur), bk.p), sutta(bk.gov)));
+            if (bk.p === 'යු' || bk.p === 'ණ්වු') { eff = bk.p === 'යු' ? 'අන' : 'අක'; if (bk.p === 'ණ්වු') steps.push(st(f(S(cur), 'ණ්වු'), R.nanu)); steps.push(st(f(S(cur), `[${bk.p} → ${eff}]`), R.anaka)); }
+            else if (/^ණ/.test(bk.p)) { eff = bk.p === 'ණ' ? 'අ' : 'උක'; steps.push(st(f(S(cur), bk.p), R.nanu), st(f(S(cur), eff), R.nalopo)); }
+            else if (bk.p === 'රූ' && /kkh$/.test(bare)) eff = 'උ';
+            else if (/^ර/.test(bk.p)) { eff = { 'රම්ම': 'ම්ම', 'රත්ථු': 'ත්ථු', 'රිතු': 'ඉතු', 'රාතු': 'ආතු', 'රූ': 'ඌ', 'රිරිය': 'ඉරිය' }[bk.p]; cur = bare.replace(/[^aāiīuūeo]+$/, ''); if (/[iu]/.test(eff[0]) || /^[ඉආඌ]/.test(eff)) cur = bare.replace(/[aāiīuūeo]*[^aāiīuūeo]*$/, ''); steps.push(st(f(S(cur), eff), sutta(558), 'ධාත්වන්තයේ හා ප්‍රත්‍යයේ ර කාරයේ ලෝපය')); }
+            else if (bk.p === 'ක්වි') { eff = ''; steps.push(st(f(S(cur), ''), sutta(585))); }
+            // ඉලක්ක රූපය: ප්‍රකෘතියෙන් ප්‍රත්‍යය හා උපසර්ගය හැර
+            const er = bk.p === 'තු' ? 'tar' : eff ? toRoman(eff) : '', body = er && stem.endsWith(er) ? stem.slice(0, -er.length) : er && stem.endsWith(er.slice(1)) ? stem.slice(0, -er.length + 1) : '', c0 = (cur.match(/^[^aāiīuūeo]h?/) || [cur[0]])[0];
+            const vy = /[iīuū]$/.test(cur) && (stem.match(/a[yv](?=[^aāiīuūeo]*[aāiī]$|ana$|anā$)/) || [''])[0];
+            const tg = !body || /^ර/.test(bk.p) ? '' : vy ? cur.replace(/[iīuū]$/, '') + vy : han ? body.slice(body.lastIndexOf('gh')) : !pfx.length ? body : body.lastIndexOf(c0) > 0 ? body.slice(body.lastIndexOf(c0)) : '';
+            const mv = (to, rule, note) => { steps.push(st(f(to && to !== cur ? `[${S(cur)} → ${S(to)}]` : S(cur), eff), rule, note)); if (to) cur = to; };
+            const vr = vuddhiOf(cur), wantV = vr && !x.nv && !han && vudOf(cur, tg || stem);
+            if (/^ණ/.test(bk.p) && wantV && !qs.some(y => /^අසංයොග/.test(y[0]))) mv(vr, R.vuddhi);
+            else if (wantV && !qs.length) mv(vr, 'අඤ්ඤෙසු ච.');
+            if (tg && /[cj]$/.test(cur) && /[kg]$/.test(tg) && !qs.some(y => /^කගා/.test(y[1]))) mv(cur.slice(0, -1) + tg.slice(-1), sutta(554));
+            qs.forEach(([full, q, c], i) => { if (steps.some(y => full && y.rule === full)) return; mv(tg && i === qs.length - 1 ? tg : '', full || q, c ? `පොතේ: “${c}”` : ''); });
+            if (x.nv && !qs.some(y => /වුද්ධි/.test(y[2]))) mv('', '', 'පොතේ: සංයෝගයක් අන්තයේ ඇති බැවින් වෘද්ධිය නොවේ');
+            if (eff === 'අන' && /[^ñ]ṇ[aā]$|ñāṇa$/.test(stem)) { steps.push(st(f(S(cur), '[අන → අණ]'), sutta(550))); eff = 'අණ'; }
+            if (tg && cur !== tg) { if (vy) mv(tg, 'අඤ්ඤෙසු ච.', `වුද්ධිය හා ${vy === 'ay' ? 'අය' : 'අව'} ආදේශය`); else mv(tg, R.kvacidhatu, 'පොතේ නය අනුව'); }
+            const fin = S(bk.p === 'තු' ? stem.replace(/ar$/, 'u') : stem);
+            steps.push(st(`${f(S(cur), eff)} → ${fin}`, R.naye), st(fin, R.annekita), st(fin, R.nama));
+            out.push({ kind: 'kitaka', title: 'කිතක සාධනය (රූපසිද්ධිය අනුව)', steps, final: fin, level: 'naya', books: [x] });
+        } else if (r.root && suffixKey && !(TENSE[r.pos]) && r.deriv !== 'taddhita' && !r.ctype) {
+            // පොතේ නැති පද: දෙවනුව DPD. ව්‍යඤ්ජනාන්ත ධාතුවක ස්වරය වෘද්ධි වූ හෝ ච/ජ → ක/ග වූ අ-කාරාන්ත නාමය ණ ප්‍රත්‍යයෙනි ("භාවෙ ච", "විස රුජ පදාදිතො ණ")
+            const b0 = strip(r.root), nha = suffixKey === 'a' && !/[aāiīuū]$/.test(b0) && /^(masc|nt)$/.test(r.pos) && !/\bcaus|deno/.test(`${r.verb} ${r.grammar}`) && (vudOf(b0, stem) || /[cj]$/.test(b0) && /[kg]a$/.test(stem));
+            const t = nha ? KITA['*a'] : KITA[suffixKey];
             const pfx = prefixesOf(r).filter(x => x !== 'na'), pre = pfx.map(S).join(' + ');
             const bare = strip(r.root), P = pre ? pre + ' + ' : '';
             const steps = dhatuSteps(r.root, pre);
             const kb = baseOf(r);
             let cur = S(bare);
-            if (kb && (/\bcaus|\bpass\b|desid|deno|intens/.test(vtype(r)) || (r.con.split('\n')[0] || '').split(' + ').some(p => lastForm(p) === kb))) {
+            if (!nha && kb && (/\bcaus|\bpass\b|desid|deno|intens/.test(vtype(r)) || (r.con.split('\n')[0] || '').split(' + ').some(p => lastForm(p) === kb))) {
                 const rule = /\bcaus/.test(vtype(r)) ? 'ධාතූහි ණෙ ණය ණාපෙ ණාපයා කාරිතානි හෙත්වත්ථෙ.' : /\bpass\b/.test(vtype(r)) ? R.bhavk : (GANA[(CORE.roots[r.root] || [1])[0]] || GANA[1])[1];
                 steps.push(st(`${P}[${S(bare)} → ${S(kb)}]`, rule, 'ධාතු කඳ: ' + siPart(cleanPali(r.base)).replace(/>/g, '→')));
                 cur = S(kb);
             }
             steps.push(st(`${P}${cur} + ${t[0]}`, t[1]));
             const eff = t[3] || (suffixKey === '*a' ? 'අ' : t[0].replace(/^.*→ /, '').replace(/[()]/g, '').replace(/^ණ්‍ය$/, 'ය').replace(/^ණී$/, 'ඊ').replace(/^ඉ ත/, 'ඉත').replace(/^ඉ /, 'ඉ'));
-            if (r.suffix[0] === '*' || /^ණ/.test(t[0])) steps.push(st(`${P}${cur} + ${t[0]}`, R.nanu));
+            if (r.suffix[0] === '*' || nha || /^ණ/.test(t[0])) steps.push(st(`${P}${cur} + ${t[0]}`, R.nanu));
             if (t[3]) steps.push(st(`${P}${cur} + [${t[0]} → ${t[3]}]`, R.anaka));
             // ධාතුවේ වෙනස්වීම (√gam > ga …)
-            const tok = (rootLine || '').split(' + ').find(p => p.indexOf('√') !== -1 && p.indexOf('>') !== -1);
+            const tok = nha ? null : (rootLine || '').split(' + ').find(p => p.indexOf('√') !== -1 && p.indexOf('>') !== -1); let moved = 0;
+            if (nha) { if (vudOf(b0, stem)) steps.push(st(`${P}${cur} + අ`, R.vuddhi)); if (/[cj]$/.test(b0) && /[kg]a$/.test(stem)) steps.push(st(`${P}${cur} + අ`, sutta(554))); }
             if (tok) {
                 const ch = tok.split('>').map(x => S(strip(cleanPali(x))));
                 const vud = r.suffix[0] === '*';
                 steps.push(st(`${P}[${ch.join(' → ')}] + ${eff}`, vud ? 'අසංයොගන්තස්ස වුද්ධි කාරිතෙ. අයුවණ්ණානඤ්චායො වුද්ධී.' : '', vud ? '' : 'ධාතු විපර්යාසය (ශබ්දකෝෂ නිරුක්තියට අනුව)'));
+                cur = ch[ch.length - 1] || cur; moved = 1;
             }
             patiStep(pfx, stem).forEach(x => steps.push(x));
             const kr = kitaRule(bare, suffixKey, stem), ps = phonSteps();
-            if (kr) steps.push(st(`${P}${cur} + ${eff}${phon.length ? ' (' + phon.join(', ') + ')' : ''}`, kr)); else ps.forEach(x => steps.push(x));
-            steps.push(st(`${P}${cur} + ${eff} → ${S(finalForm)}`, R.naye));
+            if (kr) steps.push(st(`${P}${cur} + ${eff}${phon.length && !moved ? ' (' + phon.join(', ') + ')' : ''}`, kr)); else if (!moved && !nha && cur === S(bare)) ps.forEach(x => steps.push(x));
+            steps.push(st(`${P}${cur} + ${nha ? 'අ' : eff} → ${S(finalForm)}`, R.naye));
             if (t[2] === 1) steps.push(st(S(stem), R.kicca)); else steps.push(st(S(stem), R.annekita));
             if (t[2] !== 2) steps.push(st(S(stem), R.nama));
-            out.push({ kind: 'kitaka', title: t[2] === 1 ? 'කිච්ච සාධනය (ධාතුව + ප්‍රත්‍යය)' : 'කිතක සාධනය (ධාතුව + ප්‍රත්‍යය)', steps, final: S(stem), level: 'dict' });
+            out.push({ kind: 'kitaka', title: t[2] === 1 ? 'කිච්ච සාධනය (ධාතුව + ප්‍රත්‍යය)' : 'කිතක සාධනය (ධාතුව + ප්‍රත්‍යය)', steps, final: S(stem), level: 'dict', books: bk ? [bk.x] : [] });
         }
         if (r.pos === 'sandhi') {
             const parts = cleanPali(lines[0]).split(' + ').map(x => x.trim()).filter(Boolean);
