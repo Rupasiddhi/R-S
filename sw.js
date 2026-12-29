@@ -273,6 +273,8 @@ self.addEventListener('fetch', (event) => {
 
   // වෙනත් origin ඉල්ලීම් browser එකටම භාර දීම
   if (url.origin !== self.location.origin) return;
+  // AI සඳහා වන server පිළිතුරු (MCP / පාඨ ගොනු) cache නොකරයි
+  if (/^\/(api\/|mcp$|text$)/.test(url.pathname)) return;
 
   event.respondWith(
     caches.open(CACHE_NAME).then((cache) =>
