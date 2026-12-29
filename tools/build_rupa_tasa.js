@@ -47,6 +47,7 @@ const SKIP = new Set(['kammadhārayasamāsa', 'catubbidha', 'kaṃsatāḷa', 'd
         }
     }
     for (const K of 'STX') for (const L in out[K]) { out[K][L].sort((a, b) => b.s - a.s || a.n - b.n); out[K][L].forEach(o => { if (!o.v) delete o.v; delete o.s; if (o.t.length > 260) { const i = Math.max(0, o.t.indexOf(o.w)), a = i > 150 ? o.t.lastIndexOf(',', i - 70) + 1 || o.t.indexOf(' ', i - 150) + 1 : 0; let b = o.t.indexOf(',', i + o.w.length + 60); if (b < 0 || b > i + 200) b = Math.min(o.t.length, o.t.indexOf(' ', i + 170) < 0 ? o.t.length : o.t.indexOf(' ', i + 170)); o.t = (a ? '… ' : '') + o.t.slice(a, b).trim() + (b < o.t.length ? ' …' : ''); } }); }
+    for (const L in out.S) out.S[L].forEach(o => { if (o.v) o.v = o.v.replace(/^(තථා|එවං) /, ''); });
     // පෙළේ විග්‍රහයක් නැති පදවලට සන්නයේ විග්‍රහය (vs: 1), එහිත් නැත්නම් සමාන පදවල නයින් (vs: 2). සෑම පදයක්ම සන්නයේ එම පිළිවෙළින් තිබිය යුතුය.
     const plain = t => String(t || '').replace(/<[^>]*>/g, ' ').replace(/&\w+;/g, ' ').replace(/[\u200b\u200c]/g, '').replace(/\s+/g, ' '), bad = [];
     for (const [K, file, tika] of [['S', 'samasa', () => SamasaTika], ['T', 'taddhita', () => TaddhitaTika]]) {
@@ -56,8 +57,9 @@ const SKIP = new Set(['kammadhārayasamāsa', 'catubbidha', 'kaṃsatāḷa', 'd
             const ws = v.split(' ').map(x => (/^(අස්ස|එතස්ස|කරොති|කාමෙති|ධාරෙති)$/.test(x) ? x.slice(0, -1) : x.replace(/ං$/, ''))); let ok = false;
             for (let i = src.indexOf(ws[0]); i >= 0 && !ok; i = src.indexOf(ws[0], i + 1)) { let at = i + ws[0].length; ok = ws.slice(1).every(x => { const j = src.indexOf(x, at); if (j < 0 || j - at > 170) return false; at = j + x.length; return true; }); }
             const o = (out[K][key] || []).find(x => x.n === +n) || (out[K][key] || [])[0];
-            if (!ok && !naya || !o) { bad.push(w + (o ? ' (සන්නයේ නැත)' : ' (පදය නැත)')); continue; }
-            if (!out[K][key].some(x => x.v)) { o.v = v; o.vs = naya ? 2 : 1; }
+            if (naya === 'පෙළ' && o) ok = o.t.includes(v);
+            if (!ok && naya !== 'නය' || !o) { bad.push(w + (o ? ' (සන්නයේ නැත)' : ' (පදය නැත)')); continue; }
+            if (naya) out[K][key].forEach(x => { delete x.v; }); if (!out[K][key].some(x => x.v)) { o.v = v; if (naya !== 'පෙළ') o.vs = naya ? 2 : 1; }
         }
     }
     if (bad.length) console.log('ප්‍රතික්ෂේප කළ විග්‍රහ', bad.length, bad.join(', '));
