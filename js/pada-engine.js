@@ -1622,15 +1622,15 @@
         }
         return null;
     }
-    /* පද වර්ගය: නාම පදයක් නම් එය සමාස / තද්ධිත / කිතක නාමයක්ද යන්න වරහන් තුළ; ව්‍යුත්පත්තිය නොදන්නා නාම පදවලට වරහන් නැත.
+    /* පද වර්ගය: නාම පදයක් නම් එය සමාස / තද්ධිත / කිතක නාමයක්ද යන්න වරහන් තුළ; එසේ නොවන (රුක්ඛො, පුරිසො) පද: නාම නාම.
        {t: 'නාම පදයක් (සමාස නාම)', k: 'සමාස නාම', g: 'පුල්ලිඞ්ග', x: 'අබ්‍යයීභාව'} ; නාම නොවන පදවලට null */
     const abyaOf = g => (g.stemSteps || []).find(x => x.abya);
     function nounKind(g) {
         const r = g.r; if (TENSE[r.pos] || /^(ind|prefix|sandhi|abs|ger|inf)$/.test(r.pos) || !POS[r.pos]) return null;
         const ss = (g.stemSteps || []).filter(x => /^(samasa|taddhita|kitaka)$/.test(x.kind)).pop(), kind = r.ctype ? 'samasa' : ss ? ss.kind : r.deriv === 'taddhita' ? 'taddhita' : /^(pp|prp|ptp)$/.test(r.pos) || /^(kita|kicca)$/.test(r.deriv) || r.root ? 'kitaka' : '';
         const k = { samasa: 'සමාස නාම', taddhita: 'තද්ධිත නාම', kitaka: 'කිතක නාම' }[kind] || '', o = { pron: 'සබ්බනාම', card: 'සංඛ්‍යා නාම', ordin: 'සංඛ්‍යා නාම' }[r.pos] || '';
-        const x = kind === 'samasa' ? (ss && ss.type) || (r.ctype ? samasaName(r.ctype.split('>').pop()) : '') : { adj: 'විශේෂණ', pp: 'අතීත කිතක', prp: 'වත්තමාන කිතක', ptp: 'කිච්ච' }[r.pos] || '', b = [k, o].filter(Boolean).join(' · ');
-        return { t: `නාම පදයක්${b ? ` (${b})` : ''}`, k, x, g: abyaOf(g) ? GENDER.nt : { masc: GENDER.masc, fem: GENDER.fem, nt: GENDER.nt }[r.pos] || '' };
+        const x = kind === 'samasa' ? (ss && ss.type) || (r.ctype ? samasaName(r.ctype.split('>').pop()) : '') : { adj: 'විශේෂණ', pp: 'අතීත කිතක', prp: 'වත්තමාන කිතක', ptp: 'කිච්ච' }[r.pos] || '', b = [k, o].filter(Boolean).join(' · ') || 'නාම නාම';
+        return { t: `නාම පදයක් (${b})`, k, x, g: abyaOf(g) ? GENDER.nt : { masc: GENDER.masc, fem: GENDER.fem, nt: GENDER.nt }[r.pos] || '' };
     }
     // එක් සාධනයක් ලෙස (ඇප් එකේ පද සාධන මෙන්): විග්‍රහය → ප්‍රකෘතිය → "තතො ච විභත්තියො" → සිද්ධ රූපය
     function fullSadhana(g, lab) {
