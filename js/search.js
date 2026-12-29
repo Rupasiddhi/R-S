@@ -120,7 +120,7 @@ function searchEffectiveQuery(raw) {
 
 /* ---------- Index ---------- */
 const SEARCH_FIELD_LABELS = {
-    sutta_meaning: 'අර්ථය', meaning: 'අර්ථය', vutti: 'වෘත්තිය', vutti_sanna: 'සන්නය', sutta_type: 'සූත්‍ර වර්ගය',
+    sutta_meaning: 'අර්ථය', meaning: 'අර්ථය', vutti: 'වෘත්තිය', vutti_meaning: 'වෘත්තියේ තේරුම', vutti_sanna: 'සන්නය', sutta_type: 'සූත්‍ර වර්ගය',
     pada_cheda: 'පදච්ඡේදය', anuvattana: 'අනුවර්තනය', extended_commentary: 'විස්තරය', formed_words: 'සෑදෙන පද',
     counter_examples: 'ප්‍රත්‍යුදාහරණ', similar_words: 'සමාන පද', notes: 'සටහන්',
     sambandha: 'සම්බන්ධ', pada: 'පද', padattha: 'පදත්ථ', padaviggaha: 'පදවිග්ගහ', chodana: 'චොදනා', parihara: 'පරිහාර',
