@@ -120,6 +120,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const aiUrl = document.getElementById('settingsAiUrl'), aiCopy = document.getElementById('settingsAiCopy');
     if (aiUrl && aiCopy) {
         aiUrl.addEventListener('focus', () => aiUrl.select());
+        // ChatGPT: පෝරමය පුරවන link එකක් නැති නිසා, ලිපිනය පිටපත් කර Plugins පිටුව විවෘත කරයි
+        const gpt = document.getElementById('settingsAiGpt'), gptMsg = document.getElementById('settingsAiGptMsg');
+        if (gpt) gpt.addEventListener('click', () => {
+            let ok = false;
+            aiUrl.select(); try { ok = document.execCommand('copy'); } catch (e) { /* නොසලකන්න */ }
+            const show = v => { if (gptMsg) gptMsg.textContent = v ? '✓ ලිපිනය පිටපත් විය. ChatGPT හි Server URL තැනට අලවන්න.' : 'පහත ලිපිනය අතින් පිටපත් කරන්න.'; };
+            show(ok);
+            if (!ok && navigator.clipboard) navigator.clipboard.writeText(aiUrl.value).then(() => show(true), () => {});
+        });
         aiCopy.addEventListener('click', async () => {
             let ok = false;
             try { await navigator.clipboard.writeText(aiUrl.value); ok = true; }

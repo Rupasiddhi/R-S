@@ -258,6 +258,7 @@
     background: var(--theme-primary, #5C1422);
     border-radius: 8px;
 }
+.settings-ai-gpt { margin-top: 1.1rem; }
 .settings-ai-copy { display: flex; gap: 0.4rem; }
 .settings-ai-copy input {
     flex: 1;
