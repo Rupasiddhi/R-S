@@ -210,6 +210,19 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
         const x = L[34]; for (const f of ['පුරිසො', 'පුරිසං', 'පුරිසෙන', 'පුරිසෙභි', 'පුරිසානං', 'පුරිසම්හා', 'පුරිසස්මිං', 'පුරිසෙසු']) assert(x.vutti.includes(f) && x.vutti_meaning.includes(f), f); }
     // 5v. මූලාශ්‍ර පිටුව: ප්‍රධාන ග්‍රන්ථ සියල්ල සඳහන්; index.html හා sw.js හි ඇත
     { const t = fs.readFileSync(path.join(root, 'js/sources-view.js'), 'utf8'); for (const x of ['පදරූපසිද්ධිය', 'සන්දේහවිඝාතනී', 'සද්දනීතිය', 'කච්චායනය', 'තත්ත්වදීපිකාව', 'මහාරූපසිද්ධිටීකා', 'ව්‍යාකරණ සද්දසින්ධු', 'අභිධානප්පදීපිකාව', 'CC BY-ND 4.0', 'CC BY-NC-SA 4.0', 'Vipassana Research Institute']) assert(t.includes(x), x); assert(fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes('js/sources-view.js')); }
+    // 5x. පාලි-සිංහල ශබ්දකෝෂ: නම, පිටුව, කෙටි අර්ථ; මූලාශ්‍ර අනුපිළිවෙළ (අටුවා-ටීකා, ජයන්ති, ශබ්දකෝෂ)
+    { w.Response = Response; w.Blob = Blob; w.DecompressionStream = DecompressionStream; w.TextDecoder = TextDecoder; run('js/pali-sinhala.js'); const Q = w.PaliSinhala; Q.setRoman(r); Q.setLoader(async f => { const b = fs.readFileSync(path.join(root, 'data/16_pali_sinhala', f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }); await Q.ready();
+        const z = Array.from(Q.find(['nagara'])); assert.deepStrictEqual(z.map(e => [e.src.short, Array.from(Q.units(e.html)).join('|')]), [['බුද්ධදත්ත', 'නුවර'], ['සුමඞ්ගල', 'නගර|රාජධානිය']]); assert.strictEqual(z[1].page, 330);
+        assert(Q.find(['saṅgha']).length > 1 && Q.find(['aṭanī']).length && !Q.find(['zzz']).length); let c = 0, m = 0;
+        for (const l of ['dhamma', 'dukkha', 'karoti', 'bhikkhu', 'nibbāna', 'paññā', 'rāja', 'rūpa', 'citta', 'gacchati', 'loka', 'magga', 'phala', 'sīla', 'dāna']) { const u = Q.find([l]).flatMap(e => Array.from(Q.units(e.html))); m++; if (u.length > 1) c++; for (const x of u) assert(!/[<>=+()]/.test(x), l + ' ' + x); } assert(c >= m - 1, c + '/' + m);
+        const v = fs.readFileSync(path.join(root, 'js/pada-view.js'), 'utf8'), f = v.slice(v.indexOf('function siSources')), at = x => f.indexOf(x); assert(at('attSi(g)') < at('bjtSi()') && at('bjtSi()') < at('...d.map') && at('...d.map') < at("'Digital Pāḷi"));
+        for (const x of ['index.html', 'sw.js']) assert(fs.readFileSync(path.join(root, x), 'utf8').includes('js/pali-sinhala.js'), x); }
+    // 5y. පාළි-බුරුම අභිධානය: සෑම පදයකටම බුරුම පාඨය හා සිංහල; සිංහල තීරුවල බුරුම/ඉංග්‍රීසි අකුරු නැත; "AI" ලේබලය අනිවාර්යයි
+    { const d = JSON.parse(fs.readFileSync(path.join(root, 'data/17_pali_myanmar/common.json'), 'utf8')), ks = Object.keys(d); assert.strictEqual(ks.length, 1500);
+        for (const q of ks) { const [my, si, ai] = d[q]; assert(/[\u1000-\u109f]/.test(my) && /[\u0d80-\u0dff]/.test(si) && /[\u0d80-\u0dff]/.test(ai + si) && !/[a-zA-Z\u1000-\u109f|]/.test(si + ai), q); }
+        run('js/pali-myanmar.js'); w.PaliMyanmar.setLoader(async () => d); await w.PaliMyanmar.ready(); assert.strictEqual(w.PaliMyanmar.find(['nagara']).si[0], 'නගරය'); assert(!w.PaliMyanmar.find(['constructor']));
+        const v = fs.readFileSync(path.join(root, 'js/pada-view.js'), 'utf8'); assert(v.includes("'AI පරිවර්තනය'") && v.includes("'AI එක් කළ සිංහල වචන'"));
+        for (const x of ['index.html', 'sw.js']) assert(fs.readFileSync(path.join(root, x), 'utf8').includes('js/pali-myanmar.js'), x); }
     // 5q. ධාතුව ධාතුපාඨයේ උච්චාරණයෙන්ම (හල් අන්තයෙන් නොවේ)
     for (const [k, c, art] of [['√gam', 'gamu', 'gatimhi'], ['√bhid', 'bhidi', 'vidāraṇe'], ['√pac', 'paca', 'pāke'], ['√ñā', 'ñā', 'avabodhane'], ['√phus 1', 'phusa', ''], ['√kham', 'khamu', 'sahane'], ['√chid', 'chidi', 'dvidhākaraṇe'], ['√han', 'hana', 'hiṃsāgatīsu']]) { const x = P.citeOf(k); assert(x[0] === c && (!art || x[1] === art), k + ' ' + x); }
     for (const k in w.DhatuCite) assert(/[aāiīuūeo]$/.test(w.DhatuCite[k][0]) && !/[<>]/.test(w.DhatuCite[k][1]), k + ' ' + w.DhatuCite[k]);
