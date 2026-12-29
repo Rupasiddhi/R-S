@@ -37,7 +37,7 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     }));
     P._noBook = 0; console.log('ආඛ්‍යාත සාධන සමාන:', n); assert.strictEqual(n, 98);
     // 3. විසන්ධිය
-    for (const [q, parts] of [['සම්මාසම්බුද්ධස්සෙව', 'sammāsambuddhassa+eva'], ['මහාකාරුණිකොපි', 'mahākāruṇiko+api'], ['ධම්මචක්කප්පවත්තනානුභාවෙන', 'dhammacakkappavattana+anubhāvena']]) assert.strictEqual((await P.analyze(q)).splits[0].parts.join('+'), parts);
+    for (const [q, parts] of [['සම්මාසම්බුද්ධස්සෙව', 'sammāsambuddhassa+eva'], ['පඤ්ඤත්තානෙවාසනානි', 'paññattāni+eva+āsanāni'], ['මහාකාරුණිකොපි', 'mahākāruṇiko+api'], ['ධම්මචක්කප්පවත්තනානුභාවෙන', 'dhammacakkappavattana+anubhāvena']]) assert.strictEqual((await P.analyze(q)).splits[0].parts.join('+'), parts);
     // 4. නොදන්නා පදයකට තේරුමක් ගොතා නොදැක්විය යුතුය
     const u = await P.analyze('ඛ්රිස්තුවෙසු'); assert(!u.found && !u.splits.length && u.guesses.every(x => x.level === 'guess'));
     // 5. සංඝ / සඞ්ඝ, Roman ආදාන
