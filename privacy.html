@@ -51,7 +51,7 @@
     <p>This Privacy Policy describes how the <strong>Rupasiddhi</strong> application (the "App") handles your information. It applies to the App on Windows, Android, macOS and Linux, and to the web version at <a href="https://rupasiddhi.vercel.app" target="_blank">https://rupasiddhi.vercel.app</a>.</p>
 
     <h2>1. Information Collection and Use</h2>
-    <p>The Rupasiddhi App is an educational application designed to teach Pali grammar. <strong>We do not collect or share personal information</strong> through the App.</p>
+    <p>The Rupasiddhi App is an educational application designed to teach Pali grammar. <strong>We do not collect personal information</strong> through the App. The optional AI features are described in section 3.</p>
     <ul>
         <li>We do not require you to create an account.</li>
         <li>The App does not collect your name, email address, or phone number.</li>
@@ -66,12 +66,36 @@
     <p><strong>Fonts:</strong> when you are online, both versions may download fonts from Google Fonts. Google then receives your IP address and browser type, as described in the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>.</p>
     <p><strong>Links and feedback:</strong> links to other websites open in your browser, and those websites have their own privacy policies. If you choose to send us feedback by email, we receive your email address and message, and use them only to reply and to improve the App.</p>
 
-    <h2>3. AI Features</h2>
+    <h2 id="ai">3. AI Features</h2>
     <p><strong>AI connector (MCP server):</strong> you can choose to connect an AI assistant, such as Claude, to our server at <code>https://rupasiddhi.vercel.app/mcp</code>. When the assistant uses it, our server receives only the request it sends: search words, a Pali word, a sutta number or an item id. We use it only to return the matching lesson text. Our server does not ask for sign-in, does not receive your conversation, does not store requests, and does not share them. Our hosting provider (Vercel) may process technical data, such as the IP address the request came from, for security and performance. Your conversation with the assistant is covered by that company's own privacy policy. You can stop at any time by removing the connector in the assistant's settings.</p>
-    <p><strong>AI translation inside the App (optional):</strong> this works only if you enter your own API key for Google Gemini or Anthropic Claude. The key is kept only on your device. The text you ask to translate, with related reference text, goes directly from your device to the company you chose, not to us, and is covered by that company's privacy policy.</p>
+
+    <h3>AI translation inside the App (optional)</h3>
+    <p>The App also has an optional feature that translates and analyses Pali text with an AI service. It is off until you add your own API key for <strong>Google Gemini</strong> or <strong>Anthropic Claude</strong>. The rest of the App works without it.</p>
+    <ul>
+        <li><strong>When data is sent:</strong> a translation request is sent only when you press the AI translation button. When you save a Gemini key, the key is also sent once to Google to check that it works.</li>
+        <li><strong>What is sent:</strong> the text you entered, together with reference material from the App (word analysis, published translation, commentary passages and grammar instructions), and your API key. The service also receives your IP address and standard technical data, as with any internet connection.</li>
+        <li><strong>Where it goes:</strong> directly from your device, over an encrypted connection, to the service whose model you selected. It does not pass through any server of ours, and we never receive your text, the answers or your key.</li>
+        <li><strong>Your API key:</strong> it is stored only on your device. If you turn off "මේ උපාංගයේ මතක තබාගන්න" (Remember on this device), it is kept only for the current session. You can delete saved keys at any time in Settings.</li>
+        <li><strong>Answers:</strong> the App does not save AI answers. They disappear when you close the App, unless you save or share them yourself.</li>
+    </ul>
+    <p><strong>How the AI services use your data:</strong> each service handles the data under its own terms and the account that your key belongs to.</p>
+    <ul>
+        <li><strong>Google Gemini:</strong> with the free service, Google may use the text you send and the answers to improve its products, and human reviewers may read them. Different terms apply to paid use and to users in the European Economic Area, Switzerland and the United Kingdom. See the <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">Gemini API Terms</a> and the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>.</li>
+        <li><strong>Anthropic Claude:</strong> by default, Anthropic does not use data sent through its API to train its models. See <a href="https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training" target="_blank" rel="noopener noreferrer">Anthropic's explanation</a> and the <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">Anthropic Privacy Policy</a>.</li>
+    </ul>
+    <p><strong>Please do not enter personal, sensitive or confidential information in text that you send to an AI service.</strong> To ask for deletion of data held by Google or Anthropic, contact that service, because we hold no copy. The AI feature is only for users aged 18 or over.</p>
+
+    <h3>AI පරිවර්තනය පිළිබඳ සාරාංශය</h3>
+    <ul>
+        <li>AI පරිවර්තනය අත්‍යවශ්‍ය නොවන පහසුකමකි. එය ක්‍රියා කරන්නේ ඔබ ඔබේම Google Gemini හෝ Anthropic Claude API යතුරක් ඇතුළත් කළහොත් පමණි.</li>
+        <li>ඔබ AI පරිවර්තන බොත්තම එබූ විට, ඔබ ඇතුළත් කළ පාඨය, ඊට අදාළ විග්‍රහ හා විවරණ සහ ඔබේ යතුර, ඔබ තේරූ AI සේවයට කෙළින්ම යවයි. Gemini යතුරක් තැබීමේදී එය පරීක්ෂා කිරීමට Google වෙත වරක් යවයි.</li>
+        <li>ඔබේ පාඨය, පිළිතුරු හෝ යතුර අපට නොලැබේ. යතුර ගබඩා වන්නේ ඔබේ උපාංගයේ පමණි; සැකසුම් තුළින් එය ඕනෑම විටෙක ඉවත් කළ හැක.</li>
+        <li>නොමිලේ Gemini සේවයේදී, ඔබ යවන පාඨ හා පිළිතුරු Google සිය සේවා දියුණු කිරීමට යොදාගත හැකි අතර, පුද්ගලයන් විසින් ඒවා කියවිය හැක.</li>
+        <li>පුද්ගලික හෝ රහස්‍ය තොරතුරු AI සේවයට නොයවන්න. මේ පහසුකම වයස අවුරුදු 18 හෝ ඊට වැඩි අය සඳහා පමණි.</li>
+    </ul>
 
     <h2>4. Children's Privacy</h2>
-    <p>Our App does not address anyone under the age of 13. We do not knowingly collect personally identifiable information from children under 13. The App does not collect personal data from any user.</p>
+    <p>Our App does not address anyone under the age of 13. We do not knowingly collect personally identifiable information from children under 13. We do not collect personal data from any user through the App. The optional AI translation (section 3) is not intended for anyone under 18.</p>
 
     <h2>5. Changes to This Privacy Policy</h2>
     <p>We may update our Privacy Policy from time to time. Thus, you are advised to review this page periodically for any changes. We will notify you of any changes by posting the new Privacy Policy on this page.</p>
