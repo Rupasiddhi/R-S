@@ -102,5 +102,28 @@
         let c = t.slice(s, e); const odd = x => (x.match(/\*\*/g) || []).length % 2; if (odd(t.slice(0, s))) c = '**' + c; if (odd(c)) c += '**';
         return (s ? '… ' : '') + c + (e < t.length ? ' …' : '');
     }
-    root.Atuwa = { find, para, ready, search, excerpt, setLoader(f) { load = f; } };
+    /* ලක්ඛණාදි චතුෂ්කය (tools/build_catukka.py): පදයේ ප්‍රකෘති → [{ p, l, r, u, d, text }] */
+    const nomKey = w => w.replace(/ṃ$/, '').replace(/o$/, 'a').replace(/ā$/, 'a').replace(/ī$/, 'i').replace(/ū$/, 'u');
+    async function catukka(keys, max) {
+        const L = await gz('ck.bin'), K = new Set(keys.filter(Boolean).map(nomKey)), out = [];
+        for (const x of L) if (K.has(nomKey(x[1][0]))) { const p = await para(x[0]); if (p) out.push({ p, l: x[2], r: x[3], u: x[4], d: x[5], at: x[6] }); if (out.length >= 12) break; }
+        // චතුෂ්කය සම්පූර්ණ ඒවා මුලින්; එකම පාඨය නැවත නොදක්වයි
+        const seen = new Set(); return out.sort((a, b) => !a.d.length - !b.d.length || (a.p.layer > b.p.layer) - (a.p.layer < b.p.layer) || a.p.i - b.p.i).filter(x => { const k = [x.l, x.r, x.u].join('|').toLowerCase(); return !seen.has(k) && seen.add(k); }).slice(0, max || 3);
+    }
+    /* චෝදනාව හා පරිහාරය: පදය ගැන ප්‍රශ්නයක් නඟා විසඳන වාක්‍ය ("kasmā … ti ce", "nanu …") */
+    async function codana(ids, hit, max) {
+        const out = [];
+        for (const i of ids) {
+            const p = await para(i); if (!p) continue; const ss = p.text.split(/(?<=[.?!])\s+/);
+            for (let k = 0; k < ss.length; k++) {
+                const q = ss[k].replace(/\*\*/g, ''); if (!/(^|[\s‘–-])(nanu|kasmā|kathaṃ pan|kimatthaṃ|codan|codako)/i.test(q) || !/\?$|ti ce|codan|codako/.test(q.trim()) || q.length > 420) continue;
+                if (!(q.match(/[a-zāīūṅñṭḍṇḷṃ’]+/gi) || []).some(w => hit(w.replace(/’/g, '').toLowerCase()))) continue;
+                let t = ss[k], e = k + 1; while (e < ss.length && t.length < 420 && e < k + 4) t += ' ' + ss[e++];
+                if (e > k + 1) out.push({ p, text: (k ? '… ' : '') + t + (e < ss.length ? ' …' : '') }); break;
+            }
+            if (out.length >= (max || 2)) break;
+        }
+        return out;
+    }
+    root.Atuwa = { catukka, codana, find, para, ready, search, excerpt, setLoader(f) { load = f; } };
 })(typeof window !== 'undefined' ? window : globalThis);
