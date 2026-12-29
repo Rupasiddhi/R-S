@@ -688,7 +688,7 @@ let SNO = null;
             const T = { sandhi: 'සන්ධි පදයක් ලෙස', samasa: 'සමාස පදයක් ලෙස', upa: 'උපසග්ග සහිත පදයක් ලෙස' };
             const s2 = card('🔗 විසන්ධිය / පද බෙදීම', `<p class="pv-hint">${badge('naya')} මේ පදය ශබ්දකෝෂයේ තනි පදයක් ලෙස නැත. සන්ධි සූත්‍ර අනුව, සියලු කොටස් ශබ්දකෝෂගත වන ලෙස බෙදා ඇත.${r.splits.length > 1 ? ' බෙදීම් කිහිපයක් විය හැකි බැවින් වාක්‍යාර්ථය අනුව තෝරන්න:' : ''}</p>
                 ${r.splits.length > 1 ? btns(r.splits.map(x => x.parts.map(S).join(' + ')), ST.sp, 'split') : ''}
-                <p class="pv-now">${T[sp.type]}</p>${partsHtml(sp.parts, r.partInfo)}${stepsHtml(sp.steps, sp.final)}`);
+                <p class="pv-now">${T[sp.type]}</p>${sp.src ? `<p class="pv-now">${sp.mean ? `<b>${S(r.w)}</b> — ${esc(sp.mean)} ` : ''}<small>${SPSRC}</small></p>` : ''}${partsHtml(sp.parts, r.partInfo)}${stepsHtml(sp.steps, sp.final)}`);
             const s4 = sp.parts.map(p => { const x = r.partInfo[p] && r.partInfo[p][0]; return x ? card(`▫️ ${S(p)}`, `<p class="pv-now">${esc(E.POS[x.r.pos] || x.r.pos)}${x.inflected.length ? ' — ' + x.inflected.slice(0, 3).map(l => esc(l.text)).join(' / ') : ''}</p>${sumHtml(x)}${on('dict') ? dictHtml(x) : ''}${r.partInfo[p].length > 1 ? `<p class="pv-hint">වෙනත් අර්ථ:</p><div class="pv-means">${r.partInfo[p].slice(1, 5).map(y => `<div class="pv-mean">${meanRow(y)}</div>`).join('')}</div>` : ''}<button type="button" class="pv-link" data-act="go" data-q="${esc(p)}">“${S(p)}” සම්පූර්ණ විග්‍රහය ›</button>`, 'pv-mini') : ''; }).join('');
             if (g) h += s2 + s4; else h += secHtml(2, s2) + secHtml(4, s4 + '<div id="padaKosa"></div><div id="padaSn"></div>') + secHtml(5, '<div class="pv-bjtbox pv-bjtalone"></div><div id="padaAtuwa"></div>' + attCard());
         }
@@ -703,6 +703,7 @@ let SNO = null;
             <ul>${['book', 'naya', 'dict', 'guess'].map(l => `<li>${badge(l)} ${LEVEL[l][2]}.</li>`).join('')}</ul>
             <p>සිංහල අර්ථ: <b>පාලි-සිංහල අකාරාදිය</b> (පොල්වත්තේ බුද්ධදත්ත හිමි), <b>පාලි-සිංහල ශබ්දකෝෂය</b> (මඩිතියවෙල සිරි සුමඞ්ගල හිමි) — <a href="https://github.com/pnfo/pali-sinhala-dictionary" target="_blank" rel="noopener noreferrer">pnfo</a>, <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-ND 4.0</a>. තේරුම් හා නිරුක්ති: <a href="https://digitalpalidictionary.github.io/" target="_blank" rel="noopener noreferrer">Digital Pāḷi Dictionary</a> © Bodhirasa Bhikkhu (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>). දත්ත මේ ඇප් එකට ගැළපෙන සේ සකස් කර ඇත. පෙළ, අට්ඨකථා, ටීකා, අභිධානප්පදීපිකා හා සද්දනීති පාඨ: ඡට්ඨසඞ්ගායනා සංස්කරණය © <a href="https://tipitaka.org/" target="_blank" rel="noopener noreferrer">Vipassana Research Institute</a> (වාණිජ නොවන භාවිතය සඳහා). සිංහල පරිවර්තනය: බුද්ධ ජයන්ති ත්‍රිපිටකය © <a href="https://tipitaka.lk/" target="_blank" rel="noopener noreferrer">tipitaka.lk</a> (<a href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank" rel="noopener noreferrer">CC BY-ND 4.0</a>). තිපිටක පාළි-මියන්මා අභිධානය (ගොනුවක් ඇතුළත් කළ විට පමණි): <a href="https://pm12e.pali.tools/" target="_blank" rel="noopener noreferrer">PM12E ව්‍යාපෘතිය</a> (Tipiṭaka Pāḷi Reader හි PEU). ධාතු අර්ථ හා පාරිභාෂික පද: <b>ව්‍යාකරණ සද්දසින්ධු</b> — විදුරුපොල පියතිස්ස මහානායක ස්ථවිරයන් වහන්සේ. <span class="pv-ok">✓</span> තහවුරු කළ සිංහල තේරුම්; <span class="pv-un">නොතහවුරු</span> තහවුරු නොකළ පරිවර්තන.</p></div>`;
     }
+    const SPSRC = 'බෙදීම: පාලි භාෂාවතරණය II අභ්‍යාස';
     /* ---------- PDF ලෙස බෙදාගැනීම ---------- */
     const paliText = t => String(t).replace(/‘‘/g, '“').replace(/’’/g, '”').replace(PALI, w => S(w.replace(/[’'`]/g, '').toLowerCase()));
     const citeText = x => { const d = document.createElement('div'); d.innerHTML = citeHtml(x); return d.textContent; };
@@ -774,7 +775,7 @@ let SNO = null;
             if (vg.length) { H('', 30); if (g.r.ctype) P('සමාසය: ', [smType(g), 'b']); vg.forEach(v => { const sd = g.r.deriv === 'kita' || KITA[g.r.pos] ? sadhanaOf(E.toRoman(v[0])) : ''; B.push({ t: 'quote', runs: [[v[0], 'b'], sd ? [`   — ${sd}`, 'm'] : ''], cite: v[1] }); }); }
         }
         if (sp) {
-            H('විසන්ධිය / පද බෙදීම', 21); B.push({ t: 'note', runs: lv('naya') }); steps(sp.steps, sp.final);
+            H('විසන්ධිය / පද බෙදීම', 21); B.push({ t: 'note', runs: lv('naya') }); if (sp.src) P([S(r.w), 'b'], sp.mean ? ` — ${sp.mean}` : '', [`  (${SPSRC})`, 'm']); steps(sp.steps, sp.final);
             if (want.mean) sp.parts.forEach(p => { const x = r.partInfo[p] && r.partInfo[p][0]; if (!x) return; B.push({ t: 'sub', text: S(p) }); P(E.POS[x.r.pos] || x.r.pos, x.inflected.length ? [` — ${x.inflected.slice(0, 3).map(l => l.text).join(' / ')}`, 'm'] : ''); senses(x.senses, 3); });
         }
         const abs = g ? A.abh || [] : r.abh || [];

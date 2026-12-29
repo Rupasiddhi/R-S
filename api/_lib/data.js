@@ -39,6 +39,21 @@ function sinhala(s) {
 
 /* ---------- දත්ත පූරණය ---------- */
 let DB = null;
+/* පෙළපොත් (data/18_books/*.json — tools/build_book.py): සූත්‍ර නොවන, සිසුන්ට උපකාරී ග්‍රන්ථ. ගොනුවක් එක් කළ විට ඉබේම මෙහි එයි */
+function loadBooks() {
+    const dir = path.join(ROOT, 'data', '18_books');
+    return fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort().map(f => {
+        const b = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), top = {};
+        b.sections.forEach(s => { if (!s.id.includes('-')) top[s.id] = s.title; });
+        b.items = b.sections.map(s => { const p = top[s.id.split('-')[0]], name = s.id.includes('-') && p ? `${p} › ${s.title}` : s.title; return { id: `book:${b.id}:${s.id}`, book: b, s, name, title: `${b.title} — ${name}` }; });
+        return b;
+    }) : [];
+}
+const bookHead = b => `මූලාශ්‍රය: ${b.title} — ${b.author} (${b.level}). රූපසිද්ධි සූත්‍ර පෙළ නොවේ; පිළිතුරේ පොතේ නම සඳහන් කරන්න.`;
+const renderBook = e => `# ${e.title}\n(id: ${e.id})\n${bookHead(e.book)}\n\n${e.s.text}`;
+function renderContents(b) {
+    return [`# ${b.title} (${b.title_en})`, `කර්තෘ: ${b.author}`, `මට්ටම: ${b.level}`, `සටහන: ${b.note}`, `${b.credit} — ${b.source}`, '', '## පටුන', ...b.items.map(e => `- ${e.s.id}: ${e.name}`)].join('\n');
+}
 function load() {
     if (DB) return DB;
     const w = {}; w.window = w; vm.createContext(w);
@@ -60,7 +75,8 @@ function load() {
             (pada ? padas : suttas).push(e); byId.set(id, e);
         });
     }
-    return (DB = { w, suttas, padas, byId, sections });
+    const books = loadBooks(); books.forEach(b => b.items.forEach(e => byId.set(e.id, e)));
+    return (DB = { w, suttas, padas, byId, sections, books });
 }
 
 /* ---------- පෙන්වීම ---------- */
@@ -135,7 +151,8 @@ function index() {
     if (IDX) return IDX;
     const db = load();
     IDX = db.suttas.map(e => ({ e, name: norm(e.name), segs: parts(e).map(p => [p[0], p[1], p[2], norm(p[2])]) }))
-        .concat(db.padas.map(e => ({ e, name: norm(e.r.word), pada: true, forms: (e.r.derivations || []).map(d => [d, norm(d.word)]), segs: [['pada', 'පද විස්තර', [e.r.meaning, e.r.similar_words].map(text).filter(Boolean).join(' · ')]].map(s => [...s, norm(s[2])]) })));
+        .concat(db.padas.map(e => ({ e, name: norm(e.r.word), pada: true, forms: (e.r.derivations || []).map(d => [d, norm(d.word)]), segs: [['pada', 'පද විස්තර', [e.r.meaning, e.r.similar_words].map(text).filter(Boolean).join(' · ')]].map(s => [...s, norm(s[2])]) })))
+        .concat(db.books.flatMap(b => b.items.map(e => ({ e, name: norm(e.s.title), book: true, segs: [['book', b.title, e.s.text, norm(e.s.text)]] }))));
     return IDX;
 }
 function snippet(raw, terms) {                               // පළමු ගැළපීම අවට පාඨය; ZWJ නිසා ස්ථාන වෙනස් වන හෙයින් වචනයෙන් වචනය සසඳයි
@@ -144,7 +161,7 @@ function snippet(raw, terms) {                               // පළමු ග
     const a = Math.max(0, i - 8);
     return (a ? '… ' : '') + words.slice(a, i + 18).join(' ') + (i + 18 < words.length ? ' …' : '');
 }
-const WEIGHT = { sutta: 12, vutti: 10, shadakara: 8, examples: 8, sanna: 6, pada: 6, notes: 4, tika: 4 };
+const WEIGHT = { sutta: 12, vutti: 10, shadakara: 8, examples: 8, sanna: 6, pada: 6, notes: 4, tika: 4, book: 5 };
 function search(q, { khanda, kind, limit = 10 } = {}) {
     q = String(q || '').slice(0, 200);
     const nq = norm(sinhala(q)), terms = nq.split(' ').filter(Boolean);
@@ -152,8 +169,9 @@ function search(q, { khanda, kind, limit = 10 } = {}) {
     const num = /^(?:(?:රූ|සූ|rū|ru|sutta|sutra)\s*)?(\d{1,3})$/.exec(norm(q)), hits = [];
     for (const x of index()) {
         if (khanda && x.e.khanda !== khanda) continue;
-        if (kind && (kind === 'pada') !== !!x.pada) continue;
+        if (kind && kind !== (x.book ? 'book' : x.pada ? 'pada' : 'sutta')) continue;
         let score = 0, best = null, form = '';
+        if (num && x.book) continue;
         if (num) {                                           // අංකයක් පමණක් නම්: රූපසිද්ධි අංකය, ඉන්පසු කච්චායන අංකය
             const kac = String(x.e.r.kac_number || x.e.r.kac || '').match(/\d+/);
             const by = !x.e.id.startsWith('sutta:') ? '' : x.e.n === +num[1] ? 'රූපසිද්ධි' : kac && kac[0] === num[1] ? 'කච්චායන' : '';
@@ -168,7 +186,7 @@ function search(q, { khanda, kind, limit = 10 } = {}) {
             score += WEIGHT[s[0]] + phrase + whole;
             if (!best) best = `${s[1]}: ${snippet(s[2], terms)}`;
         }
-        if (score) hits.push({ id: x.e.id, title: x.e.title, khanda: KHANDA[x.e.khanda], score, snippet: best || '', ...(form && { form }) });
+        if (score) hits.push({ id: x.e.id, title: x.e.title, khanda: x.book ? 'පෙළපොත' : KHANDA[x.e.khanda], score, snippet: best || '', ...(form && { form }) });
     }
     hits.sort((a, b) => b.score - a.score);
     return { total: hits.length, hits: hits.slice(0, limit) };
@@ -189,4 +207,4 @@ function shadakaraIntro() {
     return out.filter(Boolean).join('\n');
 }
 
-module.exports = { ROOT, SITE, KHANDA, load, parts, renderSutta, renderPada, search, findPada, sinhala, norm, heading, shadakaraIntro };
+module.exports = { ROOT, SITE, KHANDA, load, parts, renderSutta, renderPada, renderBook, renderContents, search, findPada, sinhala, norm, heading, shadakaraIntro };

@@ -1140,6 +1140,7 @@
     }
     const closed = new Set(['ind', 'pron']);
     const ENCL = new Set('iti ti eva api pi ca va vā hi nu kho iva idha ahaṃ ayaṃ assa atthi idaṃ etaṃ asmi amhi amhā asi ete etha na no me te ce'.split(' '));
+    const MID = new Set('eva api ca vā hi kho ayaṃ ahaṃ idaṃ etaṃ'.split(' ')); let midOk = false;
     function pieceInfo(w) {
         const f = forms(w);
         if (!f.length) return null;
@@ -1175,10 +1176,12 @@
             if (depth > 1 && phones(A).length > 4) {
                 split(A, depth - 1, memo).slice(0, 4).forEach(s => {
                     // මැද කොටස් සමාසයක පූර්ව පද විය යුතුය, නැත්නම් B නිපාතයක් විය යුතුය
-                    const last = pieceInfo(s.parts[s.parts.length - 1]);
+                    const lw = s.parts[s.parts.length - 1], last = pieceInfo(lw);
                     const okComp = last && last.comp >= 0 && b.noun >= 0, okEnc = ENCL.has(B) || b.ind;
-                    if (!(okEnc || okComp)) return;
-                    res.push({ parts: s.parts.concat(B), type: okEnc ? 'sandhi' : s.type, cost: s.cost + bc + j.cost + (ENCL.has(B) ? -1.5 : 0.5), joins: s.joins.concat(j) });
+                    // මැද නිපාතයක් ඇති සන්ධි: පඤ්ඤත්තානි + එව + ආසනානි (වෙනත් බෙදීමක් නැති විට; ස්වර සන්ධියකින් එක් වූ සම්පූර්ණ පදයක් පමණි)
+                    const okMid = midOk && !okEnc && !okComp && MID.has(lw) && j.rules.length > 0 && phones(B).length > 3;
+                    if (!(okEnc || okComp || okMid)) return;
+                    res.push({ parts: s.parts.concat(B), type: okEnc || okMid ? 'sandhi' : s.type, cost: s.cost + bc + j.cost + (ENCL.has(B) ? -1.5 : okMid ? 1 : 0.5), joins: s.joins.concat(j) });
                 });
             }
         }
@@ -1190,10 +1193,22 @@
         return fin;
     }
     function splits(w) {
+        const list = autoSplits(w), k = root.SandhiPada && Object.prototype.hasOwnProperty.call(root.SandhiPada, w) ? root.SandhiPada[w] : null;
+        if (!k) return list;
+        // ග්‍රන්ථ අභ්‍යාසවලින් තහවුරු වූ බෙදීම පළමුව; ගණනය කළ විකල්ප ඊට පසුව
+        const own = list.find(x => x.parts.join('+') === k[0]);
+        if (own) return [Object.assign(own, { src: 1, mean: k[1] })].concat(list.filter(x => x !== own));
+        const parts = k[0].split('+'), js = joinAll(parts, w);
+        if (!js) return list;
+        const steps = [st(parts.map(S).join(' + '), R.jina)].concat(js);
+        return [{ parts, type: 'sandhi', cost: 0, steps, final: S(w), level: 'naya', rules: [...new Set(js.map(x => x.rule))].filter(z => z !== R.viyoj && z !== R.naye), src: 1, mean: k[1] }].concat(list).slice(0, 5);
+    }
+    function autoSplits(w) {
         const n = phones(w).length;
         if (n < 3 || n > 60) return [];
-        const memo = new Map();
-        const all = split(w, n > 34 ? 5 : n > 22 ? 4 : 3, memo, 10);
+        const depth = n > 34 ? 5 : n > 22 ? 4 : 3;
+        let all = split(w, depth, new Map(), 10);
+        if (!all.length) { midOk = true; try { all = split(w, depth, new Map(), 10); } finally { midOk = false; } }
         if (!all.length) return [];
         const min = all[0].cost;
         return all.filter(x => x.cost <= min + 5).slice(0, 4).map(x => {
