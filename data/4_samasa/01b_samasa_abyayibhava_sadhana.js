@@ -28,7 +28,7 @@ window.SuttaDatabase["01b_samasa_abyayibhava_sadhana"] = [
     "rule": "අඤ්ඤපදෙන විග්ගහො (අස්ස සමාසස්ස)."
    },
    {
-    "formula": "නගර + සමීපං",
+    "formula": "නගර~ස්ස~ + සමීපං",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -124,7 +124,7 @@ window.SuttaDatabase["01b_samasa_abyayibhava_sadhana"] = [
     "rule": "අඤ්ඤපදෙන විග්ගහො (අස්ස සමාසස්ස)."
    },
    {
-    "formula": "දරථ + අභාවො",
+    "formula": "දරථා~නං~ + අභාවො",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -224,7 +224,7 @@ window.SuttaDatabase["01b_samasa_abyayibhava_sadhana"] = [
     "rule": "අඤ්ඤපදෙන විග්ගහො (අස්ස සමාසස්ස)."
    },
    {
-    "formula": "රථ + පච්ඡා",
+    "formula": "රථ~ස්ස~ + පච්ඡා",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -320,7 +320,7 @@ window.SuttaDatabase["01b_samasa_abyayibhava_sadhana"] = [
     "rule": "අඤ්ඤපදෙන විග්ගහො (අස්ස සමාසස්ස)."
    },
    {
-    "formula": "රූප + යොග්ගං",
+    "formula": "රූප~ස්ස~ + යොග්ගං",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -416,7 +416,7 @@ window.SuttaDatabase["01b_samasa_abyayibhava_sadhana"] = [
     "rule": "සකපදෙන විග්ගහො."
    },
    {
-    "formula": "අත්ත + පති",
+    "formula": "අත්ත~අං~ + පති",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -520,7 +520,7 @@ window.SuttaDatabase["01b_samasa_abyayibhava_sadhana"] = [
     "rule": "අඤ්ඤපදෙන විග්ගහො (අස්ස සමාසස්ස)."
    },
    {
-    "formula": "ජෙට්ඨ + අනුපුබ්බො",
+    "formula": "ජෙට්ඨා~නං~ + අනුපුබ්බො",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -616,7 +616,7 @@ window.SuttaDatabase["01b_samasa_abyayibhava_sadhana"] = [
     "rule": "අඤ්ඤපදෙන විග්ගහො (අස්ස සමාසස්ස)."
    },
    {
-    "formula": "සොත + පටිලොමං",
+    "formula": "සොත~ස්ස~ + පටිලොමං",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -712,7 +712,7 @@ window.SuttaDatabase["01b_samasa_abyayibhava_sadhana"] = [
     "rule": "අඤ්ඤපදෙන විග්ගහො (අස්ස සමාසස්ස)."
    },
    {
-    "formula": "අත්ත + අධිකිච්ච",
+    "formula": "අත්ත~අං~ + අධිකිච්ච",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -824,7 +824,7 @@ window.SuttaDatabase["01b_samasa_abyayibhava_sadhana"] = [
     "rule": "සකපදෙන විග්ගහො."
    },
    {
-    "formula": "පාණකොටි + ආ",
+    "formula": "පාණකොටි~යා~ + ආ",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -920,7 +920,7 @@ window.SuttaDatabase["01b_samasa_abyayibhava_sadhana"] = [
     "rule": "අඤ්ඤපදෙන විග්ගහො (අස්ස සමාසස්ස)."
    },
    {
-    "formula": "වුඩ්ඪ + පටිපාටි",
+    "formula": "වුඩ්ඪා~නං~ + පටිපාටි",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -1016,7 +1016,7 @@ window.SuttaDatabase["01b_samasa_abyayibhava_sadhana"] = [
     "rule": "අඤ්ඤපදෙන විග්ගහො (අස්ස සමාසස්ස)."
    },
    {
-    "formula": "කම + අනතික්කමිත්වා",
+    "formula": "කම~අං~ + අනතික්කමිත්වා",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {

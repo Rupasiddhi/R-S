@@ -33,7 +33,7 @@ window.SuttaDatabase["04b_taddhita_visesa_sadhana"] = [
     "rule": "වුත්තට්ඨානමප්පයොගො."
    },
    {
-    "formula": "පාප~ො~ + තර",
+    "formula": "පාප~ඔ~ + තර",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -122,7 +122,7 @@ window.SuttaDatabase["04b_taddhita_visesa_sadhana"] = [
     "rule": "වුත්තට්ඨානමප්පයොගො."
    },
    {
-    "formula": "පාප~ො~ + තම",
+    "formula": "පාප~ඔ~ + තම",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -211,7 +211,7 @@ window.SuttaDatabase["04b_taddhita_visesa_sadhana"] = [
     "rule": "වුත්තට්ඨානමප්පයොගො."
    },
    {
-    "formula": "වුඩ්ඪ~ො~ + ඉට්ඨ",
+    "formula": "වුඩ්ඪ~ඔ~ + ඉට්ඨ",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -320,7 +320,7 @@ window.SuttaDatabase["04b_taddhita_visesa_sadhana"] = [
     "rule": "වුත්තට්ඨානමප්පයොගො."
    },
    {
-    "formula": "වුඩ්ඪ~ො~ + ඉය",
+    "formula": "වුඩ්ඪ~ඔ~ + ඉය",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -429,7 +429,7 @@ window.SuttaDatabase["04b_taddhita_visesa_sadhana"] = [
     "rule": "වුත්තට්ඨානමප්පයොගො."
    },
    {
-    "formula": "පසත්ථ~ො~ + ඉට්ඨ",
+    "formula": "පසත්ථ~ඔ~ + ඉට්ඨ",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -538,7 +538,7 @@ window.SuttaDatabase["04b_taddhita_visesa_sadhana"] = [
     "rule": "වුත්තට්ඨානමප්පයොගො."
    },
    {
-    "formula": "අන්තික~ො~ + ඉට්ඨ",
+    "formula": "අන්තික~ඔ~ + ඉට්ඨ",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -643,7 +643,7 @@ window.SuttaDatabase["04b_taddhita_visesa_sadhana"] = [
     "rule": "වුත්තට්ඨානමප්පයොගො."
    },
    {
-    "formula": "අන්තික~ො~ + ඉය",
+    "formula": "අන්තික~ඔ~ + ඉය",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -748,7 +748,7 @@ window.SuttaDatabase["04b_taddhita_visesa_sadhana"] = [
     "rule": "වුත්තට්ඨානමප්පයොගො."
    },
    {
-    "formula": "බාළ්හ~ො~ + ඉය",
+    "formula": "බාළ්හ~ඔ~ + ඉය",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -853,7 +853,7 @@ window.SuttaDatabase["04b_taddhita_visesa_sadhana"] = [
     "rule": "වුත්තට්ඨානමප්පයොගො."
    },
    {
-    "formula": "බාළ්හ~ො~ + ඉට්ඨ",
+    "formula": "බාළ්හ~ඔ~ + ඉට්ඨ",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -958,7 +958,7 @@ window.SuttaDatabase["04b_taddhita_visesa_sadhana"] = [
     "rule": "වුත්තට්ඨානමප්පයොගො."
    },
    {
-    "formula": "අප්ප~ො~ + ඉය",
+    "formula": "අප්ප~ඔ~ + ඉය",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -1063,7 +1063,7 @@ window.SuttaDatabase["04b_taddhita_visesa_sadhana"] = [
     "rule": "වුත්තට්ඨානමප්පයොගො."
    },
    {
-    "formula": "අප්ප~ො~ + ඉට්ඨ",
+    "formula": "අප්ප~ඔ~ + ඉට්ඨ",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -1168,7 +1168,7 @@ window.SuttaDatabase["04b_taddhita_visesa_sadhana"] = [
     "rule": "වුත්තට්ඨානමප්පයොගො."
    },
    {
-    "formula": "යුව + ඉය",
+    "formula": "යුව~ආ~ + ඉය",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -1277,7 +1277,7 @@ window.SuttaDatabase["04b_taddhita_visesa_sadhana"] = [
     "rule": "වුත්තට්ඨානමප්පයොගො."
    },
    {
-    "formula": "යුව + ඉට්ඨ",
+    "formula": "යුව~ආ~ + ඉට්ඨ",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -1386,7 +1386,7 @@ window.SuttaDatabase["04b_taddhita_visesa_sadhana"] = [
     "rule": "වුත්තට්ඨානමප්පයොගො."
    },
    {
-    "formula": "ගුණවන්තු + ඉය",
+    "formula": "ගුණවන්තු~සි~ + ඉය",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -1491,7 +1491,7 @@ window.SuttaDatabase["04b_taddhita_visesa_sadhana"] = [
     "rule": "වුත්තට්ඨානමප්පයොගො."
    },
    {
-    "formula": "සතිමන්තු + ඉය",
+    "formula": "සතිමන්තු~සි~ + ඉය",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {

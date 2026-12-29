@@ -389,7 +389,7 @@ window.SuttaDatabase["06b_taddhita_sankhya_sadhana"] = [
     "rule": "ජිනවචනයුත්තං හි."
    },
    {
-    "formula": "ඡ + ආයතන",
+    "formula": "ඡ~යො~ + ආයතනා~නි~",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -1651,7 +1651,7 @@ window.SuttaDatabase["06b_taddhita_sankhya_sadhana"] = [
     "rule": "ති ච."
    },
    {
-    "formula": "වීස + ති",
+    "formula": "වීස~අං~ + ති",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
@@ -1724,7 +1724,7 @@ window.SuttaDatabase["06b_taddhita_sankhya_sadhana"] = [
     "rule": "ති ච."
    },
    {
-    "formula": "තිංස + ති",
+    "formula": "තිංස~අං~ + ති",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {
