@@ -16,6 +16,9 @@ function parseNamaMarkdownBold(text) {
 // ලෝපය, ආදේශ සහ ඊතල හැඩගැස්වීම
 function formatNamaFormula(text, rule) {
     if (!text) return '';
+    // පද මාරු වීම: පාසාද ⇄ උපරි → උපරි + පාසාද
+    const sw = text.match(/^(\S+) ⇄ (\S+) → (\S+) \+ (\S+)$/);
+    if (sw) return `<span class="swap-w swap-a">${sw[1]}</span> <span class="swap-ar" title="පද දෙක මාරු වේ">⇄</span> <span class="swap-w swap-b">${sw[2]}</span> <span class="sub-arrow">➔</span> <span class="swap-w swap-b">${sw[3]}</span> + <span class="swap-w swap-a">${sw[4]}</span>`;
     let formatted = text.replace(/~([^~]+)~/g, '<span class="lopa-cut">$1</span>');
     formatted = formatted.replace(/([^\s~→\-+()<>]+)→([^\s~→\-+()<>]+)/g, function (m, a, b) { return '<span class="sub-box">' + a + '<span class="sub-arrow">➔</span>' + b + '</span>'; });
     formatted = formatted.replace(/→/g, '<span style="color: var(--theme-accent); font-weight: bold; margin: 0 4px;">➔</span>');
@@ -110,6 +113,12 @@ function namaJoinFormula(steps, i) {
     return join + ' → ' + cur;
 }
 
+// කපා ඇති සි / යො හඳුන්වන සටහන (js/vibhatti-note.js)
+function vibhattiNoteHtml(steps, i) {
+    const n = vibhattiNote(steps, i);
+    return n ? `<small class="vibh-note">ⓘ ${n}</small>` : '';
+}
+
 // පද සාධන වගු Helper
 function renderNamaDerivationTable(example) {
     if (!example) return '<div class="text-muted p-3">සාධන පියවර නොමැත.</div>';
@@ -127,7 +136,7 @@ function renderNamaDerivationTable(example) {
                     ${(example.steps || []).map((st, i) => `${st.part && window.sadhanaPart ? `<tr class="deriv-part"><td colspan="3">${window.sadhanaPart(example.steps, i)}</td></tr>` : ''}
                         <tr>
                             <td style="text-align: center; font-weight: bold; color: var(--text-muted);">${i + 1}</td>
-                            <td style="font-size: 1.05rem; font-weight: 600;">${formatNamaFormula(namaJoinFormula(example.steps, i), st.rule || '')}</td>
+                            <td style="font-size: 1.05rem; font-weight: 600;">${formatNamaFormula(namaJoinFormula(example.steps, i), st.rule || '')}${vibhattiNoteHtml(example.steps, i)}</td>
                             <td><span class="rule-badge">${st.rule || '-'}</span></td>
                         </tr>
                     `).join('')}

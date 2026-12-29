@@ -80,7 +80,8 @@ function load() {
 }
 
 /* ---------- පෙන්වීම ---------- */
-const steps = a => (a || []).map((s, i) => `  ${i + 1}. ${text(s.formula)} — ${text(s.rule)}`).join('\n');
+const vibhattiNote = require('../../js/vibhatti-note.js');
+const steps = a => (a || []).map((s, i) => { const n = vibhattiNote(a, i); return `  ${i + 1}. ${text(s.formula)} — ${text(s.rule)}${n ? `\n     [සටහන: ${n}]` : ''}`; }).join('\n');
 const list = a => (Array.isArray(a) ? a : a ? [a] : []).map(x => text(typeof x === 'string' ? x : JSON.stringify(x))).filter(Boolean);
 const extra = (db, e, kind) => (db.w[EXTRA[e.khanda] + kind] || {})[e.n] || [];
 
