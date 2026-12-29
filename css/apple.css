@@ -271,3 +271,4 @@ html.night-mode .khanda-icon { filter: invert(1) hue-rotate(180deg); }
 @keyframes aiLink { 0%, 24%, 100% { transform: scaleX(0); opacity: 0; } 8%, 16% { transform: scaleX(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ai-wait, .ai-wheel, .ai-words span, .ai-words span::after, .ai-bar::after { animation: none; } .ai-bar::after { width: 100%; opacity: 0.4; } }
 .ai-sn { line-height: 2; } .ai-sn b { color: var(--theme-primary); }
+.vk-opt-h { margin: 0 0 0.4rem; font-weight: 600; } .pv-share .ai-keep { margin: 0.35rem 0; cursor: pointer; } .pv-share .ai-keep ~ .pv-pdf { margin-top: 0.7rem; }
