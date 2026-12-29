@@ -251,7 +251,7 @@
             ${T.busy ? '<div class="panel-card pv-card pv-hint">⏳ ත්‍රිපිටක පෙළේ සොයමින්…</div>' : ''}
             ${T.err ? '<div class="panel-card pv-card"><p class="pv-warn">ත්‍රිපිටක දත්ත පූරණය කිරීමට නොහැකි විය. අන්තර්ජාල සබඳතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.</p></div>' : ''}
             <div id="vkParts">${partsHtml()}</div>
-            ${T.parts ? '<div class="panel-card pv-card pv-share"><p class="vk-opt-h">PDF එකට ඇතුළත් කරන්න</p>' + [['bj', 'බුද්ධ ජයන්ති පරිවර්තනය'], ['at', 'අට්ඨකථා හා ටීකා පාඨ']].map(o => `<label class="ai-keep"><input type="checkbox" data-pdfopt="${o[0]}" ${pdfOpt(o[0]) ? 'checked' : ''}> ${o[1]}</label>`).join('') + '<button type="button" class="pv-pdf" data-vk="pdf">📤 PDF ලෙස බෙදාගන්න</button><p class="pv-pdfmsg" role="status"></p></div>' : ''}
+            ${T.parts ? '<div class="panel-card pv-card pv-share"><p class="vk-opt-h">PDF එකට ඇතුළත් කරන්න</p>' + [['bj', 'බුද්ධ ජයන්ති පරිවර්තනය'], ['at', 'අට්ඨකථා හා ටීකා පාඨ']].map(o => `<label class="ai-keep"><input type="checkbox" data-pdfopt="${o[0]}" ${pdfOpt(o[0]) ? 'checked' : ''}> ${o[1]}</label>`).join('') + '<div class="pv-pdfrow"><button type="button" class="pv-pdf" data-vk="pdf">📤 PDF ලෙස බෙදාගන්න</button><button type="button" class="pv-pdf pv-dl" data-vk="pdfdl">📥 PDF බාගන්න</button></div><p class="pv-pdfmsg" role="status"></p></div>' : ''}
             <div class="panel-card pv-card pv-legend"><p>පාළි පෙළ හා සිංහල පරිවර්තනය: බුද්ධ ජයන්ති ත්‍රිපිටකය © <a href="https://tipitaka.lk/" target="_blank" rel="noopener noreferrer">tipitaka.lk</a> (<a href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank" rel="noopener noreferrer">CC BY-ND 4.0</a>) — පාඨය වෙනස් කර නැත${window.BJTMeta ? `; ${window.BJTMeta.date} දින පිටපත` : ''}. අට්ඨකථා හා ටීකා: ඡට්ඨසඞ්ගායනා ත්‍රිපිටකය (CST) © Vipassana Research Institute, වාණිජ නොවන භාවිතයට. AI වෙත යවන පද විග්‍රහය: Digital Pāḷi Dictionary (CC BY-NC-SA 4.0).</p></div>`;
         if (top) { const vp = document.getElementById('mainViewport'); if (vp) vp.scrollTop = 0; window.scrollTo({ top: 0, behavior: 'instant' }); if (T.q) toBox(); }
     }
@@ -346,14 +346,14 @@
         const x = e.target.closest('[data-vakya]'); if (x) { showVakya(x.dataset.vakya); return; }
         const b = e.target.closest('[data-vk]'); if (!b || b.disabled) return;
         if (b.dataset.vk === 'ai') { const ok = await copy(`${A.SYSTEM}\n\n---\n\n${await aiMessage()}`), s = document.querySelector('.vk-aimsg'); if (s) s.textContent = ok ? '✓ පිටපත් කළා. දැන් AI ඇප් එකක අලවන්න.' : 'පිටපත් කිරීමට නොහැකි විය.'; return; }
-        const say = t => { const s = document.querySelector('.pv-pdfmsg'); if (s) s.textContent = t; }, label = b.textContent, ai = T.ai && T.ai.done ? T.ai.text : '', key = [T.q, pdfOpt('bj'), pdfOpt('at'), ai].join('|');
-        if (!ai && !T.parts.some(p => p.found.length && pdfOpt('bj') || pdfOpt('at') && p.at && (atFound(p) || p.at.notes.length))) { say(T.parts.some(p => p.found.length || atFound(p)) ? 'PDF එකට දැමීමට යමක් තෝරා නැත. ඉහත කොටසක් තෝරන්න, නැත්නම් AI පරිවර්තනය ලබාගන්න.' : 'බෙදාගැනීමට පරිවර්තනයක් තවම නැත. පළමුව AI පරිවර්තනය ලබාගන්න.'); return; }
-        b.disabled = true; b.textContent = '⏳ PDF සකසමින්…'; say('');
+        const say = t => { const s = document.querySelector('.pv-pdfmsg'); if (s) s.textContent = t; }, label = b.innerHTML, dl = b.dataset.vk === 'pdfdl', both = b.parentNode.querySelectorAll('.pv-pdf'), ai = T.ai && T.ai.done ? T.ai.text : '', key = [T.q, pdfOpt('bj'), pdfOpt('at'), ai].join('|');
+        if (!ai && !T.parts.some(p => p.found.length && pdfOpt('bj') || pdfOpt('at') && p.at && (atFound(p) || p.at.notes.length))) { say(T.parts.some(p => p.found.length || atFound(p)) ? 'PDF එකට දැමීමට යමක් තෝරා නැත. ඉහත කොටසක් තෝරන්න, නැත්නම් AI පරිවර්තනය ලබාගන්න.' : 'PDF එකට දැමීමට පරිවර්තනයක් තවම නැත. පළමුව AI පරිවර්තනය ලබාගන්න.'); return; }
+        both.forEach(x => { x.disabled = true; }); b.textContent = '⏳ PDF සකසමින්…'; say('');
         try {
             if (!pdf || pdf.key !== key) { await new Promise(r => setTimeout(r, 30)); if (T.atP) await T.atP; pdf = { key, blob: await PadaPdf.build(pdfModel()) }; }
-            const r = await PadaPdf.share(pdf.blob, 'pali-parivartanaya.pdf', 'පාළි පරිවර්තනය');
-            say({ shared: '', canceled: '', saved: '✓ PDF එක බාගත විය.', tap: '✓ PDF සූදානම් — බොත්තම නැවත ඔබන්න.' }[r]);
+            const r = await PadaPdf[dl ? 'download' : 'share'](pdf.blob, 'pali-parivartanaya.pdf', 'පාළි පරිවර්තනය');
+            say({ shared: '', canceled: '', saved: '✓ PDF එක බාගත විය: pali-parivartanaya.pdf', documents: '✓ PDF එක Documents ෆෝල්ඩරයේ සුරැකිණි: pali-parivartanaya.pdf', tap: '✓ PDF සූදානම් — බොත්තම නැවත ඔබන්න.' }[r]);
         } catch (err) { console.error(err); say('PDF එක සෑදීමට නොහැකි විය. නැවත උත්සාහ කරන්න.'); }
-        b.disabled = false; b.textContent = label;
+        both.forEach(x => { x.disabled = false; }); b.innerHTML = label;
     });
 })();
