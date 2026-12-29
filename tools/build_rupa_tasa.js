@@ -9,7 +9,7 @@ const W = '\\u0d80-\\u0dff\\u200d', FUN = /^(එවං|තථා|වා|ච|න|
 // "ධාරෙතීති" → "ධාරෙති", "අස්සාති" → "අස්ස", "භයන්ති" → "භයං"
 const unTi = x => (/(ච|ඤ්ච)[ාෙ]ති$/.test(x) ? x.replace(/[ාෙ]ති$/, '') : /ීති$/.test(x) ? x.replace(/ීති$/, 'ි') : /(ස්ස|ත්ථ|න)ාති$/.test(x) ? x.replace(/ාති$/, '') : /න්ති$/.test(x) ? x.replace(/න්ති$/, 'ං') : x.replace(/ති$/, ''));
 const roman = x => T(x).replace(/ṃ$/, 'm');
-const SKIP = new Set(['kammadhārayasamāsa', 'catubbidha', 'kaṃsatāḷa', 'dvanda']);             // උදාහරණ නොව, විස්තරයේ එන පද
+const SKIP = new Set(['kammadhārayasamāsa', 'catubbidha', 'kaṃsatāḷa', 'dvanda', 'ayasa', 'puttī', 'rassatta', 'ratta', 'kesi', 'aññathatta']);             // උදාහරණ නොව, විස්තරයේ එන පද
 (async () => {
     await P.ready(); const out = { S: {}, T: {}, X: {} };
     for (const k in SuttaDatabase) {
@@ -61,6 +61,14 @@ const SKIP = new Set(['kammadhārayasamāsa', 'catubbidha', 'kaṃsatāḷa', 'd
             if (!ok && naya !== 'නය' || !o) { bad.push(w + (o ? ' (සන්නයේ නැත)' : ' (පදය නැත)')); continue; }
             if (naya) out[K][key].forEach(x => { delete x.v; }); if (!out[K][key].some(x => x.v)) { o.v = v; if (naya !== 'පෙළ') o.vs = naya ? 2 : 1; }
         }
+    }
+    // තද්ධිත: විග්‍රහය, ප්‍රකෘතිය + ප්‍රත්‍යය හා විශේෂ පියවර (tools/taddhita_sadhana.txt); DPD ප්‍රකෘති වෙනුවට
+    const allT = plain(Object.values(TaddhitaTika).flat().map(x => x.pali).concat(Object.keys(SuttaDatabase).filter(k => /taddhita/.test(k)).flatMap(k => SuttaDatabase[k].map(s => s.vutti))).join(' ')).replace(/(\S)මස්ස(?=[ ාි,.‘’“”])/g, (m, a) => `${m.slice(0, 1)}ං අස්ස`);
+    for (const l of fs.readFileSync(path.join(__dirname, 'taddhita_sadhana.txt'), 'utf8').split('\n').filter(x => x && x[0] !== '#')) {
+        const [n, w, v, src, b, ru, ex] = l.split('|').map(x => x.trim()), key = T(w), o = (out.T[key] || []).find(x => x.n === +n) || (out.T[key] || [])[0];
+        if (!o) { bad.push(w + ' (පදය නැත)'); continue; }
+        if (src === 'පෙළ') { const ws = v.split(' '); let ok = false; for (let i = allT.indexOf(ws[0]); i >= 0 && !ok; i = allT.indexOf(ws[0], i + 1)) { let at = i + ws[0].length; ok = ws.slice(1).every(x => { const y = x.replace(/ං$/, '').replace(/[ිී]$/, ''), j = allT.indexOf(y, at); if (j < 0 || j - at > 3) return false; at = j + y.length; while (/[ිීං]/.test(allT[at])) at++; return true; }); } if (!ok) { bad.push(w + ' (පොතේ නැත: ' + v + ')'); continue; } }
+        out.T[key].forEach(x => { delete x.v; delete x.vs; }); out.T[key] = [o, ...out.T[key].filter(x => x !== o)]; o.n = +n; o.v = v; if (src !== 'පෙළ') o.vs = 2; o.b = b; if (ru) o.r = ru; if (ex) o.x = ex.split(';;').map(x => { const i = x.lastIndexOf(' = '); return [x.slice(0, i).trim(), x.slice(i + 3).trim()]; });
     }
     if (bad.length) console.log('ප්‍රතික්ෂේප කළ විග්‍රහ', bad.length, bad.join(', '));
     const cnt = K => Object.keys(out[K]).length; console.log('samasa', cnt('S'), 'with vig', Object.values(out.S).filter(x => x[0].v).length, 'taddhita', cnt('T'), 'with vig', Object.values(out.T).filter(x => x[0].v).length);
