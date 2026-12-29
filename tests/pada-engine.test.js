@@ -190,6 +190,12 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
         { const g = (await P.analyze('ජගාම')).analyses.find(x => x.rule), s = P.sadhana(g, g.labels[0]).steps.map(x => x.formula); assert(!g.partial && s.includes('[ග → ජ] ගම් + අ') && s.includes('ජ [ගම් → ගාම්] + අ') && s[s.length - 1] === 'ජ ගාම් + අ → ජගාම', s.join('|')); }
         assert(!(await P.analyze('buddho')).analyses.some(g => g.rule)); const o = await P.analyze('ඔළුම්පිකො'); assert(o.found && o.rupa[0].n === 373);
     }
+    // 5t. සඤ්ඤා විධානය: හෝඩියේ සංඥා ගණන් සූ. 11 හි වෘත්තියට ගැළපේ; සූ. 2 හි ස්ථාන/කරණ/ප්‍රයත්න පදගතාර්ථ ඇත
+    {
+        const sn = D['01_sanna'], al = sn.find(x => x.pali_alphabet).pali_alphabet, c = {}, of = t => { const o = []; al.rows.forEach(r => al.columns.forEach(k => { if (k.tags.includes(t)) ((r.cells || {})[k.id] || []).forEach(x => o.push(x[0])); })); return o; };
+        assert.deepStrictEqual(['sara', 'aghosa', 'ghosa', 'alpa', 'maha'].map(t => of(t).length), [8, 11, 21, 10, 10]); assert(!of('ghosa').includes('ං') && !of('maha').includes('හ') && !of('alpa').includes('ස'));
+        const v = sn.find(x => x.sutta_number === 2).vutti_sanna; for (const h of ['**ඡ ඨානානි**', '**නාසිකට්ඨානජං**', '**ජිව්හාමජ්ඣං**', '**ඊසංඵුට්ඨං**', '**ඉතරෙ නිස්සිතා**']) assert(v.includes(h), h);
+    }
     // 5q. ධාතුව ධාතුපාඨයේ උච්චාරණයෙන්ම (හල් අන්තයෙන් නොවේ)
     for (const [k, c, art] of [['√gam', 'gamu', 'gatimhi'], ['√bhid', 'bhidi', 'vidāraṇe'], ['√pac', 'paca', 'pāke'], ['√ñā', 'ñā', 'avabodhane'], ['√phus 1', 'phusa', ''], ['√kham', 'khamu', 'sahane'], ['√chid', 'chidi', 'dvidhākaraṇe'], ['√han', 'hana', 'hiṃsāgatīsu']]) { const x = P.citeOf(k); assert(x[0] === c && (!art || x[1] === art), k + ' ' + x); }
     for (const k in w.DhatuCite) assert(/[aāiīuūeo]$/.test(w.DhatuCite[k][0]) && !/[<>]/.test(w.DhatuCite[k][1]), k + ' ' + w.DhatuCite[k]);

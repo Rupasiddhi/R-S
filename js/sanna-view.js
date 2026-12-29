@@ -59,7 +59,7 @@ function renderSannaAkkharaChart(chart) {
 
     return `
         <div class="panel-card sanna-akkhara-card">
-            <h3 class="section-heading"><span class="heading-icon">🔤</span> අක්ෂර එකචත්තාළීසය (41)</h3>
+            <h3 class="section-heading"><span class="heading-icon">🔤</span> අක්ෂර එකචත්තාලීසය (41)</h3>
             ${chart.sara ? `<div class="sanna-group-header">⚜️ ස්වර (8)</div>${badges(chart.sara, 'sara')}` : ''}
             ${(chart.vagga || []).map(v => `<div class="sanna-group-header">⚜️ ${v.name}</div>${badges(v.letters)}`).join('')}
             ${chart.avagga ? `<div class="sanna-group-header">⚜️ අවර්ග (7)</div>${badges(chart.avagga)}` : ''}
@@ -150,10 +150,10 @@ function renderSannaDerivationTable(example) {
 const PA_FILTERS = [
     { key: 'all',    label: 'සියල්ල' },
     { key: 'sara',   label: 'ස්වර' },
-    { key: 'aghosa', label: 'අඝෝෂ' },
-    { key: 'ghosa',  label: 'ඝෝෂ' },
-    { key: 'alpa',   label: 'අල්පප්‍රාණ (සිථිල)' },
-    { key: 'maha',   label: 'මහාප්‍රාණ (ධනිත)' }
+    { key: 'aghosa', label: 'අඝෝෂ (11)' },
+    { key: 'ghosa',  label: 'ඝෝෂ (21)' },
+    { key: 'alpa',   label: 'සිථිල (10)' },
+    { key: 'maha',   label: 'ධනිත (10)' }
 ];
 const PA_GROUPS = {
     sara:   { label: 'ස්වර', en: 'Vowels' },
@@ -226,7 +226,7 @@ function renderPaliAlphabetPage(s, container) {
                     <tbody>${body}</tbody>
                 </table>
             </div>
-            <p class="pa-foot">ඝෝෂ-අඝෝෂ, සිථිල (අල්පප්‍රාණ)-ධනිත (මහාප්‍රාණ) ආදි සංඥා, සංඥා සූත්‍රවල කී පරිදි ය.</p>
+            <p class="pa-foot">ඝෝෂ-අඝෝෂ, සිථිල (අල්පප්‍රාණ)-ධනිත (මහාප්‍රාණ) ආදි සංඥා, සංඥා සූත්‍රවල කී පරිදි ය: ඝෝෂ 21 හා අඝෝෂ 11 ව්‍යඤ්ජනයෝ ය; සිථිල-ධනිත බෙදීම වර්ගාක්ෂරවලට පමණි; නිග්ගහීතය ශාසනික ක්‍රමයෙන් ඝෝෂ ද අඝෝෂ ද නොවේ.</p>
         </div>
     `;
 }
@@ -238,15 +238,21 @@ function paSelect(ri, ci, ii) {
     const btn = document.querySelector(`.pa-cell[data-r="${ri}"][data-c="${ci}"][data-i="${ii}"]`);
     if (btn) btn.classList.add('selected');
     const grp = PA_GROUPS[col.group];
-    const prayatna = [col.si, col.sub].filter(Boolean).join(' · ');
+    const sanna = [col.si, col.sub].filter(Boolean).join(' · ');
+    // රූපසිද්ධිය (සූ. 2): කරණ හා ප්‍රයත්න. ඝෝෂාදිය ශ්‍රුතිභේදයි, ප්‍රයත්නය නොවේ
+    const karana = { 'තාලුජ': 'දිව මැද (ජිව්හාමජ්ඣං)', 'මුද්ධජ': 'දිව අග සමීපය (ජිව්හොපග්ගං)', 'දන්තජ': 'දිව අග (ජිව්හාග්ගං)' }[row.si] || 'තමන්ගේ ස්ථානයම (සකට්ඨානකරණ)';
+    const prayatna = it[0] === 'අ' ? 'සංවෘත (සංවුත)' : col.group === 'sara' || it[0] === 'ස' || it[0] === 'හ' ? 'විවෘත (විවට)' : col.group === 'vagga' ? 'ස්පෘෂ්ට (ඵුට්ඨ)' : 'යරලව'.includes(it[0]) ? 'ඊෂත්ස්පෘෂ්ට (ඊසංඵුට්ඨ)' : '';
+    const nasal = col.id === 'k5' ? ' හා නාසිකට්ඨානජ' : '';
     const el = document.getElementById('paDetail');
     if (el) el.innerHTML = `
         <span class="pa-big">${it[0]}</span>
         <span class="pa-detail-body">
             <span class="pa-detail-roman">${it[1]}</span>
-            <span class="pa-detail-line"><b>ස්ථානය:</b> ${row.si} <em>(${row.en})</em></span>
+            <span class="pa-detail-line"><b>ස්ථානය:</b> ${row.si}${nasal} <em>(${row.en})</em></span>
             <span class="pa-detail-line"><b>ගණය:</b> ${grp.label} <em>(${grp.en})</em></span>
-            <span class="pa-detail-line"><b>ප්‍රයත්නය:</b> ${prayatna} <em>(${col.en})</em></span>
+            <span class="pa-detail-line"><b>කරණය:</b> ${karana}</span>
+            ${prayatna ? `<span class="pa-detail-line"><b>ප්‍රයත්නය:</b> ${prayatna}</span>` : ''}
+            <span class="pa-detail-line"><b>සංඥා:</b> ${sanna} <em>(${col.en})</em></span>
         </span>`;
 }
 
