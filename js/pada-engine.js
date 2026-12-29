@@ -336,7 +336,7 @@
     // [subId, පදය, වෙනස් නොවන කොටස, නොයෙදෙන අන්ත]
     const PARA = {
         purisa: [M, 'පුරිස', 'puris'], aggi: [M, 'අග්ගි', 'agg', ['ini']], dandi: [M, 'දණ්ඩී', 'daṇḍ'], bhikkhu: [M, 'භික්ඛු', 'bhikkh'], abhibhu: [M, 'අභිභූ', 'abhibh'],
-        gunava: [M, 'ගුණවන්තු', 'guṇav'], gaccha: [M, 'ගච්ඡන්ත', 'gacch'], satthu: [M, 'සත්ථු', 'satth'], pitu: [M, 'පිතු', 'pit'], raja: [M, 'මහාරාජ', 'mahā'],
+        gunava: [M, 'ගුණවන්තු', 'guṇav'], gaccha: [M, 'ගච්ඡන්ත', 'gacch'], satthu: [M, 'සත්ථු', 'satth'], pitu: [M, 'පිතු', 'pit'], raja: [M, 'රාජ', 'r'],
         kanna: [F, 'කඤ්ඤා', 'kaññ'], ratti: [F, 'රත්ති', 'ratt', ['o']], bhikkhuni: [F, 'භික්ඛුනී', 'bhikkhun', [], 1], nadi: [F, 'නදී', 'nad'], yagu: [F, 'යාගු', 'yāg'], jambu: [F, 'ජම්බූ', 'jamb'], mata: [F, 'මාතා', 'māt'],
         citta: [N, 'චිත්ත', 'citt'], atthi: [N, 'අට්ඨි', 'aṭṭh'], ayu: [N, 'ආයු', 'āy', ['usā']], gunavaN: [N, 'ගුණවන්තු', 'guṇav'], gacchaN: [N, 'ගච්ඡන්ත', 'gacch'], mana: [N, 'මන', 'man'], dandiN: [N, 'දණ්ඩී', 'daṇḍ'], kamma: [N, 'කම්ම', 'kamm']
     };
@@ -359,7 +359,7 @@
         if (pat === 'ar masc') return ['satthu', ''];
         if (pat === 'ar2 masc') return ['pitu', ''];
         if (pat === 'mātar fem') return ['mata', 'māt'];
-        if (pat === 'rāja masc') return ['raja', ''];
+        if (pat === 'rāja masc') return ['raja', 'r'];
         if (pat === 'as masc') return ['mana', ''];
         if (pat === 'kamma nt') return ['kamma', 'kamm'];
         if (pat === 'nadī fem') return ['nadi', 'nad'];

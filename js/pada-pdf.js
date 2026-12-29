@@ -16,7 +16,8 @@
     'use strict';
     const W = 1240, H = 1754, SC = 1.35, MX = 90, TOP = 96, BOT = 1754 - 104, CW = W - 2 * MX;   // A4, 150 dpi × SC
     const FONT = "'Noto Serif Sinhala', 'Noto Sans Sinhala', 'Iskoola Pota', 'Nirmala UI', 'Sinhala MN', serif";
-    const COL = { text: '#2B2118', mute: '#6E6153', acc: '#7A1B2D', line: '#E3D3B4', tint: '#FBF4E4', gold: '#C59B27', cut: '#C0392B' };
+    const COL = { text: '#2B2118', mute: '#6E6153', acc: '#7A1B2D', line: '#E3D3B4', tint: '#FBF4E4', soft: '#FDF7F6', edge: '#E6CDCF', gold: '#C59B27', cut: '#C0392B' };
+    const ink = (st, color) => (/x/.test(st) ? COL.cut : /a/.test(st) ? COL.acc : /m/.test(st) ? COL.mute : color || COL.text);
     const runsOf = r => (Array.isArray(r) ? r : [r]).filter(x => x != null && x !== '').map(x => Array.isArray(x) ? x : [String(x), '']);
 
     let ICON = null;                                                  // ශීර්ෂයේ යෙදුම් අයිකනය
@@ -57,7 +58,7 @@
             let x = x0;
             if (align === 'center') x = x0 + (width - L.reduce((a, r) => a + r.w, 0)) / 2;
             L.forEach(r => {
-                g.font = font(px, r.st); g.fillStyle = /x/.test(r.st) ? COL.cut : /a/.test(r.st) ? COL.acc : /m/.test(r.st) ? COL.mute : color || COL.text;
+                g.font = font(px, r.st); g.fillStyle = ink(r.st, color);
                 // එකම run එකේ පළල නැවත මැන අකුරු එකට සිටින සේ ඇඳීම
                 g.fillText(r.s, x, base); const w = g.measureText(r.s).width;
                 if (/x/.test(r.st)) { g.strokeStyle = COL.cut; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x - 1, base - px * .02); g.lineTo(x + w + 1, base - px * .62); g.stroke(); }
@@ -92,8 +93,8 @@
             kv: b => { need(70); rule(); y += 6; const s = y, pg = pages.length; para(b.key, { px: 21, w: 250, color: COL.mute, after: 0 }); const e = y; if (pages.length === pg) { y = s; para(b.runs, { x: MX + 270, w: CW - 270, after: 6 }); if (pages.length === pg) y = Math.max(y, e); } else para(b.runs, { x: MX + 270, w: CW - 270, after: 6 }); },
             quote: b => { need(110); para(b.runs, { just: 1, x: MX + 26, w: CW - 26, bar: 1, after: 0 }); para(b.cite, { px: 20, lh: 1.6, x: MX + 26, w: CW - 26, color: COL.mute, bar: 1, after: 14 }); },
             step: b => { if (b.end) need(170); row([[[b.no, 'ab']], b.runs, b.rule], [MX + 18, MX + 62, MX + 520], [40, 441, CW - 535], 23, +b.no % 2 ? '' : '#FCF8EE'); },
-            result: b => { need(90); y += 12; box(MX, y, CW, 66, 18, COL.acc); g.font = font(23, 'b'); g.fillStyle = '#F3D58A'; const t = 'සිද්ධ රූපය'; g.fillText(t, MX + 26, y + 42); line(wrap([[b.text, 'b']], 29, CW - 260)[0] || [], MX + 50 + g.measureText(t).width, y + 44, 29, '#FFFFFF'); y += 88; },
-            table: b => { const c = [MX + 18, MX + 218, MX + 645], w = [185, 410, CW - 665], head = () => row(b.head.map(x => [[x, 'b']]), c, w, 23, COL.acc, '#FFFFFF'); need(170); head(); b.rows.forEach((r, i) => { const n = Math.max(...r.map((x, k) => wrap(x, 23, w[k]).length)) * 23 * 1.68 + 14; if (y + n > BOT) { newPage(); head(); } row(r, c, w, 23, i % 2 ? '#FCF8EE' : ''); }); y += 12; }
+            result: b => { need(90); y += 12; box(MX, y, CW, 66, 18, COL.soft, COL.edge); g.font = font(23, 'b'); g.fillStyle = COL.mute; const t = 'සිද්ධ රූපය'; g.fillText(t, MX + 26, y + 42); line(wrap([[b.text, 'b']], 29, CW - 260)[0] || [], MX + 50 + g.measureText(t).width, y + 44, 29, COL.acc); y += 88; },
+            table: b => { const c = [MX + 18, MX + 218, MX + 645], w = [185, 410, CW - 665], head = () => row(b.head.map(x => [[x, 'b']]), c, w, 23, COL.soft, COL.acc); need(170); head(); b.rows.forEach((r, i) => { const n = Math.max(...r.map((x, k) => wrap(x, 23, w[k]).length)) * 23 * 1.68 + 14; if (y + n > BOT) { newPage(); head(); } row(r, c, w, 23, i % 2 ? '#FCF8EE' : ''); }); y += 12; }
         };
         /* ---------- වාක්‍ය පරිවර්තන පිටුව ---------- */
         const box = (x, t, w, h, r, fill, stroke, lw) => { g.beginPath(); g.moveTo(x + r, t); g.arcTo(x + w, t, x + w, t + h, r); g.arcTo(x + w, t + h, x, t + h, r); g.arcTo(x, t + h, x, t, r); g.arcTo(x, t, x + w, t, r); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 1.5; g.stroke(); } };
@@ -110,7 +111,7 @@
             const wd = []; L.forEach(q => q.s.split(/(\s+)/).forEach(k => { if (k) { g.font = font(px, q.st); wd.push({ s: k, st: q.st, sp: /^\s/.test(k), w: g.measureText(k).width }); } }));
             const tot = wd.reduce((a, q) => a + q.w, 0), n = wd.filter(q => q.sp).length, g0 = align === 'center' || o.last || !n ? 0 : (width - tot) / n, gap = g0 > px * 0.9 ? 0 : g0;   // දිගු පද නිසා හිඩැස් විශාල නම් සම නොකරයි
             let x = align === 'center' ? x0 + (width - tot) / 2 : x0;
-            wd.forEach(q => { if (!q.sp) { g.font = font(px, q.st); g.fillStyle = /a/.test(q.st) ? COL.acc : /m/.test(q.st) ? COL.mute : color || COL.text; g.fillText(q.s, x, base); } x += q.w + (q.sp ? gap : 0); });
+            wd.forEach(q => { if (!q.sp) { g.font = font(px, q.st); g.fillStyle = ink(q.st, color); g.fillText(q.s, x, base); } x += q.w + (q.sp ? gap : 0); });
         }
         // පාට පසුබිමක් සහිත කොටුව; දිගු පාඨයක් පිටු කිහිපයකට නිසි ලෙස බෙදේ
         function panel(o) {
@@ -137,11 +138,11 @@
         }
         Object.assign(draw, {
             cover: b => {
-                g.fillStyle = COL.acc; g.fillRect(0, 0, W, 212); g.fillStyle = COL.gold; g.fillRect(0, 212, W, 6);
-                if (ICON) { g.save(); box(MX, 40, 132, 132, 28); g.clip(); g.drawImage(ICON, MX, 40, 132, 132); g.restore(); box(MX, 40, 132, 132, 28, null, '#E8C66A', 3); } else wheel(MX + 58, 106, 52, '#E8C66A'); line(wrap([[b.text, 'b']], 50, CW - 180)[0], MX + 164, 104, 50, '#FFFFFF'); line(wrap(b.sub, 23, CW - 180)[0], MX + 164, 154, 23, '#F0DDC0'); y = 258;
+                g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, 212); g.fillStyle = COL.gold; g.fillRect(0, 0, W, 10); g.fillRect(MX, 208, CW, 3);
+                if (ICON) { g.save(); box(MX, 40, 132, 132, 28); g.clip(); g.drawImage(ICON, MX, 40, 132, 132); g.restore(); box(MX, 40, 132, 132, 28, null, COL.gold, 3); } else wheel(MX + 58, 106, 52, COL.gold); line(wrap([[b.text, 'b']], 50, CW - 180)[0], MX + 164, 104, 50, COL.acc); line(wrap(b.sub, 23, CW - 180)[0], MX + 164, 154, 23, COL.mute); y = 258;
             },
             pali: b => panel({ runs: [[b.text, 'b']], px: b.big ? (b.text.length > 34 ? 34 : 46) : 32, lh: 1.75, align: b.center ? 'center' : '', label: b.label, fill: COL.tint, stroke: COL.gold, inner: '#E9D6A8' }),
-            hero: b => panel(Object.assign({ runs: b.runs, label: b.label }, String(b.runs).length > 500 ? { px: 27, lh: 1.8, fill: '#FBF3F3', stroke: COL.acc } : { px: 30, lh: 1.8, labColor: '#F3D58A', fill: COL.acc, color: '#FFFFFF' })),   // දිගු නම් ලා පසුබිම: කියවීමට හා මුද්‍රණයට පහසුයි
+            hero: b => panel(Object.assign({ runs: b.runs, label: b.label, lh: 1.8, fill: COL.soft, stroke: COL.edge }, { px: String(b.runs).length > 500 ? 27 : 30 })),   // සුදු පිටුවේ ඉතා ලා පසුබිමක්: කියවීමට හා මුද්‍රණයට පහසුයි
             sen: b => { need(330); y += 16; box(MX, y, CW, 60, 30, '#F1E1E3'); line(wrap([[b.text, 'b']], 27, CW - 60)[0], MX, y + 41, 27, COL.acc, 'center', CW); y += 80; },
             num: b => { need(b.keep || 170); y += 14; g.fillStyle = COL.acc; g.beginPath(); g.arc(MX + 23, y + 23, 23, 0, 7); g.fill(); g.font = font(25, 'b'); g.fillStyle = '#FFFFFF'; const n = String(b.no); g.fillText(n, MX + 23 - g.measureText(n).width / 2, y + 32); { let z = 29; while (z > 20 && wrap([[b.text, 'b']], z, CW - 80).length > 1) z--; line(wrap([[b.text, 'b']], z, CW - 70)[0], MX + 62, y + 33, z, COL.acc); } g.font = font(29, 'b'); const x = MX + 62 + g.measureText(b.text).width + 22; g.fillStyle = COL.line; g.fillRect(x, y + 23, Math.max(0, W - MX - x), 2); y += 64; },
             words: b => { chips(b.list.map(x => [[x, 'b']]), { fill: '#FFFFFF', stroke: '#DDC9A0' }); y += 6; },
@@ -151,7 +152,7 @@
             },
             rel: b => {
                 const xs = [18, 210, 438, 796], ws = [180, 212, 336, 250], st = ['b', '', '', 'm'], px = [25, 24, 22, 21];
-                const head = () => { g.fillStyle = COL.acc; g.fillRect(MX, y, CW, 50); ['පදය', 'අර්ථය', 'සම්බන්ධය', 'ව්‍යාකරණය'].forEach((h, i) => line(wrap([[h, 'b']], 22, ws[i])[0], MX + xs[i], y + 34, 22, '#FFFFFF')); y += 50; };
+                const head = () => { g.fillStyle = COL.soft; g.fillRect(MX, y, CW, 50); ['පදය', 'අර්ථය', 'සම්බන්ධය', 'ව්‍යාකරණය'].forEach((h, i) => line(wrap([[h, 'b']], 22, ws[i])[0], MX + xs[i], y + 34, 22, COL.acc)); y += 50; };
                 need(170); head();
                 const R = b.rows.map(q => {
                     const c = [q[0], q[1] || '', q[2] || '', q.slice(3).join(' · ')], ls = c.map((t, i) => wrap([[t, i ? st[i] : /^\(/.test(t) ? 'bm' : 'ba']], px[i], ws[i])), h = Math.max(...ls.map(l => l.length)) * 38 + 20; return { ls, h };
