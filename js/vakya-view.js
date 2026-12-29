@@ -121,12 +121,27 @@
         }, 1000);
     }
     const aiOut = () => { const a = T.ai; return !a ? '' : `<div class="ai-body">${a.text ? `<div class="ai-out" lang="si">${aiText(a.text, a.done)}</div>` : ''}</div>${a.busy ? aiWait(a) : ''}${a.err ? `<p class="pv-warn">${esc(a.err)}</p>` : ''}${a.done && a.used ? `<p class="pv-hint">📑 ${a.used.length ? `<b>AI වෙත දුන් විවරණ ග්‍රන්ථ:</b> ${esc(a.used.join(', '))}` : 'මේ පාඨයට අට්ඨකථා හෝ ටීකා විවරණයක් හමු නොවූ නිසා, AI වෙත දුන්නේ පාඨය හා නීති පමණි.'}</p>` : ''}${a.done ? `<p class="pv-hint">⚠️ <b>AI පරිවර්තනයකි; වැරදි විය හැක.</b> ග්‍රන්ථ සමඟ සසඳන්න. ${esc(a.model)}${a.swap ? ' (තේරූ මොඩලය නොලැබුණු නිසා)' : ''} · ${a.free ? 'නොමිලේ සීමාව තුළ නම් වියදමක් නැත; ගෙවන ගිණුමක නම් ' : ''}දළ වියදම ඩොලර් ${a.cost < 0.01 ? a.cost.toFixed(4) : a.cost.toFixed(3)}</p>` : ''}`; };
+    /* නොමිලේ සීමාව: අද භාවිතය, ඉතිරිය හා අලුත් වන වේලාව */
+    const nm = m => m[1].split(' — ')[0];
+    function quotaHtml(open) {
+        const L = A.freeModels(); if (!L.length || !A.isFree(A.model())) return '';
+        const q = A.quota(A.model()), need = T.ai && T.ai.done ? 0 : aiChunks(T.q).length, m = L.find(x => x[0] === A.model());
+        const line = q.out ? `<b class="ai-off">අද සීමාව අවසන්</b> · නැවත ලැබෙන්නේ ${A.when(q.reset)}` : q.left === null ? `අද ඉල්ලීම් ${q.used}ක් · <b>ඉතිරිය නොදනී</b>` : `<b class="${q.left > 3 ? 'ai-on' : 'ai-off'}">ඉතිරි ${q.left} / ${q.limit}</b>`;
+        const bar = q.limit ? `<div class="ai-q" role="img" aria-label="භාවිත ${q.used}, සීමාව ${q.limit}"><i style="width:${q.out ? 100 : Math.min(100, Math.round(100 * q.used / q.limit))}%"></i></div>` : '';
+        const warn = !q.out && q.left !== null && need > q.left ? `<p class="pv-warn">මේ පාඨයට ඉල්ලීම් ${need}ක් අවශ්‍යයි; ${nm(m)} හි ඉතිරිය ${q.left}යි. සීමාව අවසන් වුවහොත් වෙනත් නොමිලේ මොඩලයකට මාරු වේ.</p>` : need > 1 ? `<p class="pv-hint">මේ පාඨය දිගු නිසා ඉල්ලීම් ${need}ක් වැය වේ.</p>` : '';
+        return `${warn}<details class="pv-tense ai-quota" ${open ? 'open' : ''}><summary><span>නොමිලේ සීමාව: ${line}</span></summary>${bar}
+            <div class="ai-qt">${L.map(x => { const y = A.quota(x[0]); return `<label><b>${nm(x)}</b><span>අද ${y.used}${y.out ? ' · <b class="ai-off">අවසන්</b>' : y.left !== null ? ` · ඉතිරි ${y.left}` : ''}</span><input type="number" inputmode="numeric" min="0" data-qlim="${x[0]}" value="${y.limit || ''}" placeholder="සීමාව" aria-label="${nm(x)} දෛනික සීමාව"></label>`; }).join('')}</div>
+            <p class="pv-hint">ඉතිරි ප්‍රමාණය Google යෙදුම්වලට දන්වන්නේ නැත. එබැවින් මෙහි ගණන් කරන්නේ <b>මේ උපාංගයෙන්</b> යැවූ ඉල්ලීම් පමණි; එම යතුර වෙනත් තැනක භාවිත කළොත් සැබෑ ඉතිරිය අඩු විය හැක. ඔබේ සීමාව (RPD) හා නියම භාවිතය <a href="https://aistudio.google.com/rate-limit" target="_blank" rel="noopener noreferrer">Google AI Studio</a> හි බලා මෙහි ලියන්න; සීමාව ඉක්මවූ විට Google දන්වන අගය ස්වයංක්‍රීයව සටහන් වේ. සීමාව අලුත් වන්නේ ${A.when(q.reset)}.</p></details>`;
+    }
+    const quotaPaint = () => { const b = document.getElementById('aiQuota'); if (b && !b.contains(document.activeElement)) b.innerHTML = quotaHtml(!!b.querySelector('details[open]')); };
+    document.addEventListener('paliuse', quotaPaint);
+    document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.qlim; if (k) { const v = e.target.value; e.target.blur(); A.setLimit(k, v); quotaPaint(); } });
     function aiCard() {
         const head = '<h3 class="section-heading">🤖 AI පරිවර්තනය</h3>', wrap = b => `<div class="panel-card pv-card" id="vkAi">${head}${b}</div>`;
         if (!A) return wrap(copyBox());
         if (!A.key()) return wrap(`<p class="pv-hint">ඔබේම <b>Google Gemini</b> යතුරකින් (නොමිලේ ලබාගත හැක) පරිවර්තනයක්, අන්වයක් හා පද සම්බන්ධයක් මෙතැනම ලබාගන්න.</p>${A.formHtml()}${copyBox()}`);
         const a = T.ai, act = `<div class="ai-act"><button type="button" class="pv-pdf" data-ai="${a && a.busy ? 'stop' : 'go'}">${a && a.busy ? 'නවත්වන්න' : a && a.done ? 'නැවත ලබාගන්න' : '🤖 AI පරිවර්තනය ලබාගන්න'}</button>
-            <select id="aiModel" aria-label="AI මොඩලය" ${a && a.busy ? 'disabled' : ''}>${A.models().map(m => `<option value="${m[0]}" ${m[0] === A.model() ? 'selected' : ''}>${m[1]}</option>`).join('')}</select></div>`;
+            <select id="aiModel" aria-label="AI මොඩලය" ${a && a.busy ? 'disabled' : ''}>${A.models().map(m => `<option value="${m[0]}" ${m[0] === A.model() ? 'selected' : ''}>${m[1]}</option>`).join('')}</select></div><div id="aiQuota">${quotaHtml()}</div>`;
         // පිළිතුර මුලින්, බොත්තම් ඊට පහළින්
         return wrap(`${a ? '' : act}<div id="aiOut" aria-live="polite">${aiOut()}</div>${a ? act : `<p class="pv-hint">ඔබන විට පාළි පාඨය, පද විග්‍රහය${T.parts && T.parts.some(p => p.found.length) ? ', ජයන්ති පරිවර්තනය' : ''}, අට්ඨකථා/ටීකා විවරණ හා අන්වය නීති ${esc(A.service())} වෙත යවයි.</p>`}${a ? '' : copyBox()}`);
     }
