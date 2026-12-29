@@ -108,7 +108,7 @@
     const TIPS = ['පඨමං කරෙ පදච්ඡෙදං — මුලින්ම පද වෙන් කරන්න', 'ආදො ක්‍රියා තතො කත්තා — ක්‍රියාව, ඉන්පසු කර්තෘ', 'කර්ම, කරණ, සම්ප්‍රදාන, අවධි, ආධාර ගලපන්න', 'තබ්බිසෙසනං — විශේෂණය විශේෂ්‍යයට යා කරන්න', 'අධ්‍යාහාර පද ( ) තුළ දක්වන්න', 'අන්වයට අනුව සිංහල අර්ථය ලියන්න'];
     function aiWait(a) {
         const ws = [...new Set(T.words.map(x => x.r))].slice(0, 12), n = ws.length;
-        return `<div class="ai-wait${a.text ? ' ai-writing' : ''}" role="status"><div class="ai-top">${WHEEL}<div><b class="ai-st">${esc(a.text ? 'පිළිතුර ලියමින්…' : a.status || 'AI වාක්‍යය විග්‍රහ කරමින්…')}</b><small><span class="ai-t" aria-hidden="true">${aiTime(a)}</span> · සාමාන්‍යයෙන් විනාඩියක් පමණ</small></div></div>
+        return `<div class="ai-wait${a.text ? ' ai-writing' : ''}" role="status"><div class="ai-top">${WHEEL}<div><b class="ai-st">${esc(a.text ? `පිළිතුර ලියමින්…${a.step ? ` ${a.step}` : ''}` : a.status || 'AI වාක්‍යය විග්‍රහ කරමින්…')}</b><small><span class="ai-t" aria-hidden="true">${aiTime(a)}</span> · සාමාන්‍යයෙන් විනාඩියක් පමණ</small></div></div>
             ${a.text ? '' : `<div class="ai-words" lang="pi" aria-hidden="true" style="--n:${n}">${ws.map((w, i) => `<span style="--i:${i}">${esc(S(w))}</span>`).join('')}</div><p class="ai-tip" aria-hidden="true">${TIPS[0]}</p>`}<div class="ai-bar" aria-hidden="true"></div></div>`;
     }
     const aiTime = a => { const t = Math.max(0, Math.round((Date.now() - a.t0) / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
@@ -121,48 +121,105 @@
         }, 1000);
     }
     const aiOut = () => { const a = T.ai; return !a ? '' : `<div class="ai-body">${a.text ? `<div class="ai-out" lang="si">${aiText(a.text, a.done)}</div>` : ''}</div>${a.busy ? aiWait(a) : ''}${a.err ? `<p class="pv-warn">${esc(a.err)}</p>` : ''}${a.done && a.used ? `<p class="pv-hint">📑 ${a.used.length ? `<b>AI වෙත දුන් විවරණ ග්‍රන්ථ:</b> ${esc(a.used.join(', '))}` : 'මේ පාඨයට අට්ඨකථා හෝ ටීකා විවරණයක් හමු නොවූ නිසා, AI වෙත දුන්නේ පාඨය හා නීති පමණි.'}</p>` : ''}${a.done ? `<p class="pv-hint">⚠️ <b>AI පරිවර්තනයකි; වැරදි විය හැක.</b> ග්‍රන්ථ සමඟ සසඳන්න. ${esc(a.model)}${a.swap ? ' (තේරූ මොඩලය නොලැබුණු නිසා)' : ''} · ${a.free ? 'නොමිලේ සීමාව තුළ නම් වියදමක් නැත; ගෙවන ගිණුමක නම් ' : ''}දළ වියදම ඩොලර් ${a.cost < 0.01 ? a.cost.toFixed(4) : a.cost.toFixed(3)}</p>` : ''}`; };
+    /* නොමිලේ සීමාව: අද භාවිතය, ඉතිරිය හා අලුත් වන වේලාව */
+    const nm = m => m[1].split(' — ')[0];
+    function quotaHtml(open) {
+        const L = A.freeModels(); if (!L.length || !A.isFree(A.model())) return '';
+        const q = A.quota(A.model()), need = T.ai && T.ai.done ? 0 : aiChunks(T.q).length, m = L.find(x => x[0] === A.model());
+        const line = q.out ? `<b class="ai-off">අද සීමාව අවසන්</b> · නැවත ලැබෙන්නේ ${A.when(q.reset)}` : q.left === null ? `අද ඉල්ලීම් ${q.used}ක් · <b>ඉතිරිය නොදනී</b>` : `<b class="${q.left > 3 ? 'ai-on' : 'ai-off'}">ඉතිරි ${q.left} / ${q.limit}</b>`;
+        const bar = q.limit ? `<div class="ai-q" role="img" aria-label="භාවිත ${q.used}, සීමාව ${q.limit}"><i style="width:${q.out ? 100 : Math.min(100, Math.round(100 * q.used / q.limit))}%"></i></div>` : '';
+        const warn = !q.out && q.left !== null && need > q.left ? `<p class="pv-warn">මේ පාඨයට ඉල්ලීම් ${need}ක් අවශ්‍යයි; ${nm(m)} හි ඉතිරිය ${q.left}යි. සීමාව අවසන් වුවහොත් වෙනත් නොමිලේ මොඩලයකට මාරු වේ.</p>` : need > 1 ? `<p class="pv-hint">මේ පාඨය දිගු නිසා ඉල්ලීම් ${need}ක් වැය වේ.</p>` : '';
+        return `${warn}<details class="pv-tense ai-quota" ${open ? 'open' : ''}><summary><span>නොමිලේ සීමාව: ${line}</span></summary>${bar}
+            <div class="ai-qt">${L.map(x => { const y = A.quota(x[0]); return `<label><b>${nm(x)}</b><span>අද ${y.used}${y.out ? ' · <b class="ai-off">අවසන්</b>' : y.left !== null ? ` · ඉතිරි ${y.left}` : ''}</span><input type="number" inputmode="numeric" min="0" data-qlim="${x[0]}" value="${y.limit || ''}" placeholder="සීමාව" aria-label="${nm(x)} දෛනික සීමාව"></label>`; }).join('')}</div>
+            <p class="pv-hint">ඉතිරි ප්‍රමාණය Google යෙදුම්වලට දන්වන්නේ නැත. එබැවින් මෙහි ගණන් කරන්නේ <b>මේ උපාංගයෙන්</b> යැවූ ඉල්ලීම් පමණි; එම යතුර වෙනත් තැනක භාවිත කළොත් සැබෑ ඉතිරිය අඩු විය හැක. ඔබේ සීමාව (RPD) හා නියම භාවිතය <a href="https://aistudio.google.com/rate-limit" target="_blank" rel="noopener noreferrer">Google AI Studio</a> හි බලා මෙහි ලියන්න; සීමාව ඉක්මවූ විට Google දන්වන අගය ස්වයංක්‍රීයව සටහන් වේ. සීමාව අලුත් වන්නේ ${A.when(q.reset)}.</p></details>`;
+    }
+    const quotaPaint = () => { const b = document.getElementById('aiQuota'); if (b && !b.contains(document.activeElement)) b.innerHTML = quotaHtml(!!b.querySelector('details[open]')); };
+    document.addEventListener('paliuse', quotaPaint);
+    document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.qlim; if (k) { const v = e.target.value; e.target.blur(); A.setLimit(k, v); quotaPaint(); } });
     function aiCard() {
         const head = '<h3 class="section-heading">🤖 AI පරිවර්තනය</h3>', wrap = b => `<div class="panel-card pv-card" id="vkAi">${head}${b}</div>`;
         if (!A) return wrap(copyBox());
         if (!A.key()) return wrap(`<p class="pv-hint">ඔබේම <b>Google Gemini</b> යතුරකින් (නොමිලේ ලබාගත හැක) පරිවර්තනයක්, අන්වයක් හා පද සම්බන්ධයක් මෙතැනම ලබාගන්න.</p>${A.formHtml()}${copyBox()}`);
         const a = T.ai, act = `<div class="ai-act"><button type="button" class="pv-pdf" data-ai="${a && a.busy ? 'stop' : 'go'}">${a && a.busy ? 'නවත්වන්න' : a && a.done ? 'නැවත ලබාගන්න' : '🤖 AI පරිවර්තනය ලබාගන්න'}</button>
-            <select id="aiModel" aria-label="AI මොඩලය" ${a && a.busy ? 'disabled' : ''}>${A.models().map(m => `<option value="${m[0]}" ${m[0] === A.model() ? 'selected' : ''}>${m[1]}</option>`).join('')}</select></div>`;
+            <select id="aiModel" aria-label="AI මොඩලය" ${a && a.busy ? 'disabled' : ''}>${A.models().map(m => `<option value="${m[0]}" ${m[0] === A.model() ? 'selected' : ''}>${m[1]}</option>`).join('')}</select></div><div id="aiQuota">${quotaHtml()}</div>`;
         // පිළිතුර මුලින්, බොත්තම් ඊට පහළින්
         return wrap(`${a ? '' : act}<div id="aiOut" aria-live="polite">${aiOut()}</div>${a ? act : `<p class="pv-hint">ඔබන විට පාළි පාඨය, පද විග්‍රහය${T.parts && T.parts.some(p => p.found.length) ? ', ජයන්ති පරිවර්තනය' : ''}, අට්ඨකථා/ටීකා විවරණ හා අන්වය නීති ${esc(A.service())} වෙත යවයි.</p>`}${a ? '' : copyBox()}`);
     }
     const aiPaint = () => { const b = document.getElementById('vkAi'); if (b) b.outerHTML = aiCard(); };
     // AI වෙත යවන පණිවිඩය: පාඨය + පද විග්‍රහය (DPD) + ජයන්ති පරිවර්තනය + දළ අන්වය
-    async function aiMessage() {
+    /* දිගු පාඨ කොටස්වලට: වාක්‍ය 7ක් / පද 90ක් පමණ බැගින්, එවිට පිළිතුර අගින් නොකැපේ */
+    const CH_W = 90, CH_S = 7;
+    function aiChunks(q) {
+        if (V.tokens(q).length <= CH_W * 1.3) return [q];
+        const u = []; let cur = '';
+        (q.match(/[^.?!।॥\n]*(?:[.?!।॥]+[’”"')\]]*|\n\s*\n|\n|$)/g) || []).forEach(x => {     // වරහන් හෝ කෙටි ග්‍රන්ථ සංකේත (ධ. ස.) මැදින් නොකඩයි
+            cur += x; if (!cur.trim()) return; const open = (cur.match(/\(/g) || []).length > (cur.match(/\)/g) || []).length;
+            if (!open && /[.?!।॥]\S*\s*$|\n\s*\n$/.test(cur) && V.tokens(cur).length > 2) { u.push(cur); cur = ''; }
+        });
+        if (cur.trim()) u.push(cur);
+        const out = []; let n = 0, k = 0;
+        u.forEach(x => { const w = V.tokens(x).length; if (!out.length || n + w > CH_W || k >= CH_S) { out.push(x); n = w; k = 1; } else { out[out.length - 1] += x; n += w; k++; } });
+        if (out.length > 1 && V.tokens(out[out.length - 1]).length < 12) { const l = out.pop(); out[out.length - 1] += l; }
+        return out.map(x => x.trim());
+    }
+    // කොටස්වල පිළිතුරු එකක් ලෙස: සන්නය, පරිවර්තනය, වාක්‍ය (අලුත් අංක), සටහන්
+    function aiJoin(list) {
+        list = list.filter(Boolean); if (list.length < 2) return list[0] || '';
+        const G = { sn: [], tr: [], se: [], nt: [] }; let no = 0;
+        list.forEach(t => {
+            let to = null, head = 0;
+            t.split('\n').forEach(l => {
+                const m = l.match(/^\s*(#{1,4})\s*(.*)$/), h = m && m[2].replace(/\*/g, '').trim();
+                if (m) {
+                    if (/^සන්නය/.test(h)) { to = G.sn; return; } if (/^පරිවර්තනය/.test(h)) { to = G.tr; return; } if (/^සටහන්/.test(h)) { to = G.nt; return; }
+                    to = G.se; if (m[1].length === 1 || /^වාක්‍ය(ය)?\s*\d/.test(h)) { head = 1; to.push(`# වාක්‍යය ${++no}`); return; }
+                    if (!head) { head = 1; to.push(`# වාක්‍යය ${++no}`); } to.push(l); return;
+                }
+                if (to && l.trim() && !(to === G.nt && /^\W*නැත\W*$/.test(l.replace(/[\s.*-]/g, '')))) to.push(l);
+            });
+        });
+        return `## සන්නය\n${G.sn.join('\n')}\n## පරිවර්තනය\n${G.tr.join('\n')}\n${G.se.join('\n')}\n## සටහන්\n${G.nt.join('\n') || 'නැත'}`;
+    }
+    async function aiMessage(q, parts, prev) {
+        q = q || T.q; if (!parts && T.atP) await T.atP; parts = parts || T.parts || [];
         const seen = new Set(), rows = [];
-        for (const w of T.words) {
+        for (const w of V.tokens(q).slice(0, MAXW)) {
             if (seen.has(w.r)) continue; seen.add(w.r); const r = await E.analyze(w.r).catch(() => null); if (!r) continue;
             const g = x => `${x.r.lemma} [${x.r.pos}] ${x.inflected.slice(0, 4).map(l => l.verb ? `${l.tense} ${l.person} ${l.num}` : l.kase ? `${l.gender || ''} ${l.kase} ${l.num}` : '').filter(Boolean).join(' / ')} = ${x.senses.slice(0, 2).map(s => s.en).filter(Boolean).join('; ')}`;
             const t = r.analyses && r.analyses.length ? r.analyses.slice(0, 3).map(g).join(' || ') : r.splits && r.splits.length ? 'sandhi: ' + r.splits.slice(0, 2).map(s => s.parts.join(' + ')).join(' or ') : 'unknown';
             rows.push(`${S(w.r)} (${w.r}): ${t}`);
         }
-        const bj = (T.parts || []).filter(p => p.found.length).map(p => p.found[0].entries.map(e => `${plain(e.pali)}\n→ ${plain(e.sinh)}`).join('\n')).join('\n\n').slice(0, 9000);
-        if (T.atP) await T.atP;
-        const at = (T.parts || []).filter(p => p.at), un = [...new Map(at.flatMap(p => p.at.notes).map(x => [x.p.i, x])).values()], k = Math.max(400, Math.min(1300, Math.floor(12000 / (un.length || 1))));
+        const bj = parts.filter(p => p.found.length).map(p => p.found[0].entries.map(e => `${plain(e.pali)}\n→ ${plain(e.sinh)}`).join('\n')).join('\n\n').slice(0, 9000);
+        const at = parts.filter(p => p.at), un = [...new Map(at.flatMap(p => p.at.notes).map(x => [x.p.i, x])).values()], k = Math.max(400, Math.min(1300, Math.floor(12000 / (un.length || 1))));
         const cx = at.filter(p => !p.found.length && p.at.found.length).slice(0, 4).flatMap(p => p.at.ctx || []).map(q => sinh(AT.excerpt(q.text, 0, 600) || q.text).replace(/\*\*/g, '')).join('\n\n');
-        if (T.ai) T.ai.used = [...new Set(un.slice(0, 16).map(x => x.p.book))];
+        if (T.ai) T.ai.used = [...new Set([...(T.ai.used || []), ...un.slice(0, 16).map(x => x.p.book)])];
         const loc = at.filter(p => !p.found.length && p.at.found.length).map(p => atCite(p.at.found[0].paras[0])), cm = un.slice(0, 16).map(x => `[${atCite(x.p)}]\n${sinh(AT.excerpt(x.p.text, x.at, k) || x.p.text).replace(/\*\*/g, '')}`).join('\n\n');
-        return `<pali_text>\n${T.q}\n</pali_text>\n\n<automatic_word_analysis>\n${rows.join('\n')}\n</automatic_word_analysis>${bj ? `\n\n<buddha_jayanti_translation>\n${bj}\n</buddha_jayanti_translation>` : ''}${loc.length ? `\n\n<source_location>\n${loc.join('\n')}\n</source_location>` : ''}${cx ? `\n\n<source_context>\n${cx}\n</source_context>` : ''}${cm ? `\n\n<commentary>\n${cm}\n</commentary>` : ''}\n\nTranslate the text in <pali_text>.`;
+        return `${prev ? `<preceding_text>\n${prev}\n</preceding_text>\n\n` : ''}<pali_text>\n${q}\n</pali_text>\n\n<automatic_word_analysis>\n${rows.join('\n')}\n</automatic_word_analysis>${bj ? `\n\n<buddha_jayanti_translation>\n${bj}\n</buddha_jayanti_translation>` : ''}${loc.length ? `\n\n<source_location>\n${loc.join('\n')}\n</source_location>` : ''}${cx ? `\n\n<source_context>\n${cx}\n</source_context>` : ''}${cm ? `\n\n<commentary>\n${cm}\n</commentary>` : ''}\n\nTranslate the text in <pali_text>.`;
     }
     async function aiRun() {
         const my = seq, a = T.ai = { text: '', busy: 1, t0: Date.now() }; aiPaint(); toBox(); aiTick(a);
         // සජීවිකරණය නැවත ආරම්භ නොවන සේ වෙනස් වූ කොටස පමණක් අලුත් කිරීම
-        const live = () => { const o = document.getElementById('aiOut'); if (!o || T.ai !== a) return; const w = o.querySelector('.ai-wait'), b = o.querySelector('.ai-body'); if (!w || !b || !!a.text !== w.classList.contains('ai-writing')) { o.innerHTML = aiOut(); return; } if (a.text) b.innerHTML = `<div class="ai-out" lang="si">${aiText(a.text)}</div>`; else w.querySelector('.ai-st').textContent = a.status || 'AI වාක්‍යය විග්‍රහ කරමින්…'; }; let last = 0;
+        const live = () => { const o = document.getElementById('aiOut'); if (!o || T.ai !== a) return; const w = o.querySelector('.ai-wait'), b = o.querySelector('.ai-body'); if (!w || !b || !!a.text !== w.classList.contains('ai-writing')) { o.innerHTML = aiOut(); return; } if (a.text) { b.innerHTML = `<div class="ai-out" lang="si">${aiText(a.text)}</div>`; if (a.step) w.querySelector('.ai-st').textContent = `පිළිතුර ලියමින්… ${a.step}`; } else w.querySelector('.ai-st').textContent = a.status || 'AI වාක්‍යය විග්‍රහ කරමින්…'; }; let last = 0;
         try {
-            const r = await A.translate(await aiMessage(), t => { a.text = t; const n = Date.now(); if (!t || n - last > 120) { last = n; live(); } }, st => { a.status = st; live(); });
-            Object.assign(a, { text: r.text, done: r.text ? 1 : 0, err: r.note, free: r.free, swap: r.swap, model: r.model, cost: r.cost });
-        } catch (e) { if (!(window.AnthropicSDK && e instanceof AnthropicSDK.APIUserAbortError)) console.error('AI', e && e.status, e && e.name); a.err = A.explain(e); }
+            const ch = aiChunks(T.q), got = a.got = []; a.cost = 0;
+            for (let i = 0; i < ch.length; i++) {
+                if (ch.length > 1) { a.step = `කොටස ${i + 1} / ${ch.length}`; a.status = `දිගු පාඨයකි: ${a.step} විග්‍රහ කරමින්…`; live(); }
+                let msg; if (ch.length === 1) msg = await aiMessage(); else { const ps = await search(ch[i]); if (AT) for (const p of ps) p.at = await atSearch(p.text).catch(() => null); msg = await aiMessage(ch[i], ps, i ? ch[i - 1].slice(-700) : ''); }
+                if (my !== seq || T.ai !== a) return; if (a.halt) throw new DOMException('', 'AbortError');
+                const r = await A.translate(msg, t => { a.text = aiJoin([...got, t]); const n = Date.now(); if (!t || n - last > 120) { last = n; live(); } }, st => { a.status = st; live(); });
+                if (r.text) got.push(r.text); a.text = aiJoin(got);
+                Object.assign(a, { free: r.free, swap: a.swap || r.swap, model: r.model, cost: a.cost + r.cost }); a.done = got.length ? 1 : 0;
+                if (r.note) a.err = (ch.length > 1 ? `${a.step}: ` : '') + r.note; if (!r.text) break;
+            }
+        } catch (e) { if (a.done && a.step) { a.text = aiJoin(a.got); a.part = `⚠️ ${a.step} සිට ඉතිරි කොටස් පරිවර්තනය වී නැත.`; }
+             if (!(window.AnthropicSDK && e instanceof AnthropicSDK.APIUserAbortError)) console.error('AI', e && e.status, e && e.name); a.err = [a.part, A.explain(e)].filter(Boolean).join(' '); }
         a.busy = 0; if (my === seq && T.ai === a) aiPaint();
     }
     document.addEventListener('paliai', () => { if (!A.key()) T.ai = null; aiPaint(); const k = document.querySelector('.vk-key'); if (k) k.outerHTML = keyBox(); });
     document.addEventListener('change', e => { if (e.target.id === 'aiModel') { A.setModel(e.target.value); aiPaint(); } });
     document.addEventListener('click', e => {
         const b = e.target.closest('[data-ai]'); if (!b) return;
-        if (b.dataset.ai === 'go') { if (!T.ai || !T.ai.busy) aiRun(); } else if (b.dataset.ai === 'stop') A.stop();
+        if (b.dataset.ai === 'go') { if (!T.ai || !T.ai.busy) aiRun(); } else if (b.dataset.ai === 'stop') { if (T.ai) T.ai.halt = 1; A.stop(); }
     });
     const toBox = () => { const b = document.querySelector('#viewPadaPanel .vk-box'); if (b) b.scrollIntoView({ block: 'start', behavior: 'instant' }); };
     const partsHtml = () => (T.parts || []).map(p => (AT && p.at === undefined && !p.found.length ? '' : partHtml(p)) + atHtml(p)).join('');
@@ -192,7 +249,7 @@
             ${T.busy ? '<div class="panel-card pv-card pv-hint">⏳ ත්‍රිපිටක පෙළේ සොයමින්…</div>' : ''}
             ${T.err ? '<div class="panel-card pv-card"><p class="pv-warn">ත්‍රිපිටක දත්ත පූරණය කිරීමට නොහැකි විය. අන්තර්ජාල සබඳතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.</p></div>' : ''}
             <div id="vkParts">${partsHtml()}</div>
-            ${T.parts ? '<div class="panel-card pv-card pv-share"><button type="button" class="pv-pdf" data-vk="pdf">📤 PDF ලෙස බෙදාගන්න</button><p class="pv-pdfmsg" role="status"></p></div>' : ''}
+            ${T.parts ? '<div class="panel-card pv-card pv-share"><p class="vk-opt-h">PDF එකට ඇතුළත් කරන්න</p>' + [['bj', 'බුද්ධ ජයන්ති පරිවර්තනය'], ['at', 'අට්ඨකථා හා ටීකා පාඨ']].map(o => `<label class="ai-keep"><input type="checkbox" data-pdfopt="${o[0]}" ${pdfOpt(o[0]) ? 'checked' : ''}> ${o[1]}</label>`).join('') + '<button type="button" class="pv-pdf" data-vk="pdf">📤 PDF ලෙස බෙදාගන්න</button><p class="pv-pdfmsg" role="status"></p></div>' : ''}
             <div class="panel-card pv-card pv-legend"><p>පාළි පෙළ හා සිංහල පරිවර්තනය: බුද්ධ ජයන්ති ත්‍රිපිටකය © <a href="https://tipitaka.lk/" target="_blank" rel="noopener noreferrer">tipitaka.lk</a> (<a href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank" rel="noopener noreferrer">CC BY-ND 4.0</a>) — පාඨය වෙනස් කර නැත${window.BJTMeta ? `; ${window.BJTMeta.date} දින පිටපත` : ''}. අට්ඨකථා හා ටීකා: ඡට්ඨසඞ්ගායනා ත්‍රිපිටකය (CST) © Vipassana Research Institute, වාණිජ නොවන භාවිතයට. AI වෙත යවන පද විග්‍රහය: Digital Pāḷi Dictionary (CC BY-NC-SA 4.0).</p></div>`;
         if (top) { const vp = document.getElementById('mainViewport'); if (vp) vp.scrollTop = 0; window.scrollTo({ top: 0, behavior: 'instant' }); if (T.q) toBox(); }
     }
@@ -241,8 +298,10 @@
         flush(); return cl.filter(x => x.length);
     }
     /* PDF පිළිවෙළ: පාළි පාඨය → පරිවර්තනය → (වාක්‍යයෙන් වාක්‍යයට) 1 පදච්ඡේදය, 2 පද සම්බන්ධය, 3 අන්වය → සටහන් → ජයන්ති පරිවර්තනය → මූලාශ්‍ර */
+    const pdfOpt = k => { try { return localStorage.getItem('rsPdf:' + k) === '1'; } catch (e) { return !!pdfOpt[k]; } };
+    document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.pdfopt; if (!k) return; pdfOpt[k] = e.target.checked; try { localStorage.setItem('rsPdf:' + k, e.target.checked ? '1' : '0'); } catch (x) { /* ignore */ } const s = document.querySelector('.pv-pdfmsg'); if (s) s.textContent = ''; });
     function pdfModel() {
-        const ai = T.ai && T.ai.done, ps = ai ? aiParts(T.ai.text) : [], bj = T.parts.filter(p => p.found.length), date = new Date().toLocaleDateString('en-CA').replace(/-/g, '.');
+        const ai = T.ai && T.ai.done, ps = ai ? aiParts(T.ai.text) : [], bj = pdfOpt('bj') ? T.parts.filter(p => p.found.length) : [], date = new Date().toLocaleDateString('en-CA').replace(/-/g, '.');
         const show = T.parts.map(p => plain(p.show).trim()).join('\n'), B = [{ t: 'cover', text: 'පාළි පරිවර්තනය', sub: `${ai ? 'සන්නය, පදච්ඡේදය, පද සම්බන්ධය හා අන්වය සහිතව' : bj.length ? 'බුද්ධ ජයන්ති ත්‍රිපිටක පරිවර්තනය' : 'අට්ඨකථා හා ටීකා විවරණය සහිතව'}  ·  ${date}` }];
         B.push({ t: 'pali', label: 'පාළි පාඨය', text: show, center: show.length < 260 });
         if (ai) {
@@ -268,7 +327,7 @@
         if (bj.length) B.push({ t: 'h', text: 'බුද්ධ ජයන්ති පරිවර්තනය' });
         bj.forEach(p => { const r = p.found[0]; r.entries.forEach((e, i) => { B.push({ t: 'quote', runs: [[plain(e.pali), 'b']], cite: i === r.entries.length - 1 ? `${r.path.join(' › ')} · පි. ${r.page}` : '' }); if (e.sinh.trim()) B.push({ t: 'text', runs: plain(e.sinh), after: 18 }); }); });
         const bold = t => sinh(t).split(/(\*\*[^*]+\*\*)/).filter(Boolean).map(x => (/^\*\*/.test(x) ? [x.replace(/\*\*/g, ''), 'b'] : x.replace(/\*\*/g, '')));
-        const src = T.parts.filter(p => !p.found.length && atFound(p)), nt = [...new Map(T.parts.filter(p => p.at).flatMap(p => p.at.notes).map(x => [x.p.i, x])).values()].slice(0, 12);
+        const src = pdfOpt('at') ? T.parts.filter(p => !p.found.length && atFound(p)) : [], nt = [...new Map(T.parts.filter(p => p.at && pdfOpt('at')).flatMap(p => p.at.notes).map(x => [x.p.i, x])).values()].slice(0, 12);
         if (src.length) { B.push({ t: 'h', text: 'පාඨය ඇති ග්‍රන්ථය' }); src.forEach(p => { const r = p.at.found[0]; B.push({ t: 'quote', runs: bold(r.paras.map(q => AT.excerpt(q.text, firstHit(q.text, p.text), 520) || q.text).join('\n')), cite: atCite(r.paras[0]) }); }); }
         if (nt.length) { B.push({ t: 'h', text: 'අට්ඨකථා හා ටීකා විවරණය' }); nt.forEach(x => B.push({ t: 'quote', runs: bold(AT.excerpt(x.p.text, x.at, 520) || x.p.text), cite: atCite(x.p) })); }
         B.push({ t: 'note', runs: [ai ? `පරිවර්තනය හා විග්‍රහය: ${T.ai.model} (AI). වැරදි තිබිය හැක; ග්‍රන්ථ සමඟ සසඳන්න.\nAI වෙත යැවූ පද විග්‍රහය: Digital Pāḷi Dictionary © Bodhirasa Bhikkhu — CC BY-NC-SA 4.0; Pāli notes by Ven. Diddeniye Ariyadassana Thero.` : '', bj.length ? `${ai ? '\n' : ''}පාළි පෙළ හා ජයන්ති පරිවර්තනය: බුද්ධ ජයන්ති ත්‍රිපිටකය © tipitaka.lk — CC BY-ND 4.0 (creativecommons.org/licenses/by-nd/4.0).` : '', src.length || nt.length ? `${ai || bj.length ? '\n' : ''}අට්ඨකථා හා ටීකා: ඡට්ඨසඞ්ගායනා ත්‍රිපිටකය (CST) © Vipassana Research Institute — වාණිජ නොවන භාවිතයට.` : ''].join('') });
@@ -285,8 +344,8 @@
         const x = e.target.closest('[data-vakya]'); if (x) { showVakya(x.dataset.vakya); return; }
         const b = e.target.closest('[data-vk]'); if (!b || b.disabled) return;
         if (b.dataset.vk === 'ai') { const ok = await copy(`${A.SYSTEM}\n\n---\n\n${await aiMessage()}`), s = document.querySelector('.vk-aimsg'); if (s) s.textContent = ok ? '✓ පිටපත් කළා. දැන් AI ඇප් එකක අලවන්න.' : 'පිටපත් කිරීමට නොහැකි විය.'; return; }
-        const say = t => { const s = document.querySelector('.pv-pdfmsg'); if (s) s.textContent = t; }, label = b.textContent, key = T.q + '|' + (T.ai && T.ai.done ? T.ai.text : '');
-        if (key === T.q + '|' && !T.parts.some(p => p.found.length || atFound(p))) { say('බෙදාගැනීමට පරිවර්තනයක් තවම නැත. පළමුව AI පරිවර්තනය ලබාගන්න.'); return; }
+        const say = t => { const s = document.querySelector('.pv-pdfmsg'); if (s) s.textContent = t; }, label = b.textContent, ai = T.ai && T.ai.done ? T.ai.text : '', key = [T.q, pdfOpt('bj'), pdfOpt('at'), ai].join('|');
+        if (!ai && !T.parts.some(p => p.found.length && pdfOpt('bj') || pdfOpt('at') && p.at && (atFound(p) || p.at.notes.length))) { say(T.parts.some(p => p.found.length || atFound(p)) ? 'PDF එකට දැමීමට යමක් තෝරා නැත. ඉහත කොටසක් තෝරන්න, නැත්නම් AI පරිවර්තනය ලබාගන්න.' : 'බෙදාගැනීමට පරිවර්තනයක් තවම නැත. පළමුව AI පරිවර්තනය ලබාගන්න.'); return; }
         b.disabled = true; b.textContent = '⏳ PDF සකසමින්…'; say('');
         try {
             if (!pdf || pdf.key !== key) { await new Promise(r => setTimeout(r, 30)); if (T.atP) await T.atP; pdf = { key, blob: await PadaPdf.build(pdfModel()) }; }
