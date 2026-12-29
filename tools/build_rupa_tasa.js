@@ -11,7 +11,7 @@ const unTi = x => (/(ච|ඤ්ච)[ාෙ]ති$/.test(x) ? x.replace(/[ාෙ
 const roman = x => T(x).replace(/ṃ$/, 'm');
 const SKIP = new Set(['kammadhārayasamāsa', 'catubbidha', 'kaṃsatāḷa', 'dvanda']);             // උදාහරණ නොව, විස්තරයේ එන පද
 (async () => {
-    await P.ready(); const out = { S: {}, T: {} };
+    await P.ready(); const out = { S: {}, T: {}, X: {} };
     for (const k in SuttaDatabase) {
         const kind = /samasa/.test(k) ? 'S' : /taddhita/.test(k) ? 'T' : ''; if (!kind || /sadhana|intro/.test(k)) continue;
         for (const s of SuttaDatabase[k]) {
@@ -33,8 +33,11 @@ const SKIP = new Set(['kammadhārayasamāsa', 'catubbidha', 'kaṃsatāḷa', 'd
                             }
                             if (!sc) { if (i === (FUN.test(tk[0]) ? 1 : 0) && i === tk.length - 1 && (/^(එවං|තථා)/.test(sen.trim()) || /ති |එවං/.test(cl.slice(0, cl.indexOf(w))))) sc = 1; else if (/^(එවං|තථා)$/.test(last)) sc = 1; else continue; }
                             const a = await P.analyze(T(w)).catch(() => null); if (!a) continue;
-                            const g = a.analyses.find(x => (kind === 'S' ? !!x.r.ctype || (/ \+ /.test(x.r.con) && !x.r.root && !x.r.deriv) : x.r.deriv === 'taddhita' && !x.r.ctype) && (x.labels.some(l => l.kase === 'nom' || l.kase === 'acc' && l.gender === 'nt') || x.r.pos === 'ind')); if (!g) continue;
-                            if (vig && (vig.length > 7 || vig.length < 2)) vig = null;
+                            const g = a.analyses.find(x => (kind === 'S' ? !!x.r.ctype || (/ \+ /.test(x.r.con) && !x.r.root && !x.r.deriv) : x.r.deriv === 'taddhita' && !x.r.ctype) && (x.labels.some(l => l.kase === 'nom' || l.kase === 'acc' && l.gender === 'nt') || x.r.pos === 'ind'));
+                            if (vig && (vig.length > 7 || vig.length < 2 || vig.some(x => !x || /^[ංො]$|^හො$|^චෙ$/.test(x)))) vig = null;
+                            // ශබ්දකෝෂයේ නැති පද (ඔළුම්පිකො, හාලිද්දං): පොතේ පාඨය පමණක්
+                            if (!g && !a.analyses.length && (o => /(o|aṃ|ā|ī|i)$/.test(o) && o.length > 4)(T(w)) && !/ති$/.test(w)) { const k = T(w).replace(/(o|aṃ|ā)$/, 'a'), e = { n, w, v: vig ? vig.join(' ') : '', t: sen.trim(), s: sc, k: kind }, p = out.X[k]; if (!p || p[0].s < sc) out.X[k] = [e]; }
+                            if (!g) continue;
                             if (SKIP.has(g.r.lemma)) continue; const L = g.r.lemma, o = out[kind][L] || (out[kind][L] = []); const e = { n, w, v: vig ? vig.join(' ') : '', t: sen.trim(), s: sc }, j = o.findIndex(y => y.n === n || Math.abs(y.s - sc) > 2);
                             if (j < 0) { if (o.length < 3) o.push(e); } else if (o[j].s < sc) o[j] = e;
                         }
@@ -43,8 +46,8 @@ const SKIP = new Set(['kammadhārayasamāsa', 'catubbidha', 'kaṃsatāḷa', 'd
             }
         }
     }
-    for (const K of 'ST') for (const L in out[K]) { out[K][L].sort((a, b) => b.s - a.s || a.n - b.n); out[K][L].forEach(o => { if (!o.v) delete o.v; delete o.s; if (o.t.length > 260) { const i = Math.max(0, o.t.indexOf(o.w)), a = i > 150 ? o.t.lastIndexOf(',', i - 70) + 1 || o.t.indexOf(' ', i - 150) + 1 : 0; let b = o.t.indexOf(',', i + o.w.length + 60); if (b < 0 || b > i + 200) b = Math.min(o.t.length, o.t.indexOf(' ', i + 170) < 0 ? o.t.length : o.t.indexOf(' ', i + 170)); o.t = (a ? '… ' : '') + o.t.slice(a, b).trim() + (b < o.t.length ? ' …' : ''); } }); }
+    for (const K of 'STX') for (const L in out[K]) { out[K][L].sort((a, b) => b.s - a.s || a.n - b.n); out[K][L].forEach(o => { if (!o.v) delete o.v; delete o.s; if (o.t.length > 260) { const i = Math.max(0, o.t.indexOf(o.w)), a = i > 150 ? o.t.lastIndexOf(',', i - 70) + 1 || o.t.indexOf(' ', i - 150) + 1 : 0; let b = o.t.indexOf(',', i + o.w.length + 60); if (b < 0 || b > i + 200) b = Math.min(o.t.length, o.t.indexOf(' ', i + 170) < 0 ? o.t.length : o.t.indexOf(' ', i + 170)); o.t = (a ? '… ' : '') + o.t.slice(a, b).trim() + (b < o.t.length ? ' …' : ''); } }); }
     const cnt = K => Object.keys(out[K]).length; console.log('samasa', cnt('S'), 'with vig', Object.values(out.S).filter(x => x[0].v).length, 'taddhita', cnt('T'), 'with vig', Object.values(out.T).filter(x => x[0].v).length);
-    if (process.argv.includes('--list')) for (const K of 'ST') for (const L of Object.keys(out[K]).sort()) console.log(K, L, out[K][L].map(o => `${o.n} ${o.w} «${o.v || ''}»`).join(' ; '));
+    console.log('ශබ්දකෝෂයේ නැති', cnt('X')); if (process.argv.includes('--list')) for (const K of 'STX') for (const L of Object.keys(out[K]).sort()) console.log(K, L, out[K][L].map(o => `${o.n} ${o.w} «${o.v || ''}»`).join(' ; '));
     fs.writeFileSync(R + 'data/5_taddhita/08_rupa_tasa_index.js', '/** රූපසිද්ධි සමාසකණ්ඩ හා තද්ධිතකණ්ඩ පද → සූත්‍රය, විග්‍රහය හා පොතේ පාඨය (tools/build_rupa_tasa.js) */\nwindow.RupaTasa = ' + JSON.stringify(out) + ';\n');
 })();

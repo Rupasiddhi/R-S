@@ -547,6 +547,7 @@
         else if (one && one.nom) o.push(['ලිංගය', E.GENDER[one.gender] || one.gender], ['විභක්තිය', `${E.CASE[one.kase][1]}${E.CASE_SENSE[one.kase] ? ` — ${E.CASE_SENSE[one.kase]}` : ''}`], ['වචනය', E.NUM[one.num]]);
         else if (L.length) o.push([`විය හැකි රූප (${L.length})`, L.map(l => l.text).join('\n')]);
         else if (g.fixed) o.push(['මේ රූපය', r.grammar]);
+        if (g.rule) o.push(['සටහන', 'ශබ්දකෝෂයේ රූප වගුවල නැති, ව්‍යාකරණ රීති අනුව හඳුනාගත් රූපයකි']);
         return o;
     }
     // අක්ෂර වෙනස්වීම්: නිරුක්තියේ පස් ආකාරය (වණ්ණාගම, විපරියාය, විකාර, විනාස)
@@ -660,6 +661,7 @@ let SNO = null;
         if (r.dhatu) h += dhatuCard(r);
         if (!r.analyses.length && !r.splits.length) h += '<div id="padaSn"></div><div id="padaAtuwa"></div><div class="pv-bjtbox pv-bjtalone"></div>';
         if (r.abh && r.abh.length) h += abhUnknown(r.abh);
+        if (r.rupa && r.rupa.length) h += card('📗 රූපසිද්ධියේ මේ පදය', r.rupa.map(b => `<p class="pv-hint">${badge('book')} ${b.k === 'S' ? 'සමාස' : 'තද්ධිත'} උදාහරණයකි; ශබ්දකෝෂයේ නැත.</p>${b.v ? `<p>විග්‍රහය: <b lang="pi">${esc(b.v)}</b></p>` : ''}${bookKitaHtml(b)}`).join(''));
         if (r.splits.length) {
             const T = { sandhi: 'සන්ධි පදයක් ලෙස', samasa: 'සමාස පදයක් ලෙස', upa: 'උපසග්ග සහිත පදයක් ලෙස' };
             const s2 = card('🔗 විසන්ධිය / පද බෙදීම', `<p class="pv-hint">${badge('naya')} මේ පදය ශබ්දකෝෂයේ තනි පදයක් ලෙස නැත. සන්ධි සූත්‍ර අනුව, සියලු කොටස් ශබ්දකෝෂගත වන ලෙස බෙදා ඇත.${r.splits.length > 1 ? ' බෙදීම් කිහිපයක් විය හැකි බැවින් වාක්‍යාර්ථය අනුව තෝරන්න:' : ''}</p>
