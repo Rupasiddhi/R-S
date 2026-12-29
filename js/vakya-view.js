@@ -126,12 +126,12 @@
     function quotaHtml(open) {
         const L = A.freeModels(); if (!L.length || !A.isFree(A.model())) return '';
         const q = A.quota(A.model()), need = T.ai && T.ai.done ? 0 : aiChunks(T.q).length, m = L.find(x => x[0] === A.model());
-        const line = q.out ? `<b class="ai-off">අද සීමාව අවසන්</b> · නැවත ලැබෙන්නේ ${A.when(q.reset)}` : q.left === null ? `අද ඉල්ලීම් ${q.used}ක් · <b>ඉතිරිය නොදනී</b>` : `<b class="${q.left > 3 ? 'ai-on' : 'ai-off'}">ඉතිරි ${q.left} / ${q.limit}</b>`;
+        const line = q.out ? `<b class="ai-off">අද සීමාව අවසන්</b> · නැවත ලැබෙන්නේ ${A.when(q.reset)}` : q.left === null ? `අද ඉල්ලීම් ${q.used}ක් · <b>ඉතිරිය නොදනී</b>` : `<b class="${q.left > 3 ? 'ai-on' : 'ai-off'}">ඉතිරි ${q.est ? 'ආසන්න වශයෙන් ' : ''}${q.left} / ${q.limit}</b>`;
         const bar = q.limit ? `<div class="ai-q" role="img" aria-label="භාවිත ${q.used}, සීමාව ${q.limit}"><i style="width:${q.out ? 100 : Math.min(100, Math.round(100 * q.used / q.limit))}%"></i></div>` : '';
         const warn = !q.out && q.left !== null && need > q.left ? `<p class="pv-warn">මේ පාඨයට ඉල්ලීම් ${need}ක් අවශ්‍යයි; ${nm(m)} හි ඉතිරිය ${q.left}යි. සීමාව අවසන් වුවහොත් වෙනත් නොමිලේ මොඩලයකට මාරු වේ.</p>` : need > 1 ? `<p class="pv-hint">මේ පාඨය දිගු නිසා ඉල්ලීම් ${need}ක් වැය වේ.</p>` : '';
         return `${warn}<details class="pv-tense ai-quota" ${open ? 'open' : ''}><summary><span>නොමිලේ සීමාව: ${line}</span></summary>${bar}
-            <div class="ai-qt">${L.map(x => { const y = A.quota(x[0]); return `<label><b>${nm(x)}</b><span>අද ${y.used}${y.out ? ' · <b class="ai-off">අවසන්</b>' : y.left !== null ? ` · ඉතිරි ${y.left}` : ''}</span><input type="number" inputmode="numeric" min="0" data-qlim="${x[0]}" value="${y.limit || ''}" placeholder="සීමාව" aria-label="${nm(x)} දෛනික සීමාව"></label>`; }).join('')}</div>
-            <p class="pv-hint">ඉතිරි ප්‍රමාණය Google යෙදුම්වලට දන්වන්නේ නැත. එබැවින් මෙහි ගණන් කරන්නේ <b>මේ උපාංගයෙන්</b> යැවූ ඉල්ලීම් පමණි; එම යතුර වෙනත් තැනක භාවිත කළොත් සැබෑ ඉතිරිය අඩු විය හැක. ඔබේ සීමාව (RPD) හා නියම භාවිතය <a href="https://aistudio.google.com/rate-limit" target="_blank" rel="noopener noreferrer">Google AI Studio</a> හි බලා මෙහි ලියන්න; සීමාව ඉක්මවූ විට Google දන්වන අගය ස්වයංක්‍රීයව සටහන් වේ. සීමාව අලුත් වන්නේ ${A.when(q.reset)}.</p></details>`;
+            <div class="ai-qt">${L.map(x => { const y = A.quota(x[0]); return `<label><b>${nm(x)}</b><span>අද ${y.used}${y.out ? ' · <b class="ai-off">අවසන්</b>' : y.left !== null ? ` · ඉතිරි ${y.est ? '≈ ' : ''}${y.left}` : ''}</span><input type="number" inputmode="numeric" min="0" data-qlim="${x[0]}" value="${y.est ? '' : y.limit}" placeholder="${y.est ? '≈ 20' : ''}" aria-label="${nm(x)} දෛනික සීමාව"></label>`; }).join('')}</div>
+            <p class="pv-hint">ඉතිරි ප්‍රමාණය Google යෙදුම්වලට දන්වන්නේ නැත. එබැවින් මෙහි ගණන් කරන්නේ <b>මේ උපාංගයෙන්</b> යැවූ ඉල්ලීම් පමණි; එම යතුර වෙනත් තැනක භාවිත කළොත් සැබෑ ඉතිරිය අඩු විය හැක. ඔබ කිසිවක් ලිවිය යුතු නැත: මුලින් ගන්නේ නොමිලේ ගිණුමක සාමාන්‍ය සීමාවයි (≈ 20), සීමාව ඉක්මවූ විට Google දන්වන නියම අගය ස්වයංක්‍රීයව සටහන් වේ. නියම භාවිතය බැලීමට: <a href="https://aistudio.google.com/rate-limit" target="_blank" rel="noopener noreferrer">Google AI Studio</a>. සීමාව අලුත් වන්නේ ${A.when(q.reset)}.</p></details>`;
     }
     const quotaPaint = () => { const b = document.getElementById('aiQuota'); if (b && !b.contains(document.activeElement)) b.innerHTML = quotaHtml(!!b.querySelector('details[open]')); };
     document.addEventListener('paliuse', quotaPaint);
@@ -147,16 +147,16 @@
     }
     const aiPaint = () => { const b = document.getElementById('vkAi'); if (b) b.outerHTML = aiCard(); };
     // AI වෙත යවන පණිවිඩය: පාඨය + පද විග්‍රහය (DPD) + ජයන්ති පරිවර්තනය + දළ අන්වය
-    /* දිගු පාඨ කොටස්වලට: වාක්‍ය 7ක් / පද 90ක් පමණ බැගින්, එවිට පිළිතුර අගින් නොකැපේ */
-    const CH_W = 90, CH_S = 7;
+    /* දිගු පාඨ කොටස්වලට: වාක්‍ය 12ක් / පද 150ක් පමණ බැගින්, එවිට පිළිතුර අගින් නොකැපේ */
+    const CH_W = 150, CH_S = 12;
     function aiChunks(q) {
-        if (V.tokens(q).length <= CH_W * 1.3) return [q];
         const u = []; let cur = '';
         (q.match(/[^.?!।॥\n]*(?:[.?!।॥]+[’”"')\]]*|\n\s*\n|\n|$)/g) || []).forEach(x => {     // වරහන් හෝ කෙටි ග්‍රන්ථ සංකේත (ධ. ස.) මැදින් නොකඩයි
             cur += x; if (!cur.trim()) return; const open = (cur.match(/\(/g) || []).length > (cur.match(/\)/g) || []).length;
             if (!open && /[.?!।॥]\S*\s*$|\n\s*\n$/.test(cur) && V.tokens(cur).length > 2) { u.push(cur); cur = ''; }
         });
         if (cur.trim()) u.push(cur);
+        if (u.length <= 15 && V.tokens(q).length <= CH_W * 1.3) return [q];
         const out = []; let n = 0, k = 0;
         u.forEach(x => { const w = V.tokens(x).length; if (!out.length || n + w > CH_W || k >= CH_S) { out.push(x); n = w; k = 1; } else { out[out.length - 1] += x; n += w; k++; } });
         if (out.length > 1 && V.tokens(out[out.length - 1]).length < 12) { const l = out.pop(); out[out.length - 1] += l; }

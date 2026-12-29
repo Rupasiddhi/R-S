@@ -42,10 +42,11 @@
     const resetAt = () => { const p = pt(); return new Date(Date.now() + ((24 - p.hour) * 3600 - p.minute * 60 - p.second) * 1000); };
     const usage = () => { const u = js(USE, {}); return u.day === day() ? u : { day: day(), m: {} }; };
     function note(id, f) { const u = usage(), x = u.m[id] = u.m[id] || { n: 0 }; f(x); put(USE, u); document.dispatchEvent(new CustomEvent('paliuse')); }
-    const limitOf = id => js(LIM, {})[id] || 0;
+    // නොමිලේ ගිණුමක සාමාන්‍ය අගය (2026 දෙසැම්බර්, AI Studio වාර්තා අනුව; Google නිල ලේඛනවල නැත). Google හෝ පරිශීලකයා වෙනත් අගයක් දුන් විට එය ගනී
+    const DEF = 20, sure = id => js(LIM, {})[id] || 0, limitOf = id => sure(id) || (isFree(id) ? DEF : 0);
     function setLimit(id, n) { const l = js(LIM, {}); n = Math.max(0, Math.min(100000, Math.floor(+n) || 0)); if (n) l[id] = n; else delete l[id]; put(LIM, l); note(id, x => { delete x.out; }); }
     // → { used, limit, left (null = නොදනී), out, reset }
-    function quota(id) { const x = usage().m[id] || { n: 0 }, limit = limitOf(id); return { used: x.n, limit, out: !!x.out, left: x.out ? 0 : limit ? Math.max(0, limit - x.n) : null, reset: resetAt() }; }
+    function quota(id) { const x = usage().m[id] || { n: 0 }, est = !sure(id), limit = est && x.n >= DEF && !x.out ? 0 : limitOf(id); return { used: x.n, limit, est, out: !!x.out, left: x.out ? 0 : limit ? Math.max(0, limit - x.n) : null, reset: resetAt() }; }
     const isFree = id => FREE.includes(id);
     // 429 දෝෂය කියවීම: දවසේ සීමාවද, විනාඩියේ සීමාවද, නැවත උත්සාහයට තත්පර
     function limitInfo(e) {
@@ -106,7 +107,7 @@ Rules: gloss every word of the text once, with sandhi resolved and supplied word
 ## පරිවර්තනය
 The complete, finished translation of the whole text in natural Sinhala, following the sannaya in sense, and nothing else.
 
-Then for each sentence or stanza, in order. When there is more than one, put a line "# වාක්‍යය 1", "# වාක්‍යය 2" … before each block. For a text of more than eight sentences, analyse the first eight and say so in the notes; still gloss and translate everything above.
+Then for each sentence or stanza, in order. When there is more than one, put a line "# වාක්‍යය 1", "# වාක්‍යය 2" … before each block. For a text of more than fifteen sentences, analyse the first fifteen and say so in the notes; still gloss and translate everything above.
 
 ## පදච්ඡේදය
 The words in their original order, separated by spaces, with all sandhi resolved and no added words.
@@ -187,7 +188,7 @@ Every word of the text is glossed in the සන්නය, and its meanings agree
     async function gemini(P, ac, user, onText) {
         const fail = (status, x) => Object.assign(new Error((x && x.message) || ''), { gemini: 1, status, code: x && (x.status || x.code), details: x && x.details });
         {
-            const r = await fetch(G + 'interactions', { method: 'POST', signal: ac.signal, headers: { 'x-goog-api-key': key(), 'content-type': 'application/json' }, body: JSON.stringify({ model: P[0], system_instruction: SYSTEM, input: user, stream: true, store: false, generation_config: { thinking_level: 'high', max_output_tokens: 32000 } }) });
+            const r = await fetch(G + 'interactions', { method: 'POST', signal: ac.signal, headers: { 'x-goog-api-key': key(), 'content-type': 'application/json' }, body: JSON.stringify({ model: P[0], system_instruction: SYSTEM, input: user, stream: true, store: false, generation_config: { thinking_level: 'high', max_output_tokens: 65536 } }) });
             if (!r.ok) throw fail(r.status, ((await r.json().catch(() => ({}))) || {}).error);
             note(P[0], x => { x.n++; delete x.out; });
             const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', text = '', end = null;
@@ -212,7 +213,7 @@ Every word of the text is glossed in the සන්නය, and its meanings agree
         await load(); stop();
         const id = model(), client = new window.AnthropicSDK({ apiKey: key(), dangerouslyAllowBrowser: true });
         const stream = client.beta.messages.stream({
-            model: id, max_tokens: 32000, output_config: { effort: 'high' },
+            model: id, max_tokens: 64000, output_config: { effort: 'high' },
             betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
             system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
             messages: [{ role: 'user', content: user }]
