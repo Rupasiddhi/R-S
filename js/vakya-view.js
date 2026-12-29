@@ -182,10 +182,12 @@
     }
     async function aiMessage(q, parts, prev) {
         q = q || T.q; if (!parts && T.atP) await T.atP; parts = parts || T.parts || [];
+        const PS = window.PaliSinhala; if (PS) await PS.ready().catch(() => null);
+        const siOf = x => { const u = PS ? [...new Set(PS.find([x.r.lemma, E.basicForm(x)]).flatMap(e => PS.units(e.html).slice(0, 4)))].slice(0, 6) : []; return u.length ? ` | සිංහල ශබ්දකෝෂ (අටුවා-ටීකා හා ජයන්ති පරිවර්තනයට පසුව පමණක් බලන්න): ${u.join(', ')}` : ''; };
         const seen = new Set(), rows = [];
         for (const w of V.tokens(q).slice(0, MAXW)) {
             if (seen.has(w.r)) continue; seen.add(w.r); const r = await E.analyze(w.r).catch(() => null); if (!r) continue;
-            const g = x => `${x.r.lemma} [${x.r.pos}] ${x.inflected.slice(0, 4).map(l => l.verb ? `${l.tense} ${l.person} ${l.num}` : l.kase ? `${l.gender || ''} ${l.kase} ${l.num}` : '').filter(Boolean).join(' / ')} = ${x.senses.slice(0, 2).map(s => s.en).filter(Boolean).join('; ')}`;
+            const g = x => `${x.r.lemma} [${x.r.pos}] ${x.inflected.slice(0, 4).map(l => l.verb ? `${l.tense} ${l.person} ${l.num}` : l.kase ? `${l.gender || ''} ${l.kase} ${l.num}` : '').filter(Boolean).join(' / ')} = ${x.senses.slice(0, 2).map(s => s.en).filter(Boolean).join('; ')}${siOf(x)}`;
             const t = r.analyses && r.analyses.length ? r.analyses.slice(0, 3).map(g).join(' || ') : r.splits && r.splits.length ? 'sandhi: ' + r.splits.slice(0, 2).map(s => s.parts.join(' + ')).join(' or ') : 'unknown';
             rows.push(`${S(w.r)} (${w.r}): ${t}`);
         }
