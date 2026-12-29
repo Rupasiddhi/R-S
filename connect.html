@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rupasiddhi AI connector — රූපසිද්ධි AI සම්බන්ධතාව</title>
+<meta name="description" content="Connect Claude and other AI assistants to the Rupasiddhi Pali grammar app: setup, tools, examples and limits.">
+<link rel="icon" type="image/png" href="icons/rs-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Sinhala:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{font-family:'Noto Serif Sinhala',Georgia,serif;line-height:1.75;color:#1c1c1e;background:#f2f2f7;margin:0;padding:1rem}
+main{max-width:44rem;margin:0 auto;background:#fff;padding:1.5rem;border-radius:14px}
+h1,h2{color:#5c1422;line-height:1.4}h1{font-size:1.5rem;margin-top:0}h2{font-size:1.15rem;margin-top:2rem}
+a{color:#7a1b2e}code{background:#f2f2f7;padding:.1rem .35rem;border-radius:5px;overflow-wrap:anywhere}
+.btn{display:inline-block;background:#5c1422;color:#fff;text-decoration:none;font-weight:700;padding:.65rem 1.1rem;border-radius:10px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #e5e5ea;padding:.45rem .6rem;text-align:left;vertical-align:top}
+nav{margin-bottom:1rem}hr{border:0;border-top:1px solid #e5e5ea;margin:2.5rem 0}
+</style>
+</head>
+<body><main>
+<nav><a href="#si">සිංහල</a> · <a href="#en">English</a></nav>
+
+<section id="si">
+<h1>රූපසිද්ධි AI සම්බන්ධතාව</h1>
+<p>Claude වැනි AI සහායකයකුට රූපසිද්ධි සංහිතාවේ සූත්‍ර, වුත්ති, සිංහල සන්නය, ෂඩාකාරය, ටීකා හා පද සාධනය කෙළින්ම කියවා පිළිතුරු දීමට මෙයින් ඉඩ ලැබේ. ගිණුමක් හෝ මුරපදයක් අවශ්‍ය නැත. කියවීමට පමණි.</p>
+<h2>Claude සමඟ සම්බන්ධ කිරීම</h2>
+<p><a class="btn" href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Rupasiddhi&amp;connectorUrl=https%3A%2F%2Frupasiddhi.vercel.app%2Fmcp">Claude වෙත සම්බන්ධ කරන්න</a></p>
+<ol>
+<li>Claude ගිණුමට පිවිස, ඉහත බොත්තම ඔබන්න.</li>
+<li>ලිපිනය <code>https://rupasiddhi.vercel.app/mcp</code> දැයි බලා <b>Continue</b> ඔබන්න. Anthropic මෙය පරීක්ෂා කර නැති බවට එන දැනුම්දීම, custom connector සියල්ලටම පෙනෙන පොදු එකකි.</li>
+<li>Sign-in method: <b>No sign-in</b>. ඉන්පසු <b>Add</b> ඔබන්න.</li>
+<li>අලුත් chat එකක ප්‍රශ්නයක් අසන්න.</li>
+</ol>
+<p>නොමිලේ Claude ගිණුමකට එක් කළ හැක්කේ custom connector එකක් පමණි.</p>
+<h2>අසා බැලිය හැකි ප්‍රශ්න</h2>
+<ul>
+<li>රූපසිද්ධියෙන් “පුරිසෙන” පදයේ සාධනය පියවරෙන් පියවර පෙන්වන්න.</li>
+<li>“සරා සරෙ ලොපං” සූත්‍රයේ ෂඩාකාරය පැහැදිලි කරන්න.</li>
+<li>සම්පදාන කාරකය ගැන රූපසිද්ධියේ සූත්‍ර මොනවාද?</li>
+</ul>
+<h2>වෙනත් AI</h2>
+<p>දුරස්ථ MCP සහාය දක්වන මෙවලම්වලට එම ලිපිනයම දෙන්න. MCP නැති ගිණුම් සඳහා <a href="/text">පාඨ ගොනු</a> බාගෙන upload කරන්න.</p>
+<h2>ඉවත් කිරීම</h2>
+<p>Claude හි Connectors පිටුවෙන් Rupasiddhi තෝරා <b>Remove</b> ඔබන්න.</p>
+</section>
+<hr>
+<section id="en" lang="en">
+<h1>Rupasiddhi AI connector</h1>
+<p>This connector lets an AI assistant read the Rupasiddhi app: all 684 suttas of the <i>Padarūpasiddhi</i>, a classical Pali grammar, with the vutti, a Sinhala word-by-word commentary (sannaya), the traditional six-part ṣaḍākāra analysis, ṭīkā notes, and step-by-step derivations of 326 words. The content is in Pali (Sinhala script) and Sinhala. The assistant can explain it in your language.</p>
+<h2>Connect in Claude</h2>
+<ol>
+<li>Sign in to Claude and open <a href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Rupasiddhi&amp;connectorUrl=https%3A%2F%2Frupasiddhi.vercel.app%2Fmcp">Add custom connector</a>, or go to Connectors, then Add custom connector.</li>
+<li>Check that the server URL is <code>https://rupasiddhi.vercel.app/mcp</code> and select <b>Continue</b>.</li>
+<li>Choose <b>No sign-in</b>, then <b>Add</b>.</li>
+</ol>
+<h2>Example questions</h2>
+<ul>
+<li>Using Rupasiddhi, derive <i>purisena</i> step by step and name the rule for each step.</li>
+<li>Explain the sandhi rule <i>sarā sare lopaṃ</i> with examples.</li>
+<li>Show the declension of <i>purisa</i>.</li>
+</ul>
+<h2>Tools</h2>
+<p>All five tools only read data. None can change anything.</p>
+<div class="scroll"><table>
+<tr><th>Tool</th><th>What it does</th></tr>
+<tr><td><code>rs_guide</code></td><td>Lists the sections and sutta ranges; explains the ṣaḍākāra method.</td></tr>
+<tr><td><code>search</code></td><td>Searches suttas, commentary and word forms, in Sinhala script or romanised Pali.</td></tr>
+<tr><td><code>fetch</code></td><td>Reads one item by the id that search returned.</td></tr>
+<tr><td><code>rs_sutta</code></td><td>Reads a sutta by its number, 1–684.</td></tr>
+<tr><td><code>rs_sadhana</code></td><td>Shows the declension of a word, or derives one form step by step.</td></tr>
+</table></div>
+<h2>Limits</h2>
+<ul>
+<li>Derivations exist only for the 326 words in the app and their forms. For other words, the connector shows where the word occurs in the text.</li>
+<li>Long items come in pages; the assistant can ask for the next page.</li>
+<li>The app is still being proofread. An AI can also make mistakes, so check important points against the <a href="/">app</a>.</li>
+</ul>
+<h2>If something goes wrong</h2>
+<ul>
+<li>Not connecting: check that the URL ends in <code>/mcp</code> and that the sign-in method is No sign-in.</li>
+<li>The assistant answers from memory: ask it to “use Rupasiddhi”, and check that the connector is turned on in that chat.</li>
+</ul>
+<h2>Privacy and contact</h2>
+<p>No account is needed and requests are not stored. See the <a href="/privacy.html">privacy policy</a>. Questions: <a href="mailto:buddhisteducationallibrary@gmail.com">buddhisteducationallibrary@gmail.com</a></p>
+</section>
+</main></body></html>
