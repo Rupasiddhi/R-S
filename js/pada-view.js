@@ -34,6 +34,9 @@
     const PS = window.PaliSinhala;
     if (PS) { PS.setRoman(E.toRoman); PS.setLoader(async f => { const r = await fetch('data/16_pali_sinhala/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); return r.arrayBuffer(); }); }
 
+    const PM = window.PaliMyanmar;
+    if (PM) PM.setLoader(async f => { const r = await fetch('data/17_pali_myanmar/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); });
+
     /* ---------- සූත්‍ර නම → සූත්‍ර පිටුව ---------- */
     let RULES = null;
     const rnorm = s => String(s).replace(/<[^>]*>/g, '').replace(/\[.*$/, '').replace(/^\s*\d+\.\s*/, '').replace(/[^\u0d80-\u0dff]/g, '').replace(/ප්ප/g, 'ප');
@@ -82,7 +85,7 @@
     const dictSi = l => PS ? PS.SRC.map(s => uniq(l.filter(e => e.src === s).flatMap(e => PS.units(e.html)))) : [];
     const entryHtml = e => PS.runs(e).map(([t, m]) => (t === '\n' ? '<br>' : m ? `<i class="pv-dab">${esc(t)}</i>` : esc(t))).join('');
     const dictRows = l => PS.SRC.map(s => { const x = l.filter(e => e.src === s); return x.length ? `<div class="pv-dsrc"><cite><b>${s.name}</b> — ${s.by}</cite>${x.map(e => `<p><b>${esc(e.head)}</b> ${entryHtml(e)}${e.page ? ` <small>(පි. ${e.page})</small>` : ''}</p>`).join('')}</div>` : ''; }).join('');
-    /* මූලාශ්‍ර අනුපිළිවෙළ අනිවාර්යයි: 1 අට්ඨකථා-ටීකා, 2 බුද්ධ ජයන්ති පරිවර්තනය, 3 මුද්‍රිත ශබ්දකෝෂ, 4 DPD */
+    /* මූලාශ්‍ර අනුපිළිවෙළ අනිවාර්යයි: 1 අට්ඨකථා-ටීකා, 2 බුද්ධ ජයන්ති පරිවර්තනය, 3 මුද්‍රිත ශබ්දකෝෂ, 4 DPD, 5 AI (බුරුමයෙන් පරිවර්තනය, එක් කළ වචන) */
     const attSi = g => (on('att', 'tik') ? uniq([g.r.lemma, E.basicForm(g)].flatMap(k => (Object.prototype.hasOwnProperty.call(PadaAttha, k) ? PadaAttha[k].map(x => x[1]) : []))) : []);
     const bjtSi = () => (on('pali') && ST.bjt && ST.bjt.words ? ST.bjt.words : []);
     const dpdSi = g => weave(g.senses.map(s => units(s.si)));
@@ -92,10 +95,17 @@
         return [['අට්ඨකථා · ටීකා', 'ශබ්දය යෙදෙන අර්ථ', attSi(g)], main ? ['බුද්ධ ජයන්ති ත්‍රිපිටක පරිවර්තනය', 'මේ රූපයට යෙදූ වචන; ස්වයංක්‍රීයව සොයාගත්', bjtSi()] : null,
             ...d.map((x, i) => [PS.SRC[i].name, PS.SRC[i].by, x]), ['Digital Pāḷi Dictionary (DPD)', siOk(g) ? 'තහවුරු කළ පරිවර්තන ඇතුළත්' : 'නොතහවුරු පරිවර්තනය', p]].filter(x => x && x[2].length);
     }
+    // AI මගින් සකස් කළ සිංහල: වෙනත් මූලාශ්‍ර සමඟ මිශ්‍ර නොකර, සෑම විටම "AI" ලෙස නම් කර
+    function aiSources(g, l) {
+        const e = PM && on('dict') ? PM.find([g.r.lemma, E.basicForm(g)]) : null; if (!e) return [];
+        const k = x => x.replace(/[\s\u200d]/g, ''), seen = new Set([...l.flatMap(x => x[2]), ...e.si].map(k)), more = e.ai.filter(x => !seen.has(k(x)));
+        return [['AI පරිවර්තනය', `බුරුමයෙන්: ${PM.NAME}, ${PM.BY}`, e.si, e.my], ['AI එක් කළ සිංහල වචන', 'ග්‍රන්ථයකින් උපුටාගත් ඒවා නොවේ; සසඳා බලන්න', more]].filter(x => x[2].length);
+    }
+    const aiHtml = l => l.map(([n, by, x, my]) => `<div class="pv-dsrc pv-aisrc"><cite><b>🤖 ${esc(n)}</b> — ${esc(by)}</cite><p class="pv-sum">${esc(x.join(' · '))}</p>${my ? `<details class="pv-my"><summary>මුල් බුරුම පාඨය</summary><p lang="my">${esc(my)}</p></details>` : ''}</div>`).join('');
     function sumHtml(g, main) {
         const l = siSources(g, main), wait = main && on('pali') && !ST.bjt ? '<p class="pv-hint">⏳ බුද්ධ ජයන්ති පරිවර්තනයේ වචන සොයමින්…</p>' : '';
         const com = main && on('att', 'tik') && !attSi(g).length ? '<div class="pv-dsrc"><cite><b>අට්ඨකථා · ටීකා</b> — පාළි විවරණ ඇත්නම් පහත “අත්ථුද්ධාරය” හා 5 වන කොටසේ</cite></div>' : '';
-        return l.length || wait ? com + wait + l.map(([n, by, x]) => `<div class="pv-dsrc"><cite><b>${esc(n)}</b> — ${esc(by)}</cite><p class="pv-sum">${esc(few(x, 14))}</p></div>`).join('') : '';
+        return l.length || wait || aiSources(g, l).length ? com + wait + l.map(([n, by, x]) => `<div class="pv-dsrc"><cite><b>${esc(n)}</b> — ${esc(by)}</cite><p class="pv-sum">${esc(few(x, 14))}</p></div>`).join('') + aiHtml(aiSources(g, l)) : '';
     }
     const sumCard = g => { const h = sumHtml(g, 1); return h ? card('⭐ සිංහල අර්ථය — මූලාශ්‍ර අනුව', h) : ''; };
     // ශබ්දකෝෂවල සම්පූර්ණ පාඨය
@@ -769,7 +779,7 @@ let SNO = null;
             const facts = (l, t, rk) => { if (!l.length) return; H(t, rk); l.forEach(([k, v]) => B.push({ t: 'kv', key: k, runs: [[v, k === 'ප්‍රකෘතිය' ? 'b' : '']] })); };
             if (on('gram')) { facts(factsOf(g), '', 10); const own = A.dhatu.filter(e => e.own), d = own.length ? own : A.dhatu.slice(0, 1); d.forEach(e => B.push({ t: 'kv', key: 'ධාතු අර්ථය', runs: [[`${e.pali} — ${e.si}`, 'b'], [`${e.forms.length ? `. රූප: ${e.forms.slice(0, 10).join(', ')}` : ''} (ව්‍යාකරණ සද්දසින්ධු)`, 'm']] })); }
             if (on('gram', 'sadh')) facts(siddhiOf(g), '', 20);
-            if (on('dict')) { H('ශබ්දකෝෂවල අර්ථ', 45); dictPdf(dictOf(g)); P(['Digital Pāḷi Dictionary (DPD) — Bodhirasa Bhikkhu', 'm']); senses(g.senses, 99); const sy = synOf(g); if (sy.length) { H('පදුද්ධාරය — එකම අර්ථයට යෙදෙන පද', 47); P(sy.slice(0, 30).map(S).join(', ')); } }
+            if (on('dict')) { H('ශබ්දකෝෂවල අර්ථ', 45); dictPdf(dictOf(g)); P(['Digital Pāḷi Dictionary (DPD) — Bodhirasa Bhikkhu', 'm']); senses(g.senses, 99); const ai = aiSources(g, siSources(g, 1)); if (ai.length) { H('AI මගින් සකස් කළ අර්ථ', 46); ai.forEach(([n, by, x]) => P([x.join(' · '), 'b'], [`\n${n} — ${by}`, 'm'])); } const sy = synOf(g); if (sy.length) { H('පදුද්ධාරය — එකම අර්ථයට යෙදෙන පද', 47); P(sy.slice(0, 30).map(S).join(', ')); } }
             const vg = [], bk = E.bookViggaha(g); if (on('vig') && g.pat >= 0 && !E.TENSE[g.r.pos]) {
                 if (bk) vg.push([`${bk.text} = ${bk.word}`, 'ග්‍රන්ථ සාධනය']);
                 A.kosa.filter(e => e.type === 'pada').forEach(e => e.vig.forEach(v => vg.push([paliText(E.toRoman(v.text)), `ව්‍යාකරණ සද්දසින්ධු · (${v.note})`])));
@@ -875,7 +885,7 @@ let SNO = null;
         Object.assign(ST, { wi: i, a: 0, lab: 0, g: null, cell: null, b: 0, sp: 0, res: null, mg: null, at: null, pl: null, atOpen: new Set(), atNext: {}, sim: null, sn: null, bjt: null, ck: null, cod: null, att: null, layer: null, more: false, busy: 1 });
         ST.fOpen = false; render(true);
         let res;
-        const dict = PS ? PS.ready().catch(e => console.error(e)) : null;   // ශබ්දකෝෂ නැතිවද විග්‍රහය ක්‍රියා කරයි
+        const dict = Promise.all([PS, PM].filter(Boolean).map(x => x.ready().catch(e => console.error(e))));   // ශබ්දකෝෂ නැතිවද විග්‍රහය ක්‍රියා කරයි
         try { res = await E.analyze(ST.words[i] || ''); await dict; } catch (e) { console.error(e); res = { error: 1 }; }
         // ධාතුවක් (ගමු, පච …) වැරදි ලෙස පද දෙකකට නොබෙදීමට
         if (SN && !res.error && !res.empty && !res.analyses.length) {
