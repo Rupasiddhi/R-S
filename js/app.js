@@ -984,6 +984,8 @@ window.addEventListener('popstate', (e) => {
             if (typeof showSabdaKosa === 'function') {
                 showSabdaKosa({ letter: st.kl, index: st.ki, noHistory: true });
             }
+        } else if (st.sources) {
+            if (typeof showSources === 'function') showSources({ noHistory: true });
         } else if (st.vakya) {
             if (typeof showVakya === 'function') showVakya(st.vakya === 1 ? '' : st.vakya, { noHistory: true });
         } else if (st.pada) {

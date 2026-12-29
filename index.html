@@ -36,6 +36,7 @@
 <link rel="stylesheet" href="css/karaka.css">
 <link rel="stylesheet" href="css/sabdakosa.css">
 <link rel="stylesheet" href="css/pada-vigraha.css">
+<link rel="stylesheet" href="css/sources.css">
 <link rel="stylesheet" href="css/settings.css">
 <link rel="stylesheet" href="css/apple.css">
 <script src="js/settings.js"></script>
@@ -183,6 +184,19 @@
                     </div>
                 </button>
             </div>
+
+            <div class="section-divider"></div>
+
+            <!-- 9. මූලාශ්‍ර — ඇප් එකට භාවිත කළ ග්‍රන්ථ -->
+            <div class="kosa-section-block">
+                <button type="button" class="kosa-card-btn" id="btnSources">
+                    <span class="intro-icon">📚</span>
+                    <div class="intro-btn-text">
+                        <strong>මූලාශ්‍ර</strong>
+                        <small>මේ ඇප් එකට පදනම් වූ ග්‍රන්ථ</small>
+                    </div>
+                </button>
+            </div>
         </aside>
 
         <!-- දකුණුපස ප්‍රධාන කාර්යාල පුවරුව -->
@@ -260,6 +274,9 @@
 
             <!-- පද විග්‍රහ View එක -->
             <section class="content-panel view-pada" id="viewPadaPanel" style="display: none;"></section>
+
+            <!-- මූලාශ්‍ර View එක -->
+            <section class="content-panel view-sources" id="viewSourcesPanel" style="display: none;"></section>
 
             <!-- 3. ශබ්දකෝෂ View එක (ව්‍යාකරණ සද්දසින්ධු) -->
             <section class="content-panel view-kosa" id="viewKosaPanel" style="display: none;">
@@ -395,6 +412,7 @@
     <script src="js/vakya.js"></script>
     <script src="js/ai.js"></script>
     <script src="js/vakya-view.js"></script>
+    <script src="js/sources-view.js"></script>
 
     <script>
       if ('serviceWorker' in navigator) {

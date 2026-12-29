@@ -161,14 +161,21 @@ function renderNiggahitaWorkspace(suttaData, targetContainerId = 'viewSuttaPanel
                 <div class="niggahita-vutti-container">
                     ${suttaData.vutti ? `
                         <span class="vutti-label">සූත්‍ර වෘත්තිය (පාළි):</span>
-                        <p class="niggahita-vutti-text">${suttaData.vutti}</p>
+                        ${suttaData.vutti.split('\n').map(x => `<p class="niggahita-vutti-text">${x}</p>`).join('')}
                     ` : ''}
                     
+                    ${suttaData.vutti_meaning ? `
+                        <hr class="niggahita-sanna-divider">
+                        <span class="vutti-label">වෘත්තියේ තේරුම:</span>
+                        <div class="sanna-vutti-meaning">${suttaData.vutti_meaning.split('\n').map(x => `<p>${parseNiggahitaMarkdownBold(x)}</p>`).join('')}</div>
+                        <p class="sanna-vm-note">සන්දේහවිඝාතනී සන්නය අනුව මේ ඇප් එකට සකස් කළ සරල තේරුමකි.</p>
+                    ` : ''}
+
                     ${suttaData.vutti && suttaData.vutti_sanna ? `<hr class="niggahita-sanna-divider">` : ''}
                     
                     ${suttaData.vutti_sanna ? `
                         <span class="vutti-label">වෘත්තියේ පදයෙන් පද සන්නය:</span>
-                        <p class="niggahita-sanna-text">${parseNiggahitaMarkdownBold(suttaData.vutti_sanna)}</p>
+                        ${suttaData.vutti_sanna.split('\n').map(x => `<p class="niggahita-sanna-text">${parseNiggahitaMarkdownBold(x)}</p>`).join('')}
                     ` : ''}
                 </div>
             ` : ''}
