@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 
 const ROOT = path.join(__dirname, '..', '..');
-const SITE = 'https://rupasiddhi.vercel.app';
+const SITE = 'https://rupasiddhi.github.io/R-S/';   // ඇප් එක; MCP ලිපිනය https://rupasiddhi.vercel.app/mcp
 const KHANDA = { '1_sandhi': 'සන්ධිකණ්ඩ', '2_nama': 'නාමකණ්ඩ', '3_karaka': 'කාරකකණ්ඩ', '4_samasa': 'සමාසකණ්ඩ', '5_taddhita': 'තද්ධිතකණ්ඩ', '6_akhyata': 'ආඛ්‍යාතකණ්ඩ', '7_kitaka': 'කිතකකණ්ඩ (කිබ්බිධාන)' };
 const EXTRA = { '1_sandhi': 'Sandhi', '2_nama': 'Nama', '3_karaka': 'Karaka', '4_samasa': 'Samasa', '5_taddhita': 'Taddhita', '6_akhyata': 'Akhyata', '7_kitaka': 'Kitaka' };
 const ANGA = [['sambandha', 'සම්බන්ධය'], ['pada', 'පදය'], ['padattha', 'පදාර්ථය'], ['padaviggaha', 'පදවිග්‍රහය'], ['chodana', 'චෝදනාව'], ['parihara', 'පරිහාරය']];
