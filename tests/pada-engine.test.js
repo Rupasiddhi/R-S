@@ -72,7 +72,7 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
         const x = await full(q), g = (await P.analyze(q)).analyses.find(y => y.stemSteps.length), k = g.stemSteps[0].steps.find(y => /⇄/.test(y.formula)); assert(re.test(x), q + ' ' + x); assert(ru.test(k.rule), k.rule); assert(!ty || g.stemSteps[0].type.includes(ty), g.stemSteps[0].type); }
     { const x = await full('buddhavacanaṃ'); assert(!/⇄/.test(x), x); }
     // 3j. පද වර්ගය: නාම පදයක් (සමාස / තද්ධිත / කිතක නාම)
-    for (const [q, t, g] of [['uparipāsādaṃ', 'නාම පදයක් (සමාස නාම)', 'නපුංසකලිඞ්ග'], ['buddhavacanaṃ', 'නාම පදයක් (සමාස නාම)', 'නපුංසකලිඞ්ග'], ['nāviko', 'නාම පදයක් (තද්ධිත නාම)', 'පුල්ලිඞ්ග'], ['kārako', 'නාම පදයක් (කිතක නාම)', 'පුල්ලිඞ්ග'], ['gamanaṃ', 'නාම පදයක් (කිතක නාම)', 'නපුංසකලිඞ්ග'], ['rukkho', 'නාම පදයක්', 'පුල්ලිඞ්ග'], ['sabbe', 'නාම පදයක් (සබ්බනාම)', '']]) { const n = P.nounKind((await P.analyze(q)).analyses[0]); assert.strictEqual(n.t + '|' + n.g, t + '|' + g, q); }
+    for (const [q, t, g] of [['uparipāsādaṃ', 'නාම පදයක් (සමාස නාම)', 'නපුංසකලිඞ්ග'], ['buddhavacanaṃ', 'නාම පදයක් (සමාස නාම)', 'නපුංසකලිඞ්ග'], ['nāviko', 'නාම පදයක් (තද්ධිත නාම)', 'පුල්ලිඞ්ග'], ['kārako', 'නාම පදයක් (කිතක නාම)', 'පුල්ලිඞ්ග'], ['gamanaṃ', 'නාම පදයක් (කිතක නාම)', 'නපුංසකලිඞ්ග'], ['rukkho', 'නාම පදයක් (නාම නාම)', 'පුල්ලිඞ්ග'], ['sabbe', 'නාම පදයක් (සබ්බනාම)', '']]) { const n = P.nounKind((await P.analyze(q)).analyses[0]); assert.strictEqual(n.t + '|' + n.g, t + '|' + g, q); }
     assert.strictEqual(P.nounKind((await P.analyze('gacchati')).analyses[0]), null);
     // 4. නොදන්නා පදයකට තේරුමක් ගොතා නොදැක්විය යුතුය
     const u = await P.analyze('ඛ්රිස්තුවෙසු'); assert(!u.found && !u.splits.length && u.guesses.every(x => x.level === 'guess'));
