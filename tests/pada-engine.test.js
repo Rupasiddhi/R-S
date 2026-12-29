@@ -52,6 +52,13 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     const full = async q => { const g = (await P.analyze(q)).analyses.find(x => x.stemSteps.length), d = P.fullSadhana(g, g.inflected[0]); return d && d.steps.map(x => x.formula).concat(d.final).join('|'); };
     const F = await full('chinnahattho'); assert(/^ඡින්නා හත්ථා යස්ස සොයං\|.*\|ඡින්නහත්ථ \+ සියො\|ඡින්නහත්ථ \+ සි\|ඡින්නහත්ථ \+ සි→ඔ\|.*\|ඡින්නහත්ථො$/.test(F), F);
     for (const [q, re] of [['mahāvīro', /මහන්ත \+ වීර\|මහන්ත→මහා \+ වීර\|මහාවීර\|/], ['alobho', /න \+ ලොභ\|න→අ \+ ලොභ\|අලොභ\|/], ['anissaro', /න→අන් \+ ඉස්සර\|අනිස්සර\|/], ['mahākassapatthero', /\+ ථ්→ථ්ථ් \+ එර\|.*\+ ථ්→ත් \+ එර\|/], ['tecīvariko', /ත්-ඉ චීවර්-අ \+ ණ්-ඉක\|ත්-ඉ චීවර්-අ \+ ~ණ්~-ඉක\|ත්-ඉ→එ චීවර්-අ \+ ඉක\|ත්-එ චීවර්-~අ~ \+ ඉක\|/]]) { const x = await full(q); assert(re.test(x), q + ' ' + x); }
+    // 3f. පොතේ නැති සමාස පද: වර්ගය හා කොටස් ශබ්දකෝෂයෙන්, විග්‍රහය හා පියවර පොතේ නයින්; සැක සහිත නම් විග්‍රහයක් නැත
+    for (const [q, v] of [['buddhavacanaṃ', 'බුද්ධස්ස වචනං'], ['bhikkhusaṅgho', 'භික්ඛූනං සඞ්ඝො'], ['jarāmaraṇaṃ', 'ජරා ච මරණං ච'], ['mahāsatto', 'මහන්තො ච සො සත්තො ච'], ['tisaraṇaṃ', 'තීණි සරණානි සමාහටානි'], ['avijjā', 'න විජ්ජා'], ['kāḷakeso', 'කාළො කෙසො යස්ස සොයං'], ['dosajo', 'දොසම්හා ජායති']]) { const x = await full(q); assert(x && x.startsWith(v + '|') && x.endsWith('|' + P.toSinhala(q)), q + ' ' + x); }
+    for (const q of ['paṭiccasamuppādo', 'dhātusuttaṃ']) { const g = (await P.analyze(q)).analyses.find(x => x.stemSteps.length); assert.strictEqual(g.stemSteps[0].vigSanna, 4, q); assert(!/→/.test(g.stemSteps[0].type)); }
+    // ශබ්දකෝෂයේ නැති සමාස පද: පොතේ ඇත්නම් එම සාධනයම වරනැඟූ රූපයටත්
+    for (const [q, re] of [['amaccaputtassa', /^අමච්චස්ස පුත්තො\|.*\|අමච්චපුත්තස්ස$/], ['mahosadhapaṇḍito', /^මහොසධො ච සො පණ්ඩිතො ච\|.*\|මහොසධපණ්ඩිතො$/], ['kaṭhinacīvaraṃ', /^කඨින \+ චීවර\|.*\|කඨිනචීවරං$/]]) { const a = await P.analyze(q), d = P.splitSadhana(a.splits[0], a.partInfo, a.w), x = d && d.steps.map(y => y.formula).concat(d.final).join('|'); assert(re.test(x), q + ' ' + x); }
+    // ඇප් එකේ ද්වන්ද්ව සාධන සම්පූර්ණයි (තතො ච විභත්තියො …)
+    for (const w of ['මාතාපිතරො', 'දම්පතී', 'ජයම්පතිකා', 'හත්ථිගවස්සවළවං']) assert(D["06_samasa_dvanda"].flatMap(i => i.examples || []).filter(e => e.word === w).every(e => e.steps.some(x => /^තතො ච/.test(x.rule)) && e.steps.some(x => /^ලිඞ්ගත්ථෙ/.test(x.rule))), w);
     // 4. නොදන්නා පදයකට තේරුමක් ගොතා නොදැක්විය යුතුය
     const u = await P.analyze('ඛ්රිස්තුවෙසු'); assert(!u.found && !u.splits.length && u.guesses.every(x => x.level === 'guess'));
     // 5. සංඝ / සඞ්ඝ, Roman ආදාන

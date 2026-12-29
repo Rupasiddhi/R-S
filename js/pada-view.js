@@ -10,7 +10,7 @@
     const E = window.PadaEngine, DIR = 'data/9_padakosa/';
     const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s));
     const S = E.toSinhala;
-    const VIGSRC = { 1: 'විග්‍රහය රූපසිද්ධි සන්නයෙන්', 2: 'විග්‍රහය පොතේ සමාන පදවල නයින්' };
+    const VIGSRC = { 1: 'විග්‍රහය රූපසිද්ධි සන්නයෙන්', 2: 'විග්‍රහය පොතේ සමාන පදවල නයින්', 3: '', 4: '', 5: '' }, VIGGEN = { 3: 'පොතේ නැති පදයකි. සමාස වර්ගය හා කොටස් ශබ්දකෝෂයෙන් (DPD); විග්‍රහය හා පියවර රූපසිද්ධි නයින් ස්වයංක්‍රීයව සකස් කළේ — ගුරුවරයකුගෙන් තහවුරු කරගන්න', 4: 'පොතේ නැති පදයකි. සමාස වර්ගය හා කොටස් ශබ්දකෝෂයෙන් (DPD); විග්‍රහ වාක්‍යය නිසැකව කිව නොහැකි බැවින් දක්වා නැත', 5: 'පොතේ හා ශබ්දකෝෂයේ නැති පදයකි. සමාස වර්ගය නිසැකව කිව නොහැකි බැවින් විග්‍රහ වාක්‍යය දක්වා නැත' };
     const LEVEL = {
         book: ['📗', 'ග්‍රන්ථ සාධනය', 'ඇප් එකේ ඇති ග්‍රන්ථ සාධනයම'],
         naya: ['📘', 'පොතේ නයින්', 'රූපසිද්ධියේ සමාන පදයක සාධන පියවර / සූත්‍ර මේ පදයට යොදා සකස් කළේ'],
@@ -474,7 +474,7 @@
     function vigHtml(g) {
         const bk = E.bookViggaha(g), out = [];
         if (bk) out.push(`<div class="pv-vig">${badge('book')} <p lang="pi">${paliHtml(E.toRoman(bk.text))} = <b>${esc(bk.word)}</b></p></div>`);
-        else g.stemSteps.filter(x => x.level === 'naya' && x.vig && /^(samasa|taddhita)$/.test(x.kind)).forEach(x => out.push(`<div class="pv-vig">${badge(x.vigSanna === 2 ? 'naya' : 'book')} <p lang="pi">${paliHtml(E.toRoman(x.vig))} = <b>${esc(x.final)}</b></p><cite>${['පදරූපසිද්ධිය', 'රූපසිද්ධි සන්නය', 'පොතේ සමාන පදවල නයින්'][x.vigSanna]}</cite></div>`));
+        else g.stemSteps.filter(x => x.level === 'naya' && x.vig && /^(samasa|taddhita)$/.test(x.kind)).forEach(x => out.push(`<div class="pv-vig">${badge(x.vigSanna >= 2 ? 'naya' : 'book')} <p lang="pi">${paliHtml(E.toRoman(x.vig))} = <b>${esc(x.final)}</b></p><cite>${['පදරූපසිද්ධිය', 'රූපසිද්ධි සන්නය', 'පොතේ සමාන පදවල නයින්', 'රූපසිද්ධි නයින්, ශබ්දකෝෂයේ (DPD) සමාස වර්ගය අනුව'][x.vigSanna]}</cite></div>`));
         if (!ST.att) return out.join('') || '<span class="pv-hint">⏳ සොයමින්…</span>';
         (ST.att.kosa || []).filter(e => e.type === 'pada').forEach(e => e.vig.forEach(v => out.push(`<div class="pv-vig"><p lang="pi">${paliHtml(E.toRoman(v.text), x => x === E.basicForm(g) || x.startsWith(g.stem))}</p><cite>${KN} · (${esc(v.note)})</cite></div>`)));
         const w = ST.res.w, list = ST.att.list.filter(x => x.kind === 'w');
@@ -651,7 +651,7 @@ let SNO = null;
         const x = g.r, nip = x.pos === 'ind' || x.pos === 'prefix';
         const s1 = on('gram') ? card(`🏷 ${esc(ST.res.si)}`, dl(factsOf(g)) + (x.root && E.root(x.root) ? '<div id="padaDhatu"></div>' : '')) : '';
         const full = on('sadh') ? fullOf(g) : null;
-        const steps = !on('sadh') ? '' : g.stemSteps.map(s => card(`${{ samasa: '🧩', sandhi: '🔗', kitaka: '🌱', taddhita: '🌿' }[s.kind]} ${esc(s.title)}`, `<p class="pv-hint">${badge(s.level)} ${s.kind === 'sandhi' ? '' : !s.steps.length ? 'පොතේ පාඨය පමණි; පියවරෙන් පියවර සාධනයක් මෙහි නැත' : s.level === 'book' ? 'පොතේ සාධනයේ පියවර එසේම' : s.level === 'naya' ? (s.vigSanna ? `සූත්‍රය රූපසිද්ධියෙන්, ${VIGSRC[s.vigSanna]}; පියවර ඒ අනුව පෙළගස්වා ඇත` : 'සූත්‍රය හා විග්‍රහය රූපසිද්ධියෙනි; පියවර ඒ අනුව පෙළගස්වා ඇත') : ''}</p>${s.kind === 'sandhi' ? partsHtml(s.parts) : ''}${s.differ ? `<p class="pv-hint">ශබ්දකෝෂයේ (DPD) මෙය “${esc(s.differ)}” ලෙස ඇතත්, මෙහි ගත්තේ රූපසිද්ධියේ වර්ගයයි.</p>` : ''}${(s.books || []).map(bookKitaHtml).join('')}${full && full.stem === s ? formSteps(g, true) + stepsHtml(full.steps, full.final) : s.steps.length ? stepsHtml(s.steps, s.final) : ''}`, full && full.stem === s ? 'pv-form' : '')).join('');
+        const steps = !on('sadh') ? '' : g.stemSteps.map(s => card(`${{ samasa: '🧩', sandhi: '🔗', kitaka: '🌱', taddhita: '🌿' }[s.kind]} ${esc(s.title)}`, `<p class="pv-hint">${badge(s.level)} ${s.kind === 'sandhi' ? '' : !s.steps.length ? 'පොතේ පාඨය පමණි; පියවරෙන් පියවර සාධනයක් මෙහි නැත' : s.level === 'book' ? 'පොතේ සාධනයේ පියවර එසේම' : s.level === 'naya' ? VIGGEN[s.vigSanna] || (s.vigSanna ? `සූත්‍රය රූපසිද්ධියෙන්, ${VIGSRC[s.vigSanna]}; පියවර ඒ අනුව පෙළගස්වා ඇත` : 'සූත්‍රය හා විග්‍රහය රූපසිද්ධියෙනි; පියවර ඒ අනුව පෙළගස්වා ඇත') : ''}</p>${s.kind === 'sandhi' ? partsHtml(s.parts) : ''}${s.differ ? `<p class="pv-hint">ශබ්දකෝෂයේ (DPD) මෙය “${esc(s.differ)}” ලෙස ඇතත්, මෙහි ගත්තේ රූපසිද්ධියේ වර්ගයයි.</p>` : ''}${(s.books || []).map(bookKitaHtml).join('')}${full && full.stem === s ? formSteps(g, true) + stepsHtml(full.steps, full.final) : s.steps.length ? stepsHtml(s.steps, s.final) : ''}`, full && full.stem === s ? 'pv-form' : '')).join('');
         const s2 = steps + (on('sadh') ? pbHtml(pbSadh(g)) : '') + (r.book.length && on('sadh') ? bookHtml(r.book) : '') + ((on('sadh') || ST.cell) && !full ? formSteps(g) : '') + (on('table') ? tableHtml(g) : '');
         const ty = x.ctype ? `<p class="pv-now">සමාසය: <b>${esc(smType(g))}</b></p>` : x.deriv === 'taddhita' ? '<p class="pv-now">තද්ධිත පදයකි</p>' : '';
         const s3 = nip || isVerb(g) || g.pat < 0 && x.pos !== 'sandhi' || !on('vig') ? '' : card('✍️ පාළි විග්‍රහය', x.pos === 'sandhi' ? '<p class="pv-hint">සන්ධි පදයක් බැවින් විග්‍රහ වාක්‍යයක් නැත. එක් එක් පදයේ විග්‍රහය එම පදය ස්පර්ශ කර බලන්න.</p>' : `${ty}<div id="padaVig">${vigHtml(g)}</div>`);
@@ -707,7 +707,7 @@ let SNO = null;
             const T = { sandhi: 'සන්ධි පදයක් ලෙස', samasa: 'සමාස පදයක් ලෙස', upa: 'උපසග්ග සහිත පදයක් ලෙස' };
             const s2 = card('🔗 විසන්ධිය / පද බෙදීම', `<p class="pv-hint">${badge('naya')} මේ පදය ශබ්දකෝෂයේ තනි පදයක් ලෙස නැත. සන්ධි සූත්‍ර අනුව, සියලු කොටස් ශබ්දකෝෂගත වන ලෙස බෙදා ඇත.${r.splits.length > 1 ? ' බෙදීම් කිහිපයක් විය හැකි බැවින් වාක්‍යාර්ථය අනුව තෝරන්න:' : ''}</p>
                 ${r.splits.length > 1 ? btns(r.splits.map(x => x.parts.map(S).join(' + ')), ST.sp, 'split') : ''}
-                ${spMeanHtml(r, sp)}<p class="pv-now">${T[sp.type]}</p>${partsHtml(sp.parts, r.partInfo)}${stepsHtml(sp.steps, sp.final)}`);
+                ${spMeanHtml(r, sp)}<p class="pv-now">${T[sp.type]}</p>${partsHtml(sp.parts, r.partInfo)}${splitSteps(sp, r)}`);
             const s4 = sp.parts.map(p => { const x = r.partInfo[p] && r.partInfo[p][0]; return x ? card(`▫️ ${S(p)}`, `<p class="pv-now">${esc(E.POS[x.r.pos] || x.r.pos)}${x.inflected.length ? ' — ' + x.inflected.slice(0, 3).map(l => esc(l.text)).join(' / ') : ''}</p>${sumHtml(x)}${on('dict') ? dictHtml(x) : ''}${r.partInfo[p].length > 1 ? `<p class="pv-hint">වෙනත් අර්ථ:</p><div class="pv-means">${r.partInfo[p].slice(1, 5).map(y => `<div class="pv-mean">${meanRow(y)}</div>`).join('')}</div>` : ''}<button type="button" class="pv-link" data-act="go" data-q="${esc(p)}">“${S(p)}” සම්පූර්ණ විග්‍රහය ›</button>`, 'pv-mini') : ''; }).join('');
             if (g) h += s2 + s4; else h += secHtml(2, s2) + secHtml(4, s4 + '<div id="padaKosa"></div><div id="padaSn"></div>') + secHtml(5, '<div class="pv-bjtbox pv-bjtalone"></div><div id="padaAtuwa"></div>' + attCard());
         }
@@ -734,6 +734,7 @@ let SNO = null;
         });
         return l.every(Boolean) ? { t: l.join(' + '), by: 'දළ අර්ථය: කොටස්වල පළමු අර්ථ ස්වයංක්‍රීයව එක් කළේ; වාක්‍යයට අනුව සකසා ගන්න', rough: 1 } : null;
     }
+    const splitSteps = (sp, r) => { const d = E.splitSadhana(sp, r.partInfo, r.w); return d ? `<p class="pv-now"><b>${esc(d.stem.title)}</b></p><p class="pv-hint">${badge(d.stem.level)} ${esc(d.stem.level === 'book' ? 'පොතේ සාධනයේ පියවර එසේම' : VIGGEN[d.stem.vigSanna] || 'සූත්‍රය හා විග්‍රහය රූපසිද්ධියෙනි; පියවර ඒ අනුව පෙළගස්වා ඇත')}</p><p class="pv-now"><strong>${S(r.w)}</strong> — ${esc(d.lab.text)}</p>${stepsHtml(d.steps, d.final)}` : stepsHtml(sp.steps, sp.final); };
     const spMeanHtml = (r, sp) => { const m = spMean(r, sp); return m ? `<div class="pv-mean pv-whole"><span class="pv-hint">⭐ සම්පූර්ණ පදයේ අර්ථය</span><p><b>${S(r.w)}</b> — <strong>${esc(m.t)}</strong></p><small>${esc(m.by)}</small></div>` : ''; };
     /* ---------- PDF ලෙස බෙදාගැනීම ---------- */
     const paliText = t => String(t).replace(/‘‘/g, '“').replace(/’’/g, '”').replace(PALI, w => S(w.replace(/[’'`]/g, '').toLowerCase()));
@@ -824,7 +825,7 @@ let SNO = null;
             pbP(g ? pbSadh(g) : pbLost(r));
             if (g) {
                 const full = fullOf(g);
-                g.stemSteps.forEach(s => { H(s.title, 22); (s.books || []).forEach(b => B.push({ t: 'quote', runs: b.t, cite: `පදරූපසිද්ධිය · ${kitaNo(b.n)}` })); B.push({ t: 'note', runs: !s.steps.length ? '[රූපසිද්ධිය] පොතේ පාඨය පමණි.' : s.level === 'book' ? '[රූපසිද්ධිය] පොතේ සාධනයේ පියවර එසේම.' : s.level === 'naya' && s.kind !== 'sandhi' ? (s.vigSanna ? `[රූපසිද්ධිය අනුව] සූත්‍රය පොතෙන්, ${VIGSRC[s.vigSanna]}; පියවර ඒ අනුව පෙළගස්වා ඇත.` : '[රූපසිද්ධිය අනුව] සූත්‍රය හා විග්‍රහය පොතෙනි; පියවර ඒ අනුව පෙළගස්වා ඇත.') : lv(s.level) }); if (full && full.stem === s) { P([S(r.w), 'b'], ` — ${g.inflected[Math.min(ST.lab, g.inflected.length - 1)].text}`); steps(full.steps, full.final); } else if (s.steps.length) steps(s.steps, s.final); });
+                g.stemSteps.forEach(s => { H(s.title, 22); (s.books || []).forEach(b => B.push({ t: 'quote', runs: b.t, cite: `පදරූපසිද්ධිය · ${kitaNo(b.n)}` })); B.push({ t: 'note', runs: !s.steps.length ? '[රූපසිද්ධිය] පොතේ පාඨය පමණි.' : s.level === 'book' ? '[රූපසිද්ධිය] පොතේ සාධනයේ පියවර එසේම.' : s.level === 'naya' && s.kind !== 'sandhi' ? VIGGEN[s.vigSanna] || (s.vigSanna ? `[රූපසිද්ධිය අනුව] සූත්‍රය පොතෙන්, ${VIGSRC[s.vigSanna]}; පියවර ඒ අනුව පෙළගස්වා ඇත.` : '[රූපසිද්ධිය අනුව] සූත්‍රය හා විග්‍රහය පොතෙනි; පියවර ඒ අනුව පෙළගස්වා ඇත.') : lv(s.level) }); if (full && full.stem === s) { P([S(r.w), 'b'], ` — ${g.inflected[Math.min(ST.lab, g.inflected.length - 1)].text}`); steps(full.steps, full.final); } else if (s.steps.length) steps(s.steps, s.final); });
                 const lab = ST.cell ? E.parseLabel(ST.cell.lab) : g.inflected[Math.min(ST.lab, g.inflected.length - 1)], w = ST.cell ? ST.cell.w : r.w;
                 const s = lab && E.sadhana(Object.assign({}, g, { w }), lab);
                 if (s && !full) { H(lab.verb ? 'ආඛ්‍යාත පද සාධනය' : 'විභක්ති පද සාධනය', 24); P([S(w), 'b'], ` — ${lab.text}`); B.push({ t: 'note', runs: lv(s.level) + (s.like && s.level === 'naya' ? ` (${s.like} → ${s.likeWord})` : '') }); steps(s.steps, s.final); }
