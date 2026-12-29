@@ -256,6 +256,40 @@
         return out;
     }
 
+    /* ================= රීති අනුව ආඛ්‍යාත රූප =================
+       ශබ්දකෝෂයේ වගුවල නැති (ත්‍රිපිටකයේ නොයෙදුණු) පරොක්ඛා, හිය්‍යත්තනී, අජ්ජතනී, කාලාතිපත්ති හා ණය-අන්ත රූප:
+       වත්තමානා කඳ (පච්, ගච්ඡ්, රුන්ධ් …) + විභත්ති ප්‍රත්‍යය. අන්ත: [ප්‍රත්‍යය, පුරුෂය, වචනය, අත්තනොපදද] */
+    const RV = (s, t) => s.split(' ').map((x, i) => x.split('/').map(e => [e, ['3rd', '3rd', '2nd', '2nd', '1st', '1st'][i % 6], i % 2 ? 'pl' : 'sg', i > 5, t])).reduce((a, b) => a.concat(b), []);
+    const RULE_V = {
+        cond: RV('issā/issa issaṃsu isse issatha issaṃ issamhā/issāmhā issatha issiṃsu issase issavhe issaṃ issāmhase', 'cond'),
+        imperf: RV('ā ū o attha a/aṃ amhā attha atthuṃ ase avhaṃ iṃ amhase', 'imperf'),
+        aor: RV('ī/i uṃ/iṃsu o ittha iṃ imhā/imha ā ū ise ivhaṃ a imhe', 'aor'),
+        perf: RV('a u e ittha a/aṃ imha ittha ire ittho ivho i/iṃ imhe', 'perf')
+    };
+    let PRES = null;
+    function presStems() {
+        if (PRES) return PRES; PRES = new Map(); const add = (x, i, aya) => { if (x.length < 2) return; const o = PRES.get(x); if (o) o.push([i, aya]); else PRES.set(x, [[i, aya]]); };
+        IDX.forEach((x, i) => { const p = x.p < 0 ? '' : CORE.pats[x.p]; if (/^(ati|āti|oti) pr/.test(p)) add(x.stem, i, false); else if (/^eti pr/.test(p)) add(x.stem + 'ay', i, true); });
+        return PRES;
+    }
+    // අබ්භාසය: ප ← පච්, ජ ← ගම් / හස්, බ ← භූ, ච ← කර්
+    const redup = x => { const m = x.match(/^([kgcjṭḍtdpb]h|[^aāiīuūeo])[^aāiīuūeo]*([aāiīuūeo])/); if (!m) return ''; const c = m[1].replace(/h$/, m[1].length > 1 ? '' : 'h'); return ({ k: 'c', g: 'j', h: 'j' }[c] || c) + ({ 'ā': 'a', 'ī': 'i', 'ū': 'u', e: 'i', o: 'u' }[m[2]] || m[2]); };
+    const PERF_X = { 'babhūv': 'bhav', 'jagām': 'gacch', 'jagam': 'gacch' };
+    function ruleForms(w, kinds) {
+        const P = presStems(), out = new Map();
+        const put = (i, l, end) => { const s = `${l[3] ? 'reflx ' : ''}${l[4]} ${l[1]} ${l[2]}`; if (!out.has(i)) out.set(i, { i, end, labels: [], rule: true }); if (!out.get(i).labels.includes(s)) out.get(i).labels.push(s); };
+        const body = (b, l, end) => (P.get(b) || []).forEach(([i]) => put(i, l, end));
+        kinds.forEach(k => RULE_V[k].forEach(l => {
+            if (!w.endsWith(l[0]) || w.length - l[0].length < 3) return; const b = w.slice(0, -l[0].length);
+            if (k === 'perf') { if (PERF_X[b]) return body(PERF_X[b], l, l[0]); [b.slice(2)].forEach(x => { const y = x.replace(/^(.)\1/, '$1').replace(/^cch/, 'ch'); [x, y, x.replace(/ā(?=[^aāiīuūeo]+$)/, 'a')].filter((z, j, a) => z.length > 1 && a.indexOf(z) === j).forEach(z => { if (redup(z) === b.slice(0, 2)) body(z, l, l[0]); }); }); return; }
+            if (b[0] === 'a') { const x = b.slice(1); body(x, l, l[0]); const y = x.replace(/^([kgcjtdpb])\1(?=h|)/, '$1'); if (y !== x) body(y, l, l[0]); }
+            if (k === 'cond' && !/^(issatha|issaṃ|issase|issavhe|issa)$/.test(l[0]) || k === 'aor' && /^(ī|iṃsu|ittha|iṃ|imhā)$/.test(l[0])) body(b, l, l[0]);
+        }));
+        // චුරාදි / කාරිත: චොරෙති ↔ චොරයති
+        if (kinds.includes('aor')) { const p = CORE.pats.indexOf('ati pr'); ENDS[p].forEach((labs, end) => { const b = w.slice(0, -end.length); if (!w.endsWith(end) || !b.endsWith('ay')) return; (P.get(b) || []).filter(x => x[1]).forEach(([i]) => labs.forEach(s => { const m = s.match(/^(reflx )?(\S+) (\S+) (\S+)$/); if (m) put(i, [end, m[3], m[4], !!m[1], m[2]], end); })); }); }
+        return [...out.values()].sort((a, b) => IDX[b.i].f - IDX[a.i].f).slice(0, 8);
+    }
+
     // සූත්‍ර අංකයෙන් නම (ඇප් එකේ දත්තවලින්ම)
     let NUMS = null;
     function sutta(...ns) {
@@ -480,6 +514,7 @@
         if (!base) return null;
         // අසබ්බධාතුක විභක්තිවල භූවාදි අ-විකරණය නොයෙදේ (පච් + ඉ + ස්සති)
         if (!sabba && !passive && !caus && /^a$/.test(r.sign) && /a$/.test(base) && base.length > 2) base = base.slice(0, -1);
+        const ayaF = /[^aāiīuūeo]e$/.test(base) && w.includes(base.slice(0, -1) + 'ay'); if (ayaF) base = base.slice(0, -1) + 'aya';      // චොරෙති ↔ චොරයති
         const theme = base.slice(-1), Bc = isV(theme) ? base.slice(0, -1) : base;
         const preW = (() => { for (let i = 0; i <= w.length; i++) if (w.slice(i).startsWith(Bc)) return w.slice(0, i); return null; })();
         let E = raw;
@@ -487,6 +522,26 @@
         if (augT && preW !== null && /[aā]$/.test(preW) && preW !== joinPlain(prefixes)) {
             pre += 'අ + ';
             steps.push(st(`${pre}${S(bare)} + ${S(E)}`, R.akar));
+        }
+        // පරොක්ඛා: අබ්භාස කාර්යය (රූ. 461–467, 504, 506): ගම් ගම් → ග ගම් → ජ ගම් → ජගාම
+        if (TENSE[lab.tense][0] === 4 && !prefixes.length && r.lemma !== 'pacati') {
+            const cv = (bare.match(/^([kgcjṭḍtdpb]h|[^aāiīuūeo])[^aāiīuūeo]*([aāiīuūeo])/) || []), c = cv[1], v = cv[2];
+            if (c && !isV(w[0])) {
+                let ab = c + v; const row = (x, rule, note) => steps.push(st(`${S(x)} ${S(bare)} + ${S(E)}`, rule, note)), chg = (to, rule) => { if (to !== ab) { steps.push(st(`[${S(ab)} → ${S(to)}] ${S(bare)} + ${S(E)}`, rule)); ab = to; } };
+                row(bare, 'ක්වචාදිවණ්ණානමෙකස්සරානං ද්වෙභාවො.'); row(ab, 'පුබ්බොබ්භාසො.');
+                if (/h$/.test(c) && c.length > 1) chg(c[0] + ab.slice(c.length), sutta(464));
+                if (/^[kg]/.test(ab)) chg((ab[0] === 'k' ? 'c' : 'j') + ab.slice(1), sutta(467)); else if (c === 'h') chg('j' + ab.slice(1), sutta(504));
+                if (/[āīū]$/.test(ab) && bare !== 'bhū') chg(ab.slice(0, -1) + { 'ā': 'a', 'ī': 'i', 'ū': 'u' }[ab.slice(-1)], sutta(506));
+                if (w.slice(0, ab.length) !== ab) chg(w.slice(0, ab.length), sutta(463));
+                const tail = w.slice(ab.length), end = [E, 'i' + E, E + 'ṃ'].filter(x => tail.endsWith(x)).sort((x, y) => y.length - x.length)[0];
+                if (end && w.startsWith(ab)) {
+                    const body = tail.slice(0, -end.length);
+                    if (body !== bare) steps.push(st(`${S(ab)} [${S(bare)} → ${S(body)}] + ${S(E)}`, bare === 'bhū' ? sutta(465) : R.kvacidhatu, bare !== 'bhū' && body === bare.replace(/a(?=[^aāiīuūeo]+$)/, 'ā') ? 'දීඝය' : ''));
+                    if (end === 'i' + E) steps.push(st(`${S(ab)} ${S(body)} + ඉ + ${S(E)}`, R.ikar)); else if (end !== E) steps.push(st(`${S(ab)} ${S(body)} + [${S(E)} → ${S(end)}]`, R.kvacidhatu));
+                    steps.push(st(`${S(ab)} ${S(body)} + ${end === 'i' + E ? 'ඉ + ' + S(E) : S(end)} → ${S(w)}`, R.naye));
+                    return { level: 'naya', steps, final: S(w), like: '√පච', likeWord: cell.final_result, src: { sub: '05b_akhyata_pada_sadhana', num: TENSE[lab.tense][0] + 1 }, gana: GANA[info[0]] && GANA[info[0]][2] };
+                }
+            }
         }
         if (TENSE[lab.tense][0] === 4 && preW) {
             steps.push(st(`${pre}${S(bare)} ${S(bare)} + ${S(E)}`, 'ක්වචාදිවණ්ණානමෙකස්සරානං ද්වෙභාවො.'));
@@ -526,7 +581,7 @@
             steps.push(st(`${pre}[${S(bare)} → ${S(base)}] + ${S(E)}`, rule, 'අදාළ ධාතුප්පච්චය විධිය අනුව'));
         } else if (sabba || info[0] === 8) {
             // ගණය: ලෙමාවේ විකරණ සලකුණෙන් (DPD root_sign) — නැත්නම් ධාතුවේ ගණයෙන්
-            const sg = r.sign.replace(/\*/g, '');
+            const sg = ayaF ? 'aya' : r.sign.replace(/\*/g, '');
             const g = /^(e|aya)$/.test(sg) ? 8 : /^ya$/.test(sg) ? 3 : /ṃa/.test(sg) ? 2 : /^(ṇo|ṇu|ṇā|uṇā|unā)/.test(sg) ? 4 : /^nā/.test(sg) ? 5 : /^(ṇhā|ppa)/.test(sg) ? 6 : /^(o|yira)/.test(sg) ? 7 : 1;
             const disp = { 1: 'අ', 2: 'ං + අ', 3: 'ය', 4: /ṇā|unā|uṇā/.test(sg) ? S(sg) : 'ණු', 5: 'නා', 6: S(sg), 7: S(sg), 8: sg === 'aya' ? 'ණය' : 'ණෙ' }[g];
             steps.push(st(`${pre}${S(bare)} + ${disp} + ${S(E)}`, GANA[g][1]));
@@ -1177,15 +1232,15 @@
         const map = new Map();
         list.forEach(x => {
             const r = rec(x.i), p = IDX[x.i].p;
-            const key = [r.lemma, p, r.pos, r.root, r.con.split('\n')[0], p === -2 ? r.grammar : ''].join('|');
-            if (!map.has(key)) map.set(key, { r, pat: p, stem: IDX[x.i].stem, freq: IDX[x.i].f, end: x.end, labels: (x.labels || []).map(parseLabel), fixed: !!x.fixed, senses: [], w });
+            const key = [r.lemma, p, r.pos, r.root, r.con.split('\n')[0], p === -2 ? r.grammar : '', x.rule ? 'rule' : ''].join('|');
+            if (!map.has(key)) map.set(key, { r, pat: p, stem: IDX[x.i].stem, freq: IDX[x.i].f, end: x.end, labels: (x.labels || []).map(parseLabel), fixed: !!x.fixed, rule: !!x.rule, senses: [], w });
             map.get(key).senses.push({ i: r.i, si: r.si, siOk: r.siOk, en: r.en, lit: r.lit });
         });
         let gs = [...map.values()];
         const lemmas = new Set(gs.filter(g => g.pat >= 0).map(g => g.r.lemma));
         gs = gs.filter(g => !(g.fixed && lemmas.has(g.r.from) && gs.length > 1));
         gs.forEach(g => { g.inflected = g.labels.filter(l => !l.comp); });
-        const weight = g => (g.fixed || g.pat === -1 ? 0.6 : 0) + g.freq + (g.inflected.length || g.pat < 0 ? 1.5 : 0) + (g.r.lemma === w && !(g.r.from !== w && lemmas.has(g.r.from)) ? 1 : 0);   // kusala → kusalā ("විශේෂඥයෝ") වැනි ව්‍යුත්පන්නයක් මුල් පදයට පෙර නොයයි
+        const weight = g => (g.rule ? -9 : 0) + (g.fixed || g.pat === -1 ? 0.6 : 0) + g.freq + (g.inflected.length || g.pat < 0 ? 1.5 : 0) + (g.r.lemma === w && !(g.r.from !== w && lemmas.has(g.r.from)) ? 1 : 0);   // kusala → kusalā ("විශේෂඥයෝ") වැනි ව්‍යුත්පන්නයක් මුල් පදයට පෙර නොයයි
         return gs.sort((a, b) => weight(b) - weight(a));
     }
     const basicForm = g => {
@@ -1240,12 +1295,17 @@
         }
         if (!list.length && opts[1]) w = opts[1];
         const book = bookHits(w);
+        // වගුවල නැති ආඛ්‍යාත රූප රීති අනුව; නාම පදයක් ලෙසද හමු වන විට පරොක්ඛා හා කාලාතිපත්ති පමණි
+        if (/^[a-zāīūṅñṭḍṇḷṃ]{4,}$/.test(w)) {
+            const vb = list.filter(x => x.labels && / pr( |$)| aor( |$)| (imperf|cond|perf|fut|opt|imp)( |$)/.test(CORE.pats[IDX[x.i].p])), onlyR = vb.length && vb.every(x => x.labels.every(l => /^reflx aor/.test(l)));
+            if (!list.length) list = ruleForms(w, ['cond', 'perf', 'imperf', 'aor']); else if (!vb.length) list = list.concat(ruleForms(w, ['cond', 'perf'])); else if (onlyR) list = list.concat(ruleForms(w, ['cond', 'imperf']));
+        }
         await shards(list.map(x => x.i));
         const analyses = group(list, w);
         analyses.forEach(g => { g.stemSteps = stemSteps(g.r); });
         const onlyComp = analyses.length && analyses.every(g => g.pat >= 0 && !g.inflected.length && g.r.lemma !== w && basicForm(g) !== w);
         // ශබ්දකෝෂයේ සම්පූර්ණ පදයක් ලෙස ඇත්නම් බෙදීම් අවශ්‍ය නැත (ග්‍රන්ථවල නොයෙදුණු තරම් දුර්ලභ රූප හැර)
-        const rare = analyses.length && phones(w).length > 7 && analyses.every(g => g.freq === 0 && !g.fixed && g.r.lemma !== w);
+        const rare = analyses.length && phones(w).length > 7 && analyses.every(g => (g.freq === 0 || g.rule) && !g.fixed && g.r.lemma !== w);
         const sp = analyses.length && !onlyComp && !rare ? [] : splits(w);
         let partInfo = {};
         if (sp.length) {
@@ -1257,7 +1317,8 @@
         }
         const abh = !analyses.length && abhLoader ? await abhidhanUnknown(w).catch(() => []) : [];
         const g = !analyses.length && !sp.length && !book.length && !abh.length ? guesses(w) : [];
-        return { abh, query: raw, w, si: S(w), book, analyses, splits: sp, partInfo, guesses: g, found: !!(analyses.length || book.length || abh.length) };
+        const rp = analyses.length ? null : tasa('X', w.replace(/(o|aṃ|ā)$/, 'a'));
+        return { rupa: rp || [], abh, query: raw, w, si: S(w), book, analyses, splits: sp, partInfo, guesses: g, found: !!(analyses.length || book.length || abh.length || rp) };
     }
 
     /* ================= සමාන පද =================

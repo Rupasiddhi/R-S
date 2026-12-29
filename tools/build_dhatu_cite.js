@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ධාතු උච්චාරණය ධාතුපාඨයේ ඇති ආකාරයටම (ගමු ගතිම්හි, පච පාකෙ, භිදි විදාරණෙ) → data/6_akhyata/08_dhatu_cite.js
-   අනුපිළිවෙළ: පදරූපසිද්ධිය → සද්දනීති ධාතුමාලාව → DPD (ධාතුපාඨ / ධාතුමඤ්ජුසා). භාවිතය: node tools/build_dhatu_cite.js [--list] */
+   අනුපිළිවෙළ: පදරූපසිද්ධිය → සද්දනීති ධාතුමාලාව → අභිධානප්පදීපිකාටීකාව → DPD (ධාතුපාඨ / ධාතුමඤ්ජුසා). භාවිතය: node tools/build_dhatu_cite.js [--list] */
 const fs = require('fs'), path = require('path'), vm = require('vm'), zlib = require('zlib'), R = path.join(__dirname, '..') + '/';
 globalThis.window = globalThis; const run = f => vm.runInThisContext(fs.readFileSync(R + f, 'utf8'));
 for (const m of fs.readFileSync(R + 'index.html', 'utf8').matchAll(/src="(data\/[^"?]+)/g)) if (!/08_dhatu/.test(m[1])) run(m[1]);
@@ -23,7 +23,11 @@ const strip = s => s.replace(/[√\d. ]/g, ''), vow = /[aāiīuūeo]$/;
 const words = a => { const b = [...a.matchAll(/<b>(.*?)<\/b>/g)].map(m => m[1]).join(' '); return (b || a).replace(/<[^>]*>/g, '').toLowerCase().split(/[-,\s/]+/).filter(Boolean); };
 const bare = x => x.replace(/^(saṃ|vi|upa|ava|pa)/, '').slice(0, 5);
 const near = (a, b) => words(a).some(x => words(b).some(y => x.slice(0, 4) === y.slice(0, 4) || bare(x).length > 4 && bare(x) === bare(y)));
-const out = {}, stat = { rupa: 0, sadd: 0, dpd: 0, bare: 0 }, list = [];
+// අභිධානප්පදීපිකාටීකාව / රූපසිද්ධියේ පාඨ: DPD හි පාඨයක් නැති ධාතු; ඉංග්‍රීසි අර්ථයට ගැළපෙන බව තහවුරු කර තෝරාගත් ඒවා (පෙළේ ඇති බව පහත පරීක්ෂා කරයි)
+const HAND = { '√kaṅkh 1': 'kaṅkha icchāyaṃ', '√kaṅkh 2': 'kaṅkha vicikicchāyaṃ', '√kañc 2': 'kañca dittiyaṃ', '√kā': 'kā sadde', '√kis': 'kisa tanukaraṇe', '√kuṇṭh': 'kuṇṭha paṭighāte', '√gal 1': 'gala secane', '√gā': 'gā sadde', '√ju': 'ju gatijavanesu', '√tur 1': 'tura turaṇahiṃsāsu', '√tur 2': 'tura vege', '√paṭ 1': 'paṭa vibhājane', '√plu 1': 'plu gatiyaṃ', '√phā': 'phā vuddhimhi', '√brū': 'brū viyattiyaṃ vācāyaṃ', '√bhaṇḍ': 'bhaṇḍa paribhāsane', '√mā': 'mā parimāṇe', '√mith': 'mitha saṅgame', '√ram 2': 'ramu uparame', '√lagg': 'lagga saṅge', '√saṅk': 'saṅka saṅkāyaṃ', '√sajj 1': 'sajja visajjanāliṅgananimmānesu', '√siṅgh': 'siṅgha ghāyane', '√sinā': 'sinā soceyye', '√su 3': 'su abhisave', '√suc 2': 'suca soceyye', '√vī': 'vī gamane', '√ṭaṅk': 'ṭaṅka bandhane', '√tas 3': 'tasi alaṅkāre' };
+const plain = t => ' ' + t.toLowerCase().replace(/\([^)]*\)/g, '').replace(/[^a-zāīūṅñṭḍṇḷṃ]+/g, ' ') + ' ';
+const abh = plain(JSON.parse(zlib.gunzipSync(fs.readFileSync(R + 'data/15_abhidhana/text.bin')).toString()).t.map(x => x[2].replace(/\*\*/g, '')).join(' ')), rupaTxt = plain(texts.map(T).join(' '));
+const out = {}, stat = { abhi: 0,  rupa: 0, sadd: 0, dpd: 0, bare: 0 }, list = [];
 for (const k in C) {
     const b = strip(k), art = C[k][4] || '', cited = C[k][3] || '', multi = / \d/.test(k), v = vow.test(b);
     // උච්චාරණ රූප: gam → gama gami gamu; chind/bhind ආදිය DPD හි bhid ලෙස
@@ -33,8 +37,9 @@ for (const k in C) {
     // එක් අර්ථයක් පමණක් ඇති ධාතුව: පොතේ අර්ථ වචනය වෙනස් වුවත් (ඡිදි ද්විධාකරණෙ)
     if (!pick && !multi) { const fs1 = forms.filter(f => rupa.has(f)); if (fs1.length === 1 && rupa.get(fs1[0]).size === 1) pick = [fs1[0], [...rupa.get(fs1[0]).keys()][0], 'r', 1]; }
     if (!pick && !cited) for (const f of forms) (sad.get(f) || []).forEach(([a, g]) => { const ok = art && near(a, art), sc = (ok ? 100 : 0) + (g === C[k][0] ? 10 : 0); if (!ok && (multi || art)) return; if (!pick || sc > pick[3]) pick = [f, a, 's', sc]; });
+    if (!pick && !cited && HAND[k]) { const h = HAND[k], src = abh.includes(` ${h} `) ? 'a' : rupaTxt.includes(` ${h} `) ? 'r' : ''; if (!src) throw new Error('පෙළේ නැත: ' + h); const i = h.indexOf(' '); pick = [h.slice(0, i), h.slice(i + 1), src, 0]; }
     if (!pick) pick = cited ? [cited, art, 'd', 0] : [v ? b : b + 'a', art, '', 0];
-    stat[{ r: 'rupa', s: 'sadd', d: 'dpd', '': 'bare' }[pick[2]]]++; out[k] = [pick[0], pick[1].replace(/<[^>]*>|\d/g, '').trim(), pick[2]]; if (pick[0] !== cited || pick[2] === 'r') list.push(`${k} [${cited} ${art}] → ${pick[0]} ${pick[1]} (${pick[2]})`);
+    stat[{ r: 'rupa', s: 'sadd', a: 'abhi', d: 'dpd', '': 'bare' }[pick[2]]]++; out[k] = [pick[0], pick[1].replace(/<[^>]*>|\d/g, '').trim(), pick[2]]; if (pick[0] !== cited || pick[2] === 'r') list.push(`${k} [${cited} ${art}] → ${pick[0]} ${pick[1]} (${pick[2]})`);
 }
 console.log(rupa.size, sad.size, JSON.stringify(stat)); if (process.argv.includes('--list')) console.log(list.join('\n'));
-fs.writeFileSync(R + 'data/6_akhyata/08_dhatu_cite.js', '/** ධාතුපාඨයේ උච්චාරණය: DPD ධාතුව → [ධාතුව, අර්ථය, මූලාශ්‍රය r රූපසිද්ධි / s සද්දනීති / d DPD ධාතුපාඨ] (tools/build_dhatu_cite.js) */\nwindow.DhatuCite = ' + JSON.stringify(out) + ';\n');
+fs.writeFileSync(R + 'data/6_akhyata/08_dhatu_cite.js', '/** ධාතුපාඨයේ උච්චාරණය: DPD ධාතුව → [ධාතුව, අර්ථය, මූලාශ්‍රය r රූපසිද්ධි / s සද්දනීති / a අභිධානප්පදීපිකාටීකා / d DPD ධාතුපාඨ] (tools/build_dhatu_cite.js) */\nwindow.DhatuCite = ' + JSON.stringify(out) + ';\n');
