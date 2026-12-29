@@ -218,7 +218,7 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
         const v = fs.readFileSync(path.join(root, 'js/pada-view.js'), 'utf8'), f = v.slice(v.indexOf('function siSources')), at = x => f.indexOf(x); assert(at('attSi(g)') < at('bjtSi()') && at('bjtSi()') < at('...d.map') && at('...d.map') < at("'Digital Pāḷi"));
         for (const x of ['index.html', 'sw.js']) assert(fs.readFileSync(path.join(root, x), 'utf8').includes('js/pali-sinhala.js'), x); }
     // 5y. පාළි-බුරුම අභිධානය: සෑම පදයකටම බුරුම පාඨය හා සිංහල; සිංහල තීරුවල බුරුම/ඉංග්‍රීසි අකුරු නැත; "AI" ලේබලය අනිවාර්යයි
-    { const d = JSON.parse(fs.readFileSync(path.join(root, 'data/17_pali_myanmar/common.json'), 'utf8')), ks = Object.keys(d); assert.strictEqual(ks.length >= 1500, true);
+    { const d = JSON.parse(fs.readFileSync(path.join(root, 'data/17_pali_myanmar/common.json'), 'utf8')), ks = Object.keys(d); assert.strictEqual(ks.length, 7537);
         for (const q of ks) { const [my, si, ai] = d[q]; assert(/[\u1000-\u109f]/.test(my) && /[\u0d80-\u0dff]/.test(si) && /[\u0d80-\u0dff]/.test(ai + si) && !/[a-zA-Z\u1000-\u109f|]/.test(si + ai), q); }
         run('js/pali-myanmar.js'); w.PaliMyanmar.setLoader(async () => d); await w.PaliMyanmar.ready(); assert.strictEqual(w.PaliMyanmar.find(['nagara']).si[0], 'නගරය'); assert(!w.PaliMyanmar.find(['constructor']));
         const v = fs.readFileSync(path.join(root, 'js/pada-view.js'), 'utf8'); assert(v.includes("'AI පරිවර්තනය'") && v.includes("'AI එක් කළ සිංහල වචන'"));
