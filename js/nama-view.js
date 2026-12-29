@@ -182,14 +182,21 @@ function renderNamaWorkspace(suttaData, targetContainerId = 'viewSuttaPanel') {
                 <div class="nama-vutti-container">
                     ${suttaData.vutti ? `
                         <span class="vutti-label">සූත්‍ර වෘත්තිය (පාළි):</span>
-                        <p class="nama-vutti-text">${suttaData.vutti}</p>
+                        ${suttaData.vutti.split('\n').map(x => `<p class="nama-vutti-text">${x}</p>`).join('')}
                     ` : ''}
                     
+                    ${suttaData.vutti_meaning ? `
+                        <hr class="nama-sanna-divider">
+                        <span class="vutti-label">වෘත්තියේ තේරුම:</span>
+                        <div class="sanna-vutti-meaning">${suttaData.vutti_meaning.split('\n').map(x => `<p>${parseNamaMarkdownBold(x)}</p>`).join('')}</div>
+                        <p class="sanna-vm-note">සන්දේහවිඝාතනී සන්නය අනුව මේ ඇප් එකට සකස් කළ සරල තේරුමකි.</p>
+                    ` : ''}
+
                     ${suttaData.vutti && suttaData.vutti_sanna ? `<hr class="nama-sanna-divider">` : ''}
                     
                     ${suttaData.vutti_sanna ? `
                         <span class="vutti-label">වෘත්තියේ පදයෙන් පද සන්නය:</span>
-                        <p class="nama-sanna-text">${parseNamaMarkdownBold(suttaData.vutti_sanna)}</p>
+                        ${suttaData.vutti_sanna.split('\n').map(x => `<p class="nama-sanna-text">${parseNamaMarkdownBold(x)}</p>`).join('')}
                     ` : ''}
                 </div>
             ` : ''}

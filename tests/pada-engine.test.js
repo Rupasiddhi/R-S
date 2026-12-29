@@ -205,6 +205,9 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
         }
         assert(n > 260, n); assert(!D['02_sara'].concat(D['05_pakati'], D['03_byanjana'], D['04_niggahita']).some(s => /ඛ්‍යඤ්ජන|වීධි|ජන්දා/.test(s.vutti)));
     }
+    // 5w. පුල්ලිඞ්ග 60–94 (පුරිස ශබ්දය): වෘත්තිය, තේරුම, සන්නය සම්පූර්ණයි; වරනැඟිල්ලේ රූප තේරුමේත් වෘත්තියේත් සමානයි
+    { const L = D['01_pullinga'].filter(s => s.sutta_number < 95); assert.strictEqual(L.length, 35); for (const s of L) { assert(s.vutti && s.vutti_meaning && s.vutti_sanna, s.sutta_name); assert(s.vutti_sanna.split('**').length % 2 && s.vutti_meaning.split('**').length % 2 && !/<br>/.test(s.vutti + s.vutti_sanna), s.sutta_name); }
+        const x = L[34]; for (const f of ['පුරිසො', 'පුරිසං', 'පුරිසෙන', 'පුරිසෙභි', 'පුරිසානං', 'පුරිසම්හා', 'පුරිසස්මිං', 'පුරිසෙසු']) assert(x.vutti.includes(f) && x.vutti_meaning.includes(f), f); }
     // 5v. මූලාශ්‍ර පිටුව: ප්‍රධාන ග්‍රන්ථ සියල්ල සඳහන්; index.html හා sw.js හි ඇත
     { const t = fs.readFileSync(path.join(root, 'js/sources-view.js'), 'utf8'); for (const x of ['පදරූපසිද්ධිය', 'සන්දේහවිඝාතනී', 'සද්දනීතිය', 'කච්චායනය', 'තත්ත්වදීපිකාව', 'මහාරූපසිද්ධිටීකා', 'ව්‍යාකරණ සද්දසින්ධු', 'අභිධානප්පදීපිකාව', 'CC BY-ND 4.0', 'CC BY-NC-SA 4.0', 'Vipassana Research Institute']) assert(t.includes(x), x); assert(fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes('js/sources-view.js')); }
     // 5q. ධාතුව ධාතුපාඨයේ උච්චාරණයෙන්ම (හල් අන්තයෙන් නොවේ)
