@@ -1253,10 +1253,6 @@ window.SuttaDatabase["02b_taddhita_anekattha_sadhana"] = [
    },
    {
     "formula": "පාරිසජ්ජ",
-    "rule": "නයෙ පරං යුත්තෙ."
-   },
-   {
-    "formula": "පාරිසජ්ජ",
     "rule": "තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච."
    }
   ],
@@ -1347,10 +1343,6 @@ window.SuttaDatabase["02b_taddhita_anekattha_sadhana"] = [
    {
     "formula": "රාජපුත්ත + ක~ණ්~",
     "rule": "තෙසං ණො ලොපං."
-   },
-   {
-    "formula": "රාජපුත්තක",
-    "rule": "නයෙ පරං යුත්තෙ."
    },
    {
     "formula": "රාජපුත්තක",
@@ -1548,10 +1540,6 @@ window.SuttaDatabase["02b_taddhita_anekattha_sadhana"] = [
    },
    {
     "formula": "ගාමතා",
-    "rule": "නයෙ පරං යුත්තෙ."
-   },
-   {
-    "formula": "ගාමතා",
     "rule": "තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච."
    }
   ],
@@ -1586,10 +1574,6 @@ window.SuttaDatabase["02b_taddhita_anekattha_sadhana"] = [
      {
       "formula": "ගාමතා + ~සි~",
       "rule": "සෙසතො ලොපං ගසිපි."
-     },
-     {
-      "formula": "ගාමතා",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "ගාමතා"
@@ -1633,10 +1617,6 @@ window.SuttaDatabase["02b_taddhita_anekattha_sadhana"] = [
    },
    {
     "formula": "ජනතා",
-    "rule": "නයෙ පරං යුත්තෙ."
-   },
-   {
-    "formula": "ජනතා",
     "rule": "තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච."
    }
   ],
@@ -1671,10 +1651,6 @@ window.SuttaDatabase["02b_taddhita_anekattha_sadhana"] = [
      {
       "formula": "ජනතා + ~සි~",
       "rule": "සෙසතො ලොපං ගසිපි."
-     },
-     {
-      "formula": "ජනතා",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "ජනතා"
@@ -2033,10 +2009,6 @@ window.SuttaDatabase["02b_taddhita_anekattha_sadhana"] = [
    },
    {
     "formula": "දුට්ඨුල්ල",
-    "rule": "නයෙ පරං යුත්තෙ."
-   },
-   {
-    "formula": "දුට්ඨුල්ල",
     "rule": "තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච."
    }
   ],
@@ -2168,10 +2140,6 @@ window.SuttaDatabase["02b_taddhita_anekattha_sadhana"] = [
      {
       "formula": "අභිජ්ඣාලු + ~සි~",
       "rule": "සෙසතො ලොපං ගසිපි."
-     },
-     {
-      "formula": "අභිජ්ඣාලු",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "අභිජ්ඣාලු"
@@ -2212,10 +2180,6 @@ window.SuttaDatabase["02b_taddhita_anekattha_sadhana"] = [
    {
     "formula": "සුවණ්ණ + මය",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
-   },
-   {
-    "formula": "සුවණ්ණමය",
-    "rule": "නයෙ පරං යුත්තෙ."
    },
    {
     "formula": "සුවණ්ණමය",

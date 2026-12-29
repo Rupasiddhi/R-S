@@ -839,10 +839,6 @@ window.SuttaDatabase["01b_taddhita_apacca_sadhana"] = [
      {
       "formula": "දොණි + ~සි~",
       "rule": "සෙසතො ලොපං ගසිපි."
-     },
-     {
-      "formula": "දොණි",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "දොණි"
@@ -936,10 +932,6 @@ window.SuttaDatabase["01b_taddhita_apacca_sadhana"] = [
      {
       "formula": "සක්‍යපුත්ති + ~සි~",
       "rule": "සෙසතො ලොපං ගසිපි."
-     },
-     {
-      "formula": "සක්‍යපුත්ති",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "සක්‍යපුත්ති"
@@ -1004,10 +996,6 @@ window.SuttaDatabase["01b_taddhita_apacca_sadhana"] = [
    {
     "formula": "ආදි ච→ච්ච",
     "rule": "පරද්වෙභාවො ඨානෙ."
-   },
-   {
-    "formula": "ආදිච්ච",
-    "rule": "නයෙ පරං යුත්තෙ."
    },
    {
     "formula": "ආදිච්ච",

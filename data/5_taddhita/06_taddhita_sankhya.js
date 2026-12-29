@@ -53,10 +53,6 @@ window.SuttaDatabase["06_taddhita_sankhya"] = [
                     },
                     {
                         "formula": "පඤ්චම",
-                        "rule": "නයෙ පරං යුත්තෙ."
-                    },
-                    {
-                        "formula": "පඤ්චම",
                         "rule": "තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච."
                     },
                     {
@@ -116,10 +112,6 @@ window.SuttaDatabase["06_taddhita_sankhya"] = [
                     {
                         "formula": "සත්ත~න්නං~ + ම",
                         "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
-                    },
-                    {
-                        "formula": "සත්තම",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     },
                     {
                         "formula": "සත්තම",
@@ -224,10 +216,6 @@ window.SuttaDatabase["06_taddhita_sankhya"] = [
                     },
                     {
                         "formula": "චතුත්ථ",
-                        "rule": "නයෙ පරං යුත්තෙ."
-                    },
-                    {
-                        "formula": "චතුත්ථ",
                         "rule": "තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච."
                     },
                     {
@@ -291,10 +279,6 @@ window.SuttaDatabase["06_taddhita_sankhya"] = [
                     {
                         "formula": "ඡ + ට්ඨ",
                         "rule": "පරද්වෙභාවො ඨානෙ."
-                    },
-                    {
-                        "formula": "ඡට්ඨ",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     },
                     {
                         "formula": "ඡට්ඨ",
@@ -496,10 +480,6 @@ window.SuttaDatabase["06_taddhita_sankhya"] = [
                     },
                     {
                         "formula": "ද්විතිය",
-                        "rule": "නයෙ පරං යුත්තෙ."
-                    },
-                    {
-                        "formula": "ද්විතිය",
                         "rule": "තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච."
                     },
                     {
@@ -559,10 +539,6 @@ window.SuttaDatabase["06_taddhita_sankhya"] = [
                     {
                         "formula": "ති~ණ්ණං~ + තිය",
                         "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
-                    },
-                    {
-                        "formula": "තිතිය",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     },
                     {
                         "formula": "තිතිය",
@@ -667,10 +643,6 @@ window.SuttaDatabase["06_taddhita_sankhya"] = [
                     },
                     {
                         "formula": "දුතිය",
-                        "rule": "නයෙ පරං යුත්තෙ."
-                    },
-                    {
-                        "formula": "දුතිය",
                         "rule": "තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච."
                     },
                     {
@@ -734,10 +706,6 @@ window.SuttaDatabase["06_taddhita_sankhya"] = [
                     {
                         "formula": "ති→ත + තිය",
                         "rule": "තියෙ දුතාපි ච."
-                    },
-                    {
-                        "formula": "තතිය",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     },
                     {
                         "formula": "තතිය",
@@ -1088,10 +1056,6 @@ window.SuttaDatabase["06_taddhita_sankhya"] = [
                     {
                         "formula": "එකාදසී + ~සි~",
                         "rule": "සෙසතො ලොපං ගසිපි."
-                    },
-                    {
-                        "formula": "එකාදසී",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     }
                 ],
                 "final_result": "එකාදසී"
@@ -1223,10 +1187,6 @@ window.SuttaDatabase["06_taddhita_sankhya"] = [
                     {
                         "formula": "තිං + ~ඊ~සං",
                         "rule": "පරො වා සරො."
-                    },
-                    {
-                        "formula": "තිංස",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     },
                     {
                         "formula": "තිංස",
@@ -1366,10 +1326,6 @@ window.SuttaDatabase["06_taddhita_sankhya"] = [
                     },
                     {
                         "formula": "සට්ඨි",
-                        "rule": "නයෙ පරං යුත්තෙ."
-                    },
-                    {
-                        "formula": "සට්ඨි",
                         "rule": "තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච."
                     },
                     {
@@ -1395,10 +1351,6 @@ window.SuttaDatabase["06_taddhita_sankhya"] = [
                     {
                         "formula": "සට්ඨි + ~සි~",
                         "rule": "සෙසතො ලොපං ගසිපි."
-                    },
-                    {
-                        "formula": "සට්ඨි",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     }
                 ],
                 "final_result": "සට්ඨි"
@@ -1457,10 +1409,6 @@ window.SuttaDatabase["06_taddhita_sankhya"] = [
                     {
                         "formula": "අසීති + ~සි~",
                         "rule": "සෙසතො ලොපං ගසිපි."
-                    },
-                    {
-                        "formula": "අසීති",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     }
                 ],
                 "final_result": "අසීති"
@@ -1517,10 +1465,6 @@ window.SuttaDatabase["06_taddhita_sankhya"] = [
                     },
                     {
                         "formula": "වීසති",
-                        "rule": "නයෙ පරං යුත්තෙ."
-                    },
-                    {
-                        "formula": "වීසති",
                         "rule": "තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච."
                     },
                     {
@@ -1546,10 +1490,6 @@ window.SuttaDatabase["06_taddhita_sankhya"] = [
                     {
                         "formula": "වීසති + ~සි~",
                         "rule": "සෙසතො ලොපං ගසිපි."
-                    },
-                    {
-                        "formula": "වීසති",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     }
                 ],
                 "final_result": "වීසති"
@@ -1568,10 +1508,6 @@ window.SuttaDatabase["06_taddhita_sankhya"] = [
                     {
                         "formula": "තිංස + ති",
                         "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
-                    },
-                    {
-                        "formula": "තිංසති",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     },
                     {
                         "formula": "තිංසති",
@@ -1600,10 +1536,6 @@ window.SuttaDatabase["06_taddhita_sankhya"] = [
                     {
                         "formula": "තිංසති + ~සි~",
                         "rule": "සෙසතො ලොපං ගසිපි."
-                    },
-                    {
-                        "formula": "තිංසති",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     }
                 ],
                 "final_result": "තිංසති"
@@ -1975,10 +1907,6 @@ window.SuttaDatabase["06_taddhita_sankhya"] = [
                     {
                         "formula": "කොටි + ~සි~",
                         "rule": "සෙසතො ලොපං ගසිපි."
-                    },
-                    {
-                        "formula": "කොටි",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     }
                 ],
                 "final_result": "කොටි"
@@ -2021,10 +1949,6 @@ window.SuttaDatabase["06_taddhita_sankhya"] = [
                     {
                         "formula": "පකොටි + ~සි~",
                         "rule": "සෙසතො ලොපං ගසිපි."
-                    },
-                    {
-                        "formula": "පකොටි",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     }
                 ],
                 "final_result": "පකොටි"
@@ -2082,10 +2006,6 @@ window.SuttaDatabase["06_taddhita_sankhya"] = [
                     {
                         "formula": "ද්වි~න්නං~ + ක",
                         "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
-                    },
-                    {
-                        "formula": "ද්වික",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     },
                     {
                         "formula": "ද්වික",
@@ -2152,10 +2072,6 @@ window.SuttaDatabase["06_taddhita_sankhya"] = [
                     {
                         "formula": "චතු + ක්ක",
                         "rule": "පරද්වෙභාවො ඨානෙ."
-                    },
-                    {
-                        "formula": "චතුක්ක",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     },
                     {
                         "formula": "චතුක්ක",

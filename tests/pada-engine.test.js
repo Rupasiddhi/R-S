@@ -77,6 +77,10 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     }
     const cs = P.displaySteps([{ formula: 'ධීමත් - ~අ~ + ඊ → ධීමතී', rule: 'සරලොපොමාදෙසප්පච්චයාදිම්හි සරලොපෙ තු පකති. නයෙ පරං යුත්තෙ.' }], 'ධීමතී');
     assert.strictEqual(Array.from(cs, s => s.formula).join('|'), 'ධීමත් - අ + ඊ|ධීමත් - ~අ~ + ඊ|ධීමත් + ඊ → ධීමතී');
+    // 5h-2. හල් අකුරක් නැති තැන (කඤ්ඤා + ~සි~, රත්ති + නා→යා) "නයෙ පරං යුත්තෙ" නොයෙදේ
+    Object.keys(D).filter(k => /^0\d[bc]?_(pullinga|itthilinga|napumsakalinga|sabbanama|alinga)/.test(k)).forEach(k => D[k].forEach(it => [...(it.examples || []), ...(it.derivations || [])].forEach(d => (d.steps || []).forEach((s, i, a) => {
+        if (i && /^නයෙ/.test(s.rule)) assert(!/^[^\s+]*[^\s+්] \+ (~[^~]+~|[ක-ෆ][^\s→]*→[ක-ෆ][^\s→]*)$/.test(a[i - 1].formula), k + ' ' + d.word + ': ' + a[i - 1].formula);
+    }))));
     // 5i. බුද්ධ ජයන්ති පරිවර්තනය සෙවීම (data/12_bjt/)
     Object.assign(w, { Response, Blob, DecompressionStream, TextDecoder });
     run('js/vakya.js'); const V = w.Vakya;

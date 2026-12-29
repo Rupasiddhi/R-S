@@ -283,3 +283,5 @@ html.night-mode .khanda-icon { filter: invert(1) hue-rotate(180deg); }
 .pv-secb { padding-top: 0.5rem; } .pv-sec:not(:has(.pv-card, .pv-bjt)) { display: none; } .pv-navcard { padding: 0.7rem 0.9rem; } .pv-navcard .pv-tabs { margin: 0; }
 .pv-ck dt small { display: block; font-weight: 400; } .pv-ck dd { font-weight: 600; } .pv-sd { display: block; color: var(--theme-primary); font-weight: 600; } .pv-sd i { font-weight: 400; color: var(--text-muted); }
 .pv-pdf.pv-dl { background: var(--theme-tint-strong); color: var(--text-dark); }
+.deriv-part td, .pv-part-h { font-weight: 700; color: var(--theme-primary); background: var(--theme-tint-strong); }
+.pv-part-h { padding: 0.5rem 0.8rem; border-radius: 10px; margin: 0.5rem 0 0.2rem; }

@@ -737,10 +737,6 @@ window.SuttaDatabase["02_samasa_kammadharaya"] = [
                     {
                         "formula": "ඛත්තියකඤ්ඤා + ~සි~",
                         "rule": "සෙසතො ලොපං ගසිපි."
-                    },
-                    {
-                        "formula": "ඛත්තියකඤ්ඤා",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     }
                 ],
                 "final_result": "ඛත්තියකඤ්ඤා"

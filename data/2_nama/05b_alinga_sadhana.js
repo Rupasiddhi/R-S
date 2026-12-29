@@ -149,10 +149,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(තුම්හ + සි)→ත්වං",
       "rule": "ත්වමහං සිම්හි ච."
-     },
-     {
-      "formula": "ත්වං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "ත්වං"
@@ -190,10 +186,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(තුම්හ + සි)→තුවං",
       "rule": "ත්වමහං සිම්හි ච. (චසද්දෙන)"
-     },
-     {
-      "formula": "තුවං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "තුවං"
@@ -280,10 +272,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(තුම්හ + යො)→වො",
       "rule": "බහුවචනෙසු වො නො. (බහුවචනනිද්දෙසෙන ක්වචි පඨමෙ)"
-     },
-     {
-      "formula": "වො",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "වො"
@@ -325,10 +313,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(තුම්හ + අං)→තං",
       "rule": "තං මමංම්හි."
-     },
-     {
-      "formula": "තං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "තං"
@@ -370,10 +354,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(තුම්හ + අං)→තවං",
       "rule": "තවං මමඤ්ච නවා."
-     },
-     {
-      "formula": "තවං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "තවං"
@@ -415,10 +395,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(තුම්හ + අං)→ත්වං",
       "rule": "තුම්හස්ස තුවං ත්වමංම්හි."
-     },
-     {
-      "formula": "ත්වං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "ත්වං"
@@ -460,10 +436,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(තුම්හ + අං)→තුවං",
       "rule": "තුම්හස්ස තුවං ත්වමංම්හි."
-     },
-     {
-      "formula": "තුවං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "තුවං"
@@ -611,10 +583,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(තුම්හ + යො)→වො",
       "rule": "පදතො දුතියාචතුත්ථීඡට්ඨීසු වො නො. (පදතො)"
-     },
-     {
-      "formula": "වො",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "වො"
@@ -656,10 +624,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(තුම්හ + නා)→තයා",
       "rule": "නාම්හි තයා මයා."
-     },
-     {
-      "formula": "තයා",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "තයා"
@@ -705,10 +669,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "ත→ත්ව + යා",
       "rule": "තයාතයීනං තකාරො ත්වත්තං වා."
-     },
-     {
-      "formula": "ත්ව + යා",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "ත්වයා"
@@ -750,10 +710,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(තුම්හ + නා)→තෙ",
       "rule": "වා තතියෙ ච. (පදතො)"
-     },
-     {
-      "formula": "තෙ",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "තෙ"
@@ -844,10 +800,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "තුම්හෙ + හි→භි",
       "rule": "ස්මාහිස්මිංනං ම්හාභිම්හි වා."
-     },
-     {
-      "formula": "තුම්හෙ + භි",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "තුම්හෙභි"
@@ -889,10 +841,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(තුම්හ + හි)→වො",
       "rule": "බහුවචනෙසු වො නො. (පදතො)"
-     },
-     {
-      "formula": "වො",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "වො"
@@ -987,10 +935,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(තුම්හ + ස)→තව",
       "rule": "තව මම සෙ."
-     },
-     {
-      "formula": "තව",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "තව"
@@ -1032,10 +976,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(තුම්හ + ස)→තුය්හං",
       "rule": "තුය්හං මය්හඤ්ච."
-     },
-     {
-      "formula": "තුය්හං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "තුය්හං"
@@ -1077,10 +1017,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(තුම්හ + ස)→තෙ",
       "rule": "තෙමෙකවචනෙසු ච. (පදතො)"
-     },
-     {
-      "formula": "තෙ",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "තෙ"
@@ -1228,10 +1164,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(තුම්හ + නං)→වො",
       "rule": "පදතො දුතියාචතුත්ථීඡට්ඨීසු වො නො. (පදතො)"
-     },
-     {
-      "formula": "වො",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "වො"
@@ -1277,10 +1209,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(තුම්හ + නා)→තයා",
       "rule": "නාම්හි තයා මයා."
-     },
-     {
-      "formula": "තයා",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "තයා"
@@ -1330,10 +1258,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "ත→ත්ව + යා",
       "rule": "තයාතයීනං තකාරො ත්වත්තං වා."
-     },
-     {
-      "formula": "ත්ව + යා",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "ත්වයා"
@@ -1424,10 +1348,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "තුම්හෙ + හි→භි",
       "rule": "ස්මාහිස්මිංනං ම්හාභිම්හි වා."
-     },
-     {
-      "formula": "තුම්හෙ + භි",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "තුම්හෙභි"
@@ -1522,10 +1442,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(තුම්හ + ස)→තව",
       "rule": "තව මම සෙ."
-     },
-     {
-      "formula": "තව",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "තව"
@@ -1567,10 +1483,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(තුම්හ + ස)→තුය්හං",
       "rule": "තුය්හං මය්හඤ්ච."
-     },
-     {
-      "formula": "තුය්හං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "තුය්හං"
@@ -1612,10 +1524,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(තුම්හ + ස)→තෙ",
       "rule": "තෙමෙකවචනෙසු ච. (පදතො)"
-     },
-     {
-      "formula": "තෙ",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "තෙ"
@@ -1763,10 +1671,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(තුම්හ + නං)→වො",
       "rule": "පදතො දුතියාචතුත්ථීඡට්ඨීසු වො නො. (පදතො)"
-     },
-     {
-      "formula": "වො",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "වො"
@@ -1808,10 +1712,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(තුම්හ + ස්මිං)→තයි",
       "rule": "තුම්හම්හාකං තයි මයි."
-     },
-     {
-      "formula": "තයි",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "තයි"
@@ -1857,10 +1757,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "ත→ත්ව + යි",
       "rule": "තයාතයීනං තකාරො ත්වත්තං වා."
-     },
-     {
-      "formula": "ත්ව + යි",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "ත්වයි"
@@ -2057,10 +1953,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(අම්හ + සි)→අහං",
       "rule": "ත්වමහං සිම්හි ච."
-     },
-     {
-      "formula": "අහං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "අහං"
@@ -2098,10 +1990,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(අම්හ + යො)→මයං",
       "rule": "මයං යොම්හි පඨමෙ."
-     },
-     {
-      "formula": "මයං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "මයං"
@@ -2188,10 +2076,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(අම්හ + යො)→නො",
       "rule": "බහුවචනෙසු වො නො. (බහුවචනනිද්දෙසෙන ක්වචි පඨමෙ)"
-     },
-     {
-      "formula": "නො",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "නො"
@@ -2233,10 +2117,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(අම්හ + අං)→මං",
       "rule": "තං මමංම්හි."
-     },
-     {
-      "formula": "මං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "මං"
@@ -2278,10 +2158,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(අම්හ + අං)→මමං",
       "rule": "තවං මමඤ්ච නවා."
-     },
-     {
-      "formula": "මමං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "මමං"
@@ -2429,10 +2305,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(අම්හ + යො)→නො",
       "rule": "පදතො දුතියාචතුත්ථීඡට්ඨීසු වො නො. (පදතො)"
-     },
-     {
-      "formula": "නො",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "නො"
@@ -2474,10 +2346,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(අම්හ + නා)→මයා",
       "rule": "නාම්හි තයා මයා."
-     },
-     {
-      "formula": "මයා",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "මයා"
@@ -2519,10 +2387,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(අම්හ + නා)→මෙ",
       "rule": "වා තතියෙ ච. (පදතො)"
-     },
-     {
-      "formula": "මෙ",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "මෙ"
@@ -2613,10 +2477,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "අම්හෙ + හි→භි",
       "rule": "ස්මාහිස්මිංනං ම්හාභිම්හි වා."
-     },
-     {
-      "formula": "අම්හෙ + භි",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "අම්හෙභි"
@@ -2658,10 +2518,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(අම්හ + හි)→නො",
       "rule": "බහුවචනෙසු වො නො. (පදතො)"
-     },
-     {
-      "formula": "නො",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "නො"
@@ -2756,10 +2612,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(අම්හ + ස)→මම",
       "rule": "තව මම සෙ."
-     },
-     {
-      "formula": "මම",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "මම"
@@ -2801,10 +2653,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(අම්හ + ස)→මය්හං",
       "rule": "තුය්හං මය්හඤ්ච."
-     },
-     {
-      "formula": "මය්හං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "මය්හං"
@@ -2846,10 +2694,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(අම්හ + ස)→මමං",
       "rule": "අම්හස්ස මමං සවිභත්තිස්ස සෙ."
-     },
-     {
-      "formula": "මමං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "මමං"
@@ -2891,10 +2735,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(අම්හ + ස)→මෙ",
       "rule": "තෙමෙකවචනෙසු ච. (පදතො)"
-     },
-     {
-      "formula": "මෙ",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "මෙ"
@@ -3099,10 +2939,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(අම්හ + නං)→නො",
       "rule": "පදතො දුතියාචතුත්ථීඡට්ඨීසු වො නො. (පදතො)"
-     },
-     {
-      "formula": "නො",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "නො"
@@ -3148,10 +2984,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(අම්හ + නා)→මයා",
       "rule": "නාම්හි තයා මයා."
-     },
-     {
-      "formula": "මයා",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "මයා"
@@ -3242,10 +3074,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "අම්හෙ + හි→භි",
       "rule": "ස්මාහිස්මිංනං ම්හාභිම්හි වා."
-     },
-     {
-      "formula": "අම්හෙ + භි",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "අම්හෙභි"
@@ -3340,10 +3168,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(අම්හ + ස)→මම",
       "rule": "තව මම සෙ."
-     },
-     {
-      "formula": "මම",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "මම"
@@ -3385,10 +3209,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(අම්හ + ස)→මය්හං",
       "rule": "තුය්හං මය්හඤ්ච."
-     },
-     {
-      "formula": "මය්හං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "මය්හං"
@@ -3430,10 +3250,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(අම්හ + ස)→මමං",
       "rule": "අම්හස්ස මමං සවිභත්තිස්ස සෙ."
-     },
-     {
-      "formula": "මමං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "මමං"
@@ -3475,10 +3291,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(අම්හ + ස)→මෙ",
       "rule": "තෙමෙකවචනෙසු ච. (පදතො)"
-     },
-     {
-      "formula": "මෙ",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "මෙ"
@@ -3683,10 +3495,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(අම්හ + නං)→නො",
       "rule": "පදතො දුතියාචතුත්ථීඡට්ඨීසු වො නො. (පදතො)"
-     },
-     {
-      "formula": "නො",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "නො"
@@ -3728,10 +3536,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "(අම්හ + ස්මිං)→මයි",
       "rule": "තුම්හම්හාකං තයි මයි."
-     },
-     {
-      "formula": "මයි",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "මයි"
@@ -4031,10 +3835,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "පඤ්ච + හි→භි",
       "rule": "ස්මාහිස්මිංනං ම්හාභිම්හි වා."
-     },
-     {
-      "formula": "පඤ්ච + භි",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "පඤ්චභි"
@@ -4174,10 +3974,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "පඤ්ච + හි→භි",
       "rule": "ස්මාහිස්මිංනං ම්හාභිම්හි වා."
-     },
-     {
-      "formula": "පඤ්ච + භි",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "පඤ්චභි"
@@ -4591,10 +4387,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "එකාදස + හි→භි",
       "rule": "ස්මාහිස්මිංනං ම්හාභිම්හි වා."
-     },
-     {
-      "formula": "එකාදස + භි",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "එකාදසභි"
@@ -4770,10 +4562,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "එකාදස + හි→භි",
       "rule": "ස්මාහිස්මිංනං ම්හාභිම්හි වා."
-     },
-     {
-      "formula": "එකාදස + භි",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "එකාදසභි"
@@ -5154,10 +4942,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "කති + හි→භි",
       "rule": "ස්මාහිස්මිංනං ම්හාභිම්හි වා."
-     },
-     {
-      "formula": "කති + භි",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "කතිභි"
@@ -5293,10 +5077,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "කති + හි→භි",
       "rule": "ස්මාහිස්මිංනං ම්හාභිම්හි වා."
-     },
-     {
-      "formula": "කති + භි",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "කතිභි"
@@ -5505,10 +5285,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "එකූනවීසති + ~සි~",
       "rule": "සෙසතො ලොපං ගසිපි."
-     },
-     {
-      "formula": "එකූනවීසති",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "එකූනවීසති"
@@ -5554,10 +5330,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "එකූනවීසති + අං→නිග්ගහීතං",
       "rule": "අං මො නිග්ගහීතං ඣලපෙහි."
-     },
-     {
-      "formula": "එකූනවීසතිං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "එකූනවීසතිං"
@@ -5603,10 +5375,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "එකූනවීසති + නා→යා",
       "rule": "පතො යා."
-     },
-     {
-      "formula": "එකූනවීසතියා",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "එකූනවීසතියා"
@@ -5652,10 +5420,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "එකූනවීසති + ස→යා",
       "rule": "පතො යා."
-     },
-     {
-      "formula": "එකූනවීසතියා",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "එකූනවීසතියා"
@@ -5701,10 +5465,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "එකූනවීසති + ස්මා→යා",
       "rule": "පතො යා."
-     },
-     {
-      "formula": "එකූනවීසතියා",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "එකූනවීසතියා"
@@ -5750,10 +5510,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "එකූනවීසති + ස→යා",
       "rule": "පතො යා."
-     },
-     {
-      "formula": "එකූනවීසතියා",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "එකූනවීසතියා"
@@ -5799,10 +5555,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "එකූනවීසති + ස්මිං→යා",
       "rule": "පතො යා."
-     },
-     {
-      "formula": "එකූනවීසතියා",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "එකූනවීසතියා"
@@ -5937,10 +5689,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "එකූනතිංසා + ~සි~",
       "rule": "සෙසතො ලොපං ගසිපි."
-     },
-     {
-      "formula": "එකූනතිංසා",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "එකූනතිංසා"
@@ -6359,10 +6107,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "එකූනතිංසා + ස්මිං→යං",
       "rule": "ඝපතො ස්මිං යං වා."
-     },
-     {
-      "formula": "එකූනතිංසායං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "එකූනතිංසායං"
@@ -6738,10 +6482,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "එකූනසත + ස්මා→ම්හා",
       "rule": "ස්මාහිස්මිංනං ම්හාභිම්හි වා."
-     },
-     {
-      "formula": "එකූනසත + ම්හා",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "එකූනසතම්හා"
@@ -6779,10 +6519,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "එකූනසත + ස්මා",
       "rule": "එකම්හි වත්තබ්බෙ එකවචනං."
-     },
-     {
-      "formula": "එකූනසත + ස්මා",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "එකූනසතස්මා"
@@ -6922,10 +6658,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "එකූනසත + ස්මිං→ම්හි",
       "rule": "ස්මාහිස්මිංනං ම්හාභිම්හි වා."
-     },
-     {
-      "formula": "එකූනසත + ම්හි",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "එකූනසතම්හි"
@@ -6963,10 +6695,6 @@ window.SuttaDatabase["05b_alinga_sadhana"] = [
      {
       "formula": "එකූනසත + ස්මිං",
       "rule": "එකම්හි වත්තබ්බෙ එකවචනං."
-     },
-     {
-      "formula": "එකූනසත + ස්මිං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "එකූනසතස්මිං"

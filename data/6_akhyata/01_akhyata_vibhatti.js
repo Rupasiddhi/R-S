@@ -1266,10 +1266,6 @@ window.SuttaDatabase["01_akhyata_vibhatti"] = [
                     {
                         "formula": "පි + වා + ස + ති",
                         "rule": "එකම්හි වත්තබ්බෙ එකවචනං."
-                    },
-                    {
-                        "formula": "පි + වා + ස + ති → පිවාසති",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     }
                 ],
                 "final_result": "පිවාසති"
@@ -1344,10 +1340,6 @@ window.SuttaDatabase["01_akhyata_vibhatti"] = [
                     {
                         "formula": "වී + මං + ස + ති",
                         "rule": "එකම්හි වත්තබ්බෙ එකවචනං."
-                    },
-                    {
-                        "formula": "වී + මං + ස + ති → වීමංසති",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     }
                 ],
                 "final_result": "වීමංසති"

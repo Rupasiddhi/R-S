@@ -57,8 +57,9 @@
             return hit ? `<button type="button" class="pv-rule" data-k="${hit.k}" data-s="${hit.s}" data-n="${hit.n}" title="සූත්‍රය විවෘත කරන්න"><b>${hit.n}</b> ${esc(t)}</button>` : `<span class="pv-rule-plain">${esc(t)}</span>`;
         }).join(' ')).join(' <i class="pv-or">හෝ</i> ');
     }
+    const partLabel = (steps, i) => (steps[i].part && window.sadhanaPart ? window.sadhanaPart(steps, i) : '');
     function stepsHtml(steps, final) {
-        return `<div class="pv-steps">${E.displaySteps(steps, final).map((s, i) => `
+        return `<div class="pv-steps">${E.displaySteps(steps, final).map((s, i, all) => `${partLabel(all, i) ? `<div class="pv-part-h">${esc(partLabel(all, i))}</div>` : ''}
             <div class="pv-step"><span class="pv-no">${i + 1}</span>
                 <span class="pv-f">${formatNamaFormula(esc(s.formula).replace(/&#39;/g, "'"), s.rule || '')}</span>
                 <span class="pv-r">${ruleHtml(s.rule)}${s.note ? `<small>${esc(s.note)}</small>` : ''}</span></div>`).join('')}</div>
@@ -729,7 +730,7 @@ let SNO = null;
     function pdfModel(want) {
         const r = ST.res, g = r.analyses[ST.a], A = ST.att && !ST.att.error ? ST.att : { list: [], ex: {}, kosa: [], dhatu: [], abh: [] }, B = [];
         const H = (t, rk) => B.push({ t: 'h', text: t, rk, top: 1 }), P = (...runs) => B.push({ t: 'p', runs });
-        const steps = (ss, final) => { E.displaySteps(ss, final).forEach((s, i) => B.push({ t: 'step', no: String(i + 1), runs: formulaRuns(s.formula), rule: ruleText(s.rule, s.note) })); B.push({ t: 'result', text: final }); };
+        const steps = (ss, final) => { E.displaySteps(ss, final).forEach((s, i, all) => { const h = partLabel(all, i); if (h) B.push({ t: 'note', runs: [[h, 'b']] }); B.push({ t: 'step', no: String(i + 1), runs: formulaRuns(s.formula), rule: ruleText(s.rule, s.note) }); }); B.push({ t: 'result', text: final }); };
         const lv = l => `[${LEVEL[l][1]}] ${LEVEL[l][2]}.`, sp = !g && r.splits[ST.sp];
         if (r.analyses.length > 1 && on('dict')) {
             H('මේ රූපයට විය හැකි පද', 41);

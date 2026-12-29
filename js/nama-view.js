@@ -124,7 +124,7 @@ function renderNamaDerivationTable(example) {
                     </tr>
                 </thead>
                 <tbody>
-                    ${(example.steps || []).map((st, i) => `
+                    ${(example.steps || []).map((st, i) => `${st.part && window.sadhanaPart ? `<tr class="deriv-part"><td colspan="3">${window.sadhanaPart(example.steps, i)}</td></tr>` : ''}
                         <tr>
                             <td style="text-align: center; font-weight: bold; color: var(--text-muted);">${i + 1}</td>
                             <td style="font-size: 1.05rem; font-weight: 600;">${formatNamaFormula(namaJoinFormula(example.steps, i), st.rule || '')}</td>
@@ -281,4 +281,4 @@ function switchNamaExample(index) {
         // Container එක සොයාගත නොහැකි නම් පමණක් workspace එක re-render කරයි
         renderNamaWorkspace(currentSutta);
     }
-}
+}

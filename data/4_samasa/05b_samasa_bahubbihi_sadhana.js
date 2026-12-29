@@ -1207,10 +1207,6 @@ window.SuttaDatabase["05b_samasa_bahubbihi_sadhana"] = [
      {
       "formula": "පුබ්බදක්ඛිණා + ~සි~",
       "rule": "සෙසතො ලොපං ගසිපි."
-     },
-     {
-      "formula": "පුබ්බදක්ඛිණා",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "පුබ්බදක්ඛිණා"

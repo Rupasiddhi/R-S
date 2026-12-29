@@ -391,14 +391,15 @@
         const out = [];
         if (noStem) {
             // ප්‍රකෘතිය සෑදීමේ පියවර (භික්ඛු + ඉනී) ඉවත් කර නාමයෙන්ම ආරම්භ කිරීම
-            const at = steps.findIndex(s => s.rule === COMMON4[1]);
-            if (at > 0) steps = [st(steps[at].formula, COMMON4[0])].concat(steps.slice(at));
+            const p2 = steps.findIndex(s => s.part === 2), at = steps.findIndex(s => s.rule === COMMON4[1]);
+            if (p2 > 0) steps = [st(steps[p2].formula, steps[p2].rule)].concat(steps.slice(p2 + 1));
+            else if (at > 0) steps = [st(steps[at].formula, COMMON4[0])].concat(steps.slice(at));
         }
         for (const s of steps) {
             const f = transpose(s.formula || '', P, Q);
             // සෑම පියවරකම පොතේ ශබ්දය තිබිය යුතුය; නැත්නම් එම පියවර එම ශබ්දයට පමණක් සුවිශේෂ විය හැක
             if (f === null || toRoman(s.formula || '').indexOf(P) === -1) return null;
-            out.push(st(f, s.rule));
+            out.push(s.part ? { formula: f, rule: s.rule, part: s.part } : st(f, s.rule));
         }
         return out;
     }
@@ -1273,7 +1274,11 @@
     }
     function sadhana(g, lab) {
         const r = sadhanaCore(g, lab);
-        if (r && lab.nom && lab.gender === 'fem') { const pre = femStem(g); if (pre.length && r.level !== 'dict') r.steps = pre.concat(r.steps); }
+        if (r && lab.nom && lab.gender === 'fem') { const pre = femStem(g); if (pre.length && r.level !== 'dict') {
+            const i = r.steps.findIndex(s => s.part === 2), rest = i > 0 ? r.steps.slice(i) : r.steps, stem = rest[0].formula;
+            const body = rest.filter((s, k) => k || s.rule !== R.jina);
+            r.steps = [{ formula: pre[0].formula.split(' + ')[0], rule: R.jina, part: 1 }].concat(pre, [{ formula: stem, rule: R.jina, part: 2 }], body);
+        } }
         return r;
     }
     function sadhanaCore(g, lab) {
