@@ -17,6 +17,8 @@
     const W = 1240, H = 1754, SC = 1.35, MX = 90, TOP = 96, BOT = 1754 - 104, CW = W - 2 * MX;   // A4, 150 dpi × SC
     const FONT = "'Noto Serif Sinhala', 'Noto Sans Sinhala', 'Iskoola Pota', 'Nirmala UI', 'Sinhala MN', serif";
     const COL = { text: '#2B2118', mute: '#6E6153', acc: '#7A1B2D', line: '#E3D3B4', tint: '#FBF4E4', gold: '#C59B27', cut: '#C0392B' };
+    // අකුරු වර්ණය: තද පසුබිම මත (සුදු අකුරු) අළු හා රතු අකුරු නොපෙනෙන බැවින් ලා වර්ණ යොදයි
+    const ink = (st, color) => { const dark = color === '#FFFFFF'; return /x/.test(st) ? (dark ? '#FFB4A8' : COL.cut) : /a/.test(st) ? (dark ? '#F3D58A' : COL.acc) : /m/.test(st) ? (dark ? '#F0DDC0' : COL.mute) : color || COL.text; };
     const runsOf = r => (Array.isArray(r) ? r : [r]).filter(x => x != null && x !== '').map(x => Array.isArray(x) ? x : [String(x), '']);
 
     let ICON = null;                                                  // ශීර්ෂයේ යෙදුම් අයිකනය
@@ -57,7 +59,7 @@
             let x = x0;
             if (align === 'center') x = x0 + (width - L.reduce((a, r) => a + r.w, 0)) / 2;
             L.forEach(r => {
-                g.font = font(px, r.st); g.fillStyle = /x/.test(r.st) ? COL.cut : /a/.test(r.st) ? COL.acc : /m/.test(r.st) ? COL.mute : color || COL.text;
+                g.font = font(px, r.st); g.fillStyle = ink(r.st, color);
                 // එකම run එකේ පළල නැවත මැන අකුරු එකට සිටින සේ ඇඳීම
                 g.fillText(r.s, x, base); const w = g.measureText(r.s).width;
                 if (/x/.test(r.st)) { g.strokeStyle = COL.cut; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x - 1, base - px * .02); g.lineTo(x + w + 1, base - px * .62); g.stroke(); }
@@ -110,7 +112,7 @@
             const wd = []; L.forEach(q => q.s.split(/(\s+)/).forEach(k => { if (k) { g.font = font(px, q.st); wd.push({ s: k, st: q.st, sp: /^\s/.test(k), w: g.measureText(k).width }); } }));
             const tot = wd.reduce((a, q) => a + q.w, 0), n = wd.filter(q => q.sp).length, g0 = align === 'center' || o.last || !n ? 0 : (width - tot) / n, gap = g0 > px * 0.9 ? 0 : g0;   // දිගු පද නිසා හිඩැස් විශාල නම් සම නොකරයි
             let x = align === 'center' ? x0 + (width - tot) / 2 : x0;
-            wd.forEach(q => { if (!q.sp) { g.font = font(px, q.st); g.fillStyle = /a/.test(q.st) ? COL.acc : /m/.test(q.st) ? COL.mute : color || COL.text; g.fillText(q.s, x, base); } x += q.w + (q.sp ? gap : 0); });
+            wd.forEach(q => { if (!q.sp) { g.font = font(px, q.st); g.fillStyle = ink(q.st, color); g.fillText(q.s, x, base); } x += q.w + (q.sp ? gap : 0); });
         }
         // පාට පසුබිමක් සහිත කොටුව; දිගු පාඨයක් පිටු කිහිපයකට නිසි ලෙස බෙදේ
         function panel(o) {
