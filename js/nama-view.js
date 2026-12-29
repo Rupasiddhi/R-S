@@ -110,6 +110,12 @@ function namaJoinFormula(steps, i) {
     return join + ' → ' + cur;
 }
 
+// කපා ඇති සි / යො හඳුන්වන සටහන (js/vibhatti-note.js)
+function vibhattiNoteHtml(steps, i) {
+    const n = vibhattiNote(steps, i);
+    return n ? `<small class="vibh-note">ⓘ ${n}</small>` : '';
+}
+
 // පද සාධන වගු Helper
 function renderNamaDerivationTable(example) {
     if (!example) return '<div class="text-muted p-3">සාධන පියවර නොමැත.</div>';
@@ -127,7 +133,7 @@ function renderNamaDerivationTable(example) {
                     ${(example.steps || []).map((st, i) => `${st.part && window.sadhanaPart ? `<tr class="deriv-part"><td colspan="3">${window.sadhanaPart(example.steps, i)}</td></tr>` : ''}
                         <tr>
                             <td style="text-align: center; font-weight: bold; color: var(--text-muted);">${i + 1}</td>
-                            <td style="font-size: 1.05rem; font-weight: 600;">${formatNamaFormula(namaJoinFormula(example.steps, i), st.rule || '')}</td>
+                            <td style="font-size: 1.05rem; font-weight: 600;">${formatNamaFormula(namaJoinFormula(example.steps, i), st.rule || '')}${vibhattiNoteHtml(example.steps, i)}</td>
                             <td><span class="rule-badge">${st.rule || '-'}</span></td>
                         </tr>
                     `).join('')}

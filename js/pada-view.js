@@ -66,7 +66,7 @@
         // ඇප් එකේ පද සාධන පිටුවල වගුවම (renderNamaDerivationTable); සූත්‍ර අංකය ස්පර්ශ කළ විට සූත්‍රය විවෘත වේ
         return `<div class="table-responsive"><table class="data-table deriv-table pv-table"><thead><tr><th style="width: 60px; text-align: center;">පියවර</th><th>සාධන පියවර / ක්‍රියාවලිය</th><th style="width: 280px;">අදාළ සූත්‍රය / නීතිය</th></tr></thead><tbody>${E.displaySteps(steps, final).map((s, i, all) => `${partLabel(all, i) ? `<tr class="deriv-part"><td colspan="3">${esc(partLabel(all, i))}</td></tr>` : ''}
             <tr class="pv-step-row"><td style="text-align: center; font-weight: bold; color: var(--text-muted);">${i + 1}</td>
-                <td class="pv-f" style="font-size: 1.05rem; font-weight: 600;">${formatNamaFormula(esc(bare(s, all[i - 1])).replace(/&#39;/g, "'"), s.rule || '')}</td>
+                <td class="pv-f" style="font-size: 1.05rem; font-weight: 600;">${formatNamaFormula(esc(bare(s, all[i - 1])).replace(/&#39;/g, "'"), s.rule || '')}${vibhattiNoteHtml(all, i)}</td>
                 <td class="pv-r">${s.rule ? `<span class="rule-badge">${ruleHtml(s.rule)}</span>` : ''}${s.note ? `<small>${esc(s.note)}</small>` : ''}</td></tr>`).join('')}</tbody></table></div>
             <div class="nama-siddha-box"><span class="nama-result-label">සිද්ධ රූපය (අවසන් ඵලය):</span> <span class="nama-result-word">${esc(final)}</span></div>`;
     }
@@ -747,7 +747,7 @@ let SNO = null;
     function pdfModel(want) {
         const r = ST.res, g = r.analyses[ST.a], A = ST.att && !ST.att.error ? ST.att : { list: [], ex: {}, kosa: [], dhatu: [], abh: [] }, B = [];
         const H = (t, rk) => B.push({ t: 'h', text: t, rk, top: 1 }), P = (...runs) => B.push({ t: 'p', runs });
-        const steps = (ss, final) => { E.displaySteps(ss, final).forEach((s, i, all) => { const h = partLabel(all, i); if (h) B.push({ t: 'note', runs: [[h, 'b']] }); B.push({ t: 'step', no: String(i + 1), runs: formulaRuns(bare(s, all[i - 1])), rule: ruleText(s.rule, s.note) }); }); B.push({ t: 'result', text: final }); };
+        const steps = (ss, final) => { E.displaySteps(ss, final).forEach((s, i, all) => { const h = partLabel(all, i); if (h) B.push({ t: 'note', runs: [[h, 'b']] }); B.push({ t: 'step', no: String(i + 1), runs: formulaRuns(bare(s, all[i - 1])), rule: ruleText(s.rule, s.note) }); const vn = vibhattiNote(all, i); if (vn) B.push({ t: 'note', runs: `(${i + 1}) ${vn}` }); }); B.push({ t: 'result', text: final }); };
         const lv = l => `[${LEVEL[l][1]}] ${LEVEL[l][2]}.`, sp = !g && r.splits[ST.sp];
         if (r.analyses.length > 1 && on('dict')) {
             H('මේ රූපයට විය හැකි පද', 41);

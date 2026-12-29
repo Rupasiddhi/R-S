@@ -63,6 +63,10 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     { const bad = [], walk = o => { if (Array.isArray(o)) { o.forEach((x, i) => { if (x && /තෙසං විභත්තියො/.test(x.rule || '') && !/~/.test(x.formula) && !/^(පච්ඡා|දුට්ඨු|දං) \+/.test(x.formula)) bad.push(x.formula); }); o.forEach(walk); } else if (o && typeof o === 'object') Object.values(o).forEach(walk); };
       Object.keys(D).filter(k => /samasa|taddhita|kitaka/.test(k)).forEach(k => walk(D[k])); assert.deepStrictEqual([...bad], []); }
     for (const [q, re] of [['jitindriyo', /\|ජිතා~නි~ \+ ඉන්ද්‍රියා~නි~\|ජිත \+ ඉන්ද්‍රිය\|/], ['chinnahattho', /\|ඡින්න~ආ~ \+ හත්ථ~ආ~\|ඡින්න \+ හත්ථ\|/], ['buddhavacanaṃ', /\|බුද්ධ~ස්ස~ \+ වචන~අං~\|බුද්ධ \+ වචන\|/], ['bhikkhusaṅgho', /\|භික්ඛූ~නං~ \+ සඞ්ඝ~ඔ~\|/], ['tisaraṇaṃ', /\|ති~යො~ \+ සරණා~නි~\|/], ['sukhavedanā', /\|සුඛා~සි~ \+ වෙදනා~සි~\|සුඛා \+ වෙදනා\|සුඛා→සුඛ \(පුමාව\)\|සුඛවෙදනා\|/], ['khattiyakaññā', /\|ඛත්තියා~සි~ \+ කඤ්ඤා~සි~\|ඛත්තියා \+ කඤ්ඤා\|/], ['ananto', /\|න \+ අන්ත~ඔ~\|/], ['manussattaṃ', /\|මනුස්ස~ස්ස~ \+ ත්ත\|/]]) { const x = await full(q); assert(re.test(x), q + ' ' + x); }
+    // 3h. කපා ඇති සි / යො හඳුන්වන සටහන
+    { const N = require('../js/vibhatti-note.js'), T = 'තෙසං විභත්තියො ලොපා ච.', n = (v, f) => N([{ formula: v, rule: '' }, { formula: f, rule: T }], 1);
+      assert(/^සි = පඨමා විභත්තියේ එකවචනය \(මෙධා\)/.test(n('මෙධා අස්ස අත්ථි', 'මෙධා~සි~ + වී'))); assert(/^යො = .*බහුවචනය \(හත්ථී, ගො\)/.test(n('හත්ථී ච ගාවො ච', 'හත්ථී~යො~ + ගො~යො~')));
+      assert.strictEqual(n('රත්තියො', 'රත්ති~යො~ + ක'), 'යො = පඨමා විභත්තියේ බහුවචනය (රත්ති).'); assert.strictEqual(n('ද්වෙ රත්තියො', 'ද්වි~යො~ + රත්ති~යො~').match(/යො = /g).length, 1); assert.strictEqual(n('බුද්ධස්ස වචනං', 'බුද්ධ~ස්ස~ + වචන~අං~'), ''); }
     // 4. නොදන්නා පදයකට තේරුමක් ගොතා නොදැක්විය යුතුය
     const u = await P.analyze('ඛ්රිස්තුවෙසු'); assert(!u.found && !u.splits.length && u.guesses.every(x => x.level === 'guess'));
     // 5. සංඝ / සඞ්ඝ, Roman ආදාන
