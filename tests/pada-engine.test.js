@@ -39,7 +39,7 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     // 3. විසන්ධිය
     for (const [q, parts] of [['සම්මාසම්බුද්ධස්සෙව', 'sammāsambuddhassa+eva'], ['පඤ්ඤත්තානෙවාසනානි', 'paññattāni+eva+āsanāni'], ['මහාකාරුණිකොපි', 'mahākāruṇiko+api'], ['ධම්මචක්කප්පවත්තනානුභාවෙන', 'dhammacakkappavattana+anubhāvena']]) assert.strictEqual((await P.analyze(q)).splits[0].parts.join('+'), parts);
     // 3b. තහවුරු කළ සන්ධි පද: සෑම එකක්ම සූත්‍රවලින් ගොඩනැඟිය හැකි විය යුතුය; බෙදීම පළමුව, ගණනය කළ විකල්ප නැති නොවී
-    for (const k in w.SandhiPada) assert(P._joinAll(w.SandhiPada[k][0].split('+'), k), k);
+    for (const k in w.SandhiPada) assert(P._joinAll(w.SandhiPada[k][0].split('+'), k) && w.SandhiPada[k][1], k + ' බෙදීම / අර්ථය');
     { const s = (await P.analyze('පඤ්ඤත්තානෙවාසනානි')).splits[0]; assert(s.src && s.mean === 'පණවන ලද්දා වූ ම ආසනයෝ' && s.steps.some(x => x.rule === 'සරා සරෙ ලොපං.')); }
     { const s = (await P.analyze('ඡායාව')).splits; assert(s[0].parts.join('+') === 'chāyā+iva' && s.some(x => x.parts.join('+') === 'chāyā+eva')); assert(!P.splits('constructor').length); }
     // 3c. පාලි භාෂාවතරණය II වචනමාලාව

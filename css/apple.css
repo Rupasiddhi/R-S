@@ -285,3 +285,4 @@ html.night-mode .khanda-icon { filter: invert(1) hue-rotate(180deg); }
 .pv-pdf.pv-dl { background: var(--theme-tint-strong); color: var(--text-dark); }
 .deriv-part td, .pv-part-h { font-weight: 700; color: var(--theme-primary); background: var(--theme-tint-strong); }
 .pv-part-h { padding: 0.5rem 0.8rem; border-radius: 10px; margin: 0.5rem 0 0.2rem; }
+.pv-whole { display: block; margin: 0.4rem 0 1rem; } .pv-whole p { margin: 0.25rem 0; font-size: 1.2rem; line-height: 1.8; } .pv-whole small { color: var(--text-muted); }

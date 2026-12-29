@@ -698,7 +698,7 @@ let SNO = null;
             const T = { sandhi: 'සන්ධි පදයක් ලෙස', samasa: 'සමාස පදයක් ලෙස', upa: 'උපසග්ග සහිත පදයක් ලෙස' };
             const s2 = card('🔗 විසන්ධිය / පද බෙදීම', `<p class="pv-hint">${badge('naya')} මේ පදය ශබ්දකෝෂයේ තනි පදයක් ලෙස නැත. සන්ධි සූත්‍ර අනුව, සියලු කොටස් ශබ්දකෝෂගත වන ලෙස බෙදා ඇත.${r.splits.length > 1 ? ' බෙදීම් කිහිපයක් විය හැකි බැවින් වාක්‍යාර්ථය අනුව තෝරන්න:' : ''}</p>
                 ${r.splits.length > 1 ? btns(r.splits.map(x => x.parts.map(S).join(' + ')), ST.sp, 'split') : ''}
-                <p class="pv-now">${T[sp.type]}</p>${sp.src ? `<p class="pv-now">${sp.mean ? `<b>${S(r.w)}</b> — ${esc(sp.mean)} ` : ''}<small>${SPSRC}</small></p>` : ''}${partsHtml(sp.parts, r.partInfo)}${stepsHtml(sp.steps, sp.final)}`);
+                ${spMeanHtml(r, sp)}<p class="pv-now">${T[sp.type]}</p>${partsHtml(sp.parts, r.partInfo)}${stepsHtml(sp.steps, sp.final)}`);
             const s4 = sp.parts.map(p => { const x = r.partInfo[p] && r.partInfo[p][0]; return x ? card(`▫️ ${S(p)}`, `<p class="pv-now">${esc(E.POS[x.r.pos] || x.r.pos)}${x.inflected.length ? ' — ' + x.inflected.slice(0, 3).map(l => esc(l.text)).join(' / ') : ''}</p>${sumHtml(x)}${on('dict') ? dictHtml(x) : ''}${r.partInfo[p].length > 1 ? `<p class="pv-hint">වෙනත් අර්ථ:</p><div class="pv-means">${r.partInfo[p].slice(1, 5).map(y => `<div class="pv-mean">${meanRow(y)}</div>`).join('')}</div>` : ''}<button type="button" class="pv-link" data-act="go" data-q="${esc(p)}">“${S(p)}” සම්පූර්ණ විග්‍රහය ›</button>`, 'pv-mini') : ''; }).join('');
             if (g) h += s2 + s4; else h += secHtml(2, s2) + secHtml(4, s4 + '<div id="padaKosa"></div><div id="padaSn"></div>') + secHtml(5, '<div class="pv-bjtbox pv-bjtalone"></div><div id="padaAtuwa"></div>' + attCard());
         }
@@ -713,7 +713,19 @@ let SNO = null;
             <ul>${['book', 'naya', 'dict', 'guess'].map(l => `<li>${badge(l)} ${LEVEL[l][2]}.</li>`).join('')}</ul>
             <p>සිංහල අර්ථ: <b>පාලි-සිංහල අකාරාදිය</b> (පොල්වත්තේ බුද්ධදත්ත හිමි), <b>පාලි-සිංහල ශබ්දකෝෂය</b> (මඩිතියවෙල සිරි සුමඞ්ගල හිමි) — <a href="https://github.com/pnfo/pali-sinhala-dictionary" target="_blank" rel="noopener noreferrer">pnfo</a>, <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-ND 4.0</a>. තේරුම් හා නිරුක්ති: <a href="https://digitalpalidictionary.github.io/" target="_blank" rel="noopener noreferrer">Digital Pāḷi Dictionary</a> © Bodhirasa Bhikkhu (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>). දත්ත මේ ඇප් එකට ගැළපෙන සේ සකස් කර ඇත. පෙළ, අට්ඨකථා, ටීකා, අභිධානප්පදීපිකා හා සද්දනීති පාඨ: ඡට්ඨසඞ්ගායනා සංස්කරණය © <a href="https://tipitaka.org/" target="_blank" rel="noopener noreferrer">Vipassana Research Institute</a> (වාණිජ නොවන භාවිතය සඳහා). සිංහල පරිවර්තනය: බුද්ධ ජයන්ති ත්‍රිපිටකය © <a href="https://tipitaka.lk/" target="_blank" rel="noopener noreferrer">tipitaka.lk</a> (<a href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank" rel="noopener noreferrer">CC BY-ND 4.0</a>). තිපිටක පාළි-මියන්මා අභිධානය (ගොනුවක් ඇතුළත් කළ විට පමණි): <a href="https://pm12e.pali.tools/" target="_blank" rel="noopener noreferrer">PM12E ව්‍යාපෘතිය</a> (Tipiṭaka Pāḷi Reader හි PEU). ධාතු අර්ථ හා පාරිභාෂික පද: <b>ව්‍යාකරණ සද්දසින්ධු</b> — විදුරුපොල පියතිස්ස මහානායක ස්ථවිරයන් වහන්සේ. <span class="pv-ok">✓</span> තහවුරු කළ සිංහල තේරුම්; <span class="pv-un">නොතහවුරු</span> තහවුරු නොකළ පරිවර්තන.</p></div>`;
     }
-    const SPSRC = 'බෙදීම: පාලි භාෂාවතරණය II අභ්‍යාස';
+    /* සම්පූර්ණ පදයේ අර්ථය: මූලාශ්‍රයෙන්, AI සකස් කළේ, නැත්නම් කොටස්වල අර්ථ එකතු කළ දළ අර්ථය */
+    const ENC = { eva: 'ම', yeva: 'ම', api: 'ද', pi: 'ද', iti: 'යැයි', ti: 'යැයි', iva: 'මෙන්', va: 'මෙන්', ca: 'ද', 'vā': 'හෝ', na: 'නො', no: 'නො', hi: 'ඒකාන්තයෙන්', kho: 'වනාහි', 'ahaṃ': 'මම', 'ayaṃ': 'මේ', 'idaṃ': 'මෙය', 'etaṃ': 'එය', iha: 'මෙහි', idha: 'මෙහි', atthi: 'ඇත', asmi: 'වෙමි', amhi: 'වෙමි' };
+    const CASEMARK = { instr: 'විසින් / කරණකොට', dat: '…ට', abl: '…ගෙන්', gen: '…ගේ', loc: '…හි' };
+    function spMean(r, sp) {
+        if (sp.mean) return { t: sp.mean, by: sp.meanAi ? '🤖 AI සකස් කළ අර්ථයකි; සසඳා බලන්න. බෙදීම: පාලි භාෂාවතරණය II අභ්‍යාස' : 'පාලි භාෂාවතරණය II අභ්‍යාස' };
+        const l = sp.parts.map((p, i) => {
+            if (ENC[p]) return ENC[p]; const g = r.partInfo[p] && r.partInfo[p][0]; if (!g) return '';
+            const m = [...dictSi(dictOf(g)), pbSi(g), attSi(g), dpdSi(g)].map(x => x.map(y => y.replace(/\s*\([^)]*\)/g, '').trim()).find(Boolean)).find(Boolean), lab = g.inflected[0], c = (sp.type !== 'samasa' || i === sp.parts.length - 1) && lab && !lab.verb && CASEMARK[lab.kase];
+            return m ? m + (c ? ` (${c})` : '') : '';
+        });
+        return l.every(Boolean) ? { t: l.join(' + '), by: 'දළ අර්ථය: කොටස්වල පළමු අර්ථ ස්වයංක්‍රීයව එක් කළේ; වාක්‍යයට අනුව සකසා ගන්න', rough: 1 } : null;
+    }
+    const spMeanHtml = (r, sp) => { const m = spMean(r, sp); return m ? `<div class="pv-mean pv-whole"><span class="pv-hint">⭐ සම්පූර්ණ පදයේ අර්ථය</span><p><b>${S(r.w)}</b> — <strong>${esc(m.t)}</strong></p><small>${esc(m.by)}</small></div>` : ''; };
     /* ---------- PDF ලෙස බෙදාගැනීම ---------- */
     const paliText = t => String(t).replace(/‘‘/g, '“').replace(/’’/g, '”').replace(PALI, w => S(w.replace(/[’'`]/g, '').toLowerCase()));
     const citeText = x => { const d = document.createElement('div'); d.innerHTML = citeHtml(x); return d.textContent; };
@@ -785,7 +797,7 @@ let SNO = null;
             if (vg.length) { H('', 30); if (g.r.ctype) P('සමාසය: ', [smType(g), 'b']); vg.forEach(v => { const sd = g.r.deriv === 'kita' || KITA[g.r.pos] ? sadhanaOf(E.toRoman(v[0])) : ''; B.push({ t: 'quote', runs: [[v[0], 'b'], sd ? [`   — ${sd}`, 'm'] : ''], cite: v[1] }); }); }
         }
         if (sp) {
-            H('විසන්ධිය / පද බෙදීම', 21); B.push({ t: 'note', runs: lv('naya') }); if (sp.src) P([S(r.w), 'b'], sp.mean ? ` — ${sp.mean}` : '', [`  (${SPSRC})`, 'm']); steps(sp.steps, sp.final);
+            H('විසන්ධිය / පද බෙදීම', 21); B.push({ t: 'note', runs: lv('naya') }); steps(sp.steps, sp.final);
             if (want.mean) sp.parts.forEach(p => { const x = r.partInfo[p] && r.partInfo[p][0]; if (!x) return; B.push({ t: 'sub', text: S(p) }); P(E.POS[x.r.pos] || x.r.pos, x.inflected.length ? [` — ${x.inflected.slice(0, 3).map(l => l.text).join(' / ')}`, 'm'] : ''); senses(x.senses, 3); });
         }
         const abs = g ? A.abh || [] : r.abh || [];
@@ -834,7 +846,7 @@ let SNO = null;
         B.push({ t: 'cover', text: 'පද විග්‍රහය', sub: `තේරුම, විග්‍රහය හා සාධනය  ·  ${new Date().toLocaleDateString('en-CA').replace(/-/g, '.')}` }, { t: 'pali', label: r.w, text: r.dhatu ? `${r.si} (ධාතුව)` : part.length ? `${r.si} = ${sp.parts.map(S).join(' + ')}` : r.si, center: 1, big: 1 });
         const ss = g ? siSources(g, 1) : [];
         if (g && want.mean && (main || ss.length)) B.push({ t: 'hero', label: ss.length ? 'සිංහල අර්ථය — මූලාශ්‍ර අනුව' : 'අර්ථය (ඉංග්‍රීසි)', runs: [...(ss.length ? ss.flatMap(([n, by, x], i) => [[`${i ? '\n' : ''}${few(x, 8)}`, 'b'], [`  — ${n}${/නොතහවුරු/.test(by) ? ' (නොතහවුරු)' : ''}`, 'm']]) : [[main, 'b']]), form ? `\n${form}` : ''] });
-        else if (part.length && want.mean) B.push({ t: 'hero', label: 'පද බෙදීම හා අර්ථය', runs: part.join('\n') });
+        else if (part.length && want.mean) B.push({ t: 'hero', label: 'පද බෙදීම හා අර්ථය', runs: (() => { const m = spMean(r, sp); return [...(m ? [[`${S(r.w)} — ${m.t}`, 'b'], [`\n${m.by.replace('🤖 ', '')}\n`, 'm']] : []), part.join('\n')]; })() });
         let cur = 0; G.forEach(x => x.forEach(b => { if (b.top) { const n = Math.floor(x.rk / 10); if ((g || sp) && n !== cur) { cur = n; B.push({ t: 'num', no: n, text: SEC[n][0] }); } if (!b.text) return; }
             if (b.t === 'result' && B.length && B[B.length - 1].t === 'step') B[B.length - 1].end = 1; B.push(b); }));
         B.push({ t: 'h', text: 'මූලාශ්‍ර' }, { t: 'note', runs: 'රූපසිද්ධි සංහිතා ඇප් එකෙන් සකස් කළ විග්‍රහයකි. සිංහල අර්ථ: පාලි-සිංහල අකාරාදිය (පොල්වත්තේ බුද්ධදත්ත හිමි), පාලි-සිංහල ශබ්දකෝෂය (මඩිතියවෙල සිරි සුමඞ්ගල හිමි) — github.com/pnfo/pali-sinhala-dictionary, CC BY-NC-ND 4.0. තේරුම් හා නිරුක්ති: Digital Pāḷi Dictionary © Bodhirasa Bhikkhu (CC BY-NC-SA 4.0). පෙළ, අට්ඨකථා, ටීකා, අභිධානප්පදීපිකා, සද්දනීති: ඡට්ඨසඞ්ගායනා © Vipassana Research Institute. තිපිටක පාළි-මියන්මා අභිධානය: PM12E (pm12e.pali.tools). ව්‍යාකරණ සද්දසින්ධු: විදුරුපොල පියතිස්ස මහානායක ස්ථවිරයන් වහන්සේ. ✓ තහවුරු කළ සිංහල තේරුම්. වාණිජ නොවන භාවිතය සඳහා පමණි.' });
