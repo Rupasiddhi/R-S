@@ -26,13 +26,18 @@ function add(x) {
 SDL.flat().forEach(add);
 (function walk(o) { if (!o || typeof o !== 'object') return; if (o.a && o.b && o.r && o.steps) add(o); Object.values(o).forEach(walk); })(TR);
 
+// පාඩම් පෙළේ "පදය (=අර්ථය)"; ඉන්පසු AI සකස් කළ අර්ථ (ලකුණ 1)
+const les = {}; (function walk(o) { if (typeof o === 'string') { for (const m of o.replace(/<[^>]+>/g, '').matchAll(/([\u0d80-\u0dff\u200d]+)\s*[-–]?\s*\(\s*=\s*([^)]+)\)/g)) les[clean(m[1])] = les[clean(m[1])] || m[2].trim().replace(/\.$/, ''); } else if (o && typeof o === 'object') Object.values(o).forEach(walk); })(TR.map(t => t.l));
+const aiM = Object.fromEntries(fs.readFileSync(path.join(__dirname, 'sandhi_mean_ai.txt'), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => { const [a, b] = l.split(' = '); return [clean(a), b.trim()]; }));
+for (const h in out) if (!out[h][1]) { if (les[h]) out[h][1] = les[h]; else if (aiM[h]) { out[h][1] = aiM[h]; out[h][2] = 1; } }
+
 globalThis.window = globalThis; const run = f => vm.runInThisContext(fs.readFileSync(R + f, 'utf8'));
 for (const m of fs.readFileSync(R + 'index.html', 'utf8').matchAll(/src="(data\/[^"?]+)/g)) if (!/19_sandhi_pada/.test(m[1])) run(m[1]);
 run('js/pada-engine.js'); const P = globalThis.PadaEngine; P.setLoader(async f => run('data/9_padakosa/' + f));
 P.ready().then(() => {
     const keep = [], drop = [];
-    Object.keys(out).sort().forEach(h => { const q = P.toRoman(h), p = out[h][0].map(P.toRoman); (P._joinAll(p, q) && p.every(x => P.forms(x).length) ? keep : drop).push([q, p.join('+'), out[h][1]]); });
+    Object.keys(out).sort().forEach(h => { const q = P.toRoman(h), p = out[h][0].map(P.toRoman); (P._joinAll(p, q) && p.every(x => P.forms(x).length) ? keep : drop).push([q, p.join('+'), out[h][1], ...(out[h][2] ? [1] : [])]); });
     fs.mkdirSync(R + 'data/19_sandhi_pada', { recursive: true });
-    fs.writeFileSync(R + 'data/19_sandhi_pada/index.js', `/** සන්ධි පද: [කොටස්, සිංහල අර්ථය]. මූලාශ්‍රය: පාලි භාෂාවතරණය II – අභ්‍යාස අඩවිය. සකස් කළේ tools/build_sandhi_pada.js මගින් (අතින් වෙනස් නොකරන්න) */\nwindow.SandhiPada = {\n${keep.map(x => ` ${JSON.stringify(x[0])}: ${JSON.stringify(x.slice(1))}`).join(',\n')}\n};\n`);
+    fs.writeFileSync(R + 'data/19_sandhi_pada/index.js', `/** සන්ධි පද: [කොටස්, සිංහල අර්ථය, 1 = අර්ථය AI සකස් කළේ]. මූලාශ්‍රය: පාලි භාෂාවතරණය II – අභ්‍යාස අඩවිය. සකස් කළේ tools/build_sandhi_pada.js මගින් (අතින් වෙනස් නොකරන්න) */\nwindow.SandhiPada = {\n${keep.map(x => ` ${JSON.stringify(x[0])}: ${JSON.stringify(x.slice(1))}`).join(',\n')}\n};\n`);
     console.log('තැබූ:', keep.length, 'අර්ථ සහිත:', keep.filter(x => x[2]).length, 'ඉවත් කළ:', drop.map(x => x[0]).join(' '));
 });

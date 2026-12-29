@@ -1197,11 +1197,11 @@
         if (!k) return list;
         // ග්‍රන්ථ අභ්‍යාසවලින් තහවුරු වූ බෙදීම පළමුව; ගණනය කළ විකල්ප ඊට පසුව
         const own = list.find(x => x.parts.join('+') === k[0]);
-        if (own) return [Object.assign(own, { src: 1, mean: k[1] })].concat(list.filter(x => x !== own));
+        if (own) return [Object.assign(own, { src: 1, mean: k[1], meanAi: !!k[2] })].concat(list.filter(x => x !== own));
         const parts = k[0].split('+'), js = joinAll(parts, w);
         if (!js) return list;
         const steps = [st(parts.map(S).join(' + '), R.jina)].concat(js);
-        return [{ parts, type: 'sandhi', cost: 0, steps, final: S(w), level: 'naya', rules: [...new Set(js.map(x => x.rule))].filter(z => z !== R.viyoj && z !== R.naye), src: 1, mean: k[1] }].concat(list).slice(0, 5);
+        return [{ parts, type: 'sandhi', cost: 0, steps, final: S(w), level: 'naya', rules: [...new Set(js.map(x => x.rule))].filter(z => z !== R.viyoj && z !== R.naye), src: 1, mean: k[1], meanAi: !!k[2] }].concat(list).slice(0, 5);
     }
     function autoSplits(w) {
         const n = phones(w).length;
