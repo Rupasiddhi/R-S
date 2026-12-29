@@ -125,7 +125,8 @@
     const dictHtml = g => `${dictRows(dictOf(g))}<div class="pv-dsrc"><cite><b>Digital Pāḷi Dictionary (DPD)</b> — Bodhirasa Bhikkhu; අර්ථ කාණ්ඩ වශයෙන්</cite>${sensesHtml(g.senses)}</div>`;
     const meanings = g => { const a = attSi(g), bd = dictSi(dictOf(g)), d = [...bd, pbSi(g)], p = dpdSi(g); return { src: [a.length && 'අටුවා-ටීකා', ...d.map((x, i) => x.length && (PS && PS.SRC[i] ? PS.SRC[i].short : 'පා.භා.')), p.length && 'DPD'].filter(Boolean), printed: a.length > 0 || bd.some(x => x.length), si: uniq([...a, ...weave([...d, p])]), en: weave(g.senses.map(s => s.en.replace(/\([^)]*\)/g, '').split(';').map(x => x.trim()).filter(Boolean))) }; };
     const few = (a, n) => a.slice(0, n).join(' · ') + (a.length > n ? ` · … (+${a.length - n})` : '');
-    const posOf = g => (E.POS[g.r.pos] || g.r.pos).split(' (')[0];
+    // නාම පදයක් (සමාස නාම) · පුල්ලිඞ්ග  /  ආඛ්‍යාත …
+    const posOf = g => { const n = E.nounKind(g); return n ? [n.t, n.x && !n.k.includes(n.x) && /adj|pp|prp|ptp/.test(g.r.pos) && g.r.pos !== 'adj' ? n.x : g.r.pos === 'adj' ? 'විශේෂණ' : '', n.g].filter(Boolean).join(' · ') : (E.POS[g.r.pos] || g.r.pos).split(' (')[0]; };
     const partMeaning = g => { const m = meanings(g); return few(m.si.length ? m.si : m.en, 4); };
     // එම අර්ථයටම ගැළපූ අටුවා-ටීකා විවරණ (DPD)
     /* ---------- තොරතුරු පෙරහන: පරිශීලකයා තෝරන කොටස් පමණක් (මේ උපාංගයේ මතක තබා ගනී) ---------- */
@@ -592,13 +593,17 @@
     function factsOf(g) {
         const r = g.r, v = isVerb(g), base = E.basicForm(g), o = [], L = g.labels || [], root = r.root && E.root(r.root), one = L.length === 1 ? L[0] : null;
         const kind = v ? 'ආඛ්‍යාත' : r.pos === 'prefix' ? 'උපසර්ග' : r.pos === 'ind' ? 'නිපාත' : r.pos === 'sandhi' ? 'සන්ධි පදයකි (පද කිහිපයක්)' : ABYA[r.pos] ? 'කිතක (අබ්‍යය)' : 'නාම';
-        o.push(['පද වර්ගය', `${kind}${!v && !['prefix', 'ind', 'sandhi'].includes(r.pos) ? ` — ${E.POS[r.pos] || r.pos}` : ''}`]);
+        const nk = E.nounKind(g), abya = E.abyaOf(g);
+        if (nk) { o.push(['පද වර්ගය', nk.t]); if (nk.x) o.push([/සමාස/.test(nk.k) ? 'සමාස වර්ගය' : 'විශේෂය', nk.x]); }
+        else o.push(['පද වර්ගය', `${kind}${!v && !['prefix', 'ind', 'sandhi'].includes(r.pos) ? ` — ${E.POS[r.pos] || r.pos}` : ''}`]);
         if (r.pos === 'prefix' || r.pos === 'ind') return o;
         o.push([v ? 'මූල ක්‍රියාපදය' : 'ප්‍රකෘතිය', `${S(base)}  ${base}`]);
         if (!v && !ABYA[r.pos] && r.pos !== 'sandhi') { const e = /(vant|mant)$/.test(base) ? 'වන්තු / මන්තු ප්‍රත්‍යයාන්ත' : ENDV[base.slice(-1)]; if (e) o.push(['අන්තය', e]); }
         if (root) { o.push(['ධාතුව', (c => `√${S(c[0])}${c[1] ? ` (${S(c[1])})` : ''}`)(E.citeOf(r.root))]); if (E.gana(root[0])) o.push(['ගණය', `${E.gana(root[0])[2]} ගණය`]); }
         if (v) o.push(['කාරකය', /\bpass\b/.test(`${r.verb} ${r.grammar}`) ? 'කර්ම කාරක (කම්ම)' : /\bcaus/.test(`${r.verb} ${r.grammar}`) ? 'හේතු කර්තෘ (කාරිත)' : 'කර්තෘ කාරක']);
-        if (one && one.verb) o.push(['කාලය / විභක්තිය', E.TENSE[one.tense][1]], ['පුරුෂය', E.PERSON[one.person][1]], ['වචනය', E.NUM[one.num]], ['පදය', one.reflx ? 'අත්තනොපද' : 'පරස්සපද']);
+        if (nk && nk.g && (abya || !(one && one.nom))) o.push(['ලිංගය', abya ? `${nk.g} (අබ්‍යයීභාව සමාසය)` : nk.g]);
+        if (abya) o.push(['විභක්තිය', 'විභත්ති සියල්ලටම “අං” (සූ. 336)']);
+        else if (one && one.verb) o.push(['කාලය / විභක්තිය', E.TENSE[one.tense][1]], ['පුරුෂය', E.PERSON[one.person][1]], ['වචනය', E.NUM[one.num]], ['පදය', one.reflx ? 'අත්තනොපද' : 'පරස්සපද']);
         else if (one && one.nom) o.push(['ලිංගය', E.GENDER[one.gender] || one.gender], ['විභක්තිය', `${E.CASE[one.kase][1]}${E.CASE_SENSE[one.kase] ? ` — ${E.CASE_SENSE[one.kase]}` : ''}`], ['වචනය', E.NUM[one.num]]);
         else if (L.length) o.push([`විය හැකි රූප (${L.length})`, L.map(l => l.text).join('\n')]);
         else if (g.fixed) o.push(['මේ රූපය', r.grammar]);
@@ -663,7 +668,7 @@ let SNO = null;
     function partsHtml(parts, info) {
         return `<div class="pv-parts">${parts.map(p => {
             const gs = info && info[p];
-            return `<button type="button" class="pv-part" data-act="go" data-q="${esc(p)}"><b>${S(p)}</b>${gs && gs[0] ? `<small>${esc(E.POS[gs[0].r.pos] || '')}</small><span>${esc(partMeaning(gs[0]))}</span>` : ''}<i>විග්‍රහය ›</i></button>`;
+            return `<button type="button" class="pv-part" data-act="go" data-q="${esc(p)}"><b>${S(p)}</b>${gs && gs[0] ? `<small>${esc(posOf(gs[0]))}</small><span>${esc(partMeaning(gs[0]))}</span>` : ''}<i>විග්‍රහය ›</i></button>`;
         }).join('<span class="pv-plus">+</span>')}</div>`;
     }
 
@@ -708,7 +713,7 @@ let SNO = null;
             const s2 = card('🔗 විසන්ධිය / පද බෙදීම', `<p class="pv-hint">${badge('naya')} මේ පදය ශබ්දකෝෂයේ තනි පදයක් ලෙස නැත. සන්ධි සූත්‍ර අනුව, සියලු කොටස් ශබ්දකෝෂගත වන ලෙස බෙදා ඇත.${r.splits.length > 1 ? ' බෙදීම් කිහිපයක් විය හැකි බැවින් වාක්‍යාර්ථය අනුව තෝරන්න:' : ''}</p>
                 ${r.splits.length > 1 ? btns(r.splits.map(x => x.parts.map(S).join(' + ')), ST.sp, 'split') : ''}
                 ${spMeanHtml(r, sp)}<p class="pv-now">${T[sp.type]}</p>${partsHtml(sp.parts, r.partInfo)}${splitSteps(sp, r)}`);
-            const s4 = sp.parts.map(p => { const x = r.partInfo[p] && r.partInfo[p][0]; return x ? card(`▫️ ${S(p)}`, `<p class="pv-now">${esc(E.POS[x.r.pos] || x.r.pos)}${x.inflected.length ? ' — ' + x.inflected.slice(0, 3).map(l => esc(l.text)).join(' / ') : ''}</p>${sumHtml(x)}${on('dict') ? dictHtml(x) : ''}${r.partInfo[p].length > 1 ? `<p class="pv-hint">වෙනත් අර්ථ:</p><div class="pv-means">${r.partInfo[p].slice(1, 5).map(y => `<div class="pv-mean">${meanRow(y)}</div>`).join('')}</div>` : ''}<button type="button" class="pv-link" data-act="go" data-q="${esc(p)}">“${S(p)}” සම්පූර්ණ විග්‍රහය ›</button>`, 'pv-mini') : ''; }).join('');
+            const s4 = sp.parts.map(p => { const x = r.partInfo[p] && r.partInfo[p][0]; return x ? card(`▫️ ${S(p)}`, `<p class="pv-now">${esc(posOf(x))}${x.inflected.length ? ' — ' + x.inflected.slice(0, 3).map(l => esc(l.text)).join(' / ') : ''}</p>${sumHtml(x)}${on('dict') ? dictHtml(x) : ''}${r.partInfo[p].length > 1 ? `<p class="pv-hint">වෙනත් අර්ථ:</p><div class="pv-means">${r.partInfo[p].slice(1, 5).map(y => `<div class="pv-mean">${meanRow(y)}</div>`).join('')}</div>` : ''}<button type="button" class="pv-link" data-act="go" data-q="${esc(p)}">“${S(p)}” සම්පූර්ණ විග්‍රහය ›</button>`, 'pv-mini') : ''; }).join('');
             if (g) h += s2 + s4; else h += secHtml(2, s2) + secHtml(4, s4 + '<div id="padaKosa"></div><div id="padaSn"></div>') + secHtml(5, '<div class="pv-bjtbox pv-bjtalone"></div><div id="padaAtuwa"></div>' + attCard());
         }
         if (!r.analyses.length && !r.splits.length && !r.error) h += '<div id="padaKosa"></div>' + attCard();
@@ -808,7 +813,7 @@ let SNO = null;
         }
         if (sp) {
             H('විසන්ධිය / පද බෙදීම', 21); B.push({ t: 'note', runs: lv('naya') }); steps(sp.steps, sp.final);
-            if (want.mean) sp.parts.forEach(p => { const x = r.partInfo[p] && r.partInfo[p][0]; if (!x) return; B.push({ t: 'sub', text: S(p) }); P(E.POS[x.r.pos] || x.r.pos, x.inflected.length ? [` — ${x.inflected.slice(0, 3).map(l => l.text).join(' / ')}`, 'm'] : ''); senses(x.senses, 3); });
+            if (want.mean) sp.parts.forEach(p => { const x = r.partInfo[p] && r.partInfo[p][0]; if (!x) return; B.push({ t: 'sub', text: S(p) }); P(posOf(x), x.inflected.length ? [` — ${x.inflected.slice(0, 3).map(l => l.text).join(' / ')}`, 'm'] : ''); senses(x.senses, 3); });
         }
         const abs = g ? A.abh || [] : r.abh || [];
         if (on('kosa') && abs.length) { H('තිපිටක පාළි-මියන්මා අභිධානය', 49); abs.forEach(e => { P([S(e.word), 'b'], [`  ${e.word}${e.tagText ? ' · ' + e.tagText : ''}${e.con ? ' · ' + S(e.con.toLowerCase()) : ''}`, 'm']); abSenses(e.sense).forEach((x, i) => B.push({ t: 'li', no: `${i + 1}.`, runs: x.length > 30 && isPali(x.slice(0, 300)) ? paliText(x) : x })); if (!g) e.vig.forEach(v => B.push({ t: 'quote', runs: [[paliText(v[0]), 'b']], cite: `තිපිටක පාළි-මියන්මා අභිධානය${v[1] ? ' · ' + v[1] : ''}` })); }); }
@@ -852,7 +857,7 @@ let SNO = null;
         // පිළිවෙළ: අංග හය (SEC); rk හි දස ස්ථානය = කොටස
         const G = []; B.forEach(b => { if (b.top || !G.length) G.push([]); G[G.length - 1].push(b); });
         G.forEach((x, i) => { x.i = i; x.rk = x[0].rk || 40; }); G.sort((a, b) => a.rk - b.rk || a.i - b.i); B.length = 0;
-        const m = g ? meanings(g) : { si: [], en: [] }, main = few(m.si.length ? m.si : m.en, 6), form = g ? (g.labels.length ? g.labels.slice(0, 3).map(l => l.text).join('  /  ') : posOf(g)) : '';
+        const m = g ? meanings(g) : { si: [], en: [] }, main = few(m.si.length ? m.si : m.en, 6), form = g ? (E.abyaOf(g) ? posOf(g) : g.labels.length ? g.labels.slice(0, 3).map(l => l.text).join('  /  ') : posOf(g)) : '';
         const part = !g && sp ? sp.parts.map(x => { const q = r.partInfo[x] && r.partInfo[x][0], y = q ? meanings(q) : null; return `${S(x)}${y && (y.si.length || y.en.length) ? ` — ${few(y.si.length ? y.si : y.en, 3)}${y.printed || q.senses.some(z => z.si && z.siOk) ? '' : ' (නොතහවුරු)'}` : ''}`; }) : [];
         B.push({ t: 'cover', text: 'පද විග්‍රහය', sub: `තේරුම, විග්‍රහය හා සාධනය  ·  ${new Date().toLocaleDateString('en-CA').replace(/-/g, '.')}` }, { t: 'pali', label: r.w, text: r.dhatu ? `${r.si} (ධාතුව)` : part.length ? `${r.si} = ${sp.parts.map(S).join(' + ')}` : r.si, center: 1, big: 1 });
         const ss = g ? siSources(g, 1) : [];
