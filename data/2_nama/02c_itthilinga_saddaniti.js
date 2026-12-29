@@ -8104,12 +8104,12 @@ window.SuttaDatabase["02b_itthilinga_sadhana"].push(...[
       "rule": "ආලපනෙ සි ගසඤ්ඤො."
      },
      {
-      "formula": "භූ + ~සි~",
-      "rule": "සෙසතො ලොපං ගසිපි."
+      "formula": "භ් - ඌ→උ + සි",
+      "rule": "ඣලපා රස්සං."
      },
      {
-      "formula": "භ් - ඌ→උ",
-      "rule": "ඣලපා රස්සං."
+      "formula": "භු + ~සි~",
+      "rule": "සෙසතො ලොපං ගසිපි."
      },
      {
       "formula": "භු",
@@ -9314,12 +9314,12 @@ window.SuttaDatabase["02b_itthilinga_sadhana"].push(...[
       "rule": "ආලපනෙ සි ගසඤ්ඤො."
      },
      {
-      "formula": "ගාවී + ~සි~",
-      "rule": "සෙසතො ලොපං ගසිපි."
+      "formula": "ගාව් - ඊ→ඉ + සි",
+      "rule": "ඣලපා රස්සං."
      },
      {
-      "formula": "ගාව් - ඊ→ඉ",
-      "rule": "ඣලපා රස්සං."
+      "formula": "ගාවි + ~සි~",
+      "rule": "සෙසතො ලොපං ගසිපි."
      },
      {
       "formula": "ගාවි",
@@ -10811,12 +10811,12 @@ window.SuttaDatabase["02b_itthilinga_sadhana"].push(...[
       "rule": "ආලපනෙ සි ගසඤ්ඤො."
      },
      {
-      "formula": "ථී + ~සි~",
-      "rule": "සෙසතො ලොපං ගසිපි."
+      "formula": "ථ් - ඊ→ඉ + සි",
+      "rule": "ඣලපා රස්සං."
      },
      {
-      "formula": "ථ් - ඊ→ඉ",
-      "rule": "ඣලපා රස්සං."
+      "formula": "ථි + ~සි~",
+      "rule": "සෙසතො ලොපං ගසිපි."
      },
      {
       "formula": "ථි",
@@ -12308,12 +12308,12 @@ window.SuttaDatabase["02b_itthilinga_sadhana"].push(...[
       "rule": "ආලපනෙ සි ගසඤ්ඤො."
      },
      {
-      "formula": "ධී + ~සි~",
-      "rule": "සෙසතො ලොපං ගසිපි."
+      "formula": "ධ් - ඊ→ඉ + සි",
+      "rule": "ඣලපා රස්සං."
      },
      {
-      "formula": "ධ් - ඊ→ඉ",
-      "rule": "ඣලපා රස්සං."
+      "formula": "ධි + ~සි~",
+      "rule": "සෙසතො ලොපං ගසිපි."
      },
      {
       "formula": "ධි",
@@ -13805,12 +13805,12 @@ window.SuttaDatabase["02b_itthilinga_sadhana"].push(...[
       "rule": "ආලපනෙ සි ගසඤ්ඤො."
      },
      {
-      "formula": "අරඤ්ඤානී + ~සි~",
-      "rule": "සෙසතො ලොපං ගසිපි."
+      "formula": "අරඤ්ඤාන් - ඊ→ඉ + සි",
+      "rule": "ඣලපා රස්සං."
      },
      {
-      "formula": "අරඤ්ඤාන් - ඊ→ඉ",
-      "rule": "ඣලපා රස්සං."
+      "formula": "අරඤ්ඤානි + ~සි~",
+      "rule": "සෙසතො ලොපං ගසිපි."
      },
      {
       "formula": "අරඤ්ඤානි",
@@ -21818,12 +21818,12 @@ window.SuttaDatabase["02b_itthilinga_sadhana"].push(...[
       "rule": "ආලපනෙ සි ගසඤ්ඤො."
      },
      {
-      "formula": "බාරාණසී + ~සි~",
-      "rule": "සෙසතො ලොපං ගසිපි."
+      "formula": "බාරාණස් - ඊ→ඉ + සි",
+      "rule": "ඣලපා රස්සං."
      },
      {
-      "formula": "බාරාණස් - ඊ→ඉ",
-      "rule": "ඣලපා රස්සං."
+      "formula": "බාරාණසි + ~සි~",
+      "rule": "සෙසතො ලොපං ගසිපි."
      },
      {
       "formula": "බාරාණසි",
@@ -22797,12 +22797,12 @@ window.SuttaDatabase["02b_itthilinga_sadhana"].push(...[
       "rule": "ආලපනෙ සි ගසඤ්ඤො."
      },
      {
-      "formula": "කුසාවතී + ~සි~",
-      "rule": "සෙසතො ලොපං ගසිපි."
+      "formula": "කුසාවත් - ඊ→ඉ + සි",
+      "rule": "ඣලපා රස්සං."
      },
      {
-      "formula": "කුසාවත් - ඊ→ඉ",
-      "rule": "ඣලපා රස්සං."
+      "formula": "කුසාවති + ~සි~",
+      "rule": "සෙසතො ලොපං ගසිපි."
      },
      {
       "formula": "කුසාවති",
@@ -23717,12 +23717,12 @@ window.SuttaDatabase["02b_itthilinga_sadhana"].push(...[
       "rule": "ආලපනෙ සි ගසඤ්ඤො."
      },
      {
-      "formula": "නළිනී + ~සි~",
-      "rule": "සෙසතො ලොපං ගසිපි."
+      "formula": "නළින් - ඊ→ඉ + සි",
+      "rule": "ඣලපා රස්සං."
      },
      {
-      "formula": "නළින් - ඊ→ඉ",
-      "rule": "ඣලපා රස්සං."
+      "formula": "නළිනි + ~සි~",
+      "rule": "සෙසතො ලොපං ගසිපි."
      },
      {
       "formula": "නළිනි",
