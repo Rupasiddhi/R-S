@@ -524,7 +524,7 @@
         if (r.pos === 'prefix' || r.pos === 'ind') return o;
         o.push([v ? 'මූල ක්‍රියාපදය' : 'ප්‍රකෘතිය', `${S(base)}  ${base}`]);
         if (!v && !ABYA[r.pos] && r.pos !== 'sandhi') { const e = /(vant|mant)$/.test(base) ? 'වන්තු / මන්තු ප්‍රත්‍යයාන්ත' : ENDV[base.slice(-1)]; if (e) o.push(['අන්තය', e]); }
-        if (root) { o.push(['ධාතුව', `√${S(r.root.replace(/[√\d. ]/g, ''))}${root[4] ? ` (${S(root[4])})` : ''}`]); if (E.gana(root[0])) o.push(['ගණය', `${E.gana(root[0])[2]} ගණය`]); }
+        if (root) { o.push(['ධාතුව', (c => `√${S(c[0])}${c[1] ? ` (${S(c[1])})` : ''}`)(E.citeOf(r.root))]); if (E.gana(root[0])) o.push(['ගණය', `${E.gana(root[0])[2]} ගණය`]); }
         if (v) o.push(['කාරකය', /\bpass\b/.test(`${r.verb} ${r.grammar}`) ? 'කර්ම කාරක (කම්ම)' : /\bcaus/.test(`${r.verb} ${r.grammar}`) ? 'හේතු කර්තෘ (කාරිත)' : 'කර්තෘ කාරක']);
         if (one && one.verb) o.push(['කාලය / විභක්තිය', E.TENSE[one.tense][1]], ['පුරුෂය', E.PERSON[one.person][1]], ['වචනය', E.NUM[one.num]], ['පදය', one.reflx ? 'අත්තනොපද' : 'පරස්සපද']);
         else if (one && one.nom) o.push(['ලිංගය', E.GENDER[one.gender] || one.gender], ['විභක්තිය', `${E.CASE[one.kase][1]}${E.CASE_SENSE[one.kase] ? ` — ${E.CASE_SENSE[one.kase]}` : ''}`], ['වචනය', E.NUM[one.num]]);
@@ -542,7 +542,7 @@
     }
     function siddhiOf(g) {
         const r = g.r, o = [], con = r.con ? r.con.split('\n')[0].replace(/<[^>]*>/g, '').trim() : '', ty = r.ctype ? 'සමාස' : r.deriv === 'taddhita' ? 'තද්ධිත' : r.deriv === 'kita' || KITA[r.pos] ? 'කිතක' : isVerb(g) ? 'ආඛ්‍යාත' : '';
-        if (con && /[+]/.test(con)) o.push(['කොටස්', E.siPart(con)]);
+        if (con && /[+]/.test(con)) o.push(['කොටස්', E.siPart(r.root ? con.replace(/√[a-zāīūṅñṭḍṇḷṃ]+/, () => '√' + E.citedRoot(r.root)) : con)]);
         if (ty) o.push(['සෑදීම', `${ty}${r.suffix && /^[a-zāīūṅñṭḍṇḷṃ]+$/.test(r.suffix) ? ` — “${S(r.suffix)}” ප්‍රත්‍යය` : ''}`]);
         if (r.from && /^[a-zāīūṅñṭḍṇḷṃ]+$/.test(r.from)) o.push(['මූල ශබ්දය', S(r.from)]);
         const ph = phonOf(r); if (ph.length) o.push(['අක්ෂර වෙනස්වීම්', ph.join('\n')]);

@@ -415,14 +415,16 @@
     const vtype = r => `${r.verb} ${r.grammar} ${(r.base.match(/\(.*?\)/g) || []).join(' ')}`;
     const patiStep = (pfx, w) => pfx.includes('pati') && w.indexOf('paṭi') !== -1 ? [st('[පති → පටි]', 'ක්වචි පටි පතිස්ස.')] : [];
 
-    function dhatuSteps(root, prefix) {
-        const info = CORE.roots[root], bare = strip(root), pre = prefix ? prefix + ' + ' : '';
-        const mean = info && info[4] ? ` (${S(info[4])})` : '';
+    // ධාතුව ධාතුපාඨයේ උච්චාරණයෙන්ම: gam → ["gamu", "gatimhi", "r"]
+    const citeOf = k => { const c = (root.DhatuCite || {})[k]; if (c) return c; const i = CORE.roots[k] || [], b = strip(k); return [i[3] || (/[aāiīuūeo]$/.test(b) ? b : b + 'a'), String(i[4] || '').replace(/<[^>]*>/g, ''), i[3] ? 'd' : '']; };
+    function dhatuSteps(key, prefix, book) {
+        const ct = book || citeOf(key), bare = strip(key), pre = prefix ? prefix + ' + ' : '';
+        const mean = ct[1] ? ` (${S(ct[1])})` : '';
         const steps = [];
-        const cited = info && info[3];
-        steps.push(st(`${pre}√${S(cited || bare)}${mean}`, R.jina));
-        steps.push(st(`${pre}√${S(cited || bare)}${mean}`, R.bhuv));
-        if (cited && cited !== bare) steps.push(st(`${pre}${S(bare)} - ~${S(cited.slice(-1))}~`, R.antalopa));
+        const cited = ct[0];
+        steps.push(st(`${pre}√${S(cited)}${mean}`, R.jina));
+        steps.push(st(`${pre}√${S(cited)}${mean}`, R.bhuv));
+        if (cited !== bare) steps.push(st(`${pre}${S(bare)} - ~${S(cited.slice(-1))}~`, R.antalopa));
         steps.push(st(`${pre}${S(bare)}`, R.para));
         return steps;
     }
@@ -755,9 +757,8 @@
         if (bk && bk.p) {
             // පොතේම ප්‍රත්‍යය හා පොත උපුටන සූත්‍ර
             const x = bk.x, qs = (x.q || []).map(([q, c]) => [quoted(q), q, c]), han = qs.some(y => /^හනස්ස/.test(y[1])) && !/^han/.test(strip(r.root));
-            const pfx = prefixesOf(r).filter(y => y !== 'na'), pre = pfx.map(S).join(' + '), P = pre ? pre + ' + ' : '', bare = han ? 'han' : strip(r.root), steps = dhatuSteps(r.root, pre);
+            const pfx = prefixesOf(r).filter(y => y !== 'na'), pre = pfx.map(S).join(' + '), P = pre ? pre + ' + ' : '', bare = han ? 'han' : strip(r.root), steps = dhatuSteps(r.root, pre, x.d && !han ? x.d.map(toRoman) : null);
             if (han) steps.forEach((s, i) => { s.formula = [`${P}√හන (හිංසාගතීසු)`, `${P}√හන (හිංසාගතීසු)`, `${P}හන් - ~අ~`, `${P}හන්`][i]; });
-            else if (x.d) steps.slice(0, 2).forEach(s => { s.formula = `${P}√${x.d[0]} (${x.d[1]})`; });
             let cur = bare, eff = bk.p; const f = (a, e) => `${P}${a}${e ? ' + ' + e : ''}`;
             steps.push(st(f(S(cur), bk.p), sutta(bk.gov)));
             if (bk.p === 'යු' || bk.p === 'ණ්වු') { eff = bk.p === 'යු' ? 'අන' : 'අක'; if (bk.p === 'ණ්වු') steps.push(st(f(S(cur), 'ණ්වු'), R.nanu)); steps.push(st(f(S(cur), `[${bk.p} → ${eff}]`), R.anaka)); }
@@ -925,7 +926,7 @@
     // පදයේ ධාතුවට ගැළපෙන සද්දසින්ධු ධාතු ප්‍රවිෂ්ට — පදයම උදාහරණයක් ලෙස දී ඇති අර්ථය මුලින්
     async function kosaRoots(r) {
         if (!r.root) return [];
-        const b = strip(r.root), c = (CORE.roots[r.root] || [])[3];
+        const b = strip(r.root), c = citeOf(r.root)[0];
         const nas = b.replace(/[ṅñṇnmṃ]([kgcjṭḍtdpb]h?)$/, '$1'), ks = [c, b];
         if (!isV(b.slice(-1))) ks.push(b + 'a', b + 'i', b + 'u'); if (nas !== b) ks.push(nas + 'i', nas + 'a');
         const es = (await kosaEntries(ks.filter(Boolean))).filter(e => e.type === 'dhatu');
@@ -1363,9 +1364,9 @@
         root: k => CORE.roots[k], gana: n => GANA[n], pattern: p => CORE.pats[p],
         kosaEntries, kosaRoots, kosaParse, setKosaLoader(f) { kosaLoader = f; },
         abhidhan, setAbhLoader(f) { abhLoader = f; },
-        glosses, extras, viggahaNaya, bookViggaha, citedRoot: k => (CORE.roots[k] || [])[3] || '',
+        glosses, extras, viggahaNaya, bookViggaha, citedRoot: k => citeOf(k)[0], citeOf,
         // ධාතු පාඨයේ නමින් (gamu, paca …) ශබ්දකෝෂ ධාතු
-        rootsNamed: w => Object.keys(CORE.roots).filter(k => CORE.roots[k][3] === w).map(k => ({ key: k, gana: CORE.roots[k][0], en: CORE.roots[k][2], pali: CORE.roots[k][4] })),
+        rootsNamed: w => Object.keys(CORE.roots).filter(k => CORE.roots[k][3] === w || citeOf(k)[0] === w).map(k => ({ key: k, gana: CORE.roots[k][0], en: CORE.roots[k][2], pali: citeOf(k)[1] })),
         setLoader(f) { loader = f; }, setAttLoader(f) { attLoader = f; }, get db() { return DB; }
     };
     root.PadaEngine = API;
