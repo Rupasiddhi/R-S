@@ -123,7 +123,7 @@ function renderPada(e, form) {
         out.push('## වරනැඟීම\n| විභක්තිය | එකවචන | බහුවචන |\n|---|---|---|\n' + (r.declension || []).map(c => `| ${c.vibhatti} | ${cell(c.eka || forms(c.key, 'එකවචන'))} | ${cell(c.bahu || forms(c.key, 'බහුවචන'))} |`).join('\n'));
     }
     if (!pick.length && (r.stem_steps || []).length) out.push('## ප්‍රකෘතිය සෑදීම\n' + steps(r.stem_steps));
-    if (pick.length || r.hide_declension) (pick.length ? pick : d.slice(0, 2)).forEach(x => out.push(`## ${text(x.word)} — ${[x.vibhatti, x.vacana].filter(Boolean).join(' ')}${x.saddaniti_only ? ' (සද්දනීති පදමාලා රූපයකි)' : ''}\n${steps(x.steps)}\n  = ${text(x.final_result || x.word)}`));
+    if (pick.length || r.hide_declension) (pick.length ? pick : d.slice(0, 2)).forEach(x => out.push(`## ${text(x.word)} — ${[x.vibhatti, x.vacana].filter(Boolean).join(' ')}\n${steps(x.steps)}\n  = ${text(x.final_result || x.word)}`));
     else out.push(form ? `“${form}” රූපය මෙහි නැත. ඉහත වගුවෙන් රූපයක් form ලෙස දෙන්න.` : '(රූපයක සම්පූර්ණ සාධනය සඳහා form ලෙස එම රූපය හෝ “තතියා එකවචන” වැනි විභක්තියක් දෙන්න)');
     if ((r.notes || []).length) out.push('## සටහන්\n' + list(r.notes).map(x => '- ' + x).join('\n'));
     return out.filter(Boolean).join('\n\n');

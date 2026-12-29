@@ -14,7 +14,7 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     await P.ready();
     // 1. පුරිස නයෙන් සෑදූ සාධන = පොතේම භූත / සර / බුද්ධ … සාධන
     let n = 0;
-    for (const [k, Q, sub, word] of [['purisa', 'bhūt', '01b_pullinga_sadhana', 'භූත'], ['purisa', 'sar', '01b_pullinga_sadhana', 'සර'], ['purisa', 'buddh', '01b_pullinga_sadhana', 'බුද්ධ'], ['dandi', 'bhāv', '01b_pullinga_sadhana', 'භාවී'], ['abhibhu', 'sayambh', '01b_pullinga_sadhana', 'සයම්භූ'], ['bhikkhu', 'jant', '01b_pullinga_sadhana', 'ජන්තු'], ['ratti', 'nābh', '02b_itthilinga_sadhana', 'නාභි']]) {
+    for (const [k, Q, sub, word] of [['purisa', 'buddh', '01b_pullinga_sadhana', 'බුද්ධ'], ['aggi', 'ād', '01b_pullinga_sadhana', 'ආදි'], ['bhikkhu', 'jant', '01b_pullinga_sadhana', 'ජන්තු'], ['raja', 'r', '01b_pullinga_sadhana', 'රාජ'], ['kanna', 'kaññ', '02b_itthilinga_sadhana', 'කඤ්ඤා'], ['nadi', 'nad', '02b_itthilinga_sadhana', 'නදී']]) {
         const decl = P.declension(k, Q);
         for (const d of D[sub].find(x => x.word === word).derivations) {
             const cell = decl.rows.find(x => P.CASE[x.kase][0] === d.vibhatti_key)[d.vacana === 'එකවචන' ? 'sg' : 'pl'].find(x => x.w === r(d.word));
@@ -22,7 +22,10 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
             assert.deepStrictEqual(Array.from(P.transposeSteps(cell.d.steps, decl.para.P, Q), norm), Array.from(d.steps, norm), word + ' ' + d.word); n++;
         }
     }
-    console.log('නාම සාධන සමාන:', n); assert(n > 150);
+    console.log('නාම සාධන සමාන:', n); assert(n > 100);
+    // සද්දනීති පද සාධන ඉවත් කර ඇත; -රාජ අන්ත පද රූපසිද්ධියේ රාජ නයින්
+    assert(!Object.values(D).flat().some(x => x.source === 'saddaniti'));
+    for (const q of ['dhammarājā', 'dhammarañño', 'mahārājūhi']) { const x = (await P.analyze(q)).analyses[0], z = P.sadhana(x, x.inflected[0]); assert(z && z.level === 'naya' && z.like === 'රාජ' && z.steps.every(y => !/^ර/.test(y.formula)), q); }
     // 2. √පච — එන්ජිමේ ගණනය = පොතේ සූත්‍ර අනුපිළිවෙළ
     const g = (await P.analyze('pacati')).analyses.find(x => x.r.lemma === 'pacati');
     P._noBook = 1; n = 0;
