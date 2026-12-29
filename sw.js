@@ -8,7 +8,7 @@
 // නව ගොනුවක් index.html වෙත එක් කරන විට එය ASSETS_TO_CACHE ලැයිස්තුවටද එක් කරන්න.
 // ==========================================================================
 
-const CACHE_NAME = 'pada-rupasiddhi-v15.49.0';
+const CACHE_NAME = 'pada-rupasiddhi-v15.50.0';
 const FONT_CACHE = 'pada-rupasiddhi-fonts-v1';
 
 // Offline භාවිතය සඳහා Cache කරගත යුතු සියලුම අත්‍යවශ්‍ය ගොනු ලැයිස්තුව
@@ -107,6 +107,7 @@ const ASSETS_TO_CACHE = [
   './data/5_taddhita/05b_taddhita_assatthi_sadhana.js',
   './data/5_taddhita/06b_taddhita_sankhya_sadhana.js',
   './data/5_taddhita/07b_taddhita_abyaya_sadhana.js',
+  './data/5_taddhita/08_rupa_tasa_index.js',
   './data/5_taddhita/taddhita_sutta_notes.js',
   './data/5_taddhita/taddhita_tika.js',
   './data/6_akhyata/00_akhyata_intro.js',
