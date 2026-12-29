@@ -73,9 +73,15 @@
         t.split('\n').forEach(l => {
             const m = l.match(/^\s*(#{1,4})\s*(.*)$/); if (m) { out.push(c = { h: cl(m[2]).replace(/^\d+[.)]\s*/, ''), sen: m[1].length === 1 || /^වාක්‍ය(ය)?\s*\d/.test(cl(m[2])), lines: [], rows: [] }); return; }
             if (!l.trim()) return; if (!c) out.push(c = { h: '', lines: [], rows: [] });
-            if (/^\s*\|/.test(l)) { const r = l.trim().replace(/^\||\|$/g, '').split('|').map(cl); if (!r.every(x => /^:?-*:?$/.test(x)) && r[0] !== 'පදය') c.rows.push(r); } else c.lines.push(cl(l.replace(/^\s*[-•]\s+/, '')));
+            if (/^\s*\|/.test(l)) { const r = l.trim().replace(/^\||\|$/g, '').split('|').map(cl); if (!r.every(x => /^:?-*:?$/.test(x)) && r[0] !== 'පදය') c.rows.push(r); } else { c.lines.push(cl(l.replace(/^\s*[-•]\s+/, ''))); (c.raw = c.raw || []).push(l.trim()); }
         });
         return out;
+    }
+    // සන්නයේ පේළියක් → [[පාළි, අර්ථය], …]; "**පාළි**, අර්ථය; …" (තද සලකුණු නැත්නම් මුල් කොමාවෙන්)
+    function sanna(l) {
+        if (!/\*\*/.test(l)) return l.split(/;\s*/).filter(Boolean).map(x => { const i = x.indexOf(','); return i > 0 ? [x.slice(0, i).trim(), x.slice(i + 1).trim()] : ['', x.trim()]; });
+        const o = []; l.split(/\*\*([^*]*)\*\*/).forEach((x, i) => { if (i % 2) o.push([x.replace(/[,;\s]+$/, '').trim(), '']); else { const t = x.replace(/\*/g, '').replace(/^[\s,–—:=-]+/, '').replace(/[;\s]+$/, ''); if (!t) return; if (o.length) o[o.length - 1][1] = t; else o.push(['', t]); } });
+        return o;
     }
     const aiWords = s => (s.replace(/\([^)]*\)/g, ' ').match(/[\u0d80-\u0ddf\u200d]+/g) || []).map(x => x.replace(/\u200d/g, ''));
     // පරීක්ෂාව: පදච්ඡේදයේ සෑම පදයක්ම අන්වයේ ඇත්ද
@@ -84,9 +90,17 @@
         ps.forEach(p => { if (/^පදච්/.test(p.h)) need = aiWords(p.lines.join(' ')); else if (/^අන්වය/.test(p.h) && need) { const h = aiWords(p.lines.join(' ')); need.forEach(w => { const k = h.indexOf(w); if (k < 0) miss.push(w); else h.splice(k, 1); }); need = null; } });
         return miss;
     }
+    // සන්නයේ මඟහැරුණු පද (වාක්‍ය සියල්ල විග්‍රහ කර ඇති විට)
+    function sannaMissing(ps) {
+        const q = ps.find(p => /^සන්නය/.test(p.h)); if (!q) return [];
+        const h = aiWords((q.raw || []).flatMap(sanna).map(x => x[0].replace(/[()]/g, ' ')).join(' ')), m = [];
+        ps.filter(p => /^පදච්/.test(p.h)).forEach(p => aiWords(p.lines.join(' ')).forEach(w => { const k = h.indexOf(w); if (k < 0) m.push(w); else h.splice(k, 1); }));
+        return m;
+    }
     function aiText(t, done) {
-        const ps = aiParts(t), miss = done ? aiMissing(ps) : [], pali = /^(පදච්|අන්වය)/;
-        return ps.map(p => (p.sen ? `<h4 class="ai-sen">${esc(p.h)}</h4>` : '') + (p.sen && !p.lines.length && !p.rows.length ? '' : `<section class="ai-sec${/^පරිවර්තනය/.test(p.h) ? ' ai-main' : ''}">${p.h && !p.sen ? `<h4>${esc(p.h)}</h4>` : ''}${p.lines.map(x => `<p${pali.test(p.h) ? ' lang="pi"' : ''}>${esc(x)}</p>`).join('')}${p.rows.length ? `<div class="ai-tab" role="table">${p.rows.map(r => `<div role="row"><b role="cell" lang="pi">${esc(r[0])}</b><span role="cell">${esc(r[1] || '')}</span><i role="cell">${esc(r[2] || '')}</i><small role="cell">${esc(r.slice(3).join(' · '))}</small></div>`).join('')}</div>` : ''}</section>`)).join('')
+        const ps = aiParts(t), miss = done ? aiMissing(ps) : [], sm = done ? sannaMissing(ps) : [], pali = /^(පදච්|අන්වය)/;
+        return ps.map(p => (p.sen ? `<h4 class="ai-sen">${esc(p.h)}</h4>` : '') + (p.sen && !p.lines.length && !p.rows.length ? '' : `<section class="ai-sec${/^පරිවර්තනය/.test(p.h) ? ' ai-main' : ''}">${p.h && !p.sen ? `<h4>${esc(p.h)}</h4>` : ''}${/^සන්නය/.test(p.h) ? (p.raw || []).map(l => `<p class="ai-sn">${sanna(l).map(([a, b], i, L) => `${a ? `<b lang="pi">${esc(a)}</b>${b ? ', ' : ''}` : ''}${esc(b)}${i < L.length - 1 ? '; ' : ''}`).join('')}</p>`).join('') : p.lines.map(x => `<p${pali.test(p.h) ? ' lang="pi"' : ''}>${esc(x)}</p>`).join('')}${p.rows.length ? `<div class="ai-tab" role="table">${p.rows.map(r => `<div role="row"><b role="cell" lang="pi">${esc(r[0])}</b><span role="cell">${esc(r[1] || '')}</span><i role="cell">${esc(r[2] || '')}</i><small role="cell">${esc(r.slice(3).join(' · '))}</small></div>`).join('')}</div>` : ''}</section>`)).join('')
+            + (sm.length ? `<p class="pv-warn">⚠️ ස්වයංක්‍රීය පරීක්ෂාව: මේ පද සන්නයේ එසේම නැත — <span lang="pi">${esc(sm.join(', '))}</span>.</p>` : '')
             + (miss.length ? `<p class="pv-warn">⚠️ ස්වයංක්‍රීය පරීක්ෂාව: මේ පද පදච්ඡේදයේ ඇතත් අන්වයේ එසේම නැත — <span lang="pi">${esc(miss.join(', '))}</span>. එම තැන් පරීක්ෂා කරන්න, නැත්නම් නැවත ලබාගන්න.</p>` : '');
     }
     /* බලා සිටින සජීවිකරණය: කැරකෙන ධර්ම චක්‍රය + වාක්‍යයේ පද එකින් එක බැබළීම. ප්‍රගති ප්‍රතිශතයක් නොව, ගත වූ කාලය පමණක් පෙන්වයි */
@@ -229,14 +243,16 @@
     /* PDF පිළිවෙළ: පාළි පාඨය → පරිවර්තනය → (වාක්‍යයෙන් වාක්‍යයට) 1 පදච්ඡේදය, 2 පද සම්බන්ධය, 3 අන්වය → සටහන් → ජයන්ති පරිවර්තනය → මූලාශ්‍ර */
     function pdfModel() {
         const ai = T.ai && T.ai.done, ps = ai ? aiParts(T.ai.text) : [], bj = T.parts.filter(p => p.found.length), date = new Date().toLocaleDateString('en-CA').replace(/-/g, '.');
-        const show = T.parts.map(p => plain(p.show).trim()).join('\n'), B = [{ t: 'cover', text: 'පාළි පරිවර්තනය', sub: `${ai ? 'පදච්ඡේදය, පද සම්බන්ධය හා අන්වය සහිතව' : bj.length ? 'බුද්ධ ජයන්ති ත්‍රිපිටක පරිවර්තනය' : 'අට්ඨකථා හා ටීකා විවරණය සහිතව'}  ·  ${date}` }];
+        const show = T.parts.map(p => plain(p.show).trim()).join('\n'), B = [{ t: 'cover', text: 'පාළි පරිවර්තනය', sub: `${ai ? 'සන්නය, පදච්ඡේදය, පද සම්බන්ධය හා අන්වය සහිතව' : bj.length ? 'බුද්ධ ජයන්ති ත්‍රිපිටක පරිවර්තනය' : 'අට්ඨකථා හා ටීකා විවරණය සහිතව'}  ·  ${date}` }];
         B.push({ t: 'pali', label: 'පාළි පාඨය', text: show, center: show.length < 260 });
         if (ai) {
             const main = ps.find(p => /^පරිවර්තනය/.test(p.h)), miss = aiMissing(ps); let n = 0;
+            const sn = ps.find(p => /^සන්නය/.test(p.h));
+            if (sn) { B.push({ t: 'h', text: 'සන්නය' }); (sn.raw || []).forEach((l, k, R) => B.push({ t: 'text', runs: sanna(l).flatMap(([a, b], i, L) => [a ? [a, 'ba'] : '', `${a && b ? ', ' : ''}${b}${i < L.length - 1 ? '; ' : ''}`]), px: 26, after: k < R.length - 1 ? 10 : 24 })); }
             if (main) B.push({ t: 'hero', label: 'සිංහල පරිවර්තනය', runs: main.lines.join('\n') });
             const notes = [];
             ps.forEach(p => {
-                if (p === main) return;
+                if (p === main || p === sn) return;
                 if (p.sen) { B.push({ t: 'sen', text: p.h }); n = 0; p.lines.forEach(x => B.push({ t: 'text', runs: x })); return; }
                 if (/^සටහන්/.test(p.h)) { notes.push(...p.lines.filter(x => !/^නැත[.]?$/.test(x))); return; }
                 if (p.h) B.push({ t: 'num', no: ++n, text: p.h });

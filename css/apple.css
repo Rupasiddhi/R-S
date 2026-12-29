@@ -270,3 +270,4 @@ html.night-mode .khanda-icon { filter: invert(1) hue-rotate(180deg); }
 @keyframes aiWord { 0%, 22%, 100% { transform: none; background: var(--surface-card); color: var(--text-muted); box-shadow: none; } 9% { transform: translateY(-5px) scale(1.05); background: var(--theme-primary); color: #FFFFFF; box-shadow: 0 8px 18px color-mix(in srgb, var(--theme-primary) 30%, transparent); } }
 @keyframes aiLink { 0%, 24%, 100% { transform: scaleX(0); opacity: 0; } 8%, 16% { transform: scaleX(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ai-wait, .ai-wheel, .ai-words span, .ai-words span::after, .ai-bar::after { animation: none; } .ai-bar::after { width: 100%; opacity: 0.4; } }
+.ai-sn { line-height: 2; } .ai-sn b { color: var(--theme-primary); }
