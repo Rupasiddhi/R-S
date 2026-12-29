@@ -163,14 +163,21 @@ function renderByanjanaWorkspace(suttaData, targetContainerId = 'viewSuttaPanel'
                 <div class="byanjana-vutti-container">
                     ${suttaData.vutti ? `
                         <span class="vutti-label">සූත්‍ර වෘත්තිය (පාළි):</span>
-                        <p class="byanjana-vutti-text">${suttaData.vutti}</p>
+                        ${suttaData.vutti.split('\n').map(x => `<p class="byanjana-vutti-text">${x}</p>`).join('')}
                     ` : ''}
                     
+                    ${suttaData.vutti_meaning ? `
+                        <hr class="byanjana-sanna-divider">
+                        <span class="vutti-label">වෘත්තියේ තේරුම:</span>
+                        <div class="sanna-vutti-meaning">${suttaData.vutti_meaning.split('\n').map(x => `<p>${parseByanjanaMarkdownBold(x)}</p>`).join('')}</div>
+                        <p class="sanna-vm-note">සන්දේහවිඝාතනී සන්නය අනුව මේ ඇප් එකට සකස් කළ සරල තේරුමකි.</p>
+                    ` : ''}
+
                     ${suttaData.vutti && suttaData.vutti_sanna ? `<hr class="byanjana-sanna-divider">` : ''}
                     
                     ${suttaData.vutti_sanna ? `
                         <span class="vutti-label">වෘත්තියේ පදයෙන් පද සන්නය:</span>
-                        <p class="byanjana-sanna-text">${parseByanjanaMarkdownBold(suttaData.vutti_sanna)}</p>
+                        ${suttaData.vutti_sanna.split('\n').map(x => `<p class="byanjana-sanna-text">${parseByanjanaMarkdownBold(x)}</p>`).join('')}
                     ` : ''}
                 </div>
             ` : ''}
