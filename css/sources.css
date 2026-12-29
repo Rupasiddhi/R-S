@@ -1,0 +1,30 @@
+/* මූලාශ්‍ර පිටුව: පුස්කොළ පත් ඉරු */
+.view-sources { display: flex; flex-direction: column; gap: 1.2rem; }
+.src-hero { position: relative; padding-top: 1.6rem; text-align: center; }
+.src-hero h2 { margin: 0 0 0.4rem; font-size: 1.7rem; line-height: 1.4; color: var(--theme-primary); }
+.src-hero > p { max-width: 42rem; margin: 0 auto 1rem; line-height: 1.85; }
+/* පොත බැඳි ලණුව */
+.src-cord { position: absolute; left: 1.2rem; right: 1.2rem; top: 0.75rem; height: 3px; border-radius: 3px; background: repeating-linear-gradient(115deg, #B98A2E 0 7px, #E6C77A 7px 11px); }
+.src-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.src-nav button { font: inherit; font-size: 0.92rem; line-height: 1.5; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.5rem 0.4rem 0.9rem; border: 1px solid var(--c); border-radius: 999px; background: var(--surface-card); color: var(--c); cursor: pointer; }
+.src-nav button:hover, .src-nav button:focus-visible { background: var(--c); color: #FFFFFF; }
+.src-nav b { min-width: 1.5rem; padding: 0 0.35rem; border-radius: 999px; background: var(--c); color: #FFFFFF; font-size: 0.8rem; text-align: center; box-sizing: border-box; }
+.src-nav button:hover b, .src-nav button:focus-visible b { background: #FFFFFF; color: var(--c); }
+.src-group { scroll-margin-top: calc(var(--header-height) + 0.8rem); }
+.src-group h3 { margin: 0 0 0.7rem; padding-left: 0.3rem; font-size: 1.2rem; line-height: 1.5; color: var(--c); }
+.src-group h3 small { display: block; font-size: 0.85rem; font-weight: 400; color: var(--text-muted); }
+.src-group ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0.8rem; }
+/* පත් ඉරුව: දෙපස ලණු සිදුරු දෙක */
+.src-leaf { position: relative; border-radius: 10px; border: 1px solid #DCC48C; color: #2B2118; box-shadow: 0 2px 6px rgba(80, 55, 10, 0.1);
+    background: repeating-linear-gradient(0deg, rgba(140, 100, 30, 0.05) 0 1px, transparent 1px 7px), linear-gradient(90deg, #F1DFB4, #FBF2DA 12%, #FBF2DA 88%, #F1DFB4); }
+.src-leaf::before, .src-leaf::after { content: ''; position: absolute; top: 50%; width: 0.7rem; height: 0.7rem; margin-top: -0.35rem; border-radius: 50%; background: #FFFFFF; border: 1px solid #B98A2E; box-shadow: inset 0 1px 2px rgba(80, 55, 10, 0.35); box-sizing: border-box; }
+.src-leaf::before { left: 0.65rem; } .src-leaf::after { right: 0.65rem; }
+.src-in { margin: 0 2rem; padding: 0.85rem 0.9rem; border-left: 2px solid var(--c); border-right: 2px solid var(--c); height: 100%; box-sizing: border-box; }
+.src-in h4 { margin: 0; font-size: 1.08rem; line-height: 1.55; color: var(--c); overflow-wrap: anywhere; }
+.src-in p { margin: 0.25rem 0 0; line-height: 1.75; font-size: 0.95rem; }
+.src-in .src-w { color: #6B5636; font-size: 0.88rem; }
+.src-in .src-r { font-size: 0.82rem; color: #6B5636; border-top: 1px dashed #CDB273; margin-top: 0.5rem; padding-top: 0.4rem; overflow-wrap: anywhere; }
+.src-leaf a { color: #7A3B0A; text-decoration: underline; text-underline-offset: 2px; }
+.src-main h4 { font-size: 1.35rem; } .src-main .src-in { text-align: center; }
+.src-note p { margin: 0.35rem 0; line-height: 1.8; }
+@media (max-width: 480px) { .src-in { margin: 0 1.55rem; padding: 0.75rem 0.7rem; } .src-leaf::before { left: 0.42rem; } .src-leaf::after { right: 0.42rem; } }
