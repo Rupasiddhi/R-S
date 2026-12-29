@@ -42,6 +42,10 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     for (const k in w.SandhiPada) assert(P._joinAll(w.SandhiPada[k][0].split('+'), k), k);
     { const s = (await P.analyze('පඤ්ඤත්තානෙවාසනානි')).splits[0]; assert(s.src && s.mean === 'පණවන ලද්දා වූ ම ආසනයෝ' && s.steps.some(x => x.rule === 'සරා සරෙ ලොපං.')); }
     { const s = (await P.analyze('ඡායාව')).splits; assert(s[0].parts.join('+') === 'chāyā+iva' && s.some(x => x.parts.join('+') === 'chāyā+eva')); assert(!P.splits('constructor').length); }
+    // 3c. පාලි භාෂාවතරණය II වචනමාලාව
+    { const pb = JSON.parse(fs.readFileSync(path.join(root, 'data/20_pb_kosa/words.json'), 'utf8')); run('js/pb-kosa.js'); w.PbKosa.setLoader(async () => pb); await w.PbKosa.ready();
+        for (const k in pb) pb[k].forEach(e => assert(e.length === 8 && 'sktau'.includes(e[0]) && e[2] && !/<|undefined/.test(e.join('|')), k));
+        assert(w.PbKosa.find(['mahāsatta'])[0].vig.includes('මහන්තො ච සො සත්තො')); assert.strictEqual(w.PbKosa.stem('munisīho'), 'munisīha'); assert(!w.PbKosa.find(['constructor']).length && !w.PbKosa.stem('constructor')); }
     // 4. නොදන්නා පදයකට තේරුමක් ගොතා නොදැක්විය යුතුය
     const u = await P.analyze('ඛ්රිස්තුවෙසු'); assert(!u.found && !u.splits.length && u.guesses.every(x => x.level === 'guess'));
     // 5. සංඝ / සඞ්ඝ, Roman ආදාන
