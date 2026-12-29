@@ -116,6 +116,19 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('settingsReset').addEventListener('click', () => rsUpdate(Object.assign({}, RS_DEFAULTS)));
     document.getElementById('settingsRefresh').addEventListener('click', rsRefreshApp);
 
+    // AI සම්බන්ධතා ලිපිනය පිටපත් කිරීම
+    const aiUrl = document.getElementById('settingsAiUrl'), aiCopy = document.getElementById('settingsAiCopy');
+    if (aiUrl && aiCopy) {
+        aiUrl.addEventListener('focus', () => aiUrl.select());
+        aiCopy.addEventListener('click', async () => {
+            let ok = false;
+            try { await navigator.clipboard.writeText(aiUrl.value); ok = true; }
+            catch (e) { aiUrl.focus(); aiUrl.select(); try { ok = document.execCommand('copy'); } catch (e2) { /* නොසලකන්න */ } }
+            aiCopy.textContent = ok ? '✓ පිටපත් විය' : 'ලිපිනය තෝරා පිටපත් කරන්න';
+            setTimeout(() => { aiCopy.textContent = 'පිටපත් කරන්න'; }, 2500);
+        });
+    }
+
     const ver = document.getElementById('settingsVersion');
     if (ver) ver.textContent = 'රූපසිද්ධි සංහිතා ' + RS_APP_VERSION;
 
