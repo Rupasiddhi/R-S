@@ -349,3 +349,9 @@
 .nama-usage-label { margin-right: 0.4rem; font-size: 0.8rem; font-weight: 700; color: var(--theme-primary, #5C1422); }
 
 .vibh-note { display: block; margin-top: 0.35rem; font-size: 0.8rem; font-weight: 400; line-height: 1.65; color: var(--text-muted); }
+
+/* පද මාරු වීම (පාසාද ⇄ උපරි) */
+.swap-w { display: inline-block; padding: 0 0.4rem; border-radius: 6px; border: 1.5px solid; line-height: 1.6; }
+.swap-a { border-color: #b3261e; color: #b3261e; }
+.swap-b { border-color: #1a5fb4; color: #1a5fb4; }
+.swap-ar { font-size: 1.25em; font-weight: 700; color: var(--theme-accent); margin: 0 0.15rem; }

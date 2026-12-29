@@ -16,6 +16,9 @@ function parseNamaMarkdownBold(text) {
 // ලෝපය, ආදේශ සහ ඊතල හැඩගැස්වීම
 function formatNamaFormula(text, rule) {
     if (!text) return '';
+    // පද මාරු වීම: පාසාද ⇄ උපරි → උපරි + පාසාද
+    const sw = text.match(/^(\S+) ⇄ (\S+) → (\S+) \+ (\S+)$/);
+    if (sw) return `<span class="swap-w swap-a">${sw[1]}</span> <span class="swap-ar" title="පද දෙක මාරු වේ">⇄</span> <span class="swap-w swap-b">${sw[2]}</span> <span class="sub-arrow">➔</span> <span class="swap-w swap-b">${sw[3]}</span> + <span class="swap-w swap-a">${sw[4]}</span>`;
     let formatted = text.replace(/~([^~]+)~/g, '<span class="lopa-cut">$1</span>');
     formatted = formatted.replace(/([^\s~→\-+()<>]+)→([^\s~→\-+()<>]+)/g, function (m, a, b) { return '<span class="sub-box">' + a + '<span class="sub-arrow">➔</span>' + b + '</span>'; });
     formatted = formatted.replace(/→/g, '<span style="color: var(--theme-accent); font-weight: bold; margin: 0 4px;">➔</span>');

@@ -784,9 +784,23 @@
     const TITLE = /^(sutta|vagga|kathā|jātaka|vatthu|bhāva|nipāta|gāma|vaṇṇanā|niddesa|saṃyutta|paṇṇāsaka|rūpa|bhūta|maya)$/;
     function nayaVig(r) {
         const seg = r.ctype.split('>').map(x => x.trim()), outer = seg[seg.length - 1], inner = seg.length > 1 ? seg[seg.length - 2] : '', stem = r.lemma, clean = x => /^[a-zāīūṅñṭḍṇḷṃ]+$/.test(x);
-        const cc = r.ccon.replace(/<\/?b>/g, '').split(' + ').map(x => lastForm(x)), cased = /^\S*<b>/.test(r.ccon), line = (r.con.split('\n').find(l => / \+ /.test(l) && !/[√*]/.test(l)) || '');
+        // දෙවන කොටස විභත්ති ගත් තප්පුරිස (upari + gaṅgāya, patta + jīvikaṃ): විග්‍රහයේ එය මුලට; සමාසයේදී පසුවට (සූ. 64)
+        const rv = r.ccon.split(' + ');
+        if (/tappurisa$/.test(r.ctype) && !/>|alutta|tuṃ/.test(r.ctype) && rv.length === 2 && /<b>/.test(rv[1]) && !/<b>/.test(rv[0]) && !/^(sa|saha|na|a|an)$/.test(rv[0])) {
+            const h = rv[0], c = rv[1].replace(/<\/?b>/g, ''), nip = /^(upari|heṭṭhā|anto|bahi|pure|pacchā|tiro|alaṃ|antarā|uttari|adho|uddhaṃ)$/.test(h), N0 = forms(c).filter(x => x.labels && isNoun(CORE.pats[IDX[x.i].p])).map(x => IDX[x.i].stem + CORE.pats[IDX[x.i].p].split(' ')[0]).find(x => stem.endsWith(x) || stem.endsWith(x.slice(1)));
+            const g = { masc: 'masc', fem: 'fem', nt: 'nt' }[r.pos] || 'masc', H = nip ? h : agree(h, g); if (N0 && clean(h) && clean(c) && H) return { v: S(`${c} ${H}`), m: [h, N0], suf: '', rev: true }; }
+        const cc = r.ccon.replace(/<\/?b>/g, '').split(' + ').map(x => lastForm(x)), cased = /^\S*<b>/.test(r.ccon), cased2 = !cased && /^\S+ \+ \S*<b>\S+<\/b>$/.test(r.ccon.trim()), line = (r.con.split('\n').find(l => / \+ /.test(l) && !/[√*]/.test(l)) || '');
         let m = line ? cleanPali(line).split(' + ').map(lastForm).filter(Boolean) : [];
         const suf = m.length > 2 && /^(ka|a|ika|ī)$/.test(m[m.length - 1]) ? m.pop() : '';
+        const lemOf = w => forms(w).filter(x => x.labels && CORE.pats[IDX[x.i].p]).map(x => IDX[x.i].stem + CORE.pats[IDX[x.i].p].split(' ')[0]).filter(x => stem.endsWith(x) || stem.slice(0, -1).endsWith(x.slice(0, -1))).sort((a, b) => b.length - a.length)[0];
+        // බහුවචන ලෙස ශබ්දකෝෂයේ ඇති ද්වන්ද්ව (කුක්කුටසූකරා)
+        if (/dvanda/.test(outer) && /ā$/.test(stem) && m.length > 1 && !pick(m[m.length - 1], isNoun) && pick(m[m.length - 1].slice(0, -1) + 'a', isNoun)) { m[m.length - 1] = m[m.length - 1].slice(0, -1) + 'a'; const v = m.map(x => { const p = pick(x, isNoun); return p ? nomOf(x, p[0]) : null; }); return { v: v.every(Boolean) ? S(v.map(x => x + ' ca').join(' ')) : '', m: m.concat('ā'), suf: '' }; }
+        // දෙවන කොටසේ විභත්තිය: උපරි + පාසාදස්ස (උපරිපාසාද); සහ + පරිවාරෙන (සපරිවාර)
+        if (cased2 && cc.length === 2 && cc.every(clean)) {
+            const b = lemOf(cc[1]); if (!b) return null;
+            if (/tappurisa/.test(outer)) return { v: S(`${cc[0]} ${cc[1]}`), m: [cc[0], b], suf: '' };
+            if (/bahubbīhi/.test(outer) && /^(sa|saha)$/.test(cc[0]) && stem === 'sa' + b) return { v: S(`saha ${cc[1]} yo vattati so`), m: ['saha', b], suf: '', saha: 1 };
+        }
         // ප්‍රධාන කොටස් දෙක ccon අනුව (පෙර කොටසේ විභක්තිය ඉවත් කර)
         if (cc.length === 2 && cc.every(clean) && !/dvanda/.test(outer)) {
             const f0 = cased ? forms(cc[0]).filter(x => x.labels && isNoun(CORE.pats[IDX[x.i].p])).map(x => IDX[x.i].stem + CORE.pats[IDX[x.i].p].split(' ')[0]).find(x => stem.startsWith(x.slice(0, -1)) || stem.startsWith(x)) : cc[0];
@@ -795,7 +809,7 @@
         if (m[0] === 'dur' || m[0] === 'dus') m[0] = 'du';
         if (m.length < 2 || !m.every(clean) || /abyayībhāva/.test(outer)) return null;
         const res = v => ({ v: v ? S(v) : '', m, suf }), [A, B] = [m[0], m[m.length - 1]], gen = { masc: 'masc', fem: 'fem', nt: 'nt' }[r.pos], bp = gen && pick(B, p => isNoun(p) && p.endsWith(gen)) || pick(B, isNoun);
-        const whole2 = m.length === 2 || cc.length === 2, bg = B === 'atta' ? 'masc' : bp ? bp[0].split(' ')[1] : gen || 'masc', nom = (x, p) => x === 'atta' ? 'attā' : (/masc/.test(p) && { atta: 'attā', rāja: 'rājā', brahma: 'brahmā' }[x]) || nomOf(x, p), Bn = /a$/.test(B) || bp ? nom(B, `x ${bg}`) : null, tag = { masc: 'so', nt: 'taṃ', fem: 'sā' }[bg];
+        const whole2 = m.length === 2 || cc.length === 2, bg = B === 'atta' ? 'masc' : bp ? bp[0].split(' ')[1] : gen || 'masc', nom = (x, p) => x === 'atta' ? 'attā' : (/masc/.test(p) && { atta: 'attā', rāja: 'rājā', brahma: 'brahmā' }[x]) || nomOf(x, p), Bn = /a$/.test(B) || bp || cased && /[īū]$/.test(B) ? nom(B, `x ${bg}`) : null, tag = { masc: 'so', nt: 'taṃ', fem: 'sā' }[bg];
         if (/dvanda/.test(outer)) { const l = m.map(x => { const p = pick(x, isNoun) || pick(x, y => /^\S+ (adj|pp)/.test(y)); return p ? nom(x, isNoun(p[0]) ? p[0] : 'a nt') : null; }); return res(l.every(Boolean) ? l.map(x => x + ' ca').join(' ') : ''); }
         if (/tappurisa/.test(outer) && cased && !/alutta|tuṃ/.test(outer) && whole2 && UPAPADA[B]) return res(`${cc[0]} ${UPAPADA[B]}`);
         if (!Bn || !whole2) return res('');
@@ -806,6 +820,9 @@
         const ap = /pp|adj/.test(r.pos) ? 'yassa soyaṃ' : { masc: 'yassa soyaṃ', nt: 'yassa taṃ', fem: 'yassa sā' }[r.pos] || 'yassa soyaṃ';
         if (/bahubbīhi/.test(outer) && NUMN[A]) { const g = bg, p = plOf(B, g), n = NUMN[A]; return res(p ? `${n.length > 1 ? n[{ masc: 0, fem: 1, nt: 2 }[g]] : n[0]} ${p} ${ap}` : ''); }
         if (/bahubbīhi/.test(outer)) return res(neg ? `natthi etassa ${Bn}` : cased && /tappurisa/.test(inner) ? `${cc[0]} ${Bn} ${ap}` : /tappurisa/.test(inner) ? '' : pre ? `${pre} ${Bn} ${ap}` : adj || noun ? `${adj || noun} ${Bn} ${ap}` : '');
+        if (/digu/.test(outer) && A === 'eka') return res(`${agree('eka', bg)} ca ${tag} ${Bn} ca`);
+        if (/kammadhāraya/.test(outer) && /^(sammā|micchā)$/.test(A)) return res(`${A} ${Bn}`);
+        if (/kammadhāraya/.test(outer) && A === 'su' && /^(gata|kata|bhāsita|desita|vutta|bhāvita|danta)$/.test(B)) return res(`suṭṭhu ${Bn}`);
         if (/digu/.test(outer)) { const n = NUMN[A], g = bp ? bp[0].split(' ')[1] : 'nt', p = plOf(B, g); return res(n && p ? `${n.length > 1 ? n[{ masc: 0, fem: 1, nt: 2 }[g]] : n[0]} ${p} samāhaṭā${g === 'nt' ? 'ni' : ''}` : ''); }
         if (/kammadhāraya/.test(outer)) return res(neg ? `na ${Bn}` : pre ? (/^(gata|kata)$/.test(B) ? '' : `${pre} ${Bn}`) : adj ? `${adj} ca ${tag} ${Bn} ca` : noun ? `${noun} eva ${Bn}` : '');
         if (/tappurisa/.test(outer)) return res(cased && !/alutta|tuṃ/.test(outer) ? `${cc[0]} ${Bn}` : neg ? `na ${Bn}` : '');
@@ -838,7 +855,8 @@
         const out = [];
         steps.forEach((x, i) => {
             const rule = String(x.rule || ''), p = out[out.length - 1], nx = steps[i + 1];
-            if (!TV.test(rule) || !p) { out.push(x); return; }
+            // විග්‍රහයක් නැත්නම් (පෙර පියවර ප්‍රකෘතියම නම්) ලොප් වන විභත්තිය නොදනී: අනුමානයෙන් නොයොදයි
+            if (!TV.test(rule) || !p || p.formula === x.formula && !/~/.test(x.formula)) { out.push(x); return; }
             if (/~/.test(x.formula)) { out.push(Object.assign({}, x, { formula: x.formula.replace(/~ො~/g, '~ඔ~') })); return; }
             // විභත්ති ලොපය ඊළඟ පියවරේ නම් මෙහි සූත්‍රය අදාළ නැත (දෙවානං + රාජා)
             if (nx && TV.test(nx.rule || '') && x.formula !== nx.formula && x.formula.replace(/ \+ /g, ' ') === String(p.formula).replace(/ \+ /g, ' ') && PK.test(rule)) { out.push(Object.assign({}, x, { rule: rule.replace(TV, '').replace(PK, '').replace(/\s+/g, ' ').trim() })); return; }
@@ -859,7 +877,28 @@
         });
         return out;
     }
-    function stemSteps(r) {
+    /* ---------- පද මාරු වීම (පුබ්බනිපාත / පරනිපාත) ----------
+       • අබ්‍යයීභාව (පාසාදස්ස උපරි → උපරිපාසාදං): 330 ටීකා “උපසග්ගනිපාතානමෙව පුබ්බනිපාතො”
+       • තප්පුරිස (ගඞ්ගාය උපරි → උපරිගඞ්ගං): 351 “තදනුපරොධෙනාති වුත්තත්තා … අමාදිවිභත්‍යන්තං පුබ්බපදං පරං සම්භවති” */
+    const swapF = (a, b) => `${a} ⇄ ${b} → ${b} + ${a}`, ABYR = 'උපසග්ගනිපාතපුබ්බකො අබ්‍යයීභාවො. නාමානං සමාසො යුත්තත්ථො.', ABYN = '(උපසග්ගනිපාතානමෙව පුබ්බනිපාතො)', TAPN = '(අමාදිවිභත්‍යන්තං පුබ්බපදං පරං සම්භවති)';
+    const swapSteps = steps => steps.map((x, i) => {
+        const m = String(x.formula || '').match(/^(\S+) \+ (\S+)$/), p = i && String(steps[i - 1].formula).replace(/ \+ \(~[^~]*~\)/g, '').replace(/~[^~]*~/g, '');
+        return m && /^උපසග්ගනිපාතපුබ්බකො අබ්‍යයීභාවො/.test(x.rule || '') && p === `${m[2]} + ${m[1]}` ? Object.assign({}, x, { formula: swapF(m[2], m[1]), rule: `${x.rule} ${ABYN}` }) : x;
+    });
+    // නිපාතය මුල් කරගත් පද: …අං රූපය අබ්‍යයීභාවයයි (338: අන්තොපාසාදං, බහිනගරං, උපරිපාසාදං, හෙට්ඨාමඤ්චං, පුරෙභත්තං, පච්ඡාභත්තං)
+    const NIPA = /^(upari|heṭṭhā|anto|bahi|pure|pacchā|tiro)(?=.{3})/, B338 = 'පාසාදස්ස අන්තො අන්තොපාසාදං, අන්තොනගරං, අන්තොවස්සං, නගරස්ස බහි බහිනගරං, පාසාදස්ස උපරි උපරිපාසාදං, උපරිමඤ්චං, මඤ්චස්ස හෙට්ඨා හෙට්ඨාමඤ්චං, හෙට්ඨාපාසාදං, භත්තස්ස පුරෙ පුරෙභත්තං, එවං පච්ඡාභත්තං.';
+    function abyaya(r, w) {
+        const m = w && /[^aāiīuūeo]aṃ$/.test(w) && (r.lemma === w || r.lemma + 'ṃ' === w) && w.match(NIPA), inBook = !!m && B338.split(/[\s,.]+/).includes(S(w)); if (!m || !inBook && !/tappurisa|abyay/.test(r.ctype)) return null;
+        const h = m[1], x = lastForm(cleanPali(r.ccon.replace(/<\/?b>/g, '')).split(' + ').pop()), b0 = w.slice(h.length, -1), cased = /\+ \S*<b>/.test(r.ccon), noun = [b0, UNDBL(b0)].find(y => pick(y, isNoun)); if (!noun) return null;
+        const gen = cased && /^chaṭṭhī/.test(r.ctype) ? x : noun + 'ssa', j = noun === b0 ? null : joins(h, noun).find(y => y.w === h + b0); if (h + b0 !== h + noun && !j || !/(ssa|naṃ)$/.test(gen)) return null;
+        const H = S(h), N = S(noun), fin = S(w.slice(0, -1)), hal = S(w.slice(0, -2));
+        const steps = lopaSteps([st(`${S(gen)} ${H}`, R.jina), st(`${S(gen)} + ${H}`, 'සකපදෙන විග්ගහො.'), st(`${N} + ${H}`, R.vibhlopa)]).concat(
+            [st(swapF(N, H), ABYR, ABYN)], j ? bookJoin(j.steps) : [], [st(fin, R.nama)], COMMON4.slice(1).map(y => st(fin, y)),
+            [[`${fin} + සියො`, 'ලිඞ්ගත්ථෙ පඨමා.'], [`${fin} + සි`, 'එකම්හි වත්තබ්බෙ එකවචනං.'], [`${fin} + සි→අං`, 'අං විභත්තීනමකාරන්තා අබ්‍යයීභාවා.'], [`${hal} - අ + අං`, R.viyoj], [`${hal} - ~අ~ + අං`, R.saralopo], [`${hal} + අං`, R.naye]].map(y => st(...y)));
+        return { kind: 'samasa', title: 'සමාස සාධනය — අබ්‍යයීභාව', vig: `${S(gen)} ${H}`, steps, final: S(w), level: 'naya', vigSanna: inBook ? 0 : 2, type: 'අබ්‍යයීභාව', books: inBook ? [{ n: 338, w: S(w), t: B338 }] : [], abya: true };
+    }
+    function stemSteps(r, w) {
+        const ab = abyaya(r, w); if (ab) return [ab];
         const out = [];
         const stem = r.lemma, lines = r.con.split('\n');
         const finalForm = { abs: 1, inf: 1, ger: 1, ind: 1 }[r.pos] ? stem : stem;
@@ -893,11 +932,14 @@
             if (nv && neg && UNDBL(members[1]) !== nv.m[nv.m.length - 1] && nv.m.length === 2) { if (nv.suf || nv.m[1].slice(0, -1) !== UNDBL(members[1]).slice(0, -1)) clean = false; }
             // ඉත්ථිලිඞ්ග විශේෂණය (සුඛා ච සා වෙදනා ච): ආ යනු ඉත්ථිප්පච්චයයි, විභත්තියක් නොවේ → පුමාව
             const femA = !sp && !maha && !neg && /a$/.test(members[0]) && new RegExp(`^${S(members[0] + '').replace(/$/, 'ා')} ච සා `).test(vig);
-            const mem = sp ? sp[0] : [maha ? 'mahanta' : femA ? members[0].slice(0, -1) + 'ā' : members[0], ...(neg ? [UNDBL(members[1])] : members.slice(1))].map(S).join(' + ');
+            const vw = vig.split(' ').map(toRoman), rev = !sp && !neg && members.length === 2 && (nv ? nv.rev : bs && s === SAMASA[5] && vw.length > 1 && vibhOf(vw[0], members[1]) && vibhOf(vw[0], members[0]) === null && vibhOf(vw[1], members[0]) !== null);
+            const mem = rev ? `${S(members[1])} + ${S(members[0])}` : sp ? sp[0] : [maha ? 'mahanta' : femA ? members[0].slice(0, -1) + 'ā' : members[0], ...(neg ? [UNDBL(members[1])] : members.slice(1))].map(S).join(' + ');
             if (!vig && !bs) steps.push(st(mem, R.jina));
             steps.push(st(mem, `${s ? s[2] : ''} නාමානං සමාසො යුත්තත්ථො. ${R.vibhlopa}`.trim(), name ? `(${name})` : ''));
+            if (rev) steps.push(st(swapF(S(members[1]), S(members[0])), 'තදනුපරොධෙන.', TAPN));
             if (femA) steps.push(st(`${S(members[0].slice(0, -1) + 'ā')}→${S(members[0])} (පුමාව)`, PUMA));
             if (sp) sp.slice(1).forEach(x => steps.push(st(...x)));
+            else if (nv && nv.saha) steps.push(st(`සහ→ස + ${S(members[1])}`, TESU));
             else if (neg) {
                 const m1 = UNDBL(members[1]), bahu = s && s[1] === 'බහුබ්බීහි';
                 steps.push(nx ? st(`න→අන් + ${S(m1)}`, 'සරෙ අන්.') : st(`න→අ + ${S(m1)}`, bahu ? NASSA : 'අත්තං නස්ස තප්පුරිසෙ.'));
@@ -1487,7 +1529,7 @@
         }
         await shards(list.map(x => x.i));
         const analyses = group(list, w);
-        analyses.forEach(g => { g.stemSteps = bookOnly(stemSteps(g.r)); });
+        analyses.forEach(g => { g.stemSteps = bookOnly(stemSteps(g.r, g.w || w)); });
         const onlyComp = analyses.length && analyses.every(g => g.pat >= 0 && !g.inflected.length && g.r.lemma !== w && basicForm(g) !== w);
         // ශබ්දකෝෂයේ සම්පූර්ණ පදයක් ලෙස ඇත්නම් බෙදීම් අවශ්‍ය නැත (ග්‍රන්ථවල නොයෙදුණු තරම් දුර්ලභ රූප හැර)
         const rare = analyses.length && phones(w).length > 7 && analyses.every(g => (g.freq === 0 || g.rule) && !g.fixed && g.r.lemma !== w);
@@ -1583,6 +1625,7 @@
     // එක් සාධනයක් ලෙස (ඇප් එකේ පද සාධන මෙන්): විග්‍රහය → ප්‍රකෘතිය → "තතො ච විභත්තියො" → සිද්ධ රූපය
     function fullSadhana(g, lab) {
         const b = g.stemSteps.filter(x => /^(samasa|taddhita|kitaka)$/.test(x.kind) && x.steps.length).pop(), s = b && lab && !lab.verb && sadhana(g, lab); if (!s) return null;
+        if (b.abya) return Object.assign({}, s, { stem: b, steps: b.steps, final: b.final, level: b.level, abya: true });
         const i = s.steps.findIndex(x => /^තතො ච විභත්තියො/.test(x.rule || '')), k = b.steps[b.steps.length - 1];
         if (i < 0 || s.steps[i].formula !== b.final || k.formula !== b.final) return null;
         return Object.assign({}, s, { stem: b, steps: b.steps.concat(s.steps.slice(i).map(x => { const y = Object.assign({}, x); delete y.part; return y; })) });
@@ -1628,7 +1671,7 @@
     }
 
     const API = {
-        similar, suggest, displaySteps, fullSadhana, splitSadhana, lopaSteps, analyze, ready, readQuery, toRoman, toSinhala, parseLabel, sadhana, declFor, patternTable, declension, nominalSteps, transposeSteps, splits, joins, forms, rec, bookHits,
+        similar, suggest, displaySteps, fullSadhana, splitSadhana, lopaSteps, swapSteps, analyze, ready, readQuery, toRoman, toSinhala, parseLabel, sadhana, declFor, patternTable, declension, nominalSteps, transposeSteps, splits, joins, forms, rec, bookHits,
         basicForm, samasaName, siPart, _joinAll: joinAll, CASE, CASE_ORDER, CASE_SENSE, GENDER, NUM, TENSE, PERSON, POS, PARA, paradigm, paradigmOf,
         root: k => CORE.roots[k], gana: n => GANA[n], pattern: p => CORE.pats[p],
         kosaEntries, kosaRoots, kosaParse, setKosaLoader(f) { kosaLoader = f; },

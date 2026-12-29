@@ -67,6 +67,10 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     { const N = require('../js/vibhatti-note.js'), T = 'තෙසං විභත්තියො ලොපා ච.', n = (v, f) => N([{ formula: v, rule: '' }, { formula: f, rule: T }], 1);
       assert(/^සි = පඨමා විභත්තියේ එකවචනය \(මෙධා\)/.test(n('මෙධා අස්ස අත්ථි', 'මෙධා~සි~ + වී'))); assert(/^යො = .*බහුවචනය \(හත්ථී, ගො\)/.test(n('හත්ථී ච ගාවො ච', 'හත්ථී~යො~ + ගො~යො~')));
       assert.strictEqual(n('රත්තියො', 'රත්ති~යො~ + ක'), 'යො = පඨමා විභත්තියේ බහුවචනය (රත්ති).'); assert.strictEqual(n('ද්වෙ රත්තියො', 'ද්වි~යො~ + රත්ති~යො~').match(/යො = /g).length, 1); assert.strictEqual(n('බුද්ධස්ස වචනං', 'බුද්ධ~ස්ස~ + වචන~අං~'), ''); }
+    // 3i. පද මාරු වීම: අබ්‍යයීභාව (330 “උපසග්ගනිපාතානමෙව පුබ්බනිපාතො”), තප්පුරිස (351 → 64 “පුබ්බපදං පරං සම්භවති”)
+    for (const [q, re, ru, ty] of [['uparipāsādaṃ', /^පාසාදස්ස උපරි\|පාසාදස්ස \+ උපරි\|පාසාද~ස්ස~ \+ උපරි\|පාසාද ⇄ උපරි → උපරි \+ පාසාද\|උපරිපාසාද\|.*\|උපරිපාසාද \+ සි→අං\|.*\|උපරිපාසාදං$/, /^උපසග්ගනිපාතපුබ්බකො/, 'අබ්‍යයීභාව'], ['uparipāsāde', /\|පාසාද ⇄ උපරි → උපරි \+ පාසාද\|උපරිපාසාද\|.*\|උපරිපාසාදෙ$/, /^තදනුපරොධෙන/, 'තප්පුරිස'], ['antosamāpatti', /^සමාපත්තියා අන්තො\|.*\|සමාපත්ති ⇄ අන්තො → අන්තො \+ සමාපත්ති\|/, /^තදනුපරොධෙන/, 'තප්පුරිස'], ['upanagaraṃ', /\|නගර ⇄ උප → උප \+ නගර\|උපනගර\|/, /^උපසග්ගනිපාතපුබ්බකො/, '']]) {
+        const x = await full(q), g = (await P.analyze(q)).analyses.find(y => y.stemSteps.length), k = g.stemSteps[0].steps.find(y => /⇄/.test(y.formula)); assert(re.test(x), q + ' ' + x); assert(ru.test(k.rule), k.rule); assert(!ty || g.stemSteps[0].type.includes(ty), g.stemSteps[0].type); }
+    { const x = await full('buddhavacanaṃ'); assert(!/⇄/.test(x), x); }
     // 4. නොදන්නා පදයකට තේරුමක් ගොතා නොදැක්විය යුතුය
     const u = await P.analyze('ඛ්රිස්තුවෙසු'); assert(!u.found && !u.splits.length && u.guesses.every(x => x.level === 'guess'));
     // 5. සංඝ / සඞ්ඝ, Roman ආදාන
