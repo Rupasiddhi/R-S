@@ -25,6 +25,6 @@
 .src-in .src-w { color: #6B5636; font-size: 0.88rem; }
 .src-in .src-r { font-size: 0.82rem; color: #6B5636; border-top: 1px dashed #CDB273; margin-top: 0.5rem; padding-top: 0.4rem; overflow-wrap: anywhere; }
 .src-leaf a { color: #7A3B0A; text-decoration: underline; text-underline-offset: 2px; }
-.src-main h4 { font-size: 1.35rem; } .src-main .src-in { text-align: center; }
+.src-main { grid-column: 1 / -1; } .src-main h4 { font-size: 1.35rem; } .src-main .src-in { text-align: center; }
 .src-note p { margin: 0.35rem 0; line-height: 1.8; }
 @media (max-width: 480px) { .src-in { margin: 0 1.55rem; padding: 0.75rem 0.7rem; } .src-leaf::before { left: 0.42rem; } .src-leaf::after { right: 0.42rem; } }
