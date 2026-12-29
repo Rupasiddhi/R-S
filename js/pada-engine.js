@@ -1272,9 +1272,14 @@
         if (e === 'anta') return [st(`${S(x + 'anta')} + ඊ`, 'නදාදිතො වා ඊ.'), st(`${S(x + 'ant')} - ~අ~ + ඊ → ${S(x + 'antī')}`, `${R.saralopo} ${R.naye}`)];
         return [];
     }
+    // DPD නිරුක්තියෙන් ගොඩනැඟූ සාධන ('dict') නිවැරදි නොවන බැවින් පිළිතුරුවලට නොගනී.
+    // එම පදයට රූපසිද්ධියේ පාඨයක් ඇත්නම් එම පාඨය පමණක් (පියවර නැතිව) තබයි.
+    const KINDS = { samasa: 'සමාස', taddhita: 'තද්ධිත', kitaka: 'කිතක', sandhi: 'සන්ධි' };
+    const bookOnly = list => list.map(s => (s.level !== 'dict' ? s : s.books && s.books.length ? { kind: s.kind, title: `${KINDS[s.kind]} සාධනය — රූපසිද්ධියේ පාඨය`, steps: [], final: s.final, level: 'book', books: s.books } : null)).filter(Boolean);
     function sadhana(g, lab) {
         const r = sadhanaCore(g, lab);
-        if (r && lab.nom && lab.gender === 'fem') { const pre = femStem(g); if (pre.length && r.level !== 'dict') {
+        if (r && r.level === 'dict') return null;
+        if (r && lab.nom && lab.gender === 'fem') { const pre = femStem(g); if (pre.length) {
             const i = r.steps.findIndex(s => s.part === 2), rest = i > 0 ? r.steps.slice(i) : r.steps, stem = rest[0].formula;
             const body = rest.filter((s, k) => k || s.rule !== R.jina);
             r.steps = [{ formula: pre[0].formula.split(' + ')[0], rule: R.jina, part: 1 }].concat(pre, [{ formula: stem, rule: R.jina, part: 2 }], body);
@@ -1307,7 +1312,7 @@
         }
         await shards(list.map(x => x.i));
         const analyses = group(list, w);
-        analyses.forEach(g => { g.stemSteps = stemSteps(g.r); });
+        analyses.forEach(g => { g.stemSteps = bookOnly(stemSteps(g.r)); });
         const onlyComp = analyses.length && analyses.every(g => g.pat >= 0 && !g.inflected.length && g.r.lemma !== w && basicForm(g) !== w);
         // ශබ්දකෝෂයේ සම්පූර්ණ පදයක් ලෙස ඇත්නම් බෙදීම් අවශ්‍ය නැත (ග්‍රන්ථවල නොයෙදුණු තරම් දුර්ලභ රූප හැර)
         const rare = analyses.length && phones(w).length > 7 && analyses.every(g => (g.freq === 0 || g.rule) && !g.fixed && g.r.lemma !== w);
