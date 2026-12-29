@@ -161,25 +161,29 @@ Every word of the text is glossed in the සන්නය, and its meanings agree
     /* Gemini Interactions API; store:false = සංවාදය Google හි ගබඩා නොකරන ලෙස */
     // කාර්යබහුල නම් නැවත උත්සාහය; එසේත් නැත්නම් / සීමාව ඉක්මවා නම් වෙනත් නොමිලේ මොඩලයක් (ගෙවන මොඩලයකට ස්වයංක්‍රීයව මාරු නොවේ)
     const FREE = ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash'];
+    const nameOf = P => P[1].split(' — ')[0];
     async function geminiTry(user, onText, onStatus) {
         stop(); const ac = live = new AbortController(), first = cur(), chain = [first, ...FREE.filter(x => x !== first[0]).map(x => MODELS.find(m => m[0] === x))]; let err = null;
         const wait = ms => new Promise((ok, no) => { const t = setTimeout(ok, ms); ac.signal.addEventListener('abort', () => { clearTimeout(t); no(new DOMException('', 'AbortError')); }, { once: true }); });
         try {
-            const open = chain.filter(P => !quota(P[0]).out);                         // අද අවසන් වූ බව දන්නා මොඩල මඟහරී; සියල්ල අවසන් නම් තේරූ එක පමණක් නැවත බලයි
-            for (const P of open.length ? open : [first]) for (let n = 0; n < 2; n++) {
-                const nm = P[1].split(' — ')[0];
-                try { if (P !== first && !n) onStatus(`${first[1].split(' — ')[0]} දැන් නොලැබේ. ${nm} උත්සාහ කරමින්…`); const x = await gemini(P, ac, user, onText); if (P !== first) x.swap = 1; return x; } catch (e) {
-                    if (!e.gemini) throw e; err = err || e; onText('');
-                    const t = `${e.code || ''} ${e.message}`, busy = e.status >= 500 || !e.status || /overload|unavailable|deadline|timeout/i.test(t);
-                    if (e.status === 429) {
-                        const q = limitInfo(e);
-                        if (q.day) { note(P[0], x => { x.out = 1; }); if (q.limit) { const l = js(LIM, {}); l[P[0]] = q.limit; put(LIM, l); } break; }
-                        if (!n && (q.minute || q.wait) && q.wait <= 65) { const w = (q.wait || 30) + 1; onStatus(`විනාඩියකට දෙන සීමාව ඉක්මවිණි. තත්පර ${w}කින් නැවත උත්සාහ කරයි…`); await wait(w * 1000); continue; }
-                        break;
+            const open = chain.filter(P => !quota(P[0]).out), L = open.length ? open : [first], gone = new Set();   // අද අවසන් වූ බව දන්නා මොඩල මඟහරී; සියල්ල අවසන් නම් තේරූ එක පමණක් නැවත බලයි
+            // කාර්යබහුල (503) පිළිතුරද දෛනික සීමාවෙන් වැය වේ. එබැවින් එකම මොඩලයට නැවත නොයවා ඊළඟ එකට යයි; සියල්ල කාර්යබහුල නම් පමණක් තත්පර 8කින් තවත් වටයක්
+            for (let round = 0; round < 2; round++) {
+                if (round) { if (gone.size === L.length) break; onStatus('මොඩල සියල්ල කාර්යබහුලයි. ටිකකින් නැවත උත්සාහ කරමින්…'); await wait(8000); }
+                for (const P of L) for (let n = 0; n < 2 && !gone.has(P); n++) {
+                    const nm = nameOf(P);
+                    try { if (P !== first) onStatus(`${nameOf(first)} දැන් නොලැබේ. ${nm} උත්සාහ කරමින්…`); const x = await gemini(P, ac, user, onText); if (P !== first) x.swap = 1; return x; } catch (e) {
+                        if (!e.gemini) throw e; err = err || e; onText('');
+                        if (e.status === 429) {
+                            const q = limitInfo(e);
+                            if (q.day) { note(P[0], x => { x.out = 1; }); if (q.limit) { const l = js(LIM, {}); l[P[0]] = q.limit; put(LIM, l); } }
+                            else if (!n && (q.minute || q.wait) && q.wait <= 65) { const w = (q.wait || 30) + 1; onStatus(`විනාඩියකට දෙන සීමාව ඉක්මවිණි. තත්පර ${w}කින් නැවත උත්සාහ කරයි…`); await wait(w * 1000); continue; }
+                            gone.add(P); break;
+                        }
+                        if (e.status === 404) { gone.add(P); break; }
+                        if (!(e.status >= 500 || !e.status || /overload|unavailable|deadline|timeout/i.test(`${e.code || ''} ${e.message}`))) throw e;
+                        break;                                                  // කාර්යබහුල: ඊළඟ මොඩලය
                     }
-                    if (e.status === 404) break;                    // ඊළඟ මොඩලය
-                    if (!busy) throw e;
-                    if (!n) { onStatus(`${nm} කාර්යබහුලයි. නැවත උත්සාහ කරමින්…`); await wait(3000); }
                 }
             }
             throw err;
@@ -189,6 +193,7 @@ Every word of the text is glossed in the සන්නය, and its meanings agree
         const fail = (status, x) => Object.assign(new Error((x && x.message) || ''), { gemini: 1, status, code: x && (x.status || x.code), details: x && x.details });
         {
             const r = await fetch(G + 'interactions', { method: 'POST', signal: ac.signal, headers: { 'x-goog-api-key': key(), 'content-type': 'application/json' }, body: JSON.stringify({ model: P[0], system_instruction: SYSTEM, input: user, stream: true, store: false, generation_config: { thinking_level: 'high', max_output_tokens: 65536 } }) });
+            if (r.status >= 500) note(P[0], x => { x.n++; });                    // අසාර්ථක වුවත් Google දෛනික සීමාවට ගණන් කරයි
             if (!r.ok) throw fail(r.status, ((await r.json().catch(() => ({}))) || {}).error);
             note(P[0], x => { x.n++; delete x.out; });
             const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', text = '', end = null;
