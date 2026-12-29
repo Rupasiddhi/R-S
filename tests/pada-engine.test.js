@@ -166,6 +166,13 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     }
     assert(!(await At.catukka(['rukkha'])).length);
     const cd = await At.codana([...(await At.find(['phassa'])).t], v => v.startsWith('phass')); assert(cd.length && /nanu|kasmā/i.test(cd[0].text));
+    // 5o. කිතක සාධනය රූපසිද්ධිය අනුව (පොතේ සූත්‍රය හා ප්‍රත්‍යය)
+    for (const [q, pac, rule, last] of [['phasso', '+ ණ', 'විස රුජ පදාදිතො ණ.', 'ඵස්ස් + අ → ඵස්ස'], ['dhammo', '+ රම්ම', 'ධරාදීහි රම්මො.', 'ධ + ම්ම → ධම්ම'], ['kammaṃ', '+ රම්ම', 'ධරාදීහි රම්මො.', 'ක + ම්ම → කම්ම'], ['rogo', '+ ණ', 'විස රුජ පදාදිතො ණ.', 'රොග් + අ → රොග'], ['vinayo', '+ අ', 'සබ්බතො ණ්වු ත්වාවී වා.', 'වි + නය් + අ → විනය'], ['kārako', '+ ණ්වු', 'සබ්බතො ණ්වු ත්වාවී වා.', 'කාර් + අක → කාරක'], ['bodhi', '+ ඉ', 'මුනාදීහි චි.', 'බොධ් + ඉ → බොධි'], ['cāgo', '+ ණ', 'භාවෙ ච.', 'චාග් + අ → චාග']]) {
+        const a = (await P.analyze(q)).analyses.map(g => g.stemSteps.find(s => s.kind === 'kitaka' && s.book)).find(Boolean); assert(a && a.level === 'naya', q);
+        const i = a.steps.findIndex(s => s.rule === rule); assert(i > 0 && a.steps[i].formula.endsWith(pac), q + ' ' + rule); assert(a.steps.some(s => s.formula === last), q + ' ' + a.steps.map(s => s.formula));
+    }
+    // පොතේ උපුටා ගත් පාඨ එසේම සූත්‍ර පෙළේ තිබිය යුතුය
+    { const src = ['01_kitaka_kiccha', '02_kitaka_tekalika', '03_kitaka_atita', '04_kitaka_tavetuna', '05_kitaka_vattamana', '06_kitaka_unadi'].flatMap(k => D[k]).map(s => s.vutti || '').join(' ') + Object.values(w.KitakaTika).flat().map(x => x.pali || '').join(' '), cl = t => t.replace(/<[^>]*>|\[[^\]]*\]|\*\*/g, '').replace(/\s+/g, ''), all = cl(src); let ok = 0, n0 = 0; for (const k in w.RupaKita) { n0++; if (all.includes(cl(w.RupaKita[k].t.replace(/^… | …$/g, '')))) ok++; else if (n0 - ok < 4) console.log(k, w.RupaKita[k].t.slice(0, 160)); } assert(ok === n0, `${ok}/${n0}`); }
     // 5k. සමාන පද හා ලියන අතරතුර යෝජනා
     const sm = await P.similar('upādinna', ['upādinna']); assert(sm.starts.length > 1 && sm.starts.every(x => x.startsWith('upādinn')) && sm.has.includes('anupādinna'));
     assert((await P.similar('nibbana', [])).near.concat((await P.similar('nibbana', [])).starts).includes('nibbāna'));

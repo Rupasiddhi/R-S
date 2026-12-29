@@ -584,10 +584,13 @@
         paintCx();
     }
     const navHtml = () => [1, 2, 3, 4, 5, 6].filter(n => document.getElementById('pvSec' + n)).map(n => `<button type="button" class="pv-tab" data-act="sec" data-i="${n}">${n}. ${SEC[n][0]}</button>`).join('');
+    // රූපසිද්ධියේම පාඨය: පදය හා සූත්‍රය සමඟ
+    const kitaNo = n => { const h = ['01_kitaka_kiccha', '02_kitaka_tekalika', '03_kitaka_atita', '04_kitaka_tavetuna', '05_kitaka_vattamana', '06_kitaka_unadi'].flatMap(k => (window.SuttaDatabase || {})[k] || []).find(x => x.sutta_number === n); return h ? String(h.sutta_name).replace(/\[.*$/, '') : `සූ. ${n}`; };
+    const bookKitaHtml = b => `<blockquote class="pv-q pv-exact"><p lang="pi">${paliHtml(E.toRoman(b.t), w => w === E.toRoman(b.w))}</p><cite>පදරූපසිද්ධිය · ${esc(kitaNo(b.n))}</cite></blockquote>`;
     function sectionsHtml(r, g) {
         const x = g.r, nip = x.pos === 'ind' || x.pos === 'prefix', sid = siddhiOf(g);
         const s1 = on('gram') ? card(`🏷 ${esc(ST.res.si)}`, dl(factsOf(g)) + (x.root && E.root(x.root) ? '<div id="padaDhatu"></div>' : '')) : '';
-        const steps = !on('sadh') ? '' : g.stemSteps.map(s => card(`${{ samasa: '🧩', sandhi: '🔗', kitaka: '🌱', taddhita: '🌿' }[s.kind]} ${esc(s.title)}`, `<p class="pv-hint">${badge(s.level)} ${s.kind === 'sandhi' ? '' : LEVEL.dict[2]}</p>${s.kind === 'sandhi' ? partsHtml(s.parts) : ''}${stepsHtml(s.steps, s.final)}`)).join('');
+        const steps = !on('sadh') ? '' : g.stemSteps.map(s => card(`${{ samasa: '🧩', sandhi: '🔗', kitaka: '🌱', taddhita: '🌿' }[s.kind]} ${esc(s.title)}`, `<p class="pv-hint">${badge(s.level)} ${s.kind === 'sandhi' ? '' : s.kind === 'kitaka' && s.level === 'naya' ? 'ප්‍රත්‍යය හා සූත්‍ර රූපසිද්ධියේ කිබ්බිධානකණ්ඩයෙනි; පියවර ඒ අනුව පෙළගස්වා ඇත' : LEVEL.dict[2]}</p>${s.kind === 'sandhi' ? partsHtml(s.parts) : ''}${s.book ? bookKitaHtml(s.book) : ''}${stepsHtml(s.steps, s.final)}`)).join('');
         const s2 = (sid.length && on('gram', 'sadh') ? card('🧩 පදය සෑදී ඇති කොටස්', dl(sid)) : '') + steps + (r.book.length && on('sadh') ? bookHtml(r.book) : '') + (on('sadh') || ST.cell ? formSteps(g) : '') + (on('table') ? tableHtml(g) : '');
         const ty = x.ctype ? `<p class="pv-now">සමාසය: <b>${esc(E.samasaName(x.ctype))}</b></p>` : x.deriv === 'taddhita' ? '<p class="pv-now">තද්ධිත පදයකි</p>' : '';
         const s3 = nip || isVerb(g) || g.pat < 0 && x.pos !== 'sandhi' || !on('vig') ? '' : card('✍️ පාළි විග්‍රහය', x.pos === 'sandhi' ? '<p class="pv-hint">සන්ධි පදයක් බැවින් විග්‍රහ වාක්‍යයක් නැත; 2 වන කොටසේ විසන්ධිය බලන්න. එක් එක් පදයේ විග්‍රහය එම පදය ස්පර්ශ කර බලන්න.</p>' : `${ty}<div id="padaVig">${vigHtml(g)}</div>`);
@@ -735,7 +738,7 @@
         if (want.sadh) {
             const bh = r.book[ST.b]; if (bh) { H('ග්‍රන්ථයේ ඇති සාධනය', 23); P([bh.item.word || String(bh.item.sutta_name || '').replace(/\[.*$/, ''), 'b'], ` ${[bh.d.vibhatti, bh.d.vacana].filter(Boolean).join(' · ')}`); steps(bh.d.steps, bh.d.final_result || bh.d.word); }
             if (g) {
-                g.stemSteps.forEach(s => { H(s.title, 22); B.push({ t: 'note', runs: lv(s.level) }); steps(s.steps, s.final); });
+                g.stemSteps.forEach(s => { H(s.title, 22); if (s.book) B.push({ t: 'quote', runs: s.book.t, cite: `පදරූපසිද්ධිය · ${kitaNo(s.book.n)}` }); B.push({ t: 'note', runs: s.kind === 'kitaka' && s.level === 'naya' ? '[රූපසිද්ධිය අනුව] ප්‍රත්‍යය හා සූත්‍ර කිබ්බිධානකණ්ඩයෙනි; පියවර ඒ අනුව පෙළගස්වා ඇත.' : lv(s.level) }); steps(s.steps, s.final); });
                 const lab = ST.cell ? E.parseLabel(ST.cell.lab) : g.inflected[Math.min(ST.lab, g.inflected.length - 1)], w = ST.cell ? ST.cell.w : r.w;
                 const s = lab && E.sadhana(Object.assign({}, g, { w }), lab);
                 if (s) { H(lab.verb ? 'ආඛ්‍යාත පද සාධනය' : 'විභක්ති පද සාධනය', 24); P([S(w), 'b'], ` — ${lab.text}`); B.push({ t: 'note', runs: lv(s.level) + (s.like && s.level === 'naya' ? ` (${s.like} → ${s.likeWord})` : '') }); steps(s.steps, s.final); }
