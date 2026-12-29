@@ -199,3 +199,8 @@ button.pv-mean { cursor: pointer; }
 .pv-dab { font-size: 0.82em; color: var(--text-muted); } .pv-srcs { font-weight: 400; color: var(--text-muted); }
 /* AI මගින් සකස් කළ අර්ථ: වෙනස් පෙනුමකින් */
 .pv-aisrc { border-left-style: dashed; } .pv-aisrc .pv-sum { font-weight: 400; font-size: 1.08rem; } .pv-my { font-size: 0.88rem; color: var(--text-muted); } .pv-my summary { cursor: pointer; padding: 0.2rem 0; }
+/* පද සාධන වගුව: ඇප් එකේ .deriv-table පෙනුමම */
+.pv-table .rule-badge { white-space: normal; line-height: 1.7; }
+.pv-table .pv-r small { margin-top: 0.15rem; }
+.pv-table .rule-badge .pv-rule { text-decoration: none; border-bottom: 0; }
+.pv-table .rule-badge .pv-rule b { margin-left: 0; padding-left: 0; }
