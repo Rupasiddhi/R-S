@@ -591,10 +591,6 @@ window.SuttaDatabase["03b_taddhita_bhava_sadhana"] = [
    },
    {
     "formula": "රමණීයත්ත",
-    "rule": "නයෙ පරං යුත්තෙ."
-   },
-   {
-    "formula": "රමණීයත්ත",
     "rule": "තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච."
    }
   ],

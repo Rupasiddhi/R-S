@@ -2265,10 +2265,6 @@ window.SuttaDatabase["07_abyaya"] = [
           {
             "formula": "ප + ~සි~",
             "rule": "සබ්බාසමාවුසොපසග්ගනිපාතාදීහි ච."
-          },
-          {
-            "formula": "ප",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "ප"
@@ -2287,10 +2283,6 @@ window.SuttaDatabase["07_abyaya"] = [
           {
             "formula": "ආවුසො + ~සි / යො~",
             "rule": "සබ්බාසමාවුසොපසග්ගනිපාතාදීහි ච. (සසඞ්ඛ්‍යත්තදීපනත්ථං විසුං ගහණං)"
-          },
-          {
-            "formula": "ආවුසො",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "ආවුසො"
@@ -2309,10 +2301,6 @@ window.SuttaDatabase["07_abyaya"] = [
           {
             "formula": "ච + ~සි~",
             "rule": "සබ්බාසමාවුසොපසග්ගනිපාතාදීහි ච."
-          },
-          {
-            "formula": "ච",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "ච"

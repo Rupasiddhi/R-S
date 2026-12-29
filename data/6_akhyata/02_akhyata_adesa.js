@@ -333,10 +333,6 @@ window.SuttaDatabase["02_akhyata_adesa"] = [
                     {
                         "formula": "වුච්ච + [තෙ → ති]",
                         "rule": "අත්තනොපදානි පරස්සපදත්තං."
-                    },
-                    {
-                        "formula": "වුච්ච + ති → වුච්චති",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     }
                 ],
                 "final_result": "වුච්චති"

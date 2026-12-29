@@ -474,10 +474,6 @@ window.SuttaDatabase["04_akhyata_dhatuppaccaya"] = [
                     {
                         "formula": "වී + මං + ස + ති",
                         "rule": "එකම්හි වත්තබ්බෙ එකවචනං."
-                    },
-                    {
-                        "formula": "වී + මං + ස + ති → වීමංසති",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     }
                 ],
                 "final_result": "වීමංසති"
@@ -746,10 +742,6 @@ window.SuttaDatabase["04_akhyata_dhatuppaccaya"] = [
                     {
                         "formula": "ජි + ගී + ස + ති",
                         "rule": "එකම්හි වත්තබ්බෙ එකවචනං."
-                    },
-                    {
-                        "formula": "ජි + ගී + ස + ති → ජිගීසති",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     }
                 ],
                 "final_result": "ජිගීසති"
@@ -812,10 +804,6 @@ window.SuttaDatabase["04_akhyata_dhatuppaccaya"] = [
                     {
                         "formula": "වි + ජි + ගී + ස + ති",
                         "rule": "එකම්හි වත්තබ්බෙ එකවචනං."
-                    },
-                    {
-                        "formula": "වි + ජි + ගී + ස + ති → විජිගීසති",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     }
                 ],
                 "final_result": "විජිගීසති"
@@ -882,10 +870,6 @@ window.SuttaDatabase["04_akhyata_dhatuppaccaya"] = [
                     {
                         "formula": "සු + ස්සූ + ස + ති",
                         "rule": "එකම්හි වත්තබ්බෙ එකවචනං."
-                    },
-                    {
-                        "formula": "සු + ස්සූ + ස + ති → සුස්සූසති",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     }
                 ],
                 "final_result": "සුස්සූසති"
@@ -956,10 +940,6 @@ window.SuttaDatabase["04_akhyata_dhatuppaccaya"] = [
                     {
                         "formula": "පි + වා + ස + ති",
                         "rule": "එකම්හි වත්තබ්බෙ එකවචනං."
-                    },
-                    {
-                        "formula": "පි + වා + ස + ති → පිවාසති",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     }
                 ],
                 "final_result": "පිවාසති"
@@ -1022,10 +1002,6 @@ window.SuttaDatabase["04_akhyata_dhatuppaccaya"] = [
                     {
                         "formula": "වි + ජි + ගී + ස + ති",
                         "rule": "එකම්හි වත්තබ්බෙ එකවචනං."
-                    },
-                    {
-                        "formula": "වි + ජි + ගී + ස + ති → විජිගීසති",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     }
                 ],
                 "final_result": "විජිගීසති"

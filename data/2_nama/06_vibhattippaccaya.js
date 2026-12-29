@@ -54,10 +54,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "පුරිසතො",
             "rule": "ත්වාදයො විභත්තිසඤ්ඤා."
-          },
-          {
-            "formula": "පුරිසතො",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "පුරිසතො"
@@ -80,10 +76,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "පුරිසතො",
             "rule": "ත්වාදයො විභත්තිසඤ්ඤා."
-          },
-          {
-            "formula": "පුරිසතො",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "පුරිසතො"
@@ -102,10 +94,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "සබ්බ + (ස්මා / හි)→තො",
             "rule": "ක්වචි තො පඤ්චම්‍යත්ථෙ."
-          },
-          {
-            "formula": "සබ්බතො",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "සබ්බතො"
@@ -187,10 +175,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "යතො (තො විභත්තිසඤ්ඤා → පදං)",
             "rule": "ත්වාදයො විභත්තිසඤ්ඤා."
-          },
-          {
-            "formula": "යතො",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "යතො"
@@ -213,10 +197,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "අමුතො",
             "rule": "ත්වාදයො විභත්තිසඤ්ඤා."
-          },
-          {
-            "formula": "අමුතො",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "අමුතො"
@@ -273,10 +253,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "කිං→කු + තො",
             "rule": "ත්‍රතොථෙසු ච."
-          },
-          {
-            "formula": "කුතො",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "කුතො"
@@ -299,10 +275,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "කිං→කු + තො",
             "rule": "ත්‍රතොථෙසු ච."
-          },
-          {
-            "formula": "කුතො",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "කුතො"
@@ -329,10 +301,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "කිං→කු + ථ → ත්ථ",
             "rule": "පරද්වෙභාවො ඨානෙ."
-          },
-          {
-            "formula": "කුත්ථ",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "කුත්ථ"
@@ -389,10 +357,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "එත→අ + තො",
             "rule": "සබ්බස්සෙතස්සාකාරො වා."
-          },
-          {
-            "formula": "අතො",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "අතො"
@@ -419,10 +383,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "එත→අ + ථ → ත්ථ",
             "rule": "පරද්වෙභාවො ඨානෙ."
-          },
-          {
-            "formula": "අත්ථ",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "අත්ථ"
@@ -483,10 +443,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "එ + තො→ත්තො",
             "rule": "පරද්වෙභාවො ඨානෙ."
-          },
-          {
-            "formula": "එත්තො",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "එත්තො"
@@ -513,10 +469,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "එ + ථ→ත්ථ",
             "rule": "පරද්වෙභාවො ඨානෙ."
-          },
-          {
-            "formula": "එත්ථ",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "එත්ථ"
@@ -574,10 +526,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "ඉම→ඉ + තො",
             "rule": "ඉමස්සි ථංදානිහතොධෙසු ච."
-          },
-          {
-            "formula": "ඉතො",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "ඉතො"
@@ -596,10 +544,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "ආදි + ස්මිං→තො",
             "rule": "ක්වචි තො පඤ්චම්‍යත්ථෙ. (යොගවිභාගෙන)"
-          },
-          {
-            "formula": "ආදිතො",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "ආදිතො"
@@ -618,10 +562,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "අනිච්ච + නා→තො",
             "rule": "ක්වචි තො පඤ්චම්‍යත්ථෙ. (යොගවිභාගෙන)"
-          },
-          {
-            "formula": "අනිච්චතො",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "අනිච්චතො"
@@ -675,10 +615,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "සබ්බ + (ස්මිං / සු)→ත්‍ර",
             "rule": "ත්‍රථ සත්තමියා සබ්බනාමෙහි."
-          },
-          {
-            "formula": "සබ්බත්‍ර",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "සබ්බත්‍ර"
@@ -701,10 +637,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "සබ්බ + ථ→ත්ථ",
             "rule": "පරද්වෙභාවො ඨානෙ."
-          },
-          {
-            "formula": "සබ්බත්ථ",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "සබ්බත්ථ"
@@ -723,10 +655,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "ය + ස්මිං→ත්‍ර",
             "rule": "ත්‍රථ සත්තමියා සබ්බනාමෙහි."
-          },
-          {
-            "formula": "යත්‍ර",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "යත්‍ර"
@@ -749,10 +677,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "ත + ථ→ත්ථ",
             "rule": "පරද්වෙභාවො ඨානෙ."
-          },
-          {
-            "formula": "තත්ථ",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "තත්ථ"
@@ -775,10 +699,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "කිං→කු + ත්‍ර",
             "rule": "ත්‍රතොථෙසු ච."
-          },
-          {
-            "formula": "කුත්‍ර",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "කුත්‍ර"
@@ -805,10 +725,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "ක + ථ→ත්ථ",
             "rule": "පරද්වෙභාවො ඨානෙ."
-          },
-          {
-            "formula": "කත්ථ",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "කත්ථ"
@@ -865,10 +781,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "එත→අ + ත්‍ර",
             "rule": "ත්‍රෙ නිච්චං."
-          },
-          {
-            "formula": "අත්‍ර",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "අත්‍ර"
@@ -895,10 +807,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "අ + ථ→ත්ථ",
             "rule": "පරද්වෙභාවො ඨානෙ."
-          },
-          {
-            "formula": "අත්ථ",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "අත්ථ"
@@ -925,10 +833,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "එ + ථ→ත්ථ",
             "rule": "පරද්වෙභාවො ඨානෙ."
-          },
-          {
-            "formula": "එත්ථ",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "එත්ථ"
@@ -980,10 +884,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "සබ්බ + ස්මිං→ධි",
             "rule": "සබ්බතො ධි."
-          },
-          {
-            "formula": "සබ්බධි",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "සබ්බධි"
@@ -1133,10 +1033,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "ක + ස්මිං→දා",
             "rule": "කිංසබ්බඤ්ඤෙකයකුහි දා දාචනං."
-          },
-          {
-            "formula": "කදා",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "කදා"
@@ -1159,10 +1055,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "ක + ස්මිං→හං",
             "rule": "හිංහංහිඤ්චනං."
-          },
-          {
-            "formula": "කහං",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "කහං"
@@ -1219,10 +1111,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "කිං→කු + හිං",
             "rule": "කු හිංහංසු ච."
-          },
-          {
-            "formula": "කුහිං",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "කුහිං"
@@ -1245,10 +1133,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "කිං→කු + හං",
             "rule": "කු හිංහංසු ච."
-          },
-          {
-            "formula": "කුහං",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "කුහං"
@@ -1271,10 +1155,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "කිං→කු + හිඤ්චනං",
             "rule": "කු හිංහංසු ච. (චග්ගහණෙන)"
-          },
-          {
-            "formula": "කුහිඤ්චනං",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "කුහිඤ්චනං"
@@ -1331,10 +1211,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "කිං→කු + හිං",
             "rule": "කු හිංහංසු ච."
-          },
-          {
-            "formula": "කුහිං",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "කුහිං"
@@ -1357,10 +1233,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "කිං→කු + හං",
             "rule": "කු හිංහංසු ච."
-          },
-          {
-            "formula": "කුහං",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "කුහං"
@@ -1383,10 +1255,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "කිං→කු + හිඤ්චනං",
             "rule": "කු හිංහංසු ච. (චග්ගහණෙන)"
-          },
-          {
-            "formula": "කුහිඤ්චනං",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "කුහිඤ්චනං"
@@ -1409,10 +1277,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "කිං→කු + දාචනං",
             "rule": "කු හිංහංසු ච. (චග්ගහණෙන)"
-          },
-          {
-            "formula": "කුදාචනං",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "කුදාචනං"
@@ -1464,10 +1328,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "ත + ස්මිං→හිං",
             "rule": "තම්හා ච."
-          },
-          {
-            "formula": "තහිං",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "තහිං"
@@ -1486,10 +1346,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "ත + ස්මිං→හං",
             "rule": "තම්හා ච."
-          },
-          {
-            "formula": "තහං",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "තහං"
@@ -1545,10 +1401,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "ඉම→ඉ + හ",
             "rule": "ඉමස්සි ථංදානිහතොධෙසු ච."
-          },
-          {
-            "formula": "ඉහ",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "ඉහ"
@@ -1571,10 +1423,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "ඉම→ඉ + ධ",
             "rule": "ඉමස්සි ථංදානිහතොධෙසු ච."
-          },
-          {
-            "formula": "ඉධ",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "ඉධ"
@@ -1626,10 +1474,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "ය + ස්මිං→හිං",
             "rule": "යතො හිං."
-          },
-          {
-            "formula": "යහිං",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "යහිං"
@@ -1686,10 +1530,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "කිං→ක + දා",
             "rule": "කිස්ස ක වෙ ච. (චග්ගහණෙන)"
-          },
-          {
-            "formula": "කදා",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "කදා"
@@ -1708,10 +1548,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "සබ්බ + ස්මිං→දා",
             "rule": "කිංසබ්බඤ්ඤෙකයකුහි දා දාචනං."
-          },
-          {
-            "formula": "සබ්බදා",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "සබ්බදා"
@@ -1730,10 +1566,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "ය + ස්මිං→දා",
             "rule": "කිංසබ්බඤ්ඤෙකයකුහි දා දාචනං."
-          },
-          {
-            "formula": "යදා",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "යදා"
@@ -1752,10 +1584,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "එක + ස්මිං→දා",
             "rule": "කිංසබ්බඤ්ඤෙකයකුහි දා දාචනං."
-          },
-          {
-            "formula": "එකදා",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "එකදා"
@@ -1778,10 +1606,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "කු + ස්මිං→දාචනං",
             "rule": "කිංසබ්බඤ්ඤෙකයකුහි දා දාචනං."
-          },
-          {
-            "formula": "කුදාචනං",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "කුදාචනං"
@@ -1837,10 +1661,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "සබ්බ→ස + දා",
             "rule": "සබ්බස්ස සො දාම්හි වා."
-          },
-          {
-            "formula": "සදා",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "සදා"
@@ -1859,10 +1679,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "සබ්බ + ස්මිං→දා",
             "rule": "කිංසබ්බඤ්ඤෙකයකුහි දා දාචනං."
-          },
-          {
-            "formula": "සබ්බදා",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "සබ්බදා"
@@ -1914,10 +1730,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "ත + ස්මිං→දානි",
             "rule": "තම්හා දානි ච."
-          },
-          {
-            "formula": "තදානි",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "තදානි"
@@ -1936,10 +1748,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "ත + ස්මිං→දා",
             "rule": "තම්හා දානි ච."
-          },
-          {
-            "formula": "තදා",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "තදා"
@@ -1995,10 +1803,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "ඉම→එත + රහි",
             "rule": "එත රහිම්හි."
-          },
-          {
-            "formula": "එතරහි",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "එතරහි"
@@ -2021,10 +1825,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "ඉම→අ + ධුනා",
             "rule": "අ ධුනාම්හි ච."
-          },
-          {
-            "formula": "අධුනා",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "අධුනා"
@@ -2047,10 +1847,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "ඉම→ඉ + දානි",
             "rule": "ඉමස්සි ථංදානිහතොධෙසු ච."
-          },
-          {
-            "formula": "ඉදානි",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "ඉදානි"
@@ -2106,10 +1902,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "ඉම→එත + රහි",
             "rule": "එත රහිම්හි."
-          },
-          {
-            "formula": "එතරහි",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "එතරහි"
@@ -2166,10 +1958,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "ඉම→අ + ධුනා",
             "rule": "අ ධුනාම්හි ච."
-          },
-          {
-            "formula": "අධුනා",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "අධුනා"
@@ -2192,10 +1980,6 @@ window.SuttaDatabase["06_vibhattippaccaya"] = [
           {
             "formula": "ඉම→ඉ + දානි",
             "rule": "ඉමස්සි ථංදානිහතොධෙසු ච."
-          },
-          {
-            "formula": "ඉදානි",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "ඉදානි"

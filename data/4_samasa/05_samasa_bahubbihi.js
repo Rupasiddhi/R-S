@@ -694,10 +694,6 @@ window.SuttaDatabase["05_samasa_bahubbihi"] = [
                     {
                         "formula": "ගාණ්ඩීවධන්වා + ~සි~",
                         "rule": "සෙසතො ලොපං ගසිපි."
-                    },
-                    {
-                        "formula": "ගාණ්ඩීවධන්වා",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     }
                 ],
                 "final_result": "ගාණ්ඩීවධන්වා"
@@ -1230,10 +1226,6 @@ window.SuttaDatabase["05_samasa_bahubbihi"] = [
                     {
                         "formula": "පුබ්බදක්ඛිණා + ~සි~",
                         "rule": "සෙසතො ලොපං ගසිපි."
-                    },
-                    {
-                        "formula": "පුබ්බදක්ඛිණා",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     }
                 ],
                 "final_result": "පුබ්බදක්ඛිණා"
@@ -1288,10 +1280,6 @@ window.SuttaDatabase["05_samasa_bahubbihi"] = [
                     {
                         "formula": "කෙසාකෙසි + ~සි~",
                         "rule": "සෙසතො ලොපං ගසිපි."
-                    },
-                    {
-                        "formula": "කෙසාකෙසි",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     }
                 ],
                 "final_result": "කෙසාකෙසි"

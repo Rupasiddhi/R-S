@@ -38,10 +38,6 @@ window.SuttaDatabase["04b_taddhita_visesa_sadhana"] = [
    },
    {
     "formula": "පාපතර",
-    "rule": "නයෙ පරං යුත්තෙ."
-   },
-   {
-    "formula": "පාපතර",
     "rule": "තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච."
    }
   ],
@@ -128,10 +124,6 @@ window.SuttaDatabase["04b_taddhita_visesa_sadhana"] = [
    {
     "formula": "පාප~ො~ + තම",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
-   },
-   {
-    "formula": "පාපතම",
-    "rule": "නයෙ පරං යුත්තෙ."
    },
    {
     "formula": "පාපතම",

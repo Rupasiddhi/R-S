@@ -1844,10 +1844,6 @@ window.SuttaDatabase["01_samasa_abyayibhava"] = [
                     {
                         "formula": "අධිත්ථ + ~සි~",
                         "rule": "අඤ්ඤස්මා ලොපො ච."
-                    },
-                    {
-                        "formula": "අධිත්ථි",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     }
                 ],
                 "final_result": "අධිත්ථි"

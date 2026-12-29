@@ -57,8 +57,9 @@
             return hit ? `<button type="button" class="pv-rule" data-k="${hit.k}" data-s="${hit.s}" data-n="${hit.n}" title="සූත්‍රය විවෘත කරන්න"><b>${hit.n}</b> ${esc(t)}</button>` : `<span class="pv-rule-plain">${esc(t)}</span>`;
         }).join(' ')).join(' <i class="pv-or">හෝ</i> ');
     }
+    const partLabel = (steps, i) => (steps[i].part && window.sadhanaPart ? window.sadhanaPart(steps, i) : '');
     function stepsHtml(steps, final) {
-        return `<div class="pv-steps">${E.displaySteps(steps, final).map((s, i) => `
+        return `<div class="pv-steps">${E.displaySteps(steps, final).map((s, i, all) => `${partLabel(all, i) ? `<div class="pv-part-h">${esc(partLabel(all, i))}</div>` : ''}
             <div class="pv-step"><span class="pv-no">${i + 1}</span>
                 <span class="pv-f">${formatNamaFormula(esc(s.formula).replace(/&#39;/g, "'"), s.rule || '')}</span>
                 <span class="pv-r">${ruleHtml(s.rule)}${s.note ? `<small>${esc(s.note)}</small>` : ''}</span></div>`).join('')}</div>
@@ -729,7 +730,7 @@ let SNO = null;
     function pdfModel(want) {
         const r = ST.res, g = r.analyses[ST.a], A = ST.att && !ST.att.error ? ST.att : { list: [], ex: {}, kosa: [], dhatu: [], abh: [] }, B = [];
         const H = (t, rk) => B.push({ t: 'h', text: t, rk, top: 1 }), P = (...runs) => B.push({ t: 'p', runs });
-        const steps = (ss, final) => { E.displaySteps(ss, final).forEach((s, i) => B.push({ t: 'step', no: String(i + 1), runs: formulaRuns(s.formula), rule: ruleText(s.rule, s.note) })); B.push({ t: 'result', text: final }); };
+        const steps = (ss, final) => { E.displaySteps(ss, final).forEach((s, i, all) => { const h = partLabel(all, i); if (h) B.push({ t: 'note', runs: [[h, 'b']] }); B.push({ t: 'step', no: String(i + 1), runs: formulaRuns(s.formula), rule: ruleText(s.rule, s.note) }); }); B.push({ t: 'result', text: final }); };
         const lv = l => `[${LEVEL[l][1]}] ${LEVEL[l][2]}.`, sp = !g && r.splits[ST.sp];
         if (r.analyses.length > 1 && on('dict')) {
             H('මේ රූපයට විය හැකි පද', 41);
@@ -843,15 +844,15 @@ let SNO = null;
         B.push({ t: 'h', text: 'මූලාශ්‍ර' }, { t: 'note', runs: 'රූපසිද්ධි සංහිතා ඇප් එකෙන් සකස් කළ විග්‍රහයකි. සිංහල අර්ථ: පාලි-සිංහල අකාරාදිය (පොල්වත්තේ බුද්ධදත්ත හිමි), පාලි-සිංහල ශබ්දකෝෂය (මඩිතියවෙල සිරි සුමඞ්ගල හිමි) — github.com/pnfo/pali-sinhala-dictionary, CC BY-NC-ND 4.0. තේරුම් හා නිරුක්ති: Digital Pāḷi Dictionary © Bodhirasa Bhikkhu (CC BY-NC-SA 4.0). පෙළ, අට්ඨකථා, ටීකා, අභිධානප්පදීපිකා, සද්දනීති: ඡට්ඨසඞ්ගායනා © Vipassana Research Institute. තිපිටක පාළි-මියන්මා අභිධානය: PM12E (pm12e.pali.tools). ව්‍යාකරණ සද්දසින්ධු: විදුරුපොල පියතිස්ස මහානායක ස්ථවිරයන් වහන්සේ. ✓ තහවුරු කළ සිංහල තේරුම්. වාණිජ නොවන භාවිතය සඳහා පමණි.' });
         return { title: `${r.si} — පද විග්‍රහය`, footer: `රූපසිද්ධි සංහිතා — පද විග්‍රහය: ${r.si}`, blocks: B };
     }
-    const pdfCard = () => `<div class="panel-card pv-card pv-share"><button type="button" class="pv-pdf" data-act="pdf">📤 PDF ලෙස බෙදාගන්න</button>
+    const pdfCard = () => `<div class="panel-card pv-card pv-share"><div class="pv-pdfrow"><button type="button" class="pv-pdf" data-act="pdf">📤 PDF ලෙස බෙදාගන්න</button><button type="button" class="pv-pdf pv-dl" data-act="pdfdl">📥 PDF බාගන්න</button></div>
         <p class="pv-hint">ඉහළ “පෙන්විය යුතු තොරතුරු” හි තේරූ කොටස් පමණක් PDF එකට ඇතුළත් වේ.</p><p class="pv-pdfmsg" role="status"></p></div>`;
     let pdfReady = null;
-    async function sharePdf(btn) {
+    async function sharePdf(btn, dl) {
         const msg = document.querySelector('.pv-pdfmsg'), say = t => { if (msg) msg.textContent = t; };
         if (btn.disabled) return;
         const want = { mean: true, att: true, sadh: on('sadh'), table: on('table'), sel: [...SEL].join() };
         const key = JSON.stringify([ST.pl && ST.pl.n, ST.res.w, ST.a, ST.lab, ST.cell, ST.b, ST.sp, ST.g, want]);
-        btn.disabled = true; const label = btn.textContent;
+        const both = btn.parentNode.querySelectorAll('.pv-pdf'), label = btn.innerHTML; both.forEach(x => { x.disabled = true; });
         try {
             if (!pdfReady || pdfReady.key !== key) {
                 btn.textContent = '⏳ PDF සකසමින්…'; say('');
@@ -861,10 +862,10 @@ let SNO = null;
                 const m = pdfModel(want);
                 pdfReady = { key, title: m.title, blob: await PadaPdf.build(m), name: `pada-vigraha-${ST.res.w.normalize('NFD').replace(/[^a-z]/g, '').slice(0, 50) || 'pada'}.pdf` };
             }
-            const r = await PadaPdf.share(pdfReady.blob, pdfReady.name, pdfReady.title);
-            say({ shared: '', canceled: '', saved: `✓ PDF එක බාගත විය: ${pdfReady.name}`, tap: '✓ PDF සූදානම් — බෙදාගැනීමට බොත්තම නැවත ඔබන්න.' }[r]);
-        } catch (e) { console.error(e); say('PDF එක බෙදාගැනීමට නොහැකි විය. නැවත උත්සාහ කරන්න.'); }
-        btn.disabled = false; btn.textContent = label;
+            const r = await PadaPdf[dl ? 'download' : 'share'](pdfReady.blob, pdfReady.name, pdfReady.title);
+            say({ shared: '', canceled: '', saved: `✓ PDF එක බාගත විය: ${pdfReady.name}`, documents: `✓ PDF එක Documents ෆෝල්ඩරයේ සුරැකිණි: ${pdfReady.name}`, tap: '✓ PDF සූදානම් — බෙදාගැනීමට බොත්තම නැවත ඔබන්න.' }[r]);
+        } catch (e) { console.error(e); say(`PDF එක ${dl ? 'බාගැනීමට' : 'බෙදාගැනීමට'} නොහැකි විය. නැවත උත්සාහ කරන්න.`); }
+        both.forEach(x => { x.disabled = false; }); btn.innerHTML = label;
     }
 
     const boxHtml = (id, v) => `<form class="pv-box" data-pada-form><label for="${id}" class="pv-label">ඕනෑම පාළි පදයක් ලියන්න</label>
@@ -959,6 +960,7 @@ let SNO = null;
             case 'tosent': { const e = document.querySelector('.vk-box'); if (e) { e.open = true; e.scrollIntoView({ block: 'start', behavior: 'smooth' }); const t = document.getElementById('vakyaInput'); if (t) t.focus({ preventScroll: true }); } break; }
             case 'layer': ST.layer = d.l; ST.more = false; paintAtt(); break;
             case 'pdf': sharePdf(b); break;
+            case 'pdfdl': sharePdf(b, true); break;
             case 'packdel': if (confirm('අභිධාන දත්ත මේ උපාංගයෙන් ඉවත් කරන්නද?')) packChange(() => PadaPack.remove(), '✓ ඉවත් කළා.'); break;
             case 'bjt': openBjt(); break;
             case 'plmore': plMore(); break;

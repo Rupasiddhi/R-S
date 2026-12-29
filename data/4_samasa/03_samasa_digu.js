@@ -82,10 +82,6 @@ window.SuttaDatabase["03_samasa_digu"] = [
                     {
                         "formula": "දිගු + ~සි~",
                         "rule": "සෙසතො ලොපං ගසිපි."
-                    },
-                    {
-                        "formula": "දිගු",
-                        "rule": "නයෙ පරං යුත්තෙ."
                     }
                 ],
                 "final_result": "දිගු"

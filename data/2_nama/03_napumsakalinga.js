@@ -179,10 +179,6 @@ window.SuttaDatabase["03_napumsakalinga"] = [
           {
             "formula": "චිත්ත + ~සි (ග)~",
             "rule": "සෙසතො ලොපං ගසිපි."
-          },
-          {
-            "formula": "චිත්ත",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "චිත්ත"
@@ -332,10 +328,6 @@ window.SuttaDatabase["03_napumsakalinga"] = [
           {
             "formula": "කම්ම + නා",
             "rule": ""
-          },
-          {
-            "formula": "කම්මනා",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "කම්මනා"
@@ -466,10 +458,6 @@ window.SuttaDatabase["03_napumsakalinga"] = [
           {
             "formula": "කම්ම + ස්මිං→නි",
             "rule": "බ්‍රහ්මතො තු ස්මිං නි."
-          },
-          {
-            "formula": "කම්මනි",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "කම්මනි"
@@ -689,10 +677,6 @@ window.SuttaDatabase["03_napumsakalinga"] = [
           {
             "formula": "අට්ඨි + ~සි~",
             "rule": "සෙසතො ලොපං ගසිපි."
-          },
-          {
-            "formula": "අට්ඨි",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "අට්ඨි"
@@ -833,10 +817,6 @@ window.SuttaDatabase["03_napumsakalinga"] = [
           {
             "formula": "සුඛකාරී +~යො~",
             "rule": "ඝපතො ච යොනං ලොපො."
-          },
-          {
-            "formula": "සුඛකාරී",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "සුඛකාරී"
@@ -855,10 +835,6 @@ window.SuttaDatabase["03_napumsakalinga"] = [
           {
             "formula": "සුඛකාරී+ යො→නි",
             "rule": "යොනං නි නපුංසකෙහි."
-          },
-          {
-            "formula": "සුඛකාරීනි",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "සුඛකාරීනි"
@@ -877,10 +853,6 @@ window.SuttaDatabase["03_napumsakalinga"] = [
           {
             "formula": "ආයු+ සි",
             "rule": "සෙසතො ලොපං ගසිපි."
-          },
-          {
-            "formula": "ආයු",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "ආයු"
@@ -1015,10 +987,6 @@ window.SuttaDatabase["03_napumsakalinga"] = [
           {
             "formula": "ගොත්‍රභූ +~යො~",
             "rule": "ඝපතො ච යොනං ලොපො."
-          },
-          {
-            "formula": "ගොත්‍රභූ",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "ගොත්‍රභූ"
@@ -1037,10 +1005,6 @@ window.SuttaDatabase["03_napumsakalinga"] = [
           {
             "formula": "ගොත්‍රභූ + යො→නි",
             "rule": "යොනං නි නපුංසකෙහි."
-          },
-          {
-            "formula": "ගොත්‍රභූනි",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "ගොත්‍රභූනි"
@@ -1059,10 +1023,6 @@ window.SuttaDatabase["03_napumsakalinga"] = [
           {
             "formula": "චිත්තගු + ~සි~",
             "rule": ""
-          },
-          {
-            "formula": "චිත්තගු",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "චිත්තගු"

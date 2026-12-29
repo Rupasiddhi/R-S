@@ -17,6 +17,7 @@
         text: '<path d="M4 6.500V5h16v1.500M12 5v14M9 19h6"/>',
         spark: '<path d="M12 3.500l1.900 5.100 5.100 1.900-5.100 1.900L12 17.500l-1.900-5.100L5 10.500l5.100-1.900zM18.500 15.500l.8 2.200 2.200.8-2.200.8-.8 2.200-.8-2.200-2.200-.8 2.200-.8z"/>',
         share: '<path d="M12 15V3.500M8 7l4-3.500L16 7M6 11.500H5v9h14v-9h-1"/>',
+        download: '<path d="M12 3.500V15M8 11.500l4 3.500 4-3.500M5 16v4.500h14V16"/>',
         warn: '<path d="M12 4 2.800 19.500h18.400zM12 10v4.500M12 17v.2"/>',
         leaf: '<path d="M5 19c0-9 5-14 15-14 0 10-5 14.500-12 14.500M5 21c1-5 4-8.500 9-10.500"/>',
         flower: '<path d="M12 20c-5 0-8.500-3-9-8 2.500 0 4.500.8 6 2.500C8.700 11 9.800 7 12 4c2.200 3 3.300 7 3 10.500 1.500-1.700 3.500-2.500 6-2.500-.5 5-4 8-9 8z"/>',
@@ -24,7 +25,7 @@
         phone: '<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M12 7v7M9 11.500l3 3 3-3"/>',
         tool: '<path d="M14.500 6.500a4 4 0 0 1 5-1l-2.700 2.700 1.500 1.500L21 7a4 4 0 0 1-5.500 5L8 19.500A2.100 2.100 0 0 1 5 16.500L12.500 9a4 4 0 0 1 2-2.500z"/>'
     };
-    const M = { '🔬': 'scope', '📖': 'book', '📚': 'books', '📑': 'doc', '✍️': 'pen', '✍': 'pen', '🏷️': 'tag', '🏷': 'tag', '⚙️': 'gear', '📜': 'doc', '🧾': 'doc', '📘': 'books', '📗': 'book', '📕': 'books', '🔎': 'search', '🔍': 'search', '🎚️': 'sliders', '🎚': 'sliders', '🔗': 'link', '🔤': 'text', '🤖': 'spark', '📤': 'share', '⚠️': 'warn', '🌱': 'leaf', '⚜️': 'flower', '🗂️': 'folder', '🗂': 'folder', '📲': 'phone', '🚧': 'tool' };
+    const M = { '🔬': 'scope', '📖': 'book', '📚': 'books', '📑': 'doc', '✍️': 'pen', '✍': 'pen', '🏷️': 'tag', '🏷': 'tag', '⚙️': 'gear', '📜': 'doc', '🧾': 'doc', '📘': 'books', '📗': 'book', '📕': 'books', '🔎': 'search', '🔍': 'search', '🎚️': 'sliders', '🎚': 'sliders', '🔗': 'link', '🔤': 'text', '🤖': 'spark', '📤': 'share', '📥': 'download', '⚠️': 'warn', '🌱': 'leaf', '⚜️': 'flower', '🗂️': 'folder', '🗂': 'folder', '📲': 'phone', '🚧': 'tool' };
     const KEYS = Object.keys(M).sort((a, b) => b.length - a.length);
     const TABLE_ICON = 'වරනැඟිල්ල';
     const SEL = '.pv-title, .section-heading, .heading-icon, .view-pada summary, .pv-checks label, .pv-pdf, .intro-icon, .sidebar-title, .install-icon, .dev-notice-icon, .pv-mhead, .pv-mhead b, .pv-comt, .pv-ch, .pv-open';

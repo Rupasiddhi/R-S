@@ -30,10 +30,6 @@ window.SuttaDatabase["07b_taddhita_abyaya_sadhana"] = [
    },
    {
     "formula": "පඤ්චක්ඛත්තුං",
-    "rule": "නයෙ පරං යුත්තෙ."
-   },
-   {
-    "formula": "පඤ්චක්ඛත්තුං",
     "rule": "තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච."
    }
   ],
@@ -52,10 +48,6 @@ window.SuttaDatabase["07b_taddhita_abyaya_sadhana"] = [
      {
       "formula": "පඤ්චක්ඛත්තුං + ~සි~",
       "rule": "සබ්බාසමාවුසො."
-     },
-     {
-      "formula": "පඤ්චක්ඛත්තුං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "පඤ්චක්ඛත්තුං"
@@ -91,10 +83,6 @@ window.SuttaDatabase["07b_taddhita_abyaya_sadhana"] = [
    },
    {
     "formula": "ද්වික්ඛත්තුං",
-    "rule": "නයෙ පරං යුත්තෙ."
-   },
-   {
-    "formula": "ද්වික්ඛත්තුං",
     "rule": "තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච."
    }
   ],
@@ -113,10 +101,6 @@ window.SuttaDatabase["07b_taddhita_abyaya_sadhana"] = [
      {
       "formula": "ද්වික්ඛත්තුං + ~සි~",
       "rule": "සබ්බාසමාවුසො."
-     },
-     {
-      "formula": "ද්වික්ඛත්තුං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "ද්වික්ඛත්තුං"
@@ -152,10 +136,6 @@ window.SuttaDatabase["07b_taddhita_abyaya_sadhana"] = [
    },
    {
     "formula": "ද්විධා",
-    "rule": "නයෙ පරං යුත්තෙ."
-   },
-   {
-    "formula": "ද්විධා",
     "rule": "තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච."
    }
   ],
@@ -174,10 +154,6 @@ window.SuttaDatabase["07b_taddhita_abyaya_sadhana"] = [
      {
       "formula": "ද්විධා + ~සි~",
       "rule": "සබ්බාසමාවුසො."
-     },
-     {
-      "formula": "ද්විධා",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "ද්විධා"
@@ -239,10 +215,6 @@ window.SuttaDatabase["07b_taddhita_abyaya_sadhana"] = [
      {
       "formula": "තෙධා + ~සි~",
       "rule": "සබ්බාසමාවුසො."
-     },
-     {
-      "formula": "තෙධා",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "තෙධා"
@@ -286,10 +258,6 @@ window.SuttaDatabase["07b_taddhita_abyaya_sadhana"] = [
    },
    {
     "formula": "තථා",
-    "rule": "නයෙ පරං යුත්තෙ."
-   },
-   {
-    "formula": "තථා",
     "rule": "තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච."
    }
   ],
@@ -308,10 +276,6 @@ window.SuttaDatabase["07b_taddhita_abyaya_sadhana"] = [
      {
       "formula": "තථා + ~සි~",
       "rule": "සබ්බාසමාවුසො."
-     },
-     {
-      "formula": "තථා",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "තථා"
@@ -355,10 +319,6 @@ window.SuttaDatabase["07b_taddhita_abyaya_sadhana"] = [
    },
    {
     "formula": "යථා",
-    "rule": "නයෙ පරං යුත්තෙ."
-   },
-   {
-    "formula": "යථා",
     "rule": "තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච."
    }
   ],
@@ -377,10 +337,6 @@ window.SuttaDatabase["07b_taddhita_abyaya_sadhana"] = [
      {
       "formula": "යථා + ~සි~",
       "rule": "සබ්බාසමාවුසො."
-     },
-     {
-      "formula": "යථා",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "යථා"
@@ -424,10 +380,6 @@ window.SuttaDatabase["07b_taddhita_abyaya_sadhana"] = [
    },
    {
     "formula": "කථං",
-    "rule": "නයෙ පරං යුත්තෙ."
-   },
-   {
-    "formula": "කථං",
     "rule": "තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච."
    }
   ],
@@ -446,10 +398,6 @@ window.SuttaDatabase["07b_taddhita_abyaya_sadhana"] = [
      {
       "formula": "කථං + ~සි~",
       "rule": "සබ්බාසමාවුසො."
-     },
-     {
-      "formula": "කථං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "කථං"
@@ -497,10 +445,6 @@ window.SuttaDatabase["07b_taddhita_abyaya_sadhana"] = [
    },
    {
     "formula": "ඉත්ථං",
-    "rule": "නයෙ පරං යුත්තෙ."
-   },
-   {
-    "formula": "ඉත්ථං",
     "rule": "තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච."
    }
   ],
@@ -519,10 +463,6 @@ window.SuttaDatabase["07b_taddhita_abyaya_sadhana"] = [
      {
       "formula": "ඉත්ථං + ~සි~",
       "rule": "සබ්බාසමාවුසො."
-     },
-     {
-      "formula": "ඉත්ථං",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "ඉත්ථං"
@@ -562,10 +502,6 @@ window.SuttaDatabase["07b_taddhita_abyaya_sadhana"] = [
    },
    {
     "formula": "අජ්ජ",
-    "rule": "නයෙ පරං යුත්තෙ."
-   },
-   {
-    "formula": "අජ්ජ",
     "rule": "තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච."
    }
   ],
@@ -584,10 +520,6 @@ window.SuttaDatabase["07b_taddhita_abyaya_sadhana"] = [
      {
       "formula": "අජ්ජ + ~සි~",
       "rule": "සබ්බාසමාවුසො."
-     },
-     {
-      "formula": "අජ්ජ",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "අජ්ජ"
@@ -623,10 +555,6 @@ window.SuttaDatabase["07b_taddhita_abyaya_sadhana"] = [
    },
    {
     "formula": "සජ්ජු",
-    "rule": "නයෙ පරං යුත්තෙ."
-   },
-   {
-    "formula": "සජ්ජු",
     "rule": "තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච."
    }
   ],
@@ -645,10 +573,6 @@ window.SuttaDatabase["07b_taddhita_abyaya_sadhana"] = [
      {
       "formula": "සජ්ජු + ~සි~",
       "rule": "සබ්බාසමාවුසො."
-     },
-     {
-      "formula": "සජ්ජු",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "සජ්ජු"
@@ -684,10 +608,6 @@ window.SuttaDatabase["07b_taddhita_abyaya_sadhana"] = [
    },
    {
     "formula": "අපරජ්ජු",
-    "rule": "නයෙ පරං යුත්තෙ."
-   },
-   {
-    "formula": "අපරජ්ජු",
     "rule": "තද්ධිතසමාසකිතකා නාමංවාතවෙතුනාදීසු ච."
    }
   ],
@@ -706,10 +626,6 @@ window.SuttaDatabase["07b_taddhita_abyaya_sadhana"] = [
      {
       "formula": "අපරජ්ජු + ~සි~",
       "rule": "සබ්බාසමාවුසො."
-     },
-     {
-      "formula": "අපරජ්ජු",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "අපරජ්ජු"

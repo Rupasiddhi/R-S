@@ -203,10 +203,6 @@ window.SuttaDatabase["06b_samasa_dvanda_sadhana"] = [
      {
       "formula": "ජයම්පතිකා + ~සි~",
       "rule": "සෙසතො ලොපං ගසිපි."
-     },
-     {
-      "formula": "ජයම්පතිකා",
-      "rule": "නයෙ පරං යුත්තෙ."
      }
     ],
     "final_result": "ජයම්පතිකා"

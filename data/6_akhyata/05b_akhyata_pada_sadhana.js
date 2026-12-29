@@ -892,10 +892,6 @@ window.SuttaDatabase["05b_akhyata_pada_sadhana"] = [
           {
             "formula": "පච්ච + තෙ",
             "rule": "එකම්හි වත්තබ්බෙ එකවචනං."
-          },
-          {
-            "formula": "පච්චතෙ",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "පච්චතෙ",
@@ -966,10 +962,6 @@ window.SuttaDatabase["05b_akhyata_pada_sadhana"] = [
           {
             "formula": "පච්ච + තෙ→ති",
             "rule": "අත්තනොපදානි පරස්සපදත්තං."
-          },
-          {
-            "formula": "පච්චති",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "පච්චති",
@@ -1040,10 +1032,6 @@ window.SuttaDatabase["05b_akhyata_pada_sadhana"] = [
           {
             "formula": "පච්ච + තෙ→රෙ",
             "rule": "අත්තනොපදානි පරස්සපදත්තං. (‘ත්ත’ ගහණෙන ‘රෙ’ ච.)"
-          },
-          {
-            "formula": "පච්චරෙ",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "පච්චරෙ",
@@ -1270,10 +1258,6 @@ window.SuttaDatabase["05b_akhyata_pada_sadhana"] = [
           {
             "formula": "පච්ච + සෙ",
             "rule": "එකම්හි වත්තබ්බෙ එකවචනං."
-          },
-          {
-            "formula": "පච්චසෙ",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "පච්චසෙ",
@@ -1344,10 +1328,6 @@ window.SuttaDatabase["05b_akhyata_pada_sadhana"] = [
           {
             "formula": "පච්ච + සෙ→සි",
             "rule": "අත්තනොපදානි පරස්සපදත්තං."
-          },
-          {
-            "formula": "පච්චසි",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "පච්චසි",
@@ -1414,10 +1394,6 @@ window.SuttaDatabase["05b_akhyata_pada_sadhana"] = [
           {
             "formula": "පච්ච + ව්හෙ",
             "rule": "බහුම්හි වත්තබ්බෙ බහුවචනං."
-          },
-          {
-            "formula": "පච්චව්හෙ",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "පච්චව්හෙ",
@@ -1488,10 +1464,6 @@ window.SuttaDatabase["05b_akhyata_pada_sadhana"] = [
           {
             "formula": "පච්ච + ව්හෙ→ථ",
             "rule": "අත්තනොපදානි පරස්සපදත්තං."
-          },
-          {
-            "formula": "පච්චථ",
-            "rule": "නයෙ පරං යුත්තෙ."
           }
         ],
         "final_result": "පච්චථ",
