@@ -109,6 +109,7 @@
         if (!ST.bjt && on('pali')) loadBjt();
         if (!ST.pl && on('pali')) loadPl();
         if (on('sadd') && !ST.sn || !ST.res.analyses.length) loadSn();
+        if (on('kosa')) loadAp();
         if (!ST.sim && on('sim')) loadSim();
         if (!ST.at && on('att', 'tik')) loadAt();
         if (!ST.ck && on('att', 'tik')) loadCx(); else paintCx();
@@ -185,6 +186,22 @@
         const r = ST.res, my = seq, id = ST.a; ST.snMore = false; if (!SN) return; if (!r.analyses.length && ST.sn) return paintSn();
         const n = await snFor(r, r.analyses[id]).catch(e => { console.error(e); return null; });
         if (my !== seq || id !== ST.a) return; ST.sn = n; paintSn();
+    }
+    /* ---------- අභිධානප්පදීපිකාව හා ටීකාව: සමානාර්ථ පද ගාථාව, විග්‍රහය හා ධාතුව ---------- */
+    const AB = window.Abhidhana;
+    if (AB) AB.setLoader(async f => { const r = await fetch('data/15_abhidhana/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); return r.arrayBuffer(); });
+    const apList = g => { const d = ST.ap; return d && g && d.k === g.r.lemma ? d.l : []; };
+    const apVerse = (x, mk) => x.text.split('\n').map(l => snText(l, mk)).join('<br>');
+    function apHtml() {
+        const g = ST.res.analyses[ST.a], L = apList(g); if (!on('kosa') || !L.length) return ''; const mk = markOf(g), k = ST.apMore ? L.length : 2;
+        const one = x => `<blockquote class="pv-q"><p lang="pi">${apVerse(x, mk)}</p><cite>අභිධානප්පදීපිකා · ගාථා ${x.no} · ${paliTitle(x.head)}</cite></blockquote>${x.t.map(t => `<blockquote class="pv-q pv-apt"><p lang="pi">${snText(t.cut || t.text, mk)}</p>${t.cut ? `<details class="pv-tense"><summary>ටීකා ඡේදය සම්පූර්ණයෙන්</summary><p lang="pi">${snText(t.text, mk)}</p></details>` : ''}<cite>අභිධානප්පදීපිකාටීකා · ගාථා ${x.no}</cite></blockquote>`).join('')}`;
+        return card('📗 අභිධානප්පදීපිකාව — පදය එන ගාථා', `<p class="pv-hint">පර්යාය (සමානාර්ථ) පද එකට දැක්වෙන ගාථා, ටීකාවේ විග්‍රහය හා ධාතුව සමඟ. ගාථාවක පද කාණ්ඩ කිහිපයක් තිබිය හැකිය. පදයක් ස්පර්ශ කර තේරුම බලන්න.</p>${L.slice(0, k).map(one).join('')}${L.length > k ? `<button type="button" class="pv-open" data-act="apmore">තවත් ගාථා ${L.length - k}ක් බලන්න</button>` : ''}`);
+    }
+    const paintAp = () => { const b = document.getElementById('padaAp'); if (b) b.innerHTML = apHtml(); };
+    async function loadAp() {
+        const g = ST.res.analyses[ST.a], my = seq, id = ST.a; if (!AB || !g) return;
+        if (!ST.ap || ST.ap.k !== g.r.lemma) { try { await AB.ready(); } catch (e) { console.error(e); return; } if (my !== seq || id !== ST.a) return; ST.apMore = false; ST.ap = { k: g.r.lemma, l: AB.find(g.r.lemma, markOf(g)) }; }
+        paintAp();
     }
     /* ---------- අට්ඨකථා හා ටීකා සම්පූර්ණ පාඨයෙන්: පදය විවරණය කළ ඡේද ---------- */
     const AT = window.Atuwa;
@@ -597,7 +614,7 @@ let SNO = null;
         const s2 = (sid.length && on('gram', 'sadh') ? card('🧩 පදය සෑදී ඇති කොටස්', dl(sid)) : '') + steps + (r.book.length && on('sadh') ? bookHtml(r.book) : '') + (on('sadh') || ST.cell ? formSteps(g) : '') + (on('table') ? tableHtml(g) : '');
         const ty = x.ctype ? `<p class="pv-now">සමාසය: <b>${esc(smType(g))}</b></p>` : x.deriv === 'taddhita' ? '<p class="pv-now">තද්ධිත පදයකි</p>' : '';
         const s3 = nip || isVerb(g) || g.pat < 0 && x.pos !== 'sandhi' || !on('vig') ? '' : card('✍️ පාළි විග්‍රහය', x.pos === 'sandhi' ? '<p class="pv-hint">සන්ධි පදයක් බැවින් විග්‍රහ වාක්‍යයක් නැත; 2 වන කොටසේ විසන්ධිය බලන්න. එක් එක් පදයේ විග්‍රහය එම පදය ස්පර්ශ කර බලන්න.</p>' : `${ty}<div id="padaVig">${vigHtml(g)}</div>`);
-        const s4 = (on('dict') ? card('📖 ශබ්දාර්ථය හා අදහස් කළ අර්ථය', sensesHtml(g.senses)) : '') + `<div id="padaMean">${udHtml()}</div><div id="padaSyn">${synHtml(g)}</div><div id="padaAbh"></div><div id="padaKosa"></div><div id="padaSn"></div>`;
+        const s4 = (on('dict') ? card('📖 ශබ්දාර්ථය හා අදහස් කළ අර්ථය', sensesHtml(g.senses)) : '') + `<div id="padaMean">${udHtml()}</div><div id="padaSyn">${synHtml(g)}</div><div id="padaAp">${apHtml()}</div><div id="padaAbh"></div><div id="padaKosa"></div><div id="padaSn"></div>`;
         const s5 = `<div class="pv-bjtbox pv-bjtalone"></div><div id="padaAtuwa"></div>${attCard()}<div id="padaCod"></div>${card('🧩 වාක්‍යයේ අනෙක් පද සමඟ සම්බන්ධය', '<p class="pv-hint">පදයක කාරක සම්බන්ධය හා එතැනට ගැළපෙන අර්ථය තීරණය වන්නේ වාක්‍යයෙනි. වාක්‍යය දුන් විට අන්වය, පද සම්බන්ධය හා සන්නය ලැබේ.</p><button type="button" class="pv-open" data-act="tosent">වාක්‍යයක් දී බලන්න ›</button>')}`;
         return `<div class="panel-card pv-card pv-navcard"><div class="pv-tabs" id="padaNav" aria-label="විග්‍රහයේ අංග"></div></div>${secHtml(1, s1)}${secHtml(2, s2)}${secHtml(3, s3)}${secHtml(4, s4)}${secHtml(5, on('pali', 'att', 'tik', 'kosa', 'sadd') ? s5 : '')}<div id="padaCk">${ckHtml()}</div>`;
     }
@@ -685,6 +702,10 @@ let SNO = null;
         if (r.dhatu) {
             H('ධාතු අර්ථය', 11); r.dhatu.roots.forEach(x => P([x.pali ? S(x.pali) : '', 'b'], [`  ${x.en} (${(E.gana(x.gana) || [])[2] || ''} ගණය)`, 'm']));
             r.dhatu.kosa.forEach(e => P([`${e.h} — ${e.pali}`, 'b'], ` — ${e.si}`, [e.forms.length ? `\nරූප: ${e.forms.slice(0, 14).join(', ')}  (ව්‍යාකරණ සද්දසින්ධු)` : '  (ව්‍යාකරණ සද්දසින්ධු)', 'm']));
+        }
+        if (on('kosa') && want.mean && apList(g).length) {
+            H('අභිධානප්පදීපිකාව අනුව', 47); const c = t => paliText(t.replace(/\*\*/g, ''));
+            apList(g).slice(0, 2).forEach(x => { B.push({ t: 'quote', runs: x.text.split('\n').map(c).join('\n'), cite: `අභිධානප්පදීපිකා · ගාථා ${x.no}` }); x.t.slice(0, 2).forEach(t => B.push({ t: 'quote', runs: c(t.cut || t.text), cite: `අභිධානප්පදීපිකාටීකා · ගාථා ${x.no}` })); });
         }
         if (on('sadd') && ST.sn && (want.mean || want.att) && (ST.sn.dh.length || ST.sn.men.length)) {
             H('සද්දනීතිය අනුව', 48);
@@ -888,7 +909,7 @@ let SNO = null;
         const keep = () => { const y = window.scrollY, vp = document.getElementById('mainViewport'), t = vp ? vp.scrollTop : 0; render(false); if (vp) vp.scrollTop = t; window.scrollTo(0, y); paintAtt(); paintSn(); paintSim(); paintAt(); };
         switch (d.act) {
             case 'word': run(i); break;
-            case 'ana': { ST.a = i; ST.lab = 0; ST.cell = null; const g = ST.res.analyses[i]; ST.g = g.inflected[0] ? g.inflected[0].gender : null; ST.att = null; ST.sn = null; ST.ck = ST.cod = null; keep(); loadAtt(); loadSn(); loadCx(); break; }
+            case 'ana': { ST.a = i; ST.lab = 0; ST.cell = null; const g = ST.res.analyses[i]; ST.g = g.inflected[0] ? g.inflected[0].gender : null; ST.att = null; ST.sn = null; ST.ck = ST.cod = null; keep(); loadAtt(); loadSn(); loadAp(); loadCx(); break; }
             case 'sec': { const e = document.getElementById('pvSec' + i); if (e) { e.open = true; e.scrollIntoView({ block: 'start', behavior: 'smooth' }); } break; }
             case 'tosent': { const e = document.querySelector('.vk-box'); if (e) { e.open = true; e.scrollIntoView({ block: 'start', behavior: 'smooth' }); const t = document.getElementById('vakyaInput'); if (t) t.focus({ preventScroll: true }); } break; }
             case 'layer': ST.layer = d.l; ST.more = false; paintAtt(); break;
@@ -898,6 +919,7 @@ let SNO = null;
             case 'plmore': plMore(); break;
             case 'preset': setFilter(PRESET[i][1]); break;
             case 'atfull': case 'atnext': case 'atmore': atAct(d.act, i, d.l); break;
+            case 'apmore': ST.apMore = true; paintAp(); break;
             case 'snmore': ST.snMore = true; paintSn(); break;
             case 'vigmore': ST.vigMore = true; paintAtt(); break;
             case 'more': ST.more = true; paintAtt(); break;

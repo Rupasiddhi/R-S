@@ -171,6 +171,15 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
         const a = (await P.analyze(q)).analyses.map(g => g.stemSteps.find(s => s.kind === 'kitaka' && s.books && s.books.length)).find(Boolean); assert(a && a.level !== 'dict', q);
         const i = a.steps.findIndex(s => s.rule === rule); assert(i > 0 && a.steps[i].formula.endsWith(pac), q + ' ' + rule); assert(a.steps.some(s => s.formula === last), q + ' ' + a.steps.map(s => s.formula));
     }
+    // 5r. අභිධානප්පදීපිකාව හා ටීකාව
+    {
+        run('js/abhidhana.js'); const A = w.Abhidhana, fs2 = require('fs'); A.setLoader(async f => { const b = fs2.readFileSync(require('path').join(__dirname, '../data/15_abhidhana', f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); });
+        const d = await A.ready(); assert.strictEqual(d.v.length, 1203); d.v.forEach((x, i) => assert(x[0] === i + 1 && x[2].length > 20, 'ගාථා ' + x[0]));
+        const f = l => A.find(l, x => x.startsWith(l.slice(0, -1)));
+        assert(f('buddha')[0].no === 1 && /Buddho dasabalo satthā/.test(f('buddha')[0].text)); assert(/Samānodare ṭhito \*\*sodariyo/.test(f('sodariya')[0].t[0].cut || f('sodariya')[0].t[0].text)); assert(f('nibbāna')[0].no === 6); assert.strictEqual(f('constructor').length, 0);
+        for (const l of ['buddha', 'nibbāna', 'megha', 'purisa', 'dhamma']) f(l).forEach(x => x.t.forEach(t => { if (t.cut) assert(t.text.replace(/\*\*/g, '').includes(t.cut.replace(/^… | …$/g, '').replace(/\*\*/g, '')), l); }));
+        assert(P.citeOf('√tas 3').join() === 'tasi,alaṅkāre,a' && P.citeOf('√kis')[1] === 'tanukaraṇe');
+    }
     // 5q. ධාතුව ධාතුපාඨයේ උච්චාරණයෙන්ම (හල් අන්තයෙන් නොවේ)
     for (const [k, c, art] of [['√gam', 'gamu', 'gatimhi'], ['√bhid', 'bhidi', 'vidāraṇe'], ['√pac', 'paca', 'pāke'], ['√ñā', 'ñā', 'avabodhane'], ['√phus 1', 'phusa', ''], ['√kham', 'khamu', 'sahane'], ['√chid', 'chidi', 'dvidhākaraṇe'], ['√han', 'hana', 'hiṃsāgatīsu']]) { const x = P.citeOf(k); assert(x[0] === c && (!art || x[1] === art), k + ' ' + x); }
     for (const k in w.DhatuCite) assert(/[aāiīuūeo]$/.test(w.DhatuCite[k][0]) && !/[<>]/.test(w.DhatuCite[k][1]), k + ' ' + w.DhatuCite[k]);
