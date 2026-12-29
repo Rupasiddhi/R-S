@@ -8,6 +8,8 @@
         ['gemini-helium', 'Gemini Helium — නොමිලේ සීමාවක් ඇත', 1.5, 7.5, 0.075, 'gemini'],
         ['gemini-4-hydrogen', 'Gemini Hydrogen — නොමිලේ සීමාවක් ඇත', 1.5, 7.5, 0.075, 'gemini'],
         ['gemini-3.8-flash', 'Gemini 3.8 Flash — නොමිලේ සීමාවක් ඇත', 1.5, 7.5, 0.15, 'gemini'],
+        ['gemini-3.6-flash', 'Gemini 3.6 Flash — නොමිලේ සීමාවක් ඇත', 1.5, 7.5, 0.15, 'gemini'],
+        ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite — නොමිලේ සීමාව වැඩියි, නිවැරදිබව අඩුයි', 0.3, 2.5, 0.03, 'gemini'],
         ['gemini-4-carbon', 'Gemini Carbon — ගෙවන ගිණුම් සඳහා', 4, 20, 0.2, 'gemini'],
         ['claude-opus-5-6', 'Claude Opus 5.6 — වඩා නිවැරදි', 4, 20, 0.2, 'claude'],
         ['claude-sonnet-5-6', 'Claude Sonnet 5.6 — වියදම අඩු', 2, 10, 0.1, 'claude']];
@@ -43,10 +45,10 @@
     const usage = () => { const u = js(USE, {}); return u.day === day() ? u : { day: day(), m: {} }; };
     function note(id, f) { const u = usage(), x = u.m[id] = u.m[id] || { n: 0 }; f(x); put(USE, u); document.dispatchEvent(new CustomEvent('paliuse')); }
     // නොමිලේ ගිණුමක සාමාන්‍ය අගය (2026 දෙසැම්බර්, AI Studio වාර්තා අනුව; Google නිල ලේඛනවල නැත). Google හෝ පරිශීලකයා වෙනත් අගයක් දුන් විට එය ගනී
-    const DEF = 20, sure = id => js(LIM, {})[id] || 0, limitOf = id => sure(id) || (isFree(id) ? DEF : 0);
+    const DEF = id => (/lite/.test(id) ? 500 : 20), sure = id => js(LIM, {})[id] || 0, limitOf = id => sure(id) || (isFree(id) ? DEF(id) : 0);
     function setLimit(id, n) { const l = js(LIM, {}); n = Math.max(0, Math.min(100000, Math.floor(+n) || 0)); if (n) l[id] = n; else delete l[id]; put(LIM, l); note(id, x => { delete x.out; }); }
     // → { used, limit, left (null = නොදනී), out, reset }
-    function quota(id) { const x = usage().m[id] || { n: 0 }, est = !sure(id), limit = est && x.n >= DEF && !x.out ? 0 : limitOf(id); return { used: x.n, limit, est, out: !!x.out, left: x.out ? 0 : limit ? Math.max(0, limit - x.n) : null, reset: resetAt() }; }
+    function quota(id) { const x = usage().m[id] || { n: 0 }, est = !sure(id), limit = est && x.n >= DEF(id) && !x.out ? 0 : limitOf(id); return { used: x.n, limit, est, out: !!x.out, left: x.out ? 0 : limit ? Math.max(0, limit - x.n) : null, reset: resetAt() }; }
     const isFree = id => FREE.includes(id);
     // 429 දෝෂය කියවීම: දවසේ සීමාවද, විනාඩියේ සීමාවද, නැවත උත්සාහයට තත්පර
     function limitInfo(e) {
@@ -160,7 +162,7 @@ Every word of the text is glossed in the සන්නය, and its meanings agree
     const translate = (user, onText, onStatus) => (cur()[5] === 'gemini' ? geminiTry(user, onText, onStatus || (() => {})) : claude(user, onText));
     /* Gemini Interactions API; store:false = සංවාදය Google හි ගබඩා නොකරන ලෙස */
     // කාර්යබහුල නම් නැවත උත්සාහය; එසේත් නැත්නම් / සීමාව ඉක්මවා නම් වෙනත් නොමිලේ මොඩලයක් (ගෙවන මොඩලයකට ස්වයංක්‍රීයව මාරු නොවේ)
-    const FREE = ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash'];
+    const FREE = ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];   // හොඳම එක මුලින්
     const nameOf = P => P[1].split(' — ')[0];
     async function geminiTry(user, onText, onStatus) {
         stop(); const ac = live = new AbortController(), first = cur(), chain = [first, ...FREE.filter(x => x !== first[0]).map(x => MODELS.find(m => m[0] === x))]; let err = null;
@@ -208,7 +210,7 @@ Every word of the text is glossed in the සන්නය, and its meanings agree
             if (buf.trim()) eat(buf);
             const u = (end && end.usage) || {}, c = u.total_cached_tokens || 0;
             return {
-                text, model: P[1].split(' — ')[0], free: 1,
+                text, model: P[1].split(' — ')[0], free: 1, lite: /lite/.test(P[0]) ? 1 : 0,
                 note: end && end.status === 'completed' && text ? '' : text ? 'පිළිතුර සම්පූර්ණ නොවිය හැක. නැවත උත්සාහ කරන්න.' : 'AI සේවය පිළිතුරක් දුන්නේ නැත. නැවත උත්සාහ කරන්න.',
                 cost: (((u.total_input_tokens || 0) - c) * P[2] + c * P[4] + ((u.total_output_tokens || 0) + (u.total_thought_tokens || 0)) * P[3]) / 1e6
             };
@@ -259,5 +261,5 @@ Every word of the text is glossed in the සන්නය, and its meanings agree
         save(f.querySelector('.ai-in').value, f.querySelector('.ai-mem').checked).then(m => { b.disabled = false; if (m) { o.textContent = m; o.hidden = false; } else changed(); });
     });
     document.addEventListener('click', e => { if (e.target.closest('[data-aikey=forget]')) { e.stopPropagation(); stop(); forget(); changed(); } }, true);
-    window.PaliAI = { has, status, formHtml,  models, key, model, service, setModel, save, forget, translate, stop, explain, SYSTEM, quota, setLimit, isFree, when, freeModels: () => (keyOf('gemini') ? MODELS.filter(m => isFree(m[0])) : []) };
+    window.PaliAI = { has, status, formHtml,  models, key, model, service, setModel, save, forget, translate, stop, explain, SYSTEM, quota, usual: id => DEF(id), setLimit, isFree, when, freeModels: () => (keyOf('gemini') ? MODELS.filter(m => isFree(m[0])) : []) };
 })();
