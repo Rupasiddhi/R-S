@@ -227,6 +227,50 @@
     .settings-feedback-arrow { transition: none; }
 }
 
+/* AI සමඟ සම්බන්ධ කිරීම */
+.settings-ai {
+    margin-bottom: 0.8rem;
+    border: 1px solid var(--theme-accent, #C59B27);
+    border-radius: 12px;
+    padding: 0 0.8rem;
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+.settings-ai[open] { padding-bottom: 0.8rem; }
+.settings-ai summary {
+    padding: 0.7rem 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--theme-primary, #5C1422);
+    cursor: pointer;
+}
+.settings-ai p { margin: 0 0 0.7rem; }
+.settings-ai ol { margin: 0.7rem 0 0; padding-left: 1.3rem; }
+.settings-ai li { margin-bottom: 0.25rem; }
+.settings-ai .settings-label { margin-top: 0.9rem; }
+.settings-ai-main {
+    display: block;
+    padding: 0.6rem;
+    text-align: center;
+    font-weight: 700;
+    color: #FFFFFF;
+    text-decoration: none;
+    background: var(--theme-primary, #5C1422);
+    border-radius: 8px;
+}
+.settings-ai-copy { display: flex; gap: 0.4rem; }
+.settings-ai-copy input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.45rem 0.5rem;
+    font: 0.78rem system-ui, sans-serif;
+    color: var(--text-dark, #1C1C1E);
+    background: var(--surface-soft, #FAFAFC);
+    border: 1px solid var(--border-soft, #E5E5EA);
+    border-radius: 8px;
+}
+.settings-ai-copy button { flex: none; padding: 0.45rem 0.6rem; }
+
 .settings-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
