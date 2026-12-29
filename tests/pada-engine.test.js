@@ -46,6 +46,8 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     { const pb = JSON.parse(fs.readFileSync(path.join(root, 'data/20_pb_kosa/words.json'), 'utf8')); run('js/pb-kosa.js'); w.PbKosa.setLoader(async () => pb); await w.PbKosa.ready();
         for (const k in pb) pb[k].forEach(e => assert(e.length === 8 && 'sktau'.includes(e[0]) && e[2] && !/<|undefined/.test(e.join('|')), k));
         assert(w.PbKosa.find(['mahāsatta'])[0].vig.includes('මහන්තො ච සො සත්තො')); assert.strictEqual(w.PbKosa.stem('munisīho'), 'munisīha'); assert(!w.PbKosa.find(['constructor']).length && !w.PbKosa.stem('constructor')); }
+    // 3d. "එවං …" සමාස පද: සන්නයේ විග්‍රහය හා වුත්තට්ඨාන පියවර සහිතව
+    for (const [q, a, b] of [['chinnahattho', 'ඡින්නා හත්ථා යස්ස සොයං', 'ඡින්නා හත්ථා ~යස්ස සොයං~'], ['nāmarūpaṃ', 'නාමං ච රූපං ච', 'නාමං ~ච~ රූපං ~ච~'], ['dussīlo', 'දුට්ඨං සීලං අස්ස', 'දුට්ඨං සීලං ~අස්ස~'], ['appaṭipuggalo', 'නත්ථි එතස්ස පටිපුග්ගලො', 'නත්ථි ~එතස්ස~ පටිපුග්ගලො']]) { const s = (await P.analyze(q)).analyses.flatMap(g => g.stemSteps).find(x => x.kind === 'samasa'); assert.strictEqual(s.steps.slice(0, 2).map(x => x.formula).join('|'), a + '|' + b); assert(!/→/.test(s.type) && s.vigSanna === 1); }
     // 4. නොදන්නා පදයකට තේරුමක් ගොතා නොදැක්විය යුතුය
     const u = await P.analyze('ඛ්රිස්තුවෙසු'); assert(!u.found && !u.splits.length && u.guesses.every(x => x.level === 'guess'));
     // 5. සංඝ / සඞ්ඝ, Roman ආදාන
