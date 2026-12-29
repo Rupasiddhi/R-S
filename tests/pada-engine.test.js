@@ -159,6 +159,13 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     assert((await At.search('අප්පමාදො අමතපදං පමාදො මච්චුනො පදං')).notes.some(x => /ධම්මපද අට්ඨකථා/.test(x.p.book) && /amataṃ vuccati nibbānaṃ/.test(x.p.text)));
     assert((await At.search('තත්ථ යසොකරොති ධම්මෙ නියොජනවසෙන දෙවමනුස්සානං යසදායකො')).found[0].cover === 1);
     const nf = await At.search('මිනිසා ගමට ගියේය'); assert(!nf.found.length && !nf.notes.length);
+    // 5n. ලක්ඛණාදි චතුෂ්කය හා චෝදනා-පරිහාර
+    for (const [k, l, d] of [['phassa', 'phusanalakkhaṇo', 'padaṭṭhāno'], ['lobha', 'ārammaṇaggahaṇalakkhaṇo', 'assādadassanapadaṭṭhāno'], ['pathavīdhātu', 'kakkhaḷattalakkhaṇā', ''], ['hirī', 'jigucchanalakkhaṇā', 'padaṭṭhānā'], ['mettā', 'hitākārappavattilakkhaṇā', 'manāpabhāvadassanapadaṭṭhānā']]) {
+        const c = await At.catukka([k]); assert(c.length && c[0].l.join().toLowerCase().includes(l) && c[0].r.length && c[0].u.length && c[0].d.join().includes(d), k);
+        c.forEach(x => [x.l, x.r, x.u, x.d].flat().forEach(v => assert(x.p.text.includes(v), k + ' ' + v)));
+    }
+    assert(!(await At.catukka(['rukkha'])).length);
+    const cd = await At.codana([...(await At.find(['phassa'])).t], v => v.startsWith('phass')); assert(cd.length && /nanu|kasmā/i.test(cd[0].text));
     // 5k. සමාන පද හා ලියන අතරතුර යෝජනා
     const sm = await P.similar('upādinna', ['upādinna']); assert(sm.starts.length > 1 && sm.starts.every(x => x.startsWith('upādinn')) && sm.has.includes('anupādinna'));
     assert((await P.similar('nibbana', [])).near.concat((await P.similar('nibbana', [])).starts).includes('nibbāna'));
