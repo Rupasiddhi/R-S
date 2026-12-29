@@ -196,6 +196,15 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
         assert.deepStrictEqual(['sara', 'aghosa', 'ghosa', 'alpa', 'maha'].map(t => of(t).length), [8, 11, 21, 10, 10]); assert(!of('ghosa').includes('ං') && !of('maha').includes('හ') && !of('alpa').includes('ස'));
         const v = sn.find(x => x.sutta_number === 2).vutti_sanna; for (const h of ['**ඡ ඨානානි**', '**නාසිකට්ඨානජං**', '**ජිව්හාමජ්ඣං**', '**ඊසංඵුට්ඨං**', '**ඉතරෙ නිස්සිතා**']) assert(v.includes(h), h);
     }
+    // 5u. සඤ්ඤා හා ස්වරසන්ධි: සෑම සූත්‍රයකම වෘත්තිය, සන්නය හා තේරුම ඇත; තේරුමේ "ක + ඛ = ග" උදාහරණ වෘත්තියේම ඇත
+    {
+        const sq = t => P.toRoman(t).toLowerCase().replace(/[^a-zāīūṅñṭḍṇḷṃ]/g, ''); let n = 0;
+        for (const s of D['01_sanna'].concat(D['02_sara'])) {
+            if (s.is_appendix) continue; assert(s.vutti && s.vutti_sanna && s.vutti_meaning, s.sutta_name); assert((s.vutti_sanna.split('**').length % 2) && (s.vutti_meaning.split('**').length % 2), s.sutta_name);
+            if (s.sub_khanda_id === '02_sara') for (const m of s.vutti_meaning.matchAll(/ \+ [\u0d80-\u0dff\u200d ]+ = ([\u0d80-\u0dff\u200d ]+)/g)) { n++; assert(sq(s.vutti).includes(sq(m[1])) || m[1] === 'චක්ඛුන්ද්‍රියං', s.sutta_name + ' ' + m[1]); }
+        }
+        assert(n > 120, n); assert(!D['02_sara'].some(s => /ඛ්‍යඤ්ජන|වීධි/.test(s.vutti)));
+    }
     // 5q. ධාතුව ධාතුපාඨයේ උච්චාරණයෙන්ම (හල් අන්තයෙන් නොවේ)
     for (const [k, c, art] of [['√gam', 'gamu', 'gatimhi'], ['√bhid', 'bhidi', 'vidāraṇe'], ['√pac', 'paca', 'pāke'], ['√ñā', 'ñā', 'avabodhane'], ['√phus 1', 'phusa', ''], ['√kham', 'khamu', 'sahane'], ['√chid', 'chidi', 'dvidhākaraṇe'], ['√han', 'hana', 'hiṃsāgatīsu']]) { const x = P.citeOf(k); assert(x[0] === c && (!art || x[1] === art), k + ' ' + x); }
     for (const k in w.DhatuCite) assert(/[aāiīuūeo]$/.test(w.DhatuCite[k][0]) && !/[<>]/.test(w.DhatuCite[k][1]), k + ' ' + w.DhatuCite[k]);
