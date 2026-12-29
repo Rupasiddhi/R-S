@@ -379,3 +379,8 @@
 .pa-foot { margin: 0.7rem 0 0; font-size: 0.82rem; color: var(--text-muted, #636366); }
 @media (max-width: 520px) { .pa-detail { flex-direction: column; align-items: flex-start; } }
 @media (prefers-reduced-motion: reduce) { .pa-cell { transition: none; } }
+
+/* වෘත්තියේ තේරුම */
+.sanna-vutti-meaning p { margin: 0.45rem 0; line-height: 1.85; text-align: justify; }
+.sanna-vutti-meaning strong { color: var(--theme-primary); }
+.sanna-vm-note { margin: 0.4rem 0 0; font-size: 0.82em; opacity: 0.75; }

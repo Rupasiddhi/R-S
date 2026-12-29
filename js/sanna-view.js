@@ -313,6 +313,13 @@ function renderSannaWorkspace(suttaData, targetContainerId = 'viewSuttaPanel') {
                         <p class="sanna-vutti-text">${suttaData.vutti}</p>
                     ` : ''}
 
+                    ${suttaData.vutti_meaning ? `
+                        <hr class="sanna-sanna-divider">
+                        <span class="vutti-label">වෘත්තියේ තේරුම:</span>
+                        <div class="sanna-vutti-meaning">${suttaData.vutti_meaning.split('\n').map(x => `<p>${parseSannaMarkdownBold(x)}</p>`).join('')}</div>
+                        <p class="sanna-vm-note">සන්දේහවිඝාතනී සන්නය අනුව මේ ඇප් එකට සකස් කළ සරල තේරුමකි.</p>
+                    ` : ''}
+
                     ${suttaData.vutti && suttaData.vutti_sanna ? `<hr class="sanna-sanna-divider">` : ''}
 
                     ${suttaData.vutti_sanna ? `
