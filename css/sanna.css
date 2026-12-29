@@ -383,4 +383,6 @@
 /* වෘත්තියේ තේරුම */
 .sanna-vutti-meaning p { margin: 0.45rem 0; line-height: 1.85; text-align: justify; }
 .sanna-vutti-meaning strong { color: var(--theme-primary); }
+/* දිගු සමාස පද දුරකථනයේ තිරයෙන් පිටට නොයෑමට */
+.nama-vutti-container p, .sara-vutti-container p, .pakati-vutti-container p, .byanjana-vutti-container p, .niggahita-vutti-container p, .view-sutta h2 { overflow-wrap: anywhere; }
 .sanna-vm-note { margin: 0.4rem 0 0; font-size: 0.82em; opacity: 0.75; }
