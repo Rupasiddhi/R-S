@@ -59,6 +59,10 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     for (const [q, re] of [['amaccaputtassa', /^අමච්චස්ස පුත්තො\|.*\|අමච්චපුත්තස්ස$/], ['mahosadhapaṇḍito', /^මහොසධො ච සො පණ්ඩිතො ච\|.*\|මහොසධපණ්ඩිතො$/], ['kaṭhinacīvaraṃ', /^කඨින \+ චීවර\|.*\|කඨිනචීවරං$/]]) { const a = await P.analyze(q), d = P.splitSadhana(a.splits[0], a.partInfo, a.w), x = d && d.steps.map(y => y.formula).concat(d.final).join('|'); assert(re.test(x), q + ' ' + x); }
     // ඇප් එකේ ද්වන්ද්ව සාධන සම්පූර්ණයි (තතො ච විභත්තියො …)
     for (const w of ['මාතාපිතරො', 'දම්පතී', 'ජයම්පතිකා', 'හත්ථිගවස්සවළවං']) assert(D["06_samasa_dvanda"].flatMap(i => i.examples || []).filter(e => e.word === w).every(e => e.steps.some(x => /^තතො ච/.test(x.rule)) && e.steps.some(x => /^ලිඞ්ගත්ථෙ/.test(x.rule))), w);
+    // 3g. "තෙසං විභත්තියො ලොපා ච": ලොප් වන විභත්තිය කපා පෙන්විය යුතුය (පොතේ සාධන සියල්ල හා සාදන ලද සාධන)
+    { const bad = [], walk = o => { if (Array.isArray(o)) { o.forEach((x, i) => { if (x && /තෙසං විභත්තියො/.test(x.rule || '') && !/~/.test(x.formula) && !/^(පච්ඡා|දුට්ඨු|දං) \+/.test(x.formula)) bad.push(x.formula); }); o.forEach(walk); } else if (o && typeof o === 'object') Object.values(o).forEach(walk); };
+      Object.keys(D).filter(k => /samasa|taddhita|kitaka/.test(k)).forEach(k => walk(D[k])); assert.deepStrictEqual([...bad], []); }
+    for (const [q, re] of [['jitindriyo', /\|ජිතා~නි~ \+ ඉන්ද්‍රියා~නි~\|ජිත \+ ඉන්ද්‍රිය\|/], ['chinnahattho', /\|ඡින්න~ආ~ \+ හත්ථ~ආ~\|ඡින්න \+ හත්ථ\|/], ['buddhavacanaṃ', /\|බුද්ධ~ස්ස~ \+ වචන~අං~\|බුද්ධ \+ වචන\|/], ['bhikkhusaṅgho', /\|භික්ඛූ~නං~ \+ සඞ්ඝ~ඔ~\|/], ['tisaraṇaṃ', /\|ති~යො~ \+ සරණා~නි~\|/], ['sukhavedanā', /\|සුඛා~සි~ \+ වෙදනා~සි~\|සුඛා \+ වෙදනා\|සුඛා→සුඛ \(පුමාව\)\|සුඛවෙදනා\|/], ['khattiyakaññā', /\|ඛත්තියා~සි~ \+ කඤ්ඤා~සි~\|ඛත්තියා \+ කඤ්ඤා\|/], ['ananto', /\|න \+ අන්ත~ඔ~\|/], ['manussattaṃ', /\|මනුස්ස~ස්ස~ \+ ත්ත\|/]]) { const x = await full(q); assert(re.test(x), q + ' ' + x); }
     // 4. නොදන්නා පදයකට තේරුමක් ගොතා නොදැක්විය යුතුය
     const u = await P.analyze('ඛ්රිස්තුවෙසු'); assert(!u.found && !u.splits.length && u.guesses.every(x => x.level === 'guess'));
     // 5. සංඝ / සඞ්ඝ, Roman ආදාන

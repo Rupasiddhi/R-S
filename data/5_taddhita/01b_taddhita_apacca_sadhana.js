@@ -1305,7 +1305,7 @@ window.SuttaDatabase["01b_taddhita_apacca_sadhana"] = [
     "rule": "වුත්තට්ඨානමප්පයොගො."
    },
    {
-    "formula": "විධවා + ණෙර",
+    "formula": "විධවා~ය~ + ණෙර",
     "rule": "තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස."
    },
    {

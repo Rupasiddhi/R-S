@@ -156,7 +156,7 @@ window.SuttaDatabase["02_kitaka_tekalika"] = [
                         "rule": "සඤ්ඤායමනු."
                     },
                     {
-                        "formula": "[අරිං → අරි] + දම් + අ",
+                        "formula": "අරි~අං~ + දම් + අ",
                         "rule": "තෙසං විභත්තියො ලොපා ච."
                     },
                     {
@@ -217,7 +217,7 @@ window.SuttaDatabase["02_kitaka_tekalika"] = [
                         "rule": "පුරෙ දදා ච ඉං."
                     },
                     {
-                        "formula": "[පුරෙ → පුර] + දද් + අ",
+                        "formula": "පුර~එ~ + දද් + අ",
                         "rule": "තෙසං විභත්තියො ලොපා ච."
                     },
                     {
