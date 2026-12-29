@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true
+    }
+  },
   "functions": {
     "api/*.js": {
       "includeFiles": "{index.html,data/[0-7]_*/*.js,data/18_books/*.json}",
