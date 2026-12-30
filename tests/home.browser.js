@@ -17,6 +17,11 @@ const { chromium } = require('playwright'), assert = require('assert'), D = proc
         assert(await p.evaluate(() => [...document.querySelectorAll('.home-verse span')].every(x => x.offsetHeight < parseFloat(getComputedStyle(x).lineHeight) * 1.5)), 'ගාථා පාදයක් කැඩී ඇත');
         if (D) await p.screenshot({ path: `${D}/home-${n}.png` });
         await p.click('#homeSanna > summary'); assert(await vis('.home-sanna') && !await vis('.intro-hero-banner'));
+        // සම්පූර්ණ විග්‍රහය: පාද හතරේ ම අක්ෂර ගාථාවට හා වසන්තතිලකා රටාවට සමයි
+        const g = await p.evaluate(() => ({ h: [...document.querySelectorAll('.home-vigraha h3')].length, m: [...document.querySelectorAll('.hv-marks')].map(x => x.textContent.replace(/ /g, '')),
+            s: HOME_VIGRAHA.syl.map(x => x.replace(/ /g, '')), l: HOME_GATHA.lines.map(x => x.replace(/[ ,;.]/g, '')), w: document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.hv-table')].every(t => t.scrollWidth <= t.parentNode.clientWidth) }));
+        assert.strictEqual(g.h, 9); assert.deepStrictEqual(g.m, Array(4).fill('∪∪–∪–––∪––∪–∪∪')); assert.deepStrictEqual(g.s, g.l); assert(g.w, 'වගුව පළල ඉක්මවයි');
+        if (D) await p.locator('.home-vigraha').screenshot({ path: `${D}/home-${n}-vigraha.png` });
         if (D) await p.screenshot({ path: `${D}/home-${n}-sanna.png` });
         await p.click('#homeShadakara > summary'); assert(await vis('.intro-hero-banner') && await vis('.colophon-card'));
         await p.click('#homeShadakara > summary'); assert(!await vis('.intro-hero-banner'));
