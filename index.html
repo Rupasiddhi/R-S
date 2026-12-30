@@ -8,7 +8,7 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Sinhala:wght@400;500;600;700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Sinhala:wght@400;500;600;700&family=Noto+Serif:wght@400;500;600;700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
 
 <!-- PWA Manifest & Meta Tags -->
 <link rel="manifest" href="manifest.json">
@@ -40,6 +40,9 @@
 <link rel="stylesheet" href="css/pothgula.css">
 <link rel="stylesheet" href="css/settings.css">
 <link rel="stylesheet" href="css/apple.css">
+<link rel="stylesheet" href="css/i18n.css">
+<script src="js/i18n-en.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/paper.js"></script>
 <script src="js/icons.js"></script>
@@ -102,6 +105,9 @@
             <div class="search-results" id="searchResults" role="listbox" aria-label="සෙවුම් ප්‍රතිඵල"></div>
         </div>
 
+        <!-- භාෂාව: සිංහල / English (js/i18n.js) -->
+        <button type="button" id="btnLang" class="settings-btn lang-btn" title="View in English" aria-label="View in English" data-noi18n><span>EN</span></button>
+
         <!-- සැකසුම් (Settings) බොත්තම -->
         <div class="settings-wrapper">
             <button id="btnSettings" class="settings-btn" aria-label="සැකසුම්" title="සැකසුම්" aria-haspopup="true" aria-expanded="false" aria-controls="settingsPanel">
@@ -109,6 +115,13 @@
             </button>
             <div id="settingsPanel" class="settings-panel" role="dialog" aria-label="සැකසුම්">
                 <h2 class="settings-title">සැකසුම් <button type="button" id="settingsClose" class="settings-close" aria-label="වසන්න">×</button></h2>
+                <div class="settings-row">
+                    <span class="settings-label">භාෂාව / Language</span>
+                    <div class="settings-seg" id="settingsLang" role="group" aria-label="භාෂාව / Language" data-noi18n>
+                        <button type="button" data-setlang="si" lang="si">සිංහල</button>
+                        <button type="button" data-setlang="en" lang="en">English</button>
+                    </div>
+                </div>
                 <div class="settings-row">
                     <span class="settings-label">අකුරු ප්‍රමාණය</span>
                     <div class="settings-stepper">

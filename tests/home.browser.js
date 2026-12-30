@@ -6,7 +6,7 @@ const { chromium } = require('playwright'), assert = require('assert'), D = proc
     await Promise.all([['desktop', 1200, 900], ['mobile', 390, 844], ['tablet', 900, 760], ['narrow', 320, 700]].map(async ([n, width, height]) => {
         const p = await b.newPage({ viewport: { width, height }, serviceWorkers: 'block' }), errs = [];
         p.setDefaultTimeout(20000); p.on('pageerror', e => errs.push(e.message));
-        await p.goto('http://localhost:8123/index.html');
+        await p.addInitScript(() => { try { if (!localStorage.rsLang) localStorage.rsLang = 'si'; } catch (e) { /* භාෂාව තේරීම */ } }); await p.goto('http://localhost:8123/index.html');
         const vis = s => p.locator(s).first().isVisible();
         await p.waitForFunction(() => { const i = document.querySelector('.home-buddha'); return i && i.complete && i.naturalWidth > 0; });
         // නමස්කාරය මුලින්ම

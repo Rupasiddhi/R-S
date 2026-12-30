@@ -69,7 +69,8 @@
     const copyBox = () => `<details class="pv-tense"><summary>යතුරක් නැතිව: පිටපත් කර වෙනත් AI ඇප් එකකට දමන්න</summary><p class="pv-hint">පාළි පාඨය, නීති, පද විග්‍රහය හා අට්ඨකථා/ටීකා විවරණ පිටපත් වේ. එය ඔබ භාවිත කරන AI ඇප් එකක අලවන්න.</p><button type="button" class="pv-open" data-vk="ai">පිටපත් කරන්න</button><p class="vk-aimsg" role="status"></p></details>`;
     /* තමන්ගේ Claude ගිණුමෙන්: Rupasiddhi සම්බන්ධතාවේ rs_translate මෙවලම (api/mcp.js) මේ උපදෙස් හා විවරණම Claude වෙත දෙයි */
     const CLAUDE_ADD = 'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Rupasiddhi&connectorUrl=https%3A%2F%2Frupasiddhi.vercel.app%2Fmcp';
-    const claudeAsk = () => (T.gatha && wantNow === 'all' ? `Rupasiddhi සම්බන්ධතාවේ rs_gatha මෙවලම යොදාගෙන මේ පාළි ගාථාව සම්පූර්ණයෙන් විග්‍රහ කරන්න. මෙවලමෙන් ලැබෙන වුත්තය, නියමය, ගරු ලහු, ගණ, යතිය, පද විග්‍රහය හා විවරණ සියල්ල දක්වා, එහි ක්‍රමයට අනුව සන්නය, තේරුම, පදච්ඡේදය, පද සම්බන්ධය හා අන්වයද ලියන්න.\n\n${T.q}` : `Rupasiddhi සම්බන්ධතාවේ rs_translate මෙවලම (want: ${{ all: 'full', both: 'both', tr: 'translation', sn: 'sannaya' }[wantNow]}) යොදාගෙන, එහි ක්‍රමයට අනුව මේ පාළි පාඨය සිංහලට පරිවර්තනය කරන්න. අවශ්‍ය දේ: ${WANT[wantNow][0]}.${wantNow === 'all' ? ' ගාථාවක් නම් මෙවලමෙන් ලැබෙන වුත්තය, ගරු ලහු, ගණ හා යතිය ද (වුත්තෝදය, වුත්තාලංකාරය අනුව) සම්පූර්ණයෙන් දක්වන්න.' : ''}\n\n${T.q}`);
+    const inEn = () => (window.I18n && I18n.en ? '\n\nPlease write all the meanings, the translation and the explanations in English.' : '');
+    const claudeAsk = () => (T.gatha && wantNow === 'all' ? `Rupasiddhi සම්බන්ධතාවේ rs_gatha මෙවලම යොදාගෙන මේ පාළි ගාථාව සම්පූර්ණයෙන් විග්‍රහ කරන්න. මෙවලමෙන් ලැබෙන වුත්තය, නියමය, ගරු ලහු, ගණ, යතිය, පද විග්‍රහය හා විවරණ සියල්ල දක්වා, එහි ක්‍රමයට අනුව සන්නය, තේරුම, පදච්ඡේදය, පද සම්බන්ධය හා අන්වයද ලියන්න.\n\n${T.q}${inEn()}` : `Rupasiddhi සම්බන්ධතාවේ rs_translate මෙවලම (want: ${{ all: 'full', both: 'both', tr: 'translation', sn: 'sannaya' }[wantNow]}) යොදාගෙන, එහි ක්‍රමයට අනුව මේ පාළි පාඨය සිංහලට පරිවර්තනය කරන්න. අවශ්‍ය දේ: ${WANT[wantNow][0]}.${wantNow === 'all' ? ' ගාථාවක් නම් මෙවලමෙන් ලැබෙන වුත්තය, ගරු ලහු, ගණ හා යතිය ද (වුත්තෝදය, වුත්තාලංකාරය අනුව) සම්පූර්ණයෙන් දක්වන්න.' : ''}\n\n${T.q}`);
     const claudeUrl = () => { const u = 'https://claude.ai/new?q=' + encodeURIComponent(claudeAsk()); return u.length > 7000 ? 'https://claude.ai/new' : u; };   // දිගු පාඨ URL එකට නොගැළපේ: පිටපත් කර අලවයි
     const claudeBox = open => `<details class="pv-tense vk-claude" ${open ? 'open' : ''}><summary>යතුරක් නැතිව: ඔබේ Claude ගිණුමෙන් පරිවර්තනය කරන්න</summary><p class="pv-hint">මේ ඇප් එකේ පරිවර්තන උපදෙස්, පද විග්‍රහය හා අට්ඨකථා/ටීකා විවරණ Claude විසින්ම කියවා, ඉහත තේරූ දේ ලියා දෙයි.</p><p><b>1.</b> පළමු වර පමණක්: <a href="${CLAUDE_ADD.replace(/&/g, '&amp;')}" target="_blank" rel="noopener noreferrer">Rupasiddhi සම්බන්ධ කරන්න ↗</a> <small>(Continue → No sign-in → Add)</small></p><p><b>2.</b> <a class="pv-open" data-vk="claude" href="${esc(claudeUrl())}" target="_blank" rel="noopener noreferrer">මේ පාඨය Claude හි විවෘත කරන්න ↗</a></p><p class="vk-clmsg pv-hint" role="status">පාඨය Claude හි ලියැවී නැත්නම් එය අලවන්න (බොත්තම එබූ විට පිටපත් වේ).</p></details>`;
     /* ලබාගන්නා දේ තේරීම: සම්පූර්ණ විග්‍රහය / සන්නය + තේරුම / තේරුම පමණයි / සන්නය පමණයි (මේ උපාංගයේ මතක තබයි) */
@@ -134,7 +135,7 @@
             if (p && n % 5 === 0) { p.classList.add('ai-fade'); setTimeout(() => { p.textContent = TIPS[(n / 5) % TIPS.length]; p.classList.remove('ai-fade'); }, 300); }
         }, 1000);
     }
-    const aiOut = () => { const a = T.ai; return !a ? '' : `<div class="ai-body">${a.text ? `<div class="ai-out" lang="si">${aiText(a.text, a.done, shown(a))}</div>` : ''}</div>${a.busy ? aiWait(a) : ''}${a.err ? `<p class="pv-warn">${esc(a.err)}</p>` : ''}${a.done && a.used ? `<p class="pv-hint">📑 ${a.used.length ? `<b>AI වෙත දුන් විවරණ ග්‍රන්ථ:</b> ${esc(a.used.join(', '))}` : 'මේ පාඨයට අට්ඨකථා හෝ ටීකා විවරණයක් හමු නොවූ නිසා, AI වෙත දුන්නේ පාඨය හා නීති පමණි.'}</p>` : ''}${a.done ? `<p class="pv-hint">⚠️ <b>AI පරිවර්තනයකි; වැරදි විය හැක.</b> ග්‍රන්ථ සමඟ සසඳන්න. ${esc(a.model)}${a.swap ? ' (තේරූ මොඩලය නොලැබුණු නිසා)' : ''}${a.lite ? ' · <b class="ai-off">සරල මොඩලයකි: වැරදි වැඩි විය හැක; ප්‍රධාන මොඩලයක සීමාව අලුත් වූ පසු නැවත ලබාගන්න</b>' : ''} · ${a.free ? 'නොමිලේ සීමාව තුළ නම් වියදමක් නැත; ගෙවන ගිණුමක නම් ' : ''}දළ වියදම ඩොලර් ${a.cost < 0.01 ? a.cost.toFixed(4) : a.cost.toFixed(3)}</p>` : ''}`; };
+    const aiOut = () => { const a = T.ai; return !a ? '' : `<div class="ai-body">${a.text ? `<div class="ai-out" lang="${a.lang || 'si'}">${aiText(a.text, a.done, shown(a))}</div>` : ''}</div>${a.busy ? aiWait(a) : ''}${a.err ? `<p class="pv-warn">${esc(a.err)}</p>` : ''}${a.done && a.used ? `<p class="pv-hint">📑 ${a.used.length ? `<b>AI වෙත දුන් විවරණ ග්‍රන්ථ:</b> ${esc(a.used.join(', '))}` : 'මේ පාඨයට අට්ඨකථා හෝ ටීකා විවරණයක් හමු නොවූ නිසා, AI වෙත දුන්නේ පාඨය හා නීති පමණි.'}</p>` : ''}${a.done ? `<p class="pv-hint">⚠️ <b>AI පරිවර්තනයකි; වැරදි විය හැක.</b> ග්‍රන්ථ සමඟ සසඳන්න. ${esc(a.model)}${a.swap ? ' (තේරූ මොඩලය නොලැබුණු නිසා)' : ''}${a.lite ? ' · <b class="ai-off">සරල මොඩලයකි: වැරදි වැඩි විය හැක; ප්‍රධාන මොඩලයක සීමාව අලුත් වූ පසු නැවත ලබාගන්න</b>' : ''} · ${a.free ? 'නොමිලේ සීමාව තුළ නම් වියදමක් නැත; ගෙවන ගිණුමක නම් ' : ''}දළ වියදම ඩොලර් ${a.cost < 0.01 ? a.cost.toFixed(4) : a.cost.toFixed(3)}</p>` : ''}`; };
     /* නොමිලේ සීමාව: අද භාවිතය, ඉතිරිය හා අලුත් වන වේලාව */
     const nm = m => m[1].split(' — ')[0];
     function quotaHtml(open) {
@@ -184,9 +185,9 @@
         return message(q || T.q, parts || T.parts || [], prev, u => { if (T.ai) T.ai.used = [...new Set([...(T.ai.used || []), ...u])]; });
     }
     async function aiRun() {
-        const my = seq, a = T.ai = { text: '', busy: 1, t0: Date.now(), want: wantNow }; aiPaint(); toBox(); aiTick(a);
+        const my = seq, a = T.ai = { text: '', busy: 1, t0: Date.now(), want: wantNow, lang: window.I18n && I18n.en ? 'en' : 'si' }; aiPaint(); toBox(); aiTick(a);
         // සජීවිකරණය නැවත ආරම්භ නොවන සේ වෙනස් වූ කොටස පමණක් අලුත් කිරීම
-        const live = () => { const o = document.getElementById('aiOut'); if (!o || T.ai !== a) return; const w = o.querySelector('.ai-wait'), b = o.querySelector('.ai-body'); if (!w || !b || !!a.text !== w.classList.contains('ai-writing')) { o.innerHTML = aiOut(); return; } if (a.text) { b.innerHTML = `<div class="ai-out" lang="si">${aiText(a.text, 0, a.want)}</div>`; if (a.step) w.querySelector('.ai-st').textContent = `පිළිතුර ලියමින්… ${a.step}`; } else w.querySelector('.ai-st').textContent = a.status || 'AI වාක්‍යය විග්‍රහ කරමින්…'; }; let last = 0;
+        const live = () => { const o = document.getElementById('aiOut'); if (!o || T.ai !== a) return; const w = o.querySelector('.ai-wait'), b = o.querySelector('.ai-body'); if (!w || !b || !!a.text !== w.classList.contains('ai-writing')) { o.innerHTML = aiOut(); return; } if (a.text) { b.innerHTML = `<div class="ai-out" lang="${a.lang || 'si'}">${aiText(a.text, 0, a.want)}</div>`; if (a.step) w.querySelector('.ai-st').textContent = `පිළිතුර ලියමින්… ${a.step}`; } else w.querySelector('.ai-st').textContent = a.status || 'AI වාක්‍යය විග්‍රහ කරමින්…'; }; let last = 0;
         try {
             const ch = aiChunks(T.q, a.want), got = a.got = []; a.cost = 0;
             for (let i = 0; i < ch.length; i++) {
@@ -263,6 +264,7 @@
     const pdfOpt = k => { try { const v = localStorage.getItem('rsPdf:' + k); return v === null ? !!(k in pdfOpt ? pdfOpt[k] : PDEF[k]) : v === '1'; } catch (e) { return !!(k in pdfOpt ? pdfOpt[k] : PDEF[k]); } };
     const pdfOpts = l => l.map(o => `<label class="ai-keep"><input type="checkbox" data-pdfopt="${o[0]}" ${pdfOpt(o[0]) ? 'checked' : ''}> ${o[1]}</label>`).join('');
     document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.pdfopt; if (!k) return; pdfOpt[k] = e.target.checked; try { localStorage.setItem('rsPdf:' + k, e.target.checked ? '1' : '0'); } catch (x) { /* ignore */ } const s = document.querySelector('.pv-pdfmsg'); if (s) s.textContent = ''; });
+    const KP = t => (window.I18n ? I18n.keep(t) : t);                                  // මූලාශ්‍රයේ සිංහලය ඉංග්‍රීසි PDF එකේ එසේම
     function aiBlocks() {
         const w = shown(T.ai), ps = pickSec(aiParts(T.ai.text), w), B = [];
         const main = ps.find(p => /^පරිවර්තනය/.test(p.h)), miss = w === 'all' ? aiMissing(ps) : []; let n = 0;
@@ -283,13 +285,13 @@
         });
         if (notes.length) { B.push({ t: 'h', text: 'සටහන්' }); notes.forEach(x => B.push({ t: 'text', runs: x, dot: 1, after: 4 })); }
         if (miss.length) B.push({ t: 'note', runs: `ස්වයංක්‍රීය පරීක්ෂාව: පදච්ඡේදයේ ඇති මේ පද අන්වයේ එසේම නැත — ${miss.join(', ')}. එම තැන් පරීක්ෂා කරන්න.` });
-        return B;
+        return window.I18n && T.ai.lang !== 'en' ? I18n.keepAll(B.map(b => Object.assign({}, b))) : B;
     }
     // ජයන්ති පරිවර්තනය (bj) හා අට්ඨකථා/ටීකා (at) කොටස්
     function srcBlocks(jy, at) {
         const P = T.parts || [], bj = jy ? P.filter(p => p.found.length) : [], B = [];
         if (bj.length) B.push({ t: 'h', text: 'බුද්ධ ජයන්ති පරිවර්තනය' });
-        bj.forEach(p => { const r = p.found[0]; r.entries.forEach((e, i) => { B.push({ t: 'quote', runs: [[plain(e.pali), 'b']], cite: i === r.entries.length - 1 ? `${r.path.join(' › ')} · පි. ${r.page}` : '' }); if (e.sinh.trim()) B.push({ t: 'text', runs: plain(e.sinh), after: 18 }); }); });
+        bj.forEach(p => { const r = p.found[0]; r.entries.forEach((e, i) => { B.push({ t: 'quote', runs: [[plain(e.pali), 'b']], cite: i === r.entries.length - 1 ? `${r.path.join(' › ')} · පි. ${r.page}` : '' }); if (e.sinh.trim()) B.push({ t: 'text', runs: KP(plain(e.sinh)), after: 18 }); }); });
         const bold = t => sinh(t).split(/(\*\*[^*]+\*\*)/).filter(Boolean).map(x => (/^\*\*/.test(x) ? [x.replace(/\*\*/g, ''), 'b'] : x.replace(/\*\*/g, '')));
         const src = at ? P.filter(p => !p.found.length && atFound(p)) : [], nt = [...new Map(P.filter(p => p.at && at).flatMap(p => p.at.notes).map(x => [x.p.i, x])).values()].slice(0, 12);
         if (src.length) { B.push({ t: 'h', text: 'පාඨය ඇති ග්‍රන්ථය' }); src.forEach(p => { const r = p.at.found[0]; B.push({ t: 'quote', runs: bold(r.paras.map(q => AT.excerpt(q.text, firstHit(q.text, p.text), 520) || q.text).join('\n')), cite: atCite(r.paras[0]) }); }); }
@@ -315,6 +317,7 @@
     const pdfSay = t => { const s = document.querySelector('.pv-pdfmsg'); if (s) s.textContent = t; };
     // බෙදාගැනීම (dl = 0) හෝ බාගැනීම (dl = 1); එකම key එකට PDF එක නැවත නොසාදයි
     async function pdfRun(b, dl, key, model, name, title) {
+        key += '|' + (window.I18n && I18n.lang || 'si');
         const both = b.parentNode.querySelectorAll('.pv-pdf'), label = b.innerHTML;
         both.forEach(x => { x.disabled = true; }); b.textContent = '⏳ PDF සකසමින්…'; pdfSay('');
         try {

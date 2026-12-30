@@ -34,7 +34,10 @@ const ASSETS_TO_CACHE = [
   './css/karaka.css',
   './css/settings.css',
   './css/apple.css',
+  './css/i18n.css',
   './js/paper.js',
+  './js/i18n-en.js',
+  './js/i18n.js',
   './js/icons.js',
   './css/pada-vigraha.css',
 

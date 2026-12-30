@@ -55,7 +55,7 @@
     let sdk = null;
     const load = () => (window.AnthropicSDK ? Promise.resolve() : sdk = sdk || new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/vendor/anthropic-sdk.js'; s.onload = () => ok(); s.onerror = () => { sdk = null; s.remove(); no(new Error('sdk')); }; document.head.appendChild(s); }));
 
-    const { SYSTEM, extra, systemFor } = window.PaliPrompt;                     // උපදෙස්: js/ai-prompt.js
+    const { SYSTEM, extra, language, systemFor } = window.PaliPrompt;                     // උපදෙස්: js/ai-prompt.js
     // Google හි මුල් පණිවිඩය (දෝෂය හඳුනාගැනීමට)
     const why = e => { const m = String(e.message || '').replace(/\s+/g, ' ').slice(0, 160); return e.status || m ? ` [${[e.status || '', m].filter(Boolean).join(': ')}]` : ''; };
     const when = d => `${d.toDateString() === new Date().toDateString() ? 'අද' : 'හෙට'} ${(d.getHours() < 12 ? 'පෙ.ව. ' : 'ප.ව. ') + (d.getHours() % 12 || 12)}:${String(d.getMinutes()).padStart(2, '0')}ට`;
@@ -149,7 +149,7 @@
         const stream = client.beta.messages.stream({
             model: id, max_tokens: 64000, output_config: { effort: 'high' },
             betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
-            system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }, ...(extra(want) ? [{ type: 'text', text: extra(want) }] : [])],
+            system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }, ...[extra(want), language()].filter(Boolean).map(text => ({ type: 'text', text }))],
             messages: [{ role: 'user', content: user }]
         });
         live = stream; let text = '';

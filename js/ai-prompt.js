@@ -91,7 +91,16 @@ The complete, finished translation of the whole text in natural Sinhala, exactly
 This replaces "# Answer format". The reader asked for less than the full analysis. Still work through the whole method and check your answer as described, but do not write out that work.
 ${ONLY[want]}
 Cover the whole text, however long it is. Do not write the පදච්ඡේදය, the පද සම්බන්ධය table, the අන්වය or sentence headings. Add a last section "## සටහන්" only when there is a real uncertainty or alternative reading that changes the meaning; otherwise leave it out. Write nothing else.` : '');
-    const systemFor = want => [SYSTEM, extra(want)].filter(Boolean).join('\n\n');
-    const P = { SYSTEM, extra, systemFor };
+    // ඇප් එක ඉංග්‍රීසියෙන් බලන විට (js/i18n.js): අර්ථ හා විස්තර ඉංග්‍රීසියෙන්; ශීර්ෂ එසේම (ඇප් එක ඒවා කියවයි)
+    const ENGLISH = `# Language of this answer: English
+The reader does not know Sinhala. This overrides every instruction above that asks for Sinhala output.
+Follow the same method and the same sections, but write every meaning, the whole translation, the relations, the grammar notes and the සටහන් in clear, natural English. Use English word order and articles; keep the usual Pāḷi terms (kattā, kamma, karaṇa, Dhamma, bhikkhu) where they are clearer, in Roman script with diacritics.
+In the පද සම්බන්ධය table name each relation in English with the Pāḷi term, for example "agent expressed by the verb (ukta kattā) of gacchati".
+Keep the section headings (## …), the lines "# වාක්‍යය 1", the table's header row and the word "නැත" exactly as given, in Sinhala script. Keep the Pāḷi words themselves in Sinhala script, exactly as in the text; the app shows them in Roman script.
+Write no Sinhala sentences.`;
+    const isEn = () => !!(root.I18n && root.I18n.en);
+    const language = () => (isEn() ? ENGLISH : '');
+    const systemFor = want => [SYSTEM, extra(want), language()].filter(Boolean).join('\n\n');
+    const P = { SYSTEM, extra, language, systemFor };
     if (typeof module === 'object' && module.exports) module.exports = P; else root.PaliPrompt = P;
 })(typeof window !== 'undefined' ? window : globalThis);
