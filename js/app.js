@@ -987,6 +987,8 @@ window.addEventListener('popstate', (e) => {
             if (typeof showSources === 'function') showSources({ noHistory: true });
         } else if (st.vakya) {
             if (typeof showVakya === 'function') showVakya(st.vakya === 1 ? '' : st.vakya, { noHistory: true });
+        } else if (st.vutta) {
+            if (typeof showVutta === 'function') showVutta(typeof st.vutta === 'string' ? st.vutta : '', { noHistory: true, tab: st.vutta === 2 ? 'co' : 'an' });
         } else if (st.pada) {
             if (typeof showPadaVigraha === 'function') showPadaVigraha(st.pada === 1 ? '' : st.pada, { noHistory: true });
         } else if (st.sub !== undefined) {

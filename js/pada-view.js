@@ -929,7 +929,7 @@ let SNO = null;
     }
     window.hidePadaPanel = function () {
         const p = document.getElementById('viewPadaPanel'); if (p) p.style.display = 'none';
-        const b = document.getElementById('btnPadaVigraha'); if (b) b.classList.remove('active');
+        ['btnPadaVigraha', 'btnGatha'].forEach(x => { const b = document.getElementById(x); if (b) b.classList.remove('active'); });
         seq++; ST.busy = 0;
     };
     function openPanel() {
@@ -940,7 +940,7 @@ let SNO = null;
         document.getElementById('viewPadaPanel').style.display = 'flex';
         const pager = document.getElementById('suttaPager'); if (pager) pager.innerHTML = '';
         const bi = document.getElementById('btnShadakaraIntro'); if (bi) bi.classList.remove('active');
-        const b = document.getElementById('btnPadaVigraha'); if (b) b.classList.add('active');
+        const b = document.getElementById('btnPadaVigraha'), gb = document.getElementById('btnGatha'); if (b) b.classList.add('active'); if (gb) gb.classList.remove('active');
         if (typeof renderKhandaTreeNavigation === 'function') renderKhandaTreeNavigation();
         if (typeof hideSidebarMenuNow === 'function' && isDrawerMode()) hideSidebarMenuNow();
     }
