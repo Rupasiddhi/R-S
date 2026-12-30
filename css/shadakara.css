@@ -535,6 +535,7 @@
 .home-verse span { display: block; }
 .home-meaning { margin: 1rem 0; font-size: 1.08rem; line-height: 1.95; }
 .home-gatha small { color: var(--text-muted); line-height: 1.6; }
+.home-link { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--theme-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .home-more { scroll-margin-top: calc(var(--header-height) + 0.6rem); }
 .home-more > summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; list-style: none; cursor: pointer; padding: 0.95rem 1.5rem; border-radius: 18px; background: var(--surface-card); box-shadow: var(--shadow-soft); font-size: 1.1rem; font-weight: 600; }
 .home-more > summary::-webkit-details-marker { display: none; }
