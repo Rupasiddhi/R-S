@@ -1,0 +1,47 @@
+/* AI සම්බන්ධතාව: MCP ලිපිනය හා Antigravity වෙත paste කරන උපදෙස (සැකසුම් පැනලය හා connect.html දෙකටම පොදුයි).
+   මේ ඇප් එක Antigravity හෝ Google ගිණුමකට පිවිසෙන්නේ නැත; පෙළක් පිටපත් කරනවා පමණයි.
+   ගොනුව හා ආකෘතිය: https://antigravity.google/docs/mcp (2026-12-30 දින පරීක්ෂා කළේය) */
+window.RSConnect = (function () {
+    'use strict';
+    const URL = 'https://rupasiddhi.vercel.app/api/mcp', FILE = '~/.gemini/config/mcp_config.json';
+    const JSON_TEXT = JSON.stringify({ mcpServers: { rupasiddhi: { serverUrl: URL } } }, null, 2);
+    const PROMPT = {
+        si: `රූපසිද්ධි MCP සේවාදායකය ඔබේ (Antigravity) MCP සැකසුම්වලට එක් කරන්න. එය පාළි ව්‍යාකරණ සඳහා වූ, කියවීමට පමණක් වූ සේවාදායකයකි. ගිණුමක්, API යතුරක් හෝ sign-in අවශ්‍ය නැත.
+
+1. මගේ home ෆෝල්ඩරයේ ඇති ${FILE} ගොනුව විවෘත කරන්න. එය නැත්නම් සාදන්න.
+2. "mcpServers" තුළට මේ "rupasiddhi" කොටස එක් කරන්න:
+
+${JSON_TEXT}
+
+3. ගොනුවේ දැනටමත් ඇති අනෙක් සේවාදායක හා සැකසුම් කිසිවක් වෙනස් කරන්න හෝ මකන්න එපා. rupasiddhi.vercel.app ලිපිනයක් දැනටමත් ඇත්නම්, දෙවැන්නක් එක් නොකර එහි serverUrl පමණක් ඉහත ලිපිනයට හරවන්න.
+4. ගොනුවේ JSON දැනටමත් වැරදි නම්, එය උඩින් ලියන්න එපා; මට කියන්න.
+5. අවසානයේ ගොනුව නිවැරදි JSON දැයි පරීක්ෂා කර, "rupasiddhi" කොටස පමණක් මට පෙන්වන්න. වෙන කිසිවක් වෙනස් කරන්න එපා.
+6. ඉන්පසු Antigravity වසා නැවත විවෘත කර, අලුත් සංවාදයක “රූපසිද්ධියෙන් පුරිසෙන පදයේ සාධනය පෙන්වන්න” යැයි අසන ලෙස මට මතක් කරන්න.
+
+සිංහලෙන් පිළිතුරු දෙන්න.`,
+        en: `Please add the Rupasiddhi MCP server to your own (Antigravity) MCP settings. It is a read-only server for Pāḷi grammar. It needs no account, API key or sign-in.
+
+1. Open the file ${FILE} in my home folder. If it does not exist, create it.
+2. Inside "mcpServers", add this "rupasiddhi" entry:
+
+${JSON_TEXT}
+
+3. Do not change or remove any other server or setting already in the file. If a rupasiddhi.vercel.app address is already there, do not add a second one; only change its serverUrl to the address above.
+4. If the file is already invalid JSON, do not overwrite it; tell me instead.
+5. At the end, check that the file is valid JSON and show me only the "rupasiddhi" entry. Change nothing else.
+6. Then remind me to quit Antigravity, open it again, and ask in a new conversation: “Using Rupasiddhi, show the derivation of the word purisena.”
+
+Answer in English.`
+    };
+    // clipboard API එක නැති හෝ අවහිර තැන්වල පැරණි ක්‍රමය; සාර්ථක නම් true
+    async function copy(text) {
+        try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* පැරණි ක්‍රමයට */ }
+        const t = document.createElement('textarea'), back = document.activeElement; let ok = false;
+        t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+        document.body.appendChild(t); t.select();
+        try { ok = document.execCommand('copy'); } catch (e) { /* අතින් පිටපත් කළ යුතුයි */ }
+        t.remove(); if (back && back.focus) back.focus({ preventScroll: true });
+        return ok;
+    }
+    return { url: URL, json: JSON_TEXT, prompt: lang => PROMPT[lang === 'en' ? 'en' : 'si'], copy };
+})();

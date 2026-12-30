@@ -99,7 +99,7 @@
         const a = document.querySelector('.vk-gemgo'); if (a) a.click();
     }
     /* තමන්ගේ Claude ගිණුමෙන්: Rupasiddhi සම්බන්ධතාවේ rs_translate මෙවලම (api/mcp.js) මේ උපදෙස් හා විවරණම Claude වෙත දෙයි */
-    const CLAUDE_ADD = 'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Rupasiddhi&connectorUrl=https%3A%2F%2Frupasiddhi.vercel.app%2Fmcp';
+    const CLAUDE_ADD = 'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Rupasiddhi&connectorUrl=https%3A%2F%2Frupasiddhi.vercel.app%2Fapi%2Fmcp';
     const inEn = () => (window.I18n && I18n.en ? '\n\nPlease write all the meanings, the translation and the explanations in English.' : '');
     const claudeAsk = () => (T.gatha && wantNow === 'all' ? `Rupasiddhi සම්බන්ධතාවේ rs_gatha මෙවලම යොදාගෙන මේ පාළි ගාථාව සම්පූර්ණයෙන් විග්‍රහ කරන්න. මෙවලමෙන් ලැබෙන වුත්තය, නියමය, ගරු ලහු, ගණ, යතිය, පද විග්‍රහය හා විවරණ සියල්ල දක්වා, එහි ක්‍රමයට අනුව සන්නය, තේරුම, පදච්ඡේදය, පද සම්බන්ධය හා අන්වයද ලියන්න.\n\n${T.q}${inEn()}` : `Rupasiddhi සම්බන්ධතාවේ rs_translate මෙවලම (want: ${{ all: 'full', both: 'both', tr: 'translation', sn: 'sannaya' }[wantNow]}) යොදාගෙන, එහි ක්‍රමයට අනුව මේ පාළි පාඨය සිංහලට පරිවර්තනය කරන්න. අවශ්‍ය දේ: ${WANT[wantNow][0]}.${wantNow === 'all' ? ' ගාථාවක් නම් මෙවලමෙන් ලැබෙන වුත්තය, ගරු ලහු, ගණ හා යතිය ද (වුත්තෝදය, වුත්තාලංකාරය අනුව) සම්පූර්ණයෙන් දක්වන්න.' : ''}\n\n${T.q}`);
     const claudeUrl = () => { const u = 'https://claude.ai/new?q=' + encodeURIComponent(claudeAsk()); return u.length > 7000 ? 'https://claude.ai/new' : u; };   // දිගු පාඨ URL එකට නොගැළපේ: පිටපත් කර අලවයි
