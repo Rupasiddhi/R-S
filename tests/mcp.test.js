@@ -18,6 +18,12 @@ assert(call('rs_sadhana', { word: 'purisena' }).content[0].text.includes('අත
 assert(call('rs_sutta', { number: '999' }).isError);
 for (const [n, a] of [['search', {}], ['search', { query: 'x', khanda: 'zz' }], ['search', { query: 'x', limit: 99 }], ['rs_sutta', { number: '13', parts: ['zz'] }], ['rs_sadhana', { word: ' ' }], ['fetch', { id: 'nope' }], ['rs_guide', { zz: 1 }]]) assert(call(n, a).isError, 'දෝෂය හසු නොවීය: ' + n + JSON.stringify(a));
 for (const t of rpc('tools/list').result.tools) assert(t.title && t.annotations.title && t.annotations.readOnlyHint === true && t.name.length <= 64);
+{   // rs_pdf: කාඩ්පතේ පිටුව (MCP Apps) සේවාදායකයෙන් සම්පූර්ණව ලැබේ; vercel.json හි ගොනු ඇතුළත්
+    const t = rpc('tools/list').result.tools.find(x => x.name === 'rs_pdf'), u = t._meta.ui.resourceUri, c = rpc('resources/read', { uri: u }).result.contents[0], inc = require('../vercel.json').functions['api/*.js'].includeFiles;
+    assert(rpc('initialize', {}).result.capabilities.resources && rpc('resources/list').result.resources[0].uri === u && c.uri === u && c.mimeType === 'text/html;profile=mcp-app' && c.text.length < 300000 && c.text.includes('PadaPdf') && rpc('resources/read', { uri: 'ui://x' }).error);
+    for (const f of ['pada-pdf', 'pdf-md', 'pdf-card', 'pdf.html', 'icons/rs-pdf.jpg']) assert(inc.includes(f), f);
+    const r = call('rs_pdf', { title: 'x', content: '# අ', items: ['sutta:13', 'sadhana:purisena'] }); assert(!r.isError && r.structuredContent.app.includes('සරා සරෙ ලොපං') && !r.content[0].text.includes('සරා')); assert(call('rs_pdf', { title: 'x' }).isError && call('rs_pdf', { title: 'x', items: ['nope'] }).isError);
+}
 for (const [n, a] of [['rs_guide', {}], ['rs_guide', { topic: 'shadakara' }], ['search', { query: 'purisena', limit: 2 }], ['fetch', { id: 'alphabet' }], ['rs_sutta', { number: 13 }], ['rs_sutta', { number: '13', parts: ['tika'] }]]) assert(!call(n, a).isError && call(n, a).content[0].text.length > 50);
 // පෙළපොත්
 {

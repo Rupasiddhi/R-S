@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>රූපසිද්ධි PDF</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Sinhala:wght@400;700&display=swap">
+<style>
+:root { --bg: #FFFFFF; --fg: #221A1C; --mu: #6B5F62; --ln: #DDD3D5; --ac: #5B1220; --on: #FFFFFF; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --bg: #1F1B1C; --fg: #F1E9EA; --mu: #B9ADAF; --ln: #463C3E; --ac: #F2B8C0; --on: #2A1015; } }
+:root[data-theme=dark] { --bg: #1F1B1C; --fg: #F1E9EA; --mu: #B9ADAF; --ln: #463C3E; --ac: #F2B8C0; --on: #2A1015; }
+* { box-sizing: border-box; } html { background: transparent; } html.web { background: var(--bg); }
+body { margin: 0; padding: 12px; font-family: 'Noto Serif Sinhala', 'Noto Sans Sinhala', 'Iskoola Pota', 'Nirmala UI', serif; color: var(--fg); }
+main { max-width: 640px; margin: 0 auto; background: var(--bg); border: 1px solid var(--ln); border-radius: 14px; padding: 14px; }
+header { display: flex; gap: 12px; align-items: center; } header img { width: 48px; height: 48px; border-radius: 10px; flex: none; }
+h1 { font-size: 1.05rem; margin: 0; line-height: 1.6; overflow-wrap: anywhere; } small { color: var(--mu); }
+#pg { display: flex; gap: 8px; margin: 12px 0; } #pg canvas { width: calc((100% - 16px) / 3); height: auto; border: 1px solid var(--ln); border-radius: 4px; background: #FFFFFF; }
+button { font: inherit; font-weight: 700; width: 100%; min-height: 46px; border: 0; border-radius: 10px; background: var(--ac); color: var(--on); cursor: pointer; } button:disabled { opacity: .55; cursor: default; } button:focus-visible { outline: 3px solid var(--mu); outline-offset: 2px; }
+#st { margin: 8px 0 0; font-size: .92rem; color: var(--mu); line-height: 1.6; } #st.bad { color: var(--ac); font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+<header><img src="icons/rs-192.png" alt="රූපසිද්ධි" id="lg"><div><h1 id="t">රූපසිද්ධි PDF</h1><small>රූපසිද්ධි සංහිතා · <span id="n">PDF</span></small></div></header>
+<div id="pg"></div>
+<button type="button" id="go" disabled>📥 PDF බාගන්න</button>
+<p id="st" role="status">සූදානම් වෙමින්…</p>
+</main>
+<script src="js/pada-pdf.js"></script>
+<script src="js/pdf-md.js"></script>
+<script src="js/pdf-card.js"></script>
+</body>
+</html>
