@@ -1,0 +1,30 @@
+# තාවකාලික: දැනටමත් සෑදූ 1.0.7 Store ගොනු draft release එකකට පිටපත් කරයි (build නොකරයි)
+name: Draft release
+on:
+  push:
+    branches: [claude/brave-bohr-xij9gu]
+    paths: [.github/workflows/draft-release.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          set -euo pipefail
+          get() { # run id, file name
+            id=$(gh api "repos/$GH_REPO/actions/runs/$1/artifacts" --jq ".artifacts[]|select(.name==\"$2\").id")
+            gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > "$2"
+            unzip -tq "$2"
+          }
+          get 52742476925 Rupasiddhi_1.0.7_code8.aab
+          get 52742479769 Rupasiddhi_1.0.7_x64.msix
+          unzip -l Rupasiddhi_1.0.7_code8.aab | grep -q 'BundleConfig.pb'
+          unzip -l Rupasiddhi_1.0.7_code8.aab | grep -E 'META-INF/.*\.(RSA|EC|DSA)'
+          unzip -p Rupasiddhi_1.0.7_x64.msix AppxManifest.xml | grep '<Identity'
+          ls -l; sha256sum Rupasiddhi_*
+          gh release create v1.0.7 --draft --target b0ecc812b22c36299e63601dff498cd375a46a30 --title "Rupasiddhi 1.0.7 (Store files)" --notes "Google Play: .aab (version code 8). Microsoft Store: .msix (unsigned; Microsoft signs it)." Rupasiddhi_1.0.7_code8.aab Rupasiddhi_1.0.7_x64.msix
