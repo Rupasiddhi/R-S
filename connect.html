@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rupasiddhi AI connector — රූපසිද්ධි AI සම්බන්ධතාව</title>
-<meta name="description" content="Connect Claude and other AI assistants to the Rupasiddhi Pali grammar app: setup, tools, examples and limits.">
+<meta name="description" content="Connect Antigravity, Claude, ChatGPT and other AI assistants to the Rupasiddhi Pali grammar app: setup, tools, examples and limits.">
 <link rel="icon" type="image/png" href="icons/rs-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Sinhala:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -14,24 +14,96 @@ h1,h2{color:#5c1422;line-height:1.4}h1{font-size:1.5rem;margin-top:0}h2{font-siz
 a{color:#7a1b2e}code{background:#f2f2f7;padding:.1rem .35rem;border-radius:5px;overflow-wrap:anywhere}
 .btn{display:inline-block;background:#5c1422;color:#fff;text-decoration:none;font-weight:700;padding:.65rem 1.1rem;border-radius:10px}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid #e5e5ea;padding:.45rem .6rem;text-align:left;vertical-align:top}
-td code{white-space:nowrap}nav{margin-bottom:1rem}hr{border:0;border-top:1px solid #e5e5ea;margin:2.5rem 0}
+td code{white-space:nowrap}nav{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:1.2rem}nav a{margin-right:auto}
+section{scroll-margin-top:7rem}h2[id]{border-top:1px solid #e5e5ea;padding-top:1.5rem;scroll-margin-top:.5rem}h3{color:#5c1422;font-size:1rem;margin:1.4rem 0 .4rem}li{margin-bottom:.35rem}
+button{font:inherit;cursor:pointer}.btn{border:0;margin:.3rem 0;text-align:center}:focus-visible{outline:3px solid #c59b27;outline-offset:2px}
+nav button,.pick a,.copy button{display:inline-block;min-height:44px;box-sizing:border-box;padding:.45rem 1rem;border:1px solid #7a1b2e;border-radius:10px;background:#fff;color:#7a1b2e;font-weight:700;text-decoration:none}
+nav button[aria-pressed=true]{background:#5c1422;color:#fff}.pick,.copy{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+pre{background:#f2f2f7;border-radius:8px;padding:.8rem;overflow-x:auto;font-size:.85rem;line-height:1.6}pre[data-prompt]{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit}
+summary{cursor:pointer;color:#7a1b2e;font-weight:700;padding:.5rem 0}.src{font-size:.85rem;color:#636366;border-top:1px solid #e5e5ea;padding-top:1rem;margin-top:2rem}
+html.js:not(.en) #en,html.js.en #si{display:none}
 </style>
 </head>
 <body><main>
-<nav><a href="#si">සිංහල</a> · <a href="#en">English</a></nav>
+<nav><a href="index.html">← රූපසිද්ධි</a><button type="button" data-l="si" lang="si">සිංහල</button><button type="button" data-l="en" lang="en">English</button></nav>
 
-<section id="si">
-<h1>රූපසිද්ධි AI සම්බන්ධතාව</h1>
-<p>Claude වැනි AI සහායකයකුට රූපසිද්ධි සංහිතාවේ සූත්‍ර, වුත්ති, සිංහල සන්නය, ෂඩාකාරය, ටීකා හා පද සාධනය කෙළින්ම කියවා පිළිතුරු දීමට මෙයින් ඉඩ ලැබේ. ගිණුමක් හෝ මුරපදයක් අවශ්‍ය නැත. කියවීමට පමණි.</p>
-<h2>Claude සමඟ සම්බන්ධ කිරීම</h2>
-<p><a class="btn" href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Rupasiddhi&amp;connectorUrl=https%3A%2F%2Frupasiddhi.vercel.app%2Fmcp">Claude වෙත සම්බන්ධ කරන්න</a></p>
+<section id="si" lang="si">
+<h1>රූපසිද්ධිය AI එකකට සම්බන්ධ කරන හැටි</h1>
+<p>Antigravity, Claude හෝ ChatGPT වැනි AI සහායකයකුට රූපසිද්ධි සංහිතාවේ සූත්‍ර, වුත්ති, සිංහල සන්නය, ෂඩාකාරය, ටීකා හා පද සාධනය කෙළින්ම කියවා පිළිතුරු දීමට මෙයින් ඉඩ ලැබේ. රූපසිද්ධි ගිණුමක් හෝ මුරපදයක් අවශ්‍ය නැත. කියවීමට පමණි.</p>
+<p>සේවාදායකයේ (MCP server) ලිපිනය:</p>
+<p class="copy"><code>https://rupasiddhi.vercel.app/api/mcp</code> <button type="button" data-copy="url">පිටපත් කරන්න</button></p>
+<p><b>ඔබ භාවිත කරන්නේ කුමක්ද?</b></p>
+<p class="pick"><a href="#si-antigravity">Antigravity</a> <a href="#si-claude">Claude</a> <a href="#si-chatgpt">ChatGPT</a></p>
+
+<h2 id="si-antigravity">Antigravity</h2>
+<h3>පහසුම ක්‍රමය: Antigravity එකටම කියන්න</h3>
 <ol>
-<li>Claude ගිණුමට පිවිස, ඉහත බොත්තම ඔබන්න.</li>
-<li>ලිපිනය <code>https://rupasiddhi.vercel.app/mcp</code> දැයි බලා <b>Continue</b> ඔබන්න. Anthropic මෙය පරීක්ෂා කර නැති බවට එන දැනුම්දීම, custom connector සියල්ලටම පෙනෙන පොදු එකකි.</li>
-<li>Sign-in method: <b>No sign-in</b>. ඉන්පසු <b>Add</b> ඔබන්න.</li>
-<li>අලුත් chat එකක ප්‍රශ්නයක් අසන්න.</li>
+<li>Antigravity ඇති පරිගණකයේදී මේ බොත්තම ඔබන්න. උපදෙස පිටපත් වේ.<br><button type="button" class="btn" data-copy="prompt">Antigravity උපදෙස පිටපත් කරන්න</button></li>
+<li>Antigravity විවෘත කර, chat එකට එය අලවා (paste) යවන්න.</li>
+<li>සැකසුම් ගොනුව (<code>mcp_config.json</code>) වෙනස් කිරීමට අවසර ඉල්ලුවොත්, එක් කරන්නේ <b>rupasiddhi</b> පමණක් දැයි බලා අවසර දෙන්න.</li>
+<li>Antigravity සම්පූර්ණයෙන් වසා, නැවත විවෘත කරන්න.</li>
+<li>අලුත් සංවාදයක අසන්න: “රූපසිද්ධියෙන් පුරිසෙන පදයේ සාධනය පෙන්වන්න”. මෙවලමක් භාවිත කිරීමට අවසර ඉල්ලුවොත් එය දෙන්න.</li>
 </ol>
-<p>නොමිලේ Claude ගිණුමකට එක් කළ හැක්කේ custom connector එකක් පමණි.</p>
+<details><summary>පිටපත් වන උපදෙස බලන්න</summary><pre data-prompt></pre></details>
+<p>මේ ඇප් එක ඔබේ Antigravity හෝ Google ගිණුමට පිවිසෙන්නේ නැත. බොත්තම කරන්නේ උපදෙස පිටපත් කිරීම පමණි.</p>
+<h3>අතින් එක් කිරීම: Antigravity ඇප් එකේ</h3>
+<ol>
+<li><b>Plugins</b> › <b>Installed</b> විවෘත කර, <b>MCP Servers</b> කොටසට යන්න.</li>
+<li><b>Add MCP Server (+)</b> ඔබා, සෙවුම් කොටුව අසල ඇති <b>+ Custom</b> ඔබන්න.</li>
+<li><b>Server URL</b> තැනට <code>https://rupasiddhi.vercel.app/api/mcp</code> අලවා <b>Continue</b> ඔබන්න.</li>
+<li><b>Name</b>: <code>rupasiddhi</code>. OAuth client <b>Automatic</b> ලෙසම තබන්න.</li>
+<li><b>Add</b> ඔබන්න.</li>
+</ol>
+<p>MCP Servers කොටස නොපෙනේ නම්: <b>Settings</b> › <b>General</b> › <b>Interface Layout</b> තැන <b>Software Engineering</b> තෝරන්න.</p>
+<details><summary>Antigravity CLI හෝ IDE භාවිත කරන්නේ නම්</summary>
+<p><b>CLI:</b> terminal එකේ මෙය ධාවනය කරන්න. ඉන්පසු <code>/mcp</code> මගින් සම්බන්ධ වූ බව බලන්න.</p>
+<pre>agy mcp add --type http rupasiddhi https://rupasiddhi.vercel.app/api/mcp</pre>
+<p><b>IDE:</b> agent පැනලයේ ඉහළ <b>…</b> › <b>MCP Servers</b> › <b>Manage MCP Servers</b> › <b>View raw config</b> ඔබා මෙය එක් කර save කරන්න. වෙනත් servers දැනටමත් ඇත්නම්, <code>"rupasiddhi"</code> කොටස පමණක් <code>"mcpServers"</code> තුළට එක් කරන්න.</p>
+<pre>{
+  "mcpServers": {
+    "rupasiddhi": {
+      "serverUrl": "https://rupasiddhi.vercel.app/api/mcp"
+    }
+  }
+}</pre>
+<p>ගොනුව ඇත්තේ <code>~/.gemini/config/mcp_config.json</code> හිය.</p>
+</details>
+
+<h2 id="si-claude">Claude</h2>
+<p><a class="btn" target="_blank" rel="noopener noreferrer" href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Rupasiddhi&amp;connectorUrl=https%3A%2F%2Frupasiddhi.vercel.app%2Fapi%2Fmcp">Claude වෙත සම්බන්ධ කරන්න ↗</a></p>
+<ol>
+<li>ඉහත බොත්තම ඔබා, ඔබේ Claude ගිණුමට පිවිසෙන්න.</li>
+<li>කවුළුවක් ඉබේම විවෘත නොවුණොත්, <a target="_blank" rel="noopener noreferrer" href="https://claude.ai/customize/connectors">Connectors</a> පිටුවේ <b>Add</b> › <b>Add custom connector</b> තෝරන්න.</li>
+<li>ලිපිනය <code>https://rupasiddhi.vercel.app/api/mcp</code> දැයි බලා <b>Continue</b> ඔබන්න. Anthropic මෙය පරීක්ෂා කර නැති බවට එන දැනුම්දීම, custom connector සියල්ලටම පෙනෙන පොදු එකකි.</li>
+<li>නම <b>Rupasiddhi</b>, Sign-in method <b>No sign-in</b> දැයි බලා <b>Add</b> ඔබන්න. ඉන්පසු <b>Connect</b> පෙනේ නම් එයද ඔබන්න.</li>
+<li>අලුත් chat එකක <b>+</b> › <b>Connectors</b> හි Rupasiddhi ක්‍රියාත්මක දැයි බලා ප්‍රශ්නයක් අසන්න.</li>
+</ol>
+<ul>
+<li>නොමිලේ Claude ගිණුමකට එක් කළ හැක්කේ custom connector එකක් පමණි.</li>
+<li>Team හෝ Enterprise ගිණුමක නම්, මුලින් එය එක් කළ යුත්තේ සංවිධානයේ Owner කෙනෙකි. ඉන්පසු ඔබට Connect කළ හැක.</li>
+<li>ඉවත් කිරීමට: <a target="_blank" rel="noopener noreferrer" href="https://claude.ai/customize/connectors/yours">ඔබේ connectors</a> තුළ Rupasiddhi තෝරා, තිත් තුනේ මෙනුවෙන් <b>Remove</b>.</li>
+</ul>
+
+<h2 id="si-chatgpt">ChatGPT</h2>
+<ol>
+<li>බ්‍රව්සරයෙන් ChatGPT <a target="_blank" rel="noopener noreferrer" href="https://chatgpt.com/plugins">Plugins</a> පිටුවට යන්න. ජංගම ඇප් එකෙන් එක් කළ නොහැක.</li>
+<li><b>+</b> › <b>Add custom MCP server</b> තෝරන්න.</li>
+<li>නම <b>Rupasiddhi</b> ලෙස යොදන්න.</li>
+<li><b>Connection</b> යටතේ Server URL තැනට <code>https://rupasiddhi.vercel.app/api/mcp</code> අලවන්න.</li>
+<li>Authentication: <b>No authentication</b>.</li>
+<li>අවවාදය කියවා <b>I understand and want to continue</b> සලකුණු කර, <b>Create as a plugin</b> ඔබන්න.</li>
+<li>එය <b>Install</b> කර, අලුත් chat එකක <b>@</b> ටයිප් කර <b>Rupasiddhi</b> තෝරා අසන්න.</li>
+</ol>
+<p>OpenAI උපදෙස්වල මේ පහසුකම සඳහන් වන්නේ Business, Enterprise හා Edu ගිණුම්වලටය. Business ගිණුමක එය එක් කළ හැක්කේ admin හෝ owner කෙනෙකුට පමණි. වෙනත් සමහර ගිණුම්වලද එය පෙනිය හැක. “Add custom MCP server” නොපෙනේ නම්, ඔබේ ගිණුමට මේ පහසුකම නැත.</p>
+<p><b>ChatGPT වෙතින් PDF:</b> ChatGPT තමන්ම සාදන PDF වල සිංහල අකුරු කැඩේ. “<b>@Rupasiddhi rs_pdf මෙවලමෙන්</b> PDF එකක් කරන්න” යැයි ඉල්ලන්න. කාඩ්පතක් නොපෙනේ නම්, පිළිතුර Copy බොත්තමෙන් පිටපත් කර <a href="pdf.html">AI පිළිතුරක් PDF කිරීම</a> පිටුවේ අලවන්න.</p>
+
+<h2>වෙනත් AI</h2>
+<p>දුරස්ථ MCP (Streamable HTTP) සහාය දක්වන මෙවලම්වලට එම ලිපිනයම දෙන්න.</p>
+<h2>වැඩ නොකරන්නේ නම්</h2>
+<ul>
+<li>ලිපිනය හරියටම <code>https://rupasiddhi.vercel.app/api/mcp</code> දැයි හා sign-in කිසිවක් තෝරා නැති දැයි බලන්න.</li>
+<li>AI එක මතකයෙන් පිළිතුරු දෙයි නම්, ප්‍රශ්නයේ “රූපසිද්ධියෙන්” යැයි කියා, එම chat එකේ Rupasiddhi ක්‍රියාත්මක දැයි බලන්න.</li>
+</ul>
 <h2>අසා බැලිය හැකි ප්‍රශ්න</h2>
 <ul>
 <li>රූපසිද්ධියෙන් “පුරිසෙන” පදයේ සාධනය පියවරෙන් පියවර පෙන්වන්න.</li>
@@ -61,41 +133,80 @@ td code{white-space:nowrap}nav{margin-bottom:1rem}hr{border:0;border-top:1px sol
 <li>රූ. 13 සූත්‍රය හා <i>පුරිසෙන</i> පද සාධනය රූපසිද්ධියෙන් PDF එකක් කරන්න.</li>
 </ul>
 <p>එවිට chat එකේ කාඩ්පතක් පෙනේ. එහි <b>“📥 PDF බාගන්න”</b> ඔබා, Claude අසන විට තහවුරු කරන්න. PDF එක සෑදෙන්නේ ඔබේ උපාංගයේමය; එය අප ළඟ ගබඩා නොවේ. කාඩ්පත නොපෙනේ නම් Claude ඇප් එක යාවත්කාලීන කරන්න, නැතහොත් claude.ai වෙබ් අඩවියෙන් උත්සාහ කරන්න.</p>
-<h2>ChatGPT සමඟ සම්බන්ධ කිරීම</h2>
-<ol>
-<li>ChatGPT වෙබ් අඩවියේ <a href="https://chatgpt.com/plugins">Plugins</a> පිටුවට යන්න. ජංගම ඇප් එකෙන් එක් කළ නොහැක.</li>
-<li><b>+</b> → <b>Add custom MCP server</b> තෝරන්න.</li>
-<li>නම <b>Rupasiddhi</b>, Server URL <code>https://rupasiddhi.vercel.app/mcp</code>, <b>No authentication</b> ලෙස යොදන්න.</li>
-<li><b>I understand and want to continue</b> සලකුණු කර <b>Create as a plugin</b> ඔබන්න.</li>
-<li>එය Install කර, අලුත් chat එකක <b>@Rupasiddhi</b> තෝරා අසන්න.</li>
-</ol>
-<p>මේ සඳහා බොහෝ විට ගෙවන ChatGPT ගිණුමක් අවශ්‍යයි; සමහර නොමිලේ ගිණුම්වලත් ක්‍රියා කරයි. “Add custom MCP server” නොපෙනේ නම්, එම ගිණුමට මේ පහසුකම නැත.</p>
-<p><b>ChatGPT වෙතින් PDF:</b> ChatGPT තමන්ම සාදන PDF වල සිංහල අකුරු කැඩේ. “<b>@Rupasiddhi rs_pdf මෙවලමෙන්</b> PDF එකක් කරන්න” යැයි ඉල්ලන්න. කාඩ්පතක් නොපෙනේ නම්, පිළිතුර Copy බොත්තමෙන් පිටපත් කර <a href="pdf.html">AI පිළිතුරක් PDF කිරීම</a> පිටුවේ අලවන්න.</p>
-<h2>වෙනත් AI</h2>
-<p>දුරස්ථ MCP සහාය දක්වන මෙවලම්වලට එම ලිපිනයම දෙන්න.</p>
-<h2>ඉවත් කිරීම</h2>
-<p>Claude හි Connectors පිටුවෙන් Rupasiddhi තෝරා <b>Remove</b> ඔබන්න.</p>
+<p class="src">පියවර පරීක්ෂා කළේ 2026-12-30 දින, නිල උපදෙස් අනුවය: <a href="https://antigravity.google/docs/mcp">Antigravity</a> · <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude</a> · <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">ChatGPT</a>. ඒ සේවාවල බොත්තම් නම් පසුව වෙනස් විය හැක.</p>
 </section>
-<hr>
+
 <section id="en" lang="en">
-<h1>Rupasiddhi AI connector</h1>
+<h1>Connect Rupasiddhi to your AI</h1>
 <p>This connector lets an AI assistant read the Rupasiddhi app: all 684 suttas of the <i>Padarūpasiddhi</i>, a classical Pali grammar, with the vutti, a Sinhala word-by-word commentary (sannaya), the traditional six-part ṣaḍākāra analysis, ṭīkā notes, and step-by-step derivations of 326 words. The content is in Pali (Sinhala script) and Sinhala. The assistant can explain it in your language.</p>
-<h2>Connect in Claude</h2>
+<p>Server (MCP) address:</p>
+<p class="copy"><code>https://rupasiddhi.vercel.app/api/mcp</code> <button type="button" data-copy="url">Copy</button></p>
+<p><b>Which one do you use?</b></p>
+<p class="pick"><a href="#en-antigravity">Antigravity</a> <a href="#en-claude">Claude</a> <a href="#en-chatgpt">ChatGPT</a></p>
+
+<h2 id="en-antigravity">Antigravity</h2>
+<h3>Easiest: ask Antigravity to do it</h3>
 <ol>
-<li>Sign in to Claude and open <a href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Rupasiddhi&amp;connectorUrl=https%3A%2F%2Frupasiddhi.vercel.app%2Fmcp">Add custom connector</a>, or go to Connectors, then Add custom connector.</li>
-<li>Check that the server URL is <code>https://rupasiddhi.vercel.app/mcp</code> and select <b>Continue</b>.</li>
-<li>Choose <b>No sign-in</b>, then <b>Add</b>.</li>
+<li>On the computer that has Antigravity, press this button. It copies the instruction.<br><button type="button" class="btn" data-copy="prompt">Copy the Antigravity instruction</button></li>
+<li>Open Antigravity, paste it into the chat and send it.</li>
+<li>If Antigravity asks for permission to change its settings file (<code>mcp_config.json</code>), check that it adds only <b>rupasiddhi</b>, then allow it.</li>
+<li>Quit Antigravity completely and open it again.</li>
+<li>In a new conversation, ask: “Using Rupasiddhi, show the derivation of the word purisena.” If it asks to use a tool, allow it.</li>
 </ol>
-<h2>Connect in ChatGPT</h2>
+<details><summary>See the instruction that is copied</summary><pre data-prompt></pre></details>
+<p>This app does not sign in to your Antigravity or Google account. The button only copies text.</p>
+<h3>Add it by hand: Antigravity app</h3>
 <ol>
-<li>On the ChatGPT website, open <a href="https://chatgpt.com/plugins">Plugins</a>. Custom servers can't be added in the mobile app.</li>
-<li>Select <b>+</b>, then <b>Add custom MCP server</b>.</li>
-<li>Name it Rupasiddhi, enter <code>https://rupasiddhi.vercel.app/mcp</code> as the server URL, and choose <b>No authentication</b>.</li>
-<li>Tick <b>I understand and want to continue</b>, then select <b>Create as a plugin</b>.</li>
-<li>Install the plugin, start a new chat, type <b>@</b> and choose Rupasiddhi.</li>
+<li>Open <b>Plugins</b> › <b>Installed</b> and scroll to <b>MCP Servers</b>.</li>
+<li>Click <b>Add MCP Server (+)</b>, then <b>+ Custom</b> next to the search field.</li>
+<li>Paste <code>https://rupasiddhi.vercel.app/api/mcp</code> into <b>Server URL</b> and click <b>Continue</b>.</li>
+<li><b>Name</b>: <code>rupasiddhi</code>. Leave OAuth client on <b>Automatic</b>.</li>
+<li>Click <b>Add</b>.</li>
 </ol>
-<p>This usually needs a paid ChatGPT plan. If you don't see Add custom MCP server, your plan or workspace doesn't allow it.</p>
+<p>If you don't see MCP Servers, set <b>Settings</b> › <b>General</b> › <b>Interface Layout</b> to <b>Software Engineering</b>.</p>
+<details><summary>If you use the Antigravity CLI or IDE</summary>
+<p><b>CLI:</b> run this in a terminal, then use <code>/mcp</code> to check that it is connected.</p>
+<pre>agy mcp add --type http rupasiddhi https://rupasiddhi.vercel.app/api/mcp</pre>
+<p><b>IDE:</b> at the top of the agent panel, click <b>…</b> › <b>MCP Servers</b> › <b>Manage MCP Servers</b> › <b>View raw config</b>, add this and save. If other servers are already there, add only the <code>"rupasiddhi"</code> entry inside <code>"mcpServers"</code>.</p>
+<pre>{
+  "mcpServers": {
+    "rupasiddhi": {
+      "serverUrl": "https://rupasiddhi.vercel.app/api/mcp"
+    }
+  }
+}</pre>
+<p>The file is <code>~/.gemini/config/mcp_config.json</code>.</p>
+</details>
+
+<h2 id="en-claude">Claude</h2>
+<p><a class="btn" target="_blank" rel="noopener noreferrer" href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Rupasiddhi&amp;connectorUrl=https%3A%2F%2Frupasiddhi.vercel.app%2Fapi%2Fmcp">Connect to Claude ↗</a></p>
+<ol>
+<li>Press the button above and sign in to your Claude account.</li>
+<li>If a window doesn't open by itself, go to <a target="_blank" rel="noopener noreferrer" href="https://claude.ai/customize/connectors">Connectors</a> and choose <b>Add</b> › <b>Add custom connector</b>.</li>
+<li>Check that the URL is <code>https://rupasiddhi.vercel.app/api/mcp</code> and click <b>Continue</b>. The notice that Anthropic has not reviewed it appears for every custom connector.</li>
+<li>Check that the name is <b>Rupasiddhi</b> and the sign-in method is <b>No sign-in</b>, then click <b>Add</b>. If you then see <b>Connect</b>, click that too.</li>
+<li>In a new chat, open <b>+</b> › <b>Connectors</b>, check that Rupasiddhi is on, and ask a question.</li>
+</ol>
+<ul>
+<li>A free Claude account can add only one custom connector.</li>
+<li>On a Team or Enterprise plan, an Owner of the organization must add it first. You can then connect to it.</li>
+<li>To remove it: open <a target="_blank" rel="noopener noreferrer" href="https://claude.ai/customize/connectors/yours">your connectors</a>, select Rupasiddhi, and choose <b>Remove</b> from the three-dot menu.</li>
+</ul>
+
+<h2 id="en-chatgpt">ChatGPT</h2>
+<ol>
+<li>In a browser, open the ChatGPT <a target="_blank" rel="noopener noreferrer" href="https://chatgpt.com/plugins">Plugins</a> page. This can't be done in the mobile app.</li>
+<li>Select <b>+</b> › <b>Add custom MCP server</b>.</li>
+<li>Name it <b>Rupasiddhi</b>.</li>
+<li>Under <b>Connection</b>, paste <code>https://rupasiddhi.vercel.app/api/mcp</code> as the server URL.</li>
+<li>Authentication: <b>No authentication</b>.</li>
+<li>Read the warning, tick <b>I understand and want to continue</b>, and select <b>Create as a plugin</b>.</li>
+<li><b>Install</b> it, start a new chat, type <b>@</b>, choose <b>Rupasiddhi</b> and ask.</li>
+</ol>
+<p>OpenAI's instructions list this feature for Business, Enterprise and Edu accounts. On Business, only an admin or owner can add it. Some other accounts may show it too. If you don't see “Add custom MCP server”, your account doesn't have it.</p>
 <p>PDFs that ChatGPT builds by itself break Sinhala letters. Ask it to use the <code>rs_pdf</code> tool, or copy the answer and paste it into the <a href="pdf.html">PDF page</a>.</p>
+<h2>Other AIs</h2>
+<p>Give the same address to any tool that supports remote MCP servers (Streamable HTTP).</p>
 <h2>Example questions</h2>
 <ul>
 <li>Using Rupasiddhi, derive <i>purisena</i> step by step and name the rule for each step.</li>
@@ -106,7 +217,7 @@ td code{white-space:nowrap}nav{margin-bottom:1rem}hr{border:0;border-top:1px sol
 <li>Using Rupasiddhi, translate this into Sinhala with a sannaya: <i>appamādo amatapadaṃ, pamādo maccuno padaṃ</i>.</li>
 </ul>
 <h2>Tools</h2>
-<p>None of the ten tools can change anything in the app or your account.</p>
+<p>None of these tools can change anything in the app or your account.</p>
 <div class="scroll"><table>
 <tr><th>Tool</th><th>What it does</th></tr>
 <tr><td><code>rs_guide</code></td><td>Lists the sections and sutta ranges; explains the ṣaḍākāra method.</td></tr>
@@ -127,14 +238,46 @@ td code{white-space:nowrap}nav{margin-bottom:1rem}hr{border:0;border-top:1px sol
 <ul>
 <li>Derivations exist only for the 276 words in the app and their forms. For other words, the connector shows where the word occurs in the text.</li>
 <li>Long items come in pages; the assistant can ask for the next page.</li>
-<li>The app is still being proofread. An AI can also make mistakes, so check important points against the <a href="/">app</a>.</li>
+<li>The app is still being proofread. An AI can also make mistakes, so check important points against the <a href="index.html">app</a>.</li>
 </ul>
 <h2>If something goes wrong</h2>
 <ul>
-<li>Not connecting: check that the URL ends in <code>/mcp</code> and that the sign-in method is No sign-in.</li>
+<li>Not connecting: check that the URL is exactly <code>https://rupasiddhi.vercel.app/api/mcp</code> and that no sign-in or authentication is selected.</li>
 <li>The assistant answers from memory: ask it to “use Rupasiddhi”, and check that the connector is turned on in that chat.</li>
 </ul>
 <h2>Privacy and contact</h2>
-<p>No account is needed and requests are not stored. See the <a href="/privacy.html">privacy policy</a>. Questions: <a href="mailto:buddhisteducationallibrary@gmail.com">buddhisteducationallibrary@gmail.com</a></p>
+<p>No account is needed and requests are not stored. See the <a href="privacy.html">privacy policy</a>. Questions: <a href="mailto:buddhisteducationallibrary@gmail.com">buddhisteducationallibrary@gmail.com</a></p>
+<p class="src">Steps checked on 2026-12-30 against the official instructions: <a href="https://antigravity.google/docs/mcp">Antigravity</a> · <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude</a> · <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">ChatGPT</a>. Button names in those services may change later.</p>
 </section>
-</main></body></html>
+</main>
+<script src="js/ai-connect.js"></script>
+<script>
+// භාෂාව: ලිපිනයේ #si… / #en…, නැත්නම් ඇප් එකේ තේරූ භාෂාව. JavaScript නැති විට භාෂා දෙකම පෙනේ.
+(function () {
+    var root = document.documentElement, saved = ''; root.classList.add('js');
+    try { saved = localStorage.getItem('rsLang') || ''; } catch (e) { /* ගබඩාව නැත */ }
+    function show(l) {
+        root.classList.toggle('en', l === 'en'); root.lang = l;
+        document.querySelectorAll('[data-l]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.l === l)); });
+    }
+    function fromHash() {
+        var m = /^#(si|en)(-|$)/.exec(location.hash), t; if (!m) return false;
+        show(m[1]); t = m[2] && document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); return true;
+    }
+    if (!fromHash()) show(saved === 'en' ? 'en' : 'si');
+    window.addEventListener('hashchange', fromHash);
+    document.querySelectorAll('[data-l]').forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.l); history.replaceState(null, '', '#' + b.dataset.l); }); });
+    document.querySelectorAll('[data-prompt]').forEach(function (p) { p.textContent = RSConnect.prompt(p.closest('section').id); });
+    document.querySelectorAll('[data-copy]').forEach(function (b) {
+        var sec = b.closest('section'), en = sec.id === 'en', prompt = b.dataset.copy === 'prompt', label = b.textContent, timer; b.setAttribute('aria-live', 'polite');
+        b.addEventListener('click', function () {
+            RSConnect.copy(prompt ? RSConnect.prompt(sec.id) : RSConnect.url).then(function (ok) {
+                b.textContent = ok ? (en ? '✓ Copied' : '✓ පිටපත් විය') : (en ? 'Could not copy. Select the text and copy it.' : 'පිටපත් නොවීය. පෙළ තෝරා පිටපත් කරන්න.');
+                if (!ok && prompt) sec.querySelector('[data-prompt]').parentNode.open = true;
+                clearTimeout(timer); timer = setTimeout(function () { b.textContent = label; }, 4000);
+            });
+        });
+    });
+})();
+</script>
+</body></html>

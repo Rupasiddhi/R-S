@@ -98,7 +98,12 @@ document.addEventListener('DOMContentLoaded', () => {
         e.stopPropagation();
         open(!panel.classList.contains('open'));
     });
-    panel.addEventListener('click', (e) => e.stopPropagation());
+    panel.addEventListener('click', (e) => {
+        e.stopPropagation();
+        // click එක document වෙත නොයන නිසා භාෂා බොත්තම් (js/i18n.js) මෙහිදී ක්‍රියාත්මක කළ යුතුයි
+        const l = e.target.closest('[data-setlang]');
+        if (l && window.I18n) I18n.set(l.dataset.setlang);
+    });
     document.addEventListener('click', () => open(false));
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && panel.classList.contains('open')) { open(false); btn.focus(); }
@@ -136,6 +141,20 @@ document.addEventListener('DOMContentLoaded', () => {
             aiCopy.textContent = ok ? '✓ පිටපත් විය' : 'ලිපිනය තෝරා පිටපත් කරන්න';
             setTimeout(() => { aiCopy.textContent = 'පිටපත් කරන්න'; }, 2500);
         });
+    }
+
+    // Antigravity: උපදෙස පිටපත් කරයි; පිටපත් කළ නොහැකි නම් අතින් ගැනීමට පෙන්වයි
+    const anti = document.getElementById('settingsAiAnti'), antiMsg = document.getElementById('settingsAiAntiMsg'), antiText = document.getElementById('settingsAiAntiText');
+    if (anti && antiMsg && antiText && window.RSConnect) {
+        const HINT = 'බොත්තම එබූ විට Antigravity සඳහා උපදෙස පිටපත් වේ.';
+        anti.addEventListener('click', async () => {
+            const text = RSConnect.prompt(window.I18n && I18n.en ? 'en' : 'si'), ok = await RSConnect.copy(text);
+            antiMsg.textContent = ok ? '✓ උපදෙස පිටපත් විය. දැන් එය Antigravity chat එකට අලවා (paste) යවන්න.' : 'ස්වයංක්‍රීයව පිටපත් කළ නොහැකි විය. පහත උපදෙස තෝරා පිටපත් කරන්න.';
+            antiText.hidden = ok; antiText.value = text;
+            if (!ok) { antiText.focus(); antiText.select(); }
+        });
+        // භාෂාව මාරු කළ විට පැරණි භාෂාවේ උපදෙස ඉවත් කිරීම
+        document.addEventListener('rslang', () => { antiMsg.textContent = HINT; antiText.hidden = true; antiText.value = ''; });
     }
 
     const ver = document.getElementById('settingsVersion');

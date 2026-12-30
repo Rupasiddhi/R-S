@@ -60,6 +60,15 @@ Plugins පිටුවේ ⇒ On the Plugins page:
 කර, අලුත් chat එකක ⇒ , then in a new chat choose
 තෝරා අසන්න. ⇒ and ask your question.
 මේ සඳහා සාමාන්‍යයෙන් ගෙවන ChatGPT ගිණුමක් අවශ්‍යයි. ⇒ This usually needs a paid ChatGPT account.
+පියවරෙන් පියවර මාර්ගෝපදේශය ↗ ⇒ Step-by-step guide ↗
+Antigravity වලට සම්බන්ධ කරන්න ⇒ Connect to Antigravity
+බොත්තම එබූ විට Antigravity සඳහා උපදෙස පිටපත් වේ. ⇒ The button copies an instruction for Antigravity.
+Antigravity සඳහා උපදෙස ⇒ Instruction for Antigravity
+පරිගණකයේ Antigravity විවෘත කර, උපදෙස chat එකට අලවා (paste) යවන්න. ⇒ Open Antigravity on your computer, paste the instruction into the chat and send it.
+සැකසුම් ගොනුව වෙනස් කිරීමට අවසර ඉල්ලුවොත් දෙන්න. ⇒ If it asks for permission to change its settings file, allow it.
+Antigravity වසා නැවත විවෘත කර, අලුත් සංවාදයක අසන්න. ⇒ Quit Antigravity, open it again, and ask in a new conversation.
+✓ උපදෙස පිටපත් විය. දැන් එය Antigravity chat එකට අලවා (paste) යවන්න. ⇒ ✓ Instruction copied. Now paste it into the Antigravity chat and send it.
+ස්වයංක්‍රීයව පිටපත් කළ නොහැකි විය. පහත උපදෙස තෝරා පිටපත් කරන්න. ⇒ It could not be copied automatically. Select the instruction below and copy it.
 වෙනත් AI සඳහා ලිපිනය (MCP) ⇒ Address for other AIs (MCP)
 MCP ලිපිනය ⇒ MCP address
 පිටපත් කරන්න ⇒ Copy
