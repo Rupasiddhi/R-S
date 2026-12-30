@@ -10,5 +10,6 @@ const assert = require('assert'), T = require('../api/_lib/translate.js'), { dha
     const t = (await dhatu({ word: 'පච' })).text; assert(/පාකෙ — පිසීම/.test(t) && /සද්දසින්ධු/.test(t));
     const n = (await nirutti({ word: 'භික්ඛූ' })).text, i = n.indexOf('අට්ඨකථා හා ටීකා'), j = n.indexOf('මහා කෝෂය'); assert(j > i && j > 0);
     const m = (await T.translate({ text: 'මිච්ඡාසති පහීයති.', want: 'translation' })).text, a = m.slice(m.indexOf('<automatic_word_analysis>')); assert(a.indexOf('අටුවා-ටීකා විවරණ') > 0 && a.indexOf('අටුවා-ටීකා විවරණ') < a.indexOf('DPD: '));
+    assert(require('../vercel.json').functions['api/*.js'].includeFiles.length <= 256, 'vercel.json includeFiles: අකුරු 256ට වැඩි නම් Vercel පළ කිරීම අසාර්ථක වේ');
     console.log('maha-kosa: OK', D.rows.length);
 })().catch(e => { console.error(e); process.exit(1); });

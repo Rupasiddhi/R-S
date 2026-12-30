@@ -14,5 +14,5 @@ Order of trust: Aṭṭhakathā and Ṭīkā glosses, Buddha Jayanti translation
 Record the user's corrections in `data/25_maha_kosa/fix.txt`, then run `node tools/build_maha_kosa.mjs`. Never edit `pada.txt` or `dhatu.txt` by hand, and do not copy the ND-licensed sources (`12_bjt`, `16_pali_sinhala`) into them.
 
 ## Releasing
-Bump `CACHE_NAME` in `sw.js`; list new js files there, in `index.html` and in `vercel.json` (`includeFiles`); add data sources to `data/LICENSES.md`.
+Bump `CACHE_NAME` in `sw.js`; list new js files there, in `index.html` and in `vercel.json` (`includeFiles`, at most 256 characters or the Vercel deploy fails); add data sources to `data/LICENSES.md`.
 Tests: `node tests/<name>.test.js`; browser tests need `python3 -m http.server 8123`. Run them in parallel.
