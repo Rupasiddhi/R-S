@@ -160,7 +160,7 @@
                 if (o0.brand) pages.forEach((c, i) => {
                     g = c.getContext('2d'); if (ICON && i) { g.save(); box(MX, 32, 46, 46, 10); g.clip(); g.drawImage(ICON, MX, 32, 46, 46); g.restore(); }
                     if (i) { g.font = font(20, 'b'); g.fillStyle = COL.acc; g.fillText('රූපසිද්ධි සංහිතා', MX + 60, 62); }
-                    g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.13; if (water) g.drawImage(water, (W - 660) / 2, (H - 760) / 2, 660, 660);
+                    g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.05; if (water) g.drawImage(water, (W - 660) / 2, (H - 760) / 2, 660, 660);
                     g.font = font(60, 'b'); g.fillStyle = '#8A6218'; const t = 'රූපසිද්ධි සංහිතා'; g.fillText(t, (W - g.measureText(t).width) / 2, (H - 760) / 2 + 745); g.restore();
                 });
                 pages.forEach((c, i) => { g = c.getContext('2d'); const L = wrap([[footer, 'm']], 19, CW - 240)[0] || []; line(L, MX, H - 56, 19, '', 'center', CW); const n = `${i + 1} / ${pages.length}`; g.font = font(19, ''); g.fillStyle = COL.mute; g.fillText(n, W - MX - g.measureText(n).width, H - 56); });
