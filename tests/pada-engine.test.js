@@ -74,6 +74,10 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     // 3j. පද වර්ගය: නාම පදයක් (සමාස / තද්ධිත / කිතක නාම)
     for (const [q, t, g] of [['uparipāsādaṃ', 'නාම පදයක් (සමාස නාම)', 'නපුංසකලිඞ්ග'], ['buddhavacanaṃ', 'නාම පදයක් (සමාස නාම)', 'නපුංසකලිඞ්ග'], ['nāviko', 'නාම පදයක් (තද්ධිත නාම)', 'පුල්ලිඞ්ග'], ['kārako', 'නාම පදයක් (කිතක නාම)', 'පුල්ලිඞ්ග'], ['gamanaṃ', 'නාම පදයක් (කිතක නාම)', 'නපුංසකලිඞ්ග'], ['rukkho', 'නාම පදයක් (නාම නාම)', 'පුල්ලිඞ්ග'], ['sabbe', 'නාම පදයක් (සබ්බනාම)', '']]) { const n = P.nounKind((await P.analyze(q)).analyses[0]); assert.strictEqual(n.t + '|' + n.g, t + '|' + g, q); }
     assert.strictEqual(P.nounKind((await P.analyze('gacchati')).analyses[0]), null);
+    // 3k. තද්ධිත: විග්‍රහය හා ප්‍රකෘතිය පොත අනුව (tools/taddhita_sadhana.txt), DPD ප්‍රකෘති නොවේ
+    for (const [q, re] of [['nāgariko', /^නගරෙ නියුත්තො\|නගරෙ නියුත්තො \+ ණික\|නගරෙ ~නියුත්තො~ \+ ණික\|නගර~එ~ \+ ණික\|න්-අ ගර්-අ \+ ණ්-ඉක\|.*\|න්-අ→ආ ගර්-අ \+ ඉක\|න්-ආ ගර්-~අ~ \+ ඉක\|නාගර් \+ ඉක → නාගරික\|නාගරික\|/], ['saṅghiko', /^සඞ්ඝස්ස සන්තකො\|/], ['pettikaṃ', /^පිතිතො ආගතං\|.*පෙ \+ ත්→ත්ත් \+ ඉක\|/], ['vesārajjaṃ', /^විසාරදස්ස භාවො\|.*වෙසාර ද්‍ය→ජ\|/], ['pañcakaṃ', /^පඤ්චන්නං රාසි\|/]]) { const x = await full(q); assert(re.test(x), q + ' ' + x); }
+    for (const [q, a, b] of [['satakkhattuṃ', 'සතං වාරෙ', 'සතක්ඛත්තුං + ~සි~'], ['catudhā', 'චතූහි විභාගෙහි', 'චතුධා + ~සි~'], ['aññathā', 'අඤ්ඤෙන පකාරෙන', 'අඤ්ඤථා + ~සි~']]) { const f = (await P.analyze(q)).analyses.flatMap(g => g.stemSteps).find(x => x.kind === 'taddhita').steps.map(x => x.formula); assert.strictEqual(f[0] + '|' + f[f.length - 1], a + '|' + b); }
+    { const no = Object.keys(w.RupaTasa.T).filter(k => !w.RupaTasa.T[k][0].v); assert(no.length <= 11, no.join()); for (const k in w.RupaTasa.T) if (w.RupaTasa.T[k][0].b) for (const g of (await P.analyze(k)).analyses) for (const x of g.stemSteps) assert(!x.bad, k); }
     // 4. නොදන්නා පදයකට තේරුමක් ගොතා නොදැක්විය යුතුය
     const u = await P.analyze('ඛ්රිස්තුවෙසු'); assert(!u.found && !u.splits.length && u.guesses.every(x => x.level === 'guess'));
     // 5. සංඝ / සඞ්ඝ, Roman ආදාන
