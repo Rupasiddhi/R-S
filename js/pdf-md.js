@@ -29,7 +29,7 @@
     function model(d) {
         const date = new Date().toLocaleDateString('en-CA').replace(/-/g, '.'), n = (d.content || '').length + (d.app || '').length, B = [{ t: 'cover', text: d.title, sub: [d.subtitle, 'රූපසිද්ධි සංහිතා', date].filter(Boolean).join(' · ') }];
         if (d.content) B.push(...blocks(d.content, d.title)); if (d.app) B.push(...blocks(d.app, d.title));
-        B.push({ t: 'note', runs: [d.content && d.app ? 'මෙහි මුල් කොටස AI මගින් සකස් කළ එකකි; ඉන්පසු ඇති සූත්‍ර, සාධන හෝ පාඩම් රූපසිද්ධි සංහිතා ඇප් එකෙන් ගෙන ඇත.' : d.content ? 'මෙහි පාඨය රූපසිද්ධි සම්බන්ධතාව ඔස්සේ AI මගින් සකස් කළ එකකි.' : 'පාඨය: රූපසිද්ධි සංහිතා ඇප් එකෙන්.', d.content ? ' වැරදි තිබිය හැක; ග්‍රන්ථ සමඟ සසඳන්න.' : ''].join('') });
+        B.push({ t: 'note', runs: [d.content && d.app ? 'මෙහි මුල් කොටස AI මගින් සකස් කළ එකකි; ඉන්පසු ඇති සූත්‍ර, සාධන හෝ පාඩම් රූපසිද්ධි සංහිතා ඇප් එකෙන් ගෙන ඇත.' : d.pasted ? 'මෙහි පාඨය පරිශීලකයා ලබා දුන් එකකි.' : d.content ? 'මෙහි පාඨය රූපසිද්ධි සම්බන්ධතාව ඔස්සේ AI මගින් සකස් කළ එකකි.' : 'පාඨය: රූපසිද්ධි සංහිතා ඇප් එකෙන්.', d.content ? ' වැරදි තිබිය හැක; ග්‍රන්ථ සමඟ සසඳන්න.' : ''].join('') });
         return { title: d.title, footer: 'රූපසිද්ධි සංහිතා · rupasiddhi.github.io/R-S', blocks: B, brand: 1, sc: n > 25000 ? 1 : 1.35 };
     }
     const fileName = t => (String(t).normalize('NFC').replace(/[\\/:*?"<>|%~\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60).replace(/[\s.]+$/, '') || 'rupasiddhi') + '.pdf';

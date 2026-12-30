@@ -2,8 +2,8 @@
 // PDF එක සෑදෙන්නේ පරිශීලකයාගේ උපාංගයේය; මෙහි කිසිවක් ගබඩා නොවේ.
 'use strict';
 const fs = require('fs'), path = require('path'), D = require('./data.js'), GA = require('./gatha.js'), ROOT = path.join(__dirname, '..', '..');
-const URI = 'ui://rupasiddhi/pdf-v1.html', MIME = 'text/html;profile=mcp-app', MAX = 60000, SITE = 'https://rupasiddhi.github.io/R-S';
-const META = { ui: { csp: { resourceDomains: ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'] }, prefersBorder: false } };
+const URI = 'ui://rupasiddhi/pdf-v2.html', MIME = 'text/html;profile=mcp-app', MAX = 60000, SITE = 'https://rupasiddhi.github.io/R-S';
+const META = { ui: { csp: { resourceDomains: ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'] }, prefersBorder: false }, 'openai/widgetCSP': { resource_domains: ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'], connect_domains: [], redirect_domains: ['https://rupasiddhi.github.io'] } };   // redirect_domains: ChatGPT හි සබැඳිය විවෘත කිරීමට
 let html = '';
 function page() {
     if (html) return html;
@@ -32,7 +32,7 @@ function make(a, get, UserError) {
 }
 function card(a, content, app, UserError) {
     if (content.length + app.length > MAX) throw new UserError(`පාඨය දිග වැඩියි (අකුරු ${content.length + app.length}; උපරිමය ${MAX}). කොටස් කිහිපයක PDF ලෙස සාදන්න.`);
-    return { content: [{ type: 'text', text: 'The PDF card is ready to be shown. If the user\'s app shows it, they press “📥 PDF බාගන්න” on the card to save the PDF, which carries the Rupasiddhi logo and watermark. Tell them that in one short line and do not repeat the text. If they see no card, their app cannot show it: suggest Claude on the web, desktop or an updated mobile app. You cannot see whether the file was saved, so do not say that it was.' }], structuredContent: { title: String(a.title).trim(), subtitle: String(a.subtitle || '').trim(), app } };
+    return { content: [{ type: 'text', text: 'The PDF card is ready to be shown. If the user\'s app shows it, they press “📥 PDF බාගන්න” on the card to save the PDF, which carries the Rupasiddhi logo and watermark. Tell them that in one short line and do not repeat the text. If they see no card, do not make the PDF with Python or another tool, which breaks Sinhala letters. Instead tell them: copy the answer with its copy button, open ' + SITE + '/pdf.html , paste it there and press the button. For that, the full text must be in the chat, so write it out if it is not. You cannot see whether the file was saved, so do not say that it was.' }], structuredContent: { title: String(a.title).trim(), subtitle: String(a.subtitle || '').trim(), app } };
 }
 const resource = { uri: URI, name: 'rupasiddhi-pdf', title: 'Rupasiddhi PDF', description: 'Builds a PDF with the Rupasiddhi logo and watermark', mimeType: MIME };
 module.exports = { URI, MAX, make, resource, read: () => ({ contents: [{ uri: URI, mimeType: MIME, text: page(), _meta: META }] }) };

@@ -17,12 +17,19 @@ header { display: flex; gap: 12px; align-items: center; } header img { width: 48
 h1 { font-size: 1.05rem; margin: 0; line-height: 1.6; overflow-wrap: anywhere; } small { color: var(--mu); }
 #pg { display: flex; gap: 8px; margin: 12px 0; } #pg canvas { width: calc((100% - 16px) / 3); height: auto; border: 1px solid var(--ln); border-radius: 4px; background: #FFFFFF; }
 button { font: inherit; font-weight: 700; width: 100%; min-height: 46px; border: 0; border-radius: 10px; background: var(--ac); color: var(--on); cursor: pointer; } button:disabled { opacity: .55; cursor: default; } button:focus-visible { outline: 3px solid var(--mu); outline-offset: 2px; }
+#pf { display: grid; gap: 10px; margin: 12px 0; } #pf[hidden] { display: none; } #pf label { display: grid; gap: 4px; font-weight: 700; } #pf p { margin: 0; line-height: 1.7; } #pf input, #pf textarea { font: inherit; font-weight: 400; width: 100%; padding: 10px; border: 1px solid var(--mu); border-radius: 8px; background: var(--bg); color: var(--fg); } #pf textarea { min-height: 220px; resize: vertical; line-height: 1.7; }
 #st { margin: 8px 0 0; font-size: .92rem; color: var(--mu); line-height: 1.6; } #st.bad { color: var(--ac); font-weight: 700; }
 </style>
 </head>
 <body>
 <main>
 <header><img src="icons/rs-192.png" alt="රූපසිද්ධි" id="lg"><div><h1 id="t">රූපසිද්ධි PDF</h1><small>රූපසිද්ධි සංහිතා · <span id="n">PDF</span></small></div></header>
+<form id="pf" hidden>
+<p>ChatGPT, Gemini හෝ වෙනත් AI එකක පිළිතුර එහි පිටපත් කිරීමේ (Copy) බොත්තමෙන් පිටපත් කර මෙහි අලවන්න. සිංහල අකුරු නිවැරදිව ඇති PDF එකක් ලැබේ. පාඨය ඔබේ උපාංගයෙන් පිටතට නොයයි.</p>
+<label>මාතෘකාව<input id="pt" maxlength="150" autocomplete="off" placeholder="හිස් නම් පාඨයේ මුල් මාතෘකාව ගනී"></label>
+<label>පාඨය<textarea id="px" maxlength="60000" required></textarea></label>
+<button type="submit">PDF එක සකසන්න</button>
+</form>
 <div id="pg"></div>
 <button type="button" id="go" disabled>📥 PDF බාගන්න</button>
 <p id="st" role="status">සූදානම් වෙමින්…</p>
