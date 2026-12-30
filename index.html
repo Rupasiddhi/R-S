@@ -37,6 +37,7 @@
 <link rel="stylesheet" href="css/sabdakosa.css">
 <link rel="stylesheet" href="css/pada-vigraha.css">
 <link rel="stylesheet" href="css/sources.css">
+<link rel="stylesheet" href="css/pothgula.css">
 <link rel="stylesheet" href="css/settings.css">
 <link rel="stylesheet" href="css/apple.css">
 <script src="js/settings.js"></script>
@@ -238,6 +239,17 @@
                 </button>
             </div>
 
+            <!-- පොත්ගුල — ව්‍යාකරණ, නිරුක්ති හා සන්න ග්‍රන්ථ (js/pothgula-view.js) -->
+            <div class="kosa-section-block">
+                <button type="button" class="kosa-card-btn" id="btnPothgula">
+                    <span class="intro-icon">📖</span>
+                    <div class="intro-btn-text">
+                        <strong>පොත්ගුල</strong>
+                        <small>පැරණි ව්‍යාකරණ හා සන්න ග්‍රන්ථ 11ක්</small>
+                    </div>
+                </button>
+            </div>
+
             <div class="section-divider"></div>
 
             <!-- 9. මූලාශ්‍ර — ඇප් එකට භාවිත කළ ග්‍රන්ථ -->
@@ -330,6 +342,7 @@
 
             <!-- මූලාශ්‍ර View එක -->
             <section class="content-panel view-sources" id="viewSourcesPanel" style="display: none;"></section>
+            <section class="content-panel view-pothgula" id="viewPothgulaPanel" style="display: none;"></section>
 
             <!-- 3. ශබ්දකෝෂ View එක (ව්‍යාකරණ සද්දසින්ධු) -->
             <section class="content-panel view-kosa" id="viewKosaPanel" style="display: none;">
@@ -459,6 +472,7 @@
     <script src="js/pada-pdf.js"></script>
     <script src="js/saddaniti.js"></script>
     <script src="js/dhatu.js"></script>
+    <script src="js/pothgula.js"></script>
     <script src="js/abhidhana.js"></script>
     <script src="js/atuwa.js"></script>
     <script src="js/pali-sinhala.js"></script>
@@ -475,6 +489,7 @@
     <script src="js/gatha-md.js"></script>
     <script src="js/vutta-view.js"></script>
     <script src="js/sources-view.js"></script>
+    <script src="js/pothgula-view.js"></script>
 
     <script>
       if ('serviceWorker' in navigator) {
