@@ -47,7 +47,7 @@ function homeVandanaHtml() {
             <div class="home-gatha">
                 <p class="home-verse" lang="pi">${g.lines.map(l => `<span>${l}</span>`).join('')}</p>
                 <p class="home-meaning">${g.meaning}</p>
-                <small>වසන්තතිලකා වෘත්තය · AI මගින් අලුතින් රචිත ගාථාවකි (2026)</small>
+                <small>වසන්තතිලකා වෘත්තය · මෙම ඇප් එකේ <button type="button" class="home-link" data-vtq="${g.lines.join(' ')}">ගාථා විග්‍රහය හා බන්ධනය</button> කොටස උපයෝගී කරගෙන AI මගින් අලුතින් නිර්මාණය කරන ලද ගාථාවකි (2026)</small>
             </div>
         </section>
         <details class="home-more" id="homeSanna">

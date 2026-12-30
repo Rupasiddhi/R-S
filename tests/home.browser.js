@@ -24,6 +24,11 @@ const { chromium } = require('playwright'), assert = require('assert'), D = proc
         if (n === 'mobile') await p.click('#btnToggleSidebar');
         if (n !== 'narrow') { await p.click('#btnShadakaraIntro'); assert(await vis('.intro-hero-banner')); await p.waitForTimeout(500); if (D) await p.screenshot({ path: `${D}/home-${n}-menu.png` }); }
         if (n === 'desktop') { await p.evaluate(() => showSources()); await p.goBack(); assert(await vis('.home-verse') && !await vis('.intro-hero-banner')); }
+        if (n === 'desktop' || n === 'mobile') {   // සබැඳිය: ගාථාව ඇප් එකේ විග්‍රහයෙන් විවෘත වේ
+            await p.evaluate(() => showShadakaraIntro()); await p.click('.home-link'); await p.waitForFunction(() => /වසන්තතිලකා/.test(document.querySelector('#viewPadaPanel').innerText));
+            assert(!await vis('.home-verse')); await p.waitForTimeout(1500); if (D) await p.screenshot({ path: `${D}/home-${n}-vutta.png` });
+            await p.goBack(); assert(await vis('.home-verse'));
+        }
         assert.deepStrictEqual(errs, []);
     }));
     await b.close(); console.log('✓ මුල් පිටුව');
