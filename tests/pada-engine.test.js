@@ -193,6 +193,7 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
         ['පුත්තා මත්ථි ධනම්මත්ථි ඉති බාලො විහඤ්ඤති', 'මට පුත්තු ඇත, මට ධනය ඇත යැයි අඥානයා වෙහෙසෙයි.', 316],
         ['චත්තාරි අරියසච්චානි භගවතා දෙසිතානි', 'සතර ආර්ය සත්‍ය භාග්‍යවතුන් වහන්සේ විසින් දේශනා කරන ලද්දේ වෙති.', 293]
     ]) { const x = await An.analyze(q); assert.strictEqual(x.si, si); assert(x.roles.some(z => z[2] === no), q + ' ' + no); }
+    { const x = await An.analyze('වන්දාමි බුද්ධං සිරසා මුනින්දං'); assert(/\[සිරසා\] \[වන්දාමි\]$/.test(x.anvaya), x.anvaya); }      // සිරසා ක්‍රියාව ළඟම
     assert((await An.translate(w.AnvayaLex.EX[0][0]))[0].known && (await An.translate('Sukhakāmāni bhūtāni yo daṇḍena vihiṃsati attano sukhamesāno pecca so na labhate sukhaṃ'))[0].known);
     // 5m. පෙළ පාඨ දර්ශකය
     for (const k of ['tathāgata', 'dhamma', 'rukkha', 'upādinna', 'vatthukāma']) {

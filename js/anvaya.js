@@ -1,6 +1,7 @@
 /* අන්වය: පාළි වාක්‍යයක පද සම්බන්ධය ගලපා, සිංහල වාක්‍ය පිළිවෙළට අර්ථය දැක්වීම.
    නීති: "පඨමං කරෙ පදච්ඡෙදං", "ආදො ක්‍රියා තතො කත්තා" සහ
          ආලපන → කර්තෘ → කරණ → අවධි → සම්ප්‍රදාන → කර්ම → ආධාර → ආඛ්‍යාත (පාලිපාඨපද්ධති).
+         "සිරසා" වැනි, ක්‍රියාව කරන සැටි දක්වන කරණය කර්මයට පසුව, ක්‍රියාව ළඟම: තං අරියසඞ්ඝං සිරසා නමාමි (විනයමහානිස්සය).
    ( ) තුළ ඇත්තේ අධ්‍යාහාර (මූල පාඨයේ නැති) පදයි; [ ] පද සමූහයි. ප්‍රතිඵලය ස්වයංක්‍රීය යෝජනාවකි. */
 (function (root) {
     'use strict';
@@ -421,6 +422,7 @@
         const pron = [], oth = []; if (cs) oth.push(...mod); else g.all.filter(t => t !== g.head).forEach((t, i) => (t.g && /^(pron|card)$/.test(t.g.r.pos) ? pron : oth).push(mod[i]));
         return [...g.gens.map(PG), ...pron, ...oth, ...hd, ...g.mods.map(PG)].join(' ');
     }
+    const near = g => /^(sirasā|muddhanā|muddhā)$/.test(g.head.w);      // ක්‍රියාව ළඟම තබන කරණය
     function pali(c) {
         const o = [], b = x => { if (x) o.push(`[${x}]`); };
         c.voc.forEach(t => b(P1(t)));
@@ -430,7 +432,7 @@
         b([op, subj].filter(Boolean).join(' '));
         c.abs.forEach(a => b([...a.a.map(PG), P1(a.t)].join(' ')));
         if (c.yena) { b(`යෙන (ඨානෙන) ${c.yena.map(P1).join(' ')} (විහරති)`); }
-        c.kar.forEach(g => b(PG(g))); c.abl.forEach(g => b(PG(g))); c.dat.forEach(g => b(PG(g))); (c.inf || []).forEach(a => b([...a.a.map(PG), P1(a.t)].join(' '))); c.obj.filter(g => !(c.v && c.v.g.r.lemma === 'gacchati' && g.head.g.r.lemma === 'saraṇa')).forEach(g => b(PG(g))); c.loc.forEach(g => b(PG(g)));
+        c.kar.filter(g => !near(g)).forEach(g => b(PG(g))); c.abl.forEach(g => b(PG(g))); c.dat.forEach(g => b(PG(g))); (c.inf || []).forEach(a => b([...a.a.map(PG), P1(a.t)].join(' '))); c.obj.filter(g => !(c.v && c.v.g.r.lemma === 'gacchati' && g.head.g.r.lemma === 'saraṇa')).forEach(g => b(PG(g))); c.loc.forEach(g => b(PG(g))); c.kar.filter(near).forEach(g => b(PG(g)));
         if (c.pred) b((c.pred.head.neg && c.be ? '' : '') + PG(c.pred) + (c.be ? ` (${S(c.be)})` : ''));
         const ad = c.adv.map(P1).join(' ');
         if (c.v) b([c.yena ? 'තෙන (ඨානෙන)' : '', ad, c.v.g.r.lemma === 'gacchati' ? c.obj.filter(g => g.head.g.r.lemma === 'saraṇa').map(PG).join(' ') : '', P1(c.v)].filter(Boolean).join(' ')); else { if (ad) b(ad); if (c.be && !c.pred) b(`(${S(c.be)})`); }
@@ -557,14 +559,14 @@
         if (c.rel === 'ya' && c.gRel) o.push('');
         c.abs.forEach(a => o.push(abs(a, st) + (c.abs.length > 1 ? ',' : '')));
         if (c.yena) { const q = c.yena.filter(t => t.kind === 'nom'), g = groups(q, 0)[0]; if (g) { g.R = g.R.filter(x => x.k === 'nom'); g.k = 'nom'; o.push(SG(g, st) + ' සිටි තැනට'); } }
-        c.kar.filter(g => !agr.includes(g)).forEach(g => o.push(SG(g, st))); c.abl.forEach(g => o.push(SG(g, st))); c.dat.filter(g => !own.includes(g)).forEach(g => o.push(SG(g, st)));
+        c.kar.filter(g => !agr.includes(g) && !near(g)).forEach(g => o.push(SG(g, st))); c.abl.forEach(g => o.push(SG(g, st))); c.dat.filter(g => !own.includes(g)).forEach(g => o.push(SG(g, st)));
         let objs = c.obj; const sar = c.obj.find(g => g.head.g.r.lemma === 'saraṇa'); if (sar && vl === 'gacchati') { objs = c.obj.filter(g => g !== sar); }
         const many = objs.length > 1 && new Set(objs.map(g => g.rule ? g.rule[0] + g.rule[1] : '')).size === 1;
         (c.inf || []).forEach(a => o.push(abs(a, st)));
         objs.forEach((g, i) => { o.push(SG(g, st) + (many && i < objs.length - 1 && !(g.head.enc || []).length ? ',' : '')); });
         if (sar && vl === 'gacchati') o.push('සරණ');
         
-        c.loc.forEach(g => o.push(SG(g, st)));
+        c.loc.forEach(g => o.push(SG(g, st))); c.kar.filter(g => !agr.includes(g) && near(g)).forEach(g => o.push(SG(g, st)));
         c.adv.forEach((t, i) => { if (!t.gov && c.adv[i - 1] && c.adv[i - 1].w === t.w) return; o.push(/^(tattha|tatra)$/.test(t.w) && c.adv[i + 1] && c.adv[i + 1].w === t.w ? 'ඒ ඒ තැන' : SI1(t, st)); });
         if (c.pred) { c.pred.pred = 1; const h = c.pred.head, neg = h.neg; let s = SG(c.pred, st); if (isNoun(h) && (LX.get('n', h.g.r.lemma) || [])[0] === 'a' && (c.pred.R[0] || {}).n === 'sg' && c.pred.all.length === 1) s = s.replace(/යා$/, 'යෙක්').replace(/ත්තා$/, 'ත්තෙක්'); if (h.g.r.pos === 'pp') s = PRED(s, c.sub && c.sub.R[0].n === 'pl' && isAnim(c.sub.head)); if (c.said) { s = s.replace(/ලද්දේ( තැනැත්තා| දෙය)?$/, 'ලදි').replace(/ලද (දෙය|තැනැත්තා)$/, 'ලදි'); } else if (c.be) { const pl = c.pred.R[0] && c.pred.R[0].n === 'pl'; s += /^(pp|ptp|adj)$/.test(h.g.r.pos) || !isNoun(h) ? (neg ? ' නොවේ' : pl ? ' වෙති' : ' වේ') : (neg ? ' නොවේ' : pl ? ' වෙති' : ' වේ'); } o.push(s); }
         else if (c.be && !c.v) o.push('(වේ)');
