@@ -11795,7 +11795,7 @@ window.SuttaDatabase["01b_pullinga_sadhana"] = [
      },
      {
       "formula": "අත්ත + අං→ආනං",
-      "rule": "බ්‍රහ්මත්තසඛඅත්තාදිතො අමානං."
+      "rule": "බ්‍රහ්මත්තසඛරාජාදිතො අමානං."
      },
      {
       "formula": "අත්ත් - ~අ~ + ආනං",
@@ -22215,7 +22215,7 @@ window.SuttaDatabase["01b_pullinga_sadhana"] = [
      },
      {
       "formula": "නත්ත් - උ→ආ + ~සි~",
-      "rule": "නත්තුපිතාදීනමා සිස්මිං සිලොපො ච."
+      "rule": "සත්ථුපිතාදීනමා සිස්මිං සිලොපො ච."
      },
      {
       "formula": "නත්තා",
@@ -22950,7 +22950,7 @@ window.SuttaDatabase["01b_pullinga_sadhana"] = [
      },
      {
       "formula": "නත්ත් - උ→අ + නං",
-      "rule": "නත්තුනත්තඤ්ච."
+      "rule": "සත්ථුනත්තඤ්ච."
      },
      {
       "formula": "නත්ත් - අ→ආ + නං",
@@ -23338,7 +23338,7 @@ window.SuttaDatabase["01b_pullinga_sadhana"] = [
      },
      {
       "formula": "නත්ත් - උ→අ + නං",
-      "rule": "නත්තුනත්තඤ්ච."
+      "rule": "සත්ථුනත්තඤ්ච."
      },
      {
       "formula": "නත්ත් - අ→ආ + නං",
@@ -24465,7 +24465,7 @@ window.SuttaDatabase["01b_pullinga_sadhana"] = [
      },
      {
       "formula": "පිත් - උ→අ + නං",
-      "rule": "පිතුනත්තඤ්ච."
+      "rule": "සත්ථුනත්තඤ්ච."
      },
      {
       "formula": "පිත් - අ→ආ + නං",
@@ -25004,7 +25004,7 @@ window.SuttaDatabase["01b_pullinga_sadhana"] = [
      },
      {
       "formula": "පිත් - උ→අ + නං",
-      "rule": "පිතුනත්තඤ්ච."
+      "rule": "සත්ථුනත්තඤ්ච."
      },
      {
       "formula": "පිත් - අ→ආ + නං",
@@ -25364,7 +25364,7 @@ window.SuttaDatabase["01b_pullinga_sadhana"] = [
      },
      {
       "formula": "භාත් - උ→ආ + ~සි~",
-      "rule": "භාතුපිතාදීනමා සිස්මිං සිලොපො ච."
+      "rule": "සත්ථුපිතාදීනමා සිස්මිං සිලොපො ච."
      },
      {
       "formula": "භාතා",
@@ -25413,7 +25413,7 @@ window.SuttaDatabase["01b_pullinga_sadhana"] = [
      },
      {
       "formula": "භාත් - ආර→අර + ඔ",
-      "rule": "භාතාදීනමසිම්හි."
+      "rule": "පිතාදීනමසිම්හි."
      },
      {
       "formula": "භාත් - අර් - ~අ~ + ඔ",
@@ -25568,7 +25568,7 @@ window.SuttaDatabase["01b_pullinga_sadhana"] = [
      },
      {
       "formula": "භාත් - ආර→අර + ඔ",
-      "rule": "භාතාදීනමසිම්හි."
+      "rule": "පිතාදීනමසිම්හි."
      },
      {
       "formula": "භාත් - අර් - ~අ~ + ඔ",
@@ -25735,7 +25735,7 @@ window.SuttaDatabase["01b_pullinga_sadhana"] = [
      },
      {
       "formula": "භාත් - ආර→අර + ඔ",
-      "rule": "භාතාදීනමසිම්හි."
+      "rule": "පිතාදීනමසිම්හි."
      },
      {
       "formula": "භාත් - අර් - ~අ~ + ඔ",
@@ -26225,7 +26225,7 @@ window.SuttaDatabase["01b_pullinga_sadhana"] = [
      },
      {
       "formula": "භාත් - උ→අ + නං",
-      "rule": "භාතුනත්තඤ්ච."
+      "rule": "සත්ථුනත්තඤ්ච."
      },
      {
       "formula": "භාත් - අ→ආ + නං",
@@ -26764,7 +26764,7 @@ window.SuttaDatabase["01b_pullinga_sadhana"] = [
      },
      {
       "formula": "භාත් - උ→අ + නං",
-      "rule": "භාතුනත්තඤ්ච."
+      "rule": "සත්ථුනත්තඤ්ච."
      },
      {
       "formula": "භාත් - අ→ආ + නං",
