@@ -7,7 +7,56 @@
  * ==========================================================================
  */
 
-function renderShadakaraFullIntro() {
+// මුල් පිටුවේ බුද්ධ වන්දනා ගාථාව. සන්නය: [පාළි, සිංහල අර්ථය] අන්වය පිළිවෙළින්
+const HOME_GATHA = {
+    lines: ['පඤ්ඤාපභාහතතමං කරුණානිධානං,', 'සංසාරසාගරනිමුග්ගජනස්ස නාථං;', 'රාගාදිදොසරහිතං සුවිසුද්ධසීලං,', 'වන්දාමි බුද්ධමසමං සිරසා මුනින්දං.'],
+    meaning: 'ප්‍රඥා නමැති ආලෝකයෙන් මෝහ අඳුර නැසූ, කරුණාවට නිධානයක් වූ, සසර සයුරේ ගිලුණු ජනයාට පිළිසරණ වූ, රාගාදී දොසින් තොර, අතිශයින් පිරිසිදු සිල් ඇති, අසමසම මුනීන්ද්‍ර වූ බුදුරජාණන් වහන්සේට මම හිස නමා වඳිමි.',
+    sanna: [['(අහං)', 'මම'], ['සිරසා', 'හිසින්'], ['පඤ්ඤාපභාහතතමං', 'ප්‍රඥා නමැති ආලෝකයෙන් නසන ලද මෝහ අඳුර ඇති'], ['කරුණානිධානං', 'කරුණාවට නිධානයක් වූ'], ['සංසාරසාගරනිමුග්ගජනස්ස නාථං', 'සසර නමැති සයුරෙහි ගිලුණු ජනයාගේ පිළිසරණ වූ'], ['රාගාදිදොසරහිතං', 'රාගාදී දෝෂයන්ගෙන් තොර වූ'], ['සුවිසුද්ධසීලං', 'ඉතා පිරිසිදු සිල් ඇති'], ['අසමං', 'සම කෙනෙක් නැති'], ['මුනින්දං', 'මුනීන්ට ඉන්ද්‍ර වූ'], ['බුද්ධං', 'බුදුරජාණන් වහන්සේට'], ['වන්දාමි', 'වඳිමි']]
+};
+
+// ධර්මචක්‍රය (SVG): අර අට, නිම් වළල්ලේ මුතු 24, මැද අට පෙති නෙළුම
+function dhammaWheelSvg() {
+    const turn = (n, body, off = 0) => Array.from({ length: n }, (_, i) => `<g transform="rotate(${off + i * 360 / n})">${body}</g>`).join('');
+    return `<svg class="namo-wheel" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
+        <g class="namo-turn">
+            <g class="w-gold">${turn(8, '<path d="M0-98C5-93 7-89 0-84C-7-89-5-93 0-98Z"/>')}</g>
+            <circle class="w-rim" r="76" fill="none" stroke-width="15"/>
+            <g class="w-line" fill="none" stroke-width="1.6"><circle r="84.5"/><circle r="67.5"/><circle r="24"/></g>
+            <g class="w-pearl">${turn(24, '<circle cy="-76" r="2.7"/>', 7.5)}</g>
+            <g class="w-red">${turn(8, '<path d="M-2.4-23L-3.6-44C-8-49-6-55 0-60C6-55 8-49 3.6-44L2.4-23Z"/><path d="M-9-67.5Q0-66 0-58Q0-66 9-67.5Z"/>')}</g>
+            <g class="w-gold">${turn(8, '<path d="M0-21C6-15 5-9 0-5C-5-9-6-15 0-21Z"/>', 22.5)}</g>
+            <circle class="w-red" r="5"/>
+        </g>
+    </svg>`;
+}
+
+function homeNamoHtml() {
+    const vine = '<svg class="namo-vine" viewBox="0 0 220 40" aria-hidden="true" focusable="false"><path class="v-line" d="M4 20H128C150 20 150 6 164 6C176 6 177 20 167 20C160 20 160 13 165 13M128 20C150 20 150 34 164 34C176 34 177 20 167 20"/><path class="v-leaf" d="M184 20C190 11 200 11 212 20C200 29 190 29 184 20Z"/><circle class="v-leaf" cx="4" cy="20" r="3"/></svg>';
+    return `
+        <header class="panel-card home-namo">
+            <div class="namo-crest">${vine}${dhammaWheelSvg()}${vine}</div>
+            <p class="namo-text" lang="pi"><span>නමො තස්ස භගවතො</span> <span>අරහතො සම්මාසම්බුද්ධස්ස</span></p>
+        </header>`;
+}
+
+function homeVandanaHtml() {
+    const g = HOME_GATHA;
+    return `
+        <section class="panel-card home-vandana" aria-label="බුද්ධ වන්දනා ගාථාව">
+            <img class="home-buddha" src="icons/buddha-dhammacakka.webp" width="660" height="1000" alt="ධර්මචක්‍ර මුද්‍රාවෙන් වැඩහිඳින බුදුපිළිමය, සාරනාත්">
+            <div class="home-gatha">
+                <p class="home-verse" lang="pi">${g.lines.map(l => `<span>${l}</span>`).join('')}</p>
+                <p class="home-meaning">${g.meaning}</p>
+                <small>වසන්තතිලකා වෘත්තය · AI මගින් අලුතින් රචිත ගාථාවකි (2026)</small>
+            </div>
+        </section>
+        <details class="home-more" id="homeSanna">
+            <summary>ගාථාවේ සන්නය</summary>
+            <div class="home-more-body"><p class="panel-card home-sanna">${g.sanna.map(([p, m]) => `<b lang="pi">${p},</b> ${m}`).join('; ')}.</p></div>
+        </details>`;
+}
+
+function renderShadakaraFullIntro(openShadakara) {
     const data = window.ShadakaraDetails;
     const introPanel = document.getElementById('viewIntroPanel');
     
@@ -17,7 +66,11 @@ function renderShadakaraFullIntro() {
     }
     if (!introPanel) return;
 
-    introPanel.innerHTML = `
+    // මුල් පිටුවේ පෙනෙන්නේ නමස්කාරය, වන්දනා ගාථාව හා තේරුම පමණි; සන්නය හා ෂඩාකාර විවරණය ක්ලික් කළ පසු
+    introPanel.innerHTML = `${homeNamoHtml()}${homeVandanaHtml()}
+        <details class="home-more" id="homeShadakara"${openShadakara ? ' open' : ''}>
+        <summary>ෂඩාකාර විවරණය</summary>
+        <div class="home-more-body">
         <!-- 01. ප්‍රාරම්භක හැඳින්වීම හා ආයාචනය -->
         <div class="panel-card intro-hero-banner">
             <span class="hero-badge">ප්‍රාරම්භක ව්‍යාකරණ ප්‍රවේශය</span>
@@ -265,5 +318,7 @@ function renderShadakaraFullIntro() {
                 🙏 ${data.colophon.final_blessing}
             </div>
         </div>
+        </div>
+        </details>
     `;
 }

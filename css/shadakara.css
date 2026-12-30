@@ -504,3 +504,55 @@
     .shx-nav-btn { padding: 0.4rem 0.6rem; font-size: 0.82rem; }
 }
 @media (prefers-reduced-motion: reduce) { .shx-pop { animation: none; } .shx-tile { transition: none; } }
+
+/* මුල් පිටුව: නමස්කාරය හා ධර්මචක්‍රය */
+.home-namo { --gold: #B5872A; text-align: center; }
+.namo-crest { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+.namo-wheel { flex: none; width: 8.5rem; height: 8.5rem; }
+.namo-vine { flex: 0 1 13.75rem; min-width: 0; height: auto; }
+.namo-vine:last-child { transform: scaleX(-1); }
+.v-line { fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; }
+.v-leaf, .w-gold { fill: var(--gold); }
+.w-rim { stroke: var(--theme-primary); }
+.w-line { stroke: var(--gold); }
+.w-pearl { fill: #F3DDA3; }
+.w-red { fill: var(--theme-primary); }
+.namo-turn { animation: namoTurn 2.6s cubic-bezier(0.16, 0.84, 0.3, 1) both; }
+@keyframes namoTurn { from { transform: rotate(-135deg); } to { transform: none; } }
+.namo-text { margin: 0.6rem 0 0; font-size: 1.7rem; font-weight: 700; line-height: 1.75; color: var(--theme-primary); }
+.namo-text span { display: inline-block; }
+@media (max-width: 640px) {
+    .namo-crest { gap: 0.5rem; }
+    .namo-wheel { width: 6.25rem; height: 6.25rem; }
+    .namo-text { font-size: 1.25rem; line-height: 1.65; }
+}
+@media (prefers-reduced-motion: reduce) { .namo-turn { animation: none; } }
+
+/* මුල් පිටුව: බුද්ධ වන්දනා ගාථාව */
+.home-vandana { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 1.75rem; align-items: center; }
+.home-buddha { display: block; width: 100%; height: auto; border-radius: 14px; }
+.home-verse { margin: 0; font-size: 1.4rem; font-weight: 700; line-height: 1.95; color: var(--theme-primary); overflow-wrap: break-word; }
+.home-verse span { display: block; }
+.home-meaning { margin: 1rem 0; font-size: 1.08rem; line-height: 1.95; }
+.home-gatha small { color: var(--text-muted); line-height: 1.6; }
+.home-more { scroll-margin-top: calc(var(--header-height) + 0.6rem); }
+.home-more > summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; list-style: none; cursor: pointer; padding: 0.95rem 1.5rem; border-radius: 18px; background: var(--surface-card); box-shadow: var(--shadow-soft); font-size: 1.1rem; font-weight: 600; }
+.home-more > summary::-webkit-details-marker { display: none; }
+.home-more > summary::after { content: ""; flex: none; width: 0.55rem; height: 0.55rem; border: solid var(--theme-primary); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.home-more[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.home-more > summary:hover { background: var(--surface-soft); }
+.home-more > summary:focus-visible { outline: 2px solid var(--theme-primary); outline-offset: 2px; }
+.home-more-body { display: flex; flex-direction: column; gap: 1rem; padding-top: 1rem; }
+.home-sanna { margin: 0; line-height: 2.1; }
+.home-sanna b { color: var(--theme-primary); }
+/* තීරුවේ පළල අනුව (මෙනුව විවෘත tablet ද ඇතුළුව): ගාථා පාද නොකැඩෙන සේ රූපය ඉහළට */
+.view-intro { container-type: inline-size; }
+@container (max-width: 760px) {
+    .home-vandana { grid-template-columns: minmax(0, 1fr); gap: 1rem; text-align: center; }
+    .home-buddha { width: min(11.5rem, 58%); margin: 0 auto; }
+}
+@media (max-width: 640px) {
+    .home-verse { font-size: 1.12rem; }
+    .home-meaning { font-size: 1rem; }
+    .home-more-body { gap: 0.7rem; padding-top: 0.7rem; }
+}
