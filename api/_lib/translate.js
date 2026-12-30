@@ -24,13 +24,14 @@ const engine = () => { if (!wait) { wait = Promise.resolve().then(boot); wait.ca
 
 // → { error } හෝ { text }
 async function translate({ text, want = 'full', continued = false }) {
-    const { V, M } = await engine(), t = String(text).normalize('NFC').trim(), w = WANT[want];
+    const X = await engine(), { V, M } = X, t = String(text).normalize('NFC').trim(), w = WANT[want];
     if (!V.tokens(t).length) return { error: 'පාළි පාඨයක් දෙන්න (සිංහල අකුරින් හෝ රෝම අකුරින්).' };
     const list = M.chunks(t, w), q = list[0], rest = list.length - 1, used = [];
     const parts = await M.search(q); for (const p of parts) p.at = await M.atSearch(p.text).catch(() => null);
     const msg = await M.message(q, parts, '', b => used.push(...b), LIM), bj = parts.some(p => p.found.length);
-    const src = [bj && 'බුද්ධ ජයන්ති පරිවර්තනය (tipitaka.lk)', used.length && 'අට්ඨකථා/ටීකා: ' + used.join(', ') + ' (© Vipassana Research Institute)', 'පද විග්‍රහය: Digital Pāḷi Dictionary, පාලි-සිංහල ශබ්දකෝෂ'].filter(Boolean).join('; ');
+    const GA = require('./gatha.js'), vt = w === 'all' ? GA.verseOnly(X, q) : '';                // ගාථාවක් නම් වුත්තය, ගරු ලහු, ගණ, යතිය (වුත්තෝදය, වුත්තාලංකාරය)
+    const src = [vt && 'වුත්තෝදය, වුත්තාලංකාරය, සුබෝධාලඞ්කාරය (ගාථාවේ වුත්තය, ගරු ලහු, ගණ හා යතිය)', bj && 'බුද්ධ ජයන්ති පරිවර්තනය (tipitaka.lk)', used.length && 'අට්ඨකථා/ටීකා: ' + used.join(', ') + ' (© Vipassana Research Institute)', 'පද විග්‍රහය: Digital Pāḷi Dictionary, පාලි-සිංහල ශබ්දකෝෂ'].filter(Boolean).join('; ');
     const next = rest ? `\n\n# Next part\nThe text is long, so this result covers only its first part, the text in <pali_text>. ${rest} more part${rest > 1 ? 's' : ''} remain${rest > 1 ? '' : 's'}. Write the answer for this part, then call rs_translate again with only the remaining text, the same want, and continued: true, until all of it is done. The remaining text begins: “${list[1].slice(0, 80)}”` : '';
-    return { text: `${continued ? 'Same method and answer format as in the first rs_translate result.' : PROMPT.systemFor(w)}\n\n# Text and reference material\n${msg}\n\n# Sources used\n${src}\nAfter the answer, add one short line naming these sources and saying that this is an AI translation that may contain errors.${next}` };
+    return { text: `${continued ? 'Same method and answer format as in the first rs_translate result.' : PROMPT.systemFor(w)}\n\n# Text and reference material\n${msg}${vt ? `\n\n# Verse analysis\nThis text is a verse. Begin your answer with the analysis between the tags, copied in full with its tables and rule quotations, and then write the translation sections. It was computed by the app; do not change, shorten or recompute it.\n<verse_analysis>\n${vt}\n</verse_analysis>` : ''}\n\n# Sources used\n${src}\nAfter the answer, add one short line naming these sources and saying that this is an AI translation that may contain errors.${next}` };
 }
 module.exports = { translate, engine, WANT };
