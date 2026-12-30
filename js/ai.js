@@ -5,8 +5,9 @@
     const KEY = 'rsAiKey', MODEL = 'rsAiModel', G = 'https://generativelanguage.googleapis.com/v1beta/';
     // [id, නම, ඩොලර්/මිලියන ටෝකන: ආදානය, ප්‍රතිදානය, cache කියවීම, සේවය]
     const MODELS = [
-        ['gemini-helium', 'Gemini Helium — හොඳම; නොමිලේ සීමාවක් ඇත', 1.5, 7.5, 0.075, 'gemini'],
+        ['gemini-helium', 'Gemini Helium — නොමිලේ සීමාවක් ඇත; ඒවායින් හොඳම', 1.5, 7.5, 0.075, 'gemini'],
         ['gemini-4-hydrogen', 'Gemini Hydrogen — නොමිලේ සීමාවක් ඇත', 1.5, 7.5, 0.075, 'gemini'],
+        ['gemini-4-carbon', 'Gemini Carbon — වඩාත් බලවත්; ගෙවන ගිණුම් සඳහා', 4, 20, 0.2, 'gemini'],
         ['claude-opus-5-6', 'Claude Opus 5.6 — වඩා නිවැරදි', 4, 20, 0.2, 'claude'],
         ['claude-sonnet-5-6', 'Claude Sonnet 5.6 — වියදම අඩු', 2, 10, 0.1, 'claude']];
     const SERVICE = { gemini: 'Google (Gemini)', claude: 'Anthropic (Claude)' };

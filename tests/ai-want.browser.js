@@ -13,7 +13,7 @@ const SN = '## සන්නය\n**භික්ඛූ**, භික්ෂූහු
     await p.goto('http://localhost:8123/index.html'); await p.waitForFunction(() => window.showVakya);
     const open = async () => { await p.evaluate(() => showVakya('භික්ඛූ භගවතො වදිංසු')); await p.waitForSelector('.ai-want'); }, pick = w => p.locator(`.ai-want input[value=${w}]`).check(), heads = () => p.locator('#aiOut .ai-sec > h4').allInnerTexts(), run = async () => { const n = sent.length; await p.locator('[data-ai=go]').click(); await p.waitForFunction(() => !document.querySelector('.ai-wait') && document.querySelector('.ai-out')); assert.strictEqual(sent.length, n + 1); };
     await p.evaluate(() => localStorage.setItem('rsAiModel', 'gemini-3.8-flash'));   // ඉවත් කළ මොඩලයක් තේරී තිබුණත් හොඳම එකට මාරු වේ
-    await open(); assert.deepStrictEqual(await p.locator('#aiModel option').evaluateAll(l => l.map(x => x.value)), ['gemini-helium', 'gemini-4-hydrogen']); assert.strictEqual(await p.locator('#aiModel').inputValue(), 'gemini-helium');
+    await open(); assert.deepStrictEqual(await p.locator('#aiModel option').evaluateAll(l => l.map(x => x.value)), ['gemini-helium', 'gemini-4-hydrogen', 'gemini-4-carbon']); assert.strictEqual(await p.locator('#aiModel').inputValue(), 'gemini-helium');
     assert.strictEqual(await p.locator('.ai-want input:checked').getAttribute('value'), 'all');
     await pick('tr'); await run(); assert.deepStrictEqual(await heads(), ['පරිවර්තනය']); assert(/## පරිවර්තනය/.test(sent[0]) && !/\n## සන්නය/.test(sent[0]));
     if (D) await p.locator('#vkAi').screenshot({ path: D + '/W-tr.png' });
