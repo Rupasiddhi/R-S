@@ -14,11 +14,11 @@ function boot() {
     const run = f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), w, { filename: f });
     const bin = dir => async f => { if (f === 'meta.js') return run(dir + f); const b = await fs.promises.readFile(path.join(ROOT, dir, f)), u = b[0] === 0x1f && b[1] === 0x8b ? zlib.gunzipSync(b) : b; return u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength); };
     for (const m of fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/<script src="(data\/(\d+)_[^"]+\.js)"/g)) if (+m[2] > 7) run(m[1]);
-    ['pada-engine', 'pali-sinhala', 'vakya', 'atuwa', 'ai-message', 'vutta', 'abhidhana'].forEach(f => run(`js/${f}.js`));
+    ['pada-engine', 'pali-sinhala', 'vakya', 'atuwa', 'ai-message', 'vutta', 'abhidhana', 'dhatu'].forEach(f => run(`js/${f}.js`));
     const { PadaEngine: E, PaliSinhala: PS, Vakya: V, Atuwa: AT } = w;
     E.setLoader(async f => run('data/9_padakosa/' + f)); E.setAttLoader(async f => run('data/10_atthakatha/' + f));
-    PS.setRoman(E.toRoman); PS.setLoader(bin('data/16_pali_sinhala/')); V.setLoader(bin('data/12_bjt/')); AT.setLoader(bin('data/14_atuwa/')); w.Abhidhana.setLoader(bin('data/15_abhidhana/'));
-    return E.ready().then(() => ({ E, V, PS, V2: w.Vutta, AB: w.Abhidhana, M: w.PaliMessage({ E, V, PS, AT }) }));
+    PS.setRoman(E.toRoman); PS.setLoader(bin('data/16_pali_sinhala/')); V.setLoader(bin('data/12_bjt/')); AT.setLoader(bin('data/14_atuwa/')); w.Abhidhana.setLoader(bin('data/15_abhidhana/')); w.Dhatu.setRoman(E.toRoman); w.Dhatu.setLoader(bin('data/22_dhatu/'));
+    return E.ready().then(() => ({ E, V, PS, V2: w.Vutta, AB: w.Abhidhana, DT: w.Dhatu, M: w.PaliMessage({ E, V, PS, AT }) }));
 }
 const engine = () => { if (!wait) { wait = Promise.resolve().then(boot); wait.catch(() => { wait = null; }); } return wait; };
 
