@@ -129,6 +129,23 @@ Only real uncertainties, compounds that need explaining, or alternative readings
 Read the translation once more as a Sinhala sentence on its own: the vocative opens it, a short quotation comes before its speaker, the verb is last and agrees with its subject, and nothing sounds like a literal gloss. Rewrite it if not. The table, the අන්වය and the translation follow the same clause order.
 Every word of the text is glossed in the සන්නය, and its meanings agree with the table and the translation. Every word of the පදච්ඡේදය appears once in the table and once in the අන්වය. Each verb agrees with its ukta word. Each case ending in the translation matches the relation in the table. The translation adds nothing that is not in the Pāḷi or in brackets in the අන්වය.`;
 
+    /* ලබාගන්නා දේ: සම්පූර්ණ විග්‍රහය (පෙරනිමිය), සන්නය + තේරුම, තේරුම පමණක්, සන්නය පමණක්.
+       ක්‍රමය හා නීති එකමය; වෙනස් වන්නේ ලියන කොටස් පමණි. */
+    const ONLY = {
+        tr: `Write only this section:
+## පරිවර්තනය
+The complete, finished translation of the whole text in natural Sinhala, exactly as described under "# Sinhala".`,
+        sn: `Write only this section, exactly as described for "## සන්නය" above:
+## සන්නය`,
+        both: `Write only these two sections, exactly as described above, in this order:
+## සන්නය
+## පරිවර්තනය`
+    };
+    const extra = want => (ONLY[want] ? `# Output for this request
+This replaces "# Answer format". The reader asked for less than the full analysis. Still work through the whole method and check your answer as described, but do not write out that work.
+${ONLY[want]}
+Cover the whole text, however long it is. Do not write the පදච්ඡේදය, the පද සම්බන්ධය table, the අන්වය or sentence headings. Add a last section "## සටහන්" only when there is a real uncertainty or alternative reading that changes the meaning; otherwise leave it out. Write nothing else.` : '');
+    const systemFor = want => [SYSTEM, extra(want)].filter(Boolean).join('\n\n');
     // Google හි මුල් පණිවිඩය (දෝෂය හඳුනාගැනීමට)
     const why = e => { const m = String(e.message || '').replace(/\s+/g, ' ').slice(0, 160); return e.status || m ? ` [${[e.status || '', m].filter(Boolean).join(': ')}]` : ''; };
     const when = d => `${d.toDateString() === new Date().toDateString() ? 'අද' : 'හෙට'} ${(d.getHours() < 12 ? 'පෙ.ව. ' : 'ප.ව. ') + (d.getHours() % 12 || 12)}:${String(d.getMinutes()).padStart(2, '0')}ට`;
@@ -159,12 +176,12 @@ Every word of the text is glossed in the සන්නය, and its meanings agree
     let live = null;
     const stop = () => { if (live) { live.abort(); live = null; } };
     // onText(සම්පූර්ණ පෙළ මේ දක්වා) → { text, note, cost, model }
-    const translate = (user, onText, onStatus) => (cur()[5] === 'gemini' ? geminiTry(user, onText, onStatus || (() => {})) : claude(user, onText));
+    const translate = (user, onText, onStatus, want) => (cur()[5] === 'gemini' ? geminiTry(user, onText, onStatus || (() => {}), want) : claude(user, onText, want));
     /* Gemini Interactions API; store:false = සංවාදය Google හි ගබඩා නොකරන ලෙස */
     // කාර්යබහුල නම් නැවත උත්සාහය; එසේත් නැත්නම් / සීමාව ඉක්මවා නම් වෙනත් නොමිලේ මොඩලයක් (ගෙවන මොඩලයකට ස්වයංක්‍රීයව මාරු නොවේ)
     const FREE = ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];   // හොඳම එක මුලින්
     const nameOf = P => P[1].split(' — ')[0];
-    async function geminiTry(user, onText, onStatus) {
+    async function geminiTry(user, onText, onStatus, want) {
         stop(); const ac = live = new AbortController(), first = cur(), chain = [first, ...FREE.filter(x => x !== first[0]).map(x => MODELS.find(m => m[0] === x))]; let err = null;
         const wait = ms => new Promise((ok, no) => { const t = setTimeout(ok, ms); ac.signal.addEventListener('abort', () => { clearTimeout(t); no(new DOMException('', 'AbortError')); }, { once: true }); });
         try {
@@ -174,7 +191,7 @@ Every word of the text is glossed in the සන්නය, and its meanings agree
                 if (round) { if (gone.size === L.length) break; onStatus('මොඩල සියල්ල කාර්යබහුලයි. ටිකකින් නැවත උත්සාහ කරමින්…'); await wait(8000); }
                 for (const P of L) for (let n = 0; n < 2 && !gone.has(P); n++) {
                     const nm = nameOf(P);
-                    try { if (P !== first) onStatus(`${nameOf(first)} දැන් නොලැබේ. ${nm} උත්සාහ කරමින්…`); const x = await gemini(P, ac, user, onText); if (P !== first) x.swap = 1; return x; } catch (e) {
+                    try { if (P !== first) onStatus(`${nameOf(first)} දැන් නොලැබේ. ${nm} උත්සාහ කරමින්…`); const x = await gemini(P, ac, user, onText, want); if (P !== first) x.swap = 1; return x; } catch (e) {
                         if (!e.gemini) throw e; err = err || e; onText('');
                         if (e.status === 429) {
                             const q = limitInfo(e);
@@ -191,10 +208,10 @@ Every word of the text is glossed in the සන්නය, and its meanings agree
             throw err;
         } finally { if (live === ac) live = null; }
     }
-    async function gemini(P, ac, user, onText) {
+    async function gemini(P, ac, user, onText, want) {
         const fail = (status, x) => Object.assign(new Error((x && x.message) || ''), { gemini: 1, status, code: x && (x.status || x.code), details: x && x.details });
         {
-            const r = await fetch(G + 'interactions', { method: 'POST', signal: ac.signal, headers: { 'x-goog-api-key': key(), 'content-type': 'application/json' }, body: JSON.stringify({ model: P[0], system_instruction: SYSTEM, input: user, stream: true, store: false, generation_config: { thinking_level: 'high', max_output_tokens: 65536 } }) });
+            const r = await fetch(G + 'interactions', { method: 'POST', signal: ac.signal, headers: { 'x-goog-api-key': key(), 'content-type': 'application/json' }, body: JSON.stringify({ model: P[0], system_instruction: systemFor(want), input: user, stream: true, store: false, generation_config: { thinking_level: 'high', max_output_tokens: 65536 } }) });
             if (r.status >= 500) note(P[0], x => { x.n++; });                    // අසාර්ථක වුවත් Google දෛනික සීමාවට ගණන් කරයි
             if (!r.ok) throw fail(r.status, ((await r.json().catch(() => ({}))) || {}).error);
             note(P[0], x => { x.n++; delete x.out; });
@@ -216,13 +233,13 @@ Every word of the text is glossed in the සන්නය, and its meanings agree
             };
         }
     }
-    async function claude(user, onText) {
+    async function claude(user, onText, want) {
         await load(); stop();
         const id = model(), client = new window.AnthropicSDK({ apiKey: key(), dangerouslyAllowBrowser: true });
         const stream = client.beta.messages.stream({
             model: id, max_tokens: 64000, output_config: { effort: 'high' },
             betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
-            system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
+            system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }, ...(extra(want) ? [{ type: 'text', text: extra(want) }] : [])],
             messages: [{ role: 'user', content: user }]
         });
         live = stream; let text = '';
@@ -261,5 +278,5 @@ Every word of the text is glossed in the සන්නය, and its meanings agree
         save(f.querySelector('.ai-in').value, f.querySelector('.ai-mem').checked).then(m => { b.disabled = false; if (m) { o.textContent = m; o.hidden = false; } else changed(); });
     });
     document.addEventListener('click', e => { if (e.target.closest('[data-aikey=forget]')) { e.stopPropagation(); stop(); forget(); changed(); } }, true);
-    window.PaliAI = { has, status, formHtml,  models, key, model, service, setModel, save, forget, translate, stop, explain, SYSTEM, quota, usual: id => DEF(id), setLimit, isFree, when, freeModels: () => (keyOf('gemini') ? MODELS.filter(m => isFree(m[0])) : []) };
+    window.PaliAI = { has, status, formHtml,  models, key, model, service, setModel, save, forget, translate, stop, explain, SYSTEM, systemFor, quota, usual: id => DEF(id), setLimit, isFree, when, freeModels: () => (keyOf('gemini') ? MODELS.filter(m => isFree(m[0])) : []) };
 })();

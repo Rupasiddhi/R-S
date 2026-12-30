@@ -67,6 +67,15 @@
     /* AI පරිවර්තනය (js/ai.js) — පරිශීලකයාගේම API යතුරෙන්; ඔබන තෙක් කිසිවක් නොයවයි */
     const A = window.PaliAI;
     const copyBox = () => `<details class="pv-tense"><summary>යතුරක් නැතිව: පිටපත් කර වෙනත් AI ඇප් එකකට දමන්න</summary><p class="pv-hint">පාළි පාඨය, නීති, පද විග්‍රහය හා අට්ඨකථා/ටීකා විවරණ පිටපත් වේ. එය ඔබ භාවිත කරන AI ඇප් එකක අලවන්න.</p><button type="button" class="pv-open" data-vk="ai">පිටපත් කරන්න</button><p class="vk-aimsg" role="status"></p></details>`;
+    /* ලබාගන්නා දේ තේරීම: සම්පූර්ණ විග්‍රහය / සන්නය + තේරුම / තේරුම පමණයි / සන්නය පමණයි (මේ උපාංගයේ මතක තබයි) */
+    const WANT = { all: ['සම්පූර්ණ විග්‍රහය', 'සන්නය, තේරුම, පදච්ඡේදය, පද සම්බන්ධය හා අන්වය'], both: ['සන්නය + තේරුම', 'සන්නය හා සිංහල තේරුම පමණයි'], tr: ['තේරුම පමණයි', 'සාමාන්‍ය සිංහල තේරුම පමණයි'], sn: ['සන්නය පමණයි', 'පදයෙන් පදයට අර්ථය පමණයි'] };
+    const WSEC = { tr: /^(පරිවර්තනය|සටහන්)/, sn: /^(සන්නය|සටහන්)/, both: /^(සන්නය|පරිවර්තනය|සටහන්)/ };
+    let wantNow = 'all'; try { const v = localStorage.getItem('rsAiWant'); if (WANT[v]) wantNow = v; } catch (e) { /* පෙරනිමිය */ }
+    // ලැබුණු පිළිතුරේ (a) තේරූ කොටස් ඇත්ද: සම්පූර්ණ පිළිතුරකින් ඕනෑම එකක් නැවත ඉල්ලීමක් නැතිව පෙන්විය හැක
+    const covers = (got, w) => got === w || got === 'all' || got === 'both' && w !== 'all';
+    const shown = a => (covers(a.want, wantNow) ? wantNow : a.want);
+    const wantHtml = a => `<fieldset class="ai-want" ${a && a.busy ? 'disabled' : ''}><legend>ලබාගන්නා දේ</legend>${Object.keys(WANT).map(k => `<label class="${k === wantNow ? 'on' : ''}"><input type="radio" name="aiWant" value="${k}" ${k === wantNow ? 'checked' : ''}><span><b>${WANT[k][0]}</b><small>${WANT[k][1]}</small></span></label>`).join('')}</fieldset>${a && a.done && !a.busy && !covers(a.want, wantNow) ? `<p class="pv-hint">පහත ඇත්තේ “${WANT[a.want][0]}” පිළිතුරයි. “${WANT[wantNow][0]}” සඳහා “නැවත ලබාගන්න” ඔබන්න.</p>` : ''}`;
+    const pickSec = (ps, w) => { const l = WSEC[w] ? ps.filter(p => !p.sen && WSEC[w].test(p.h) && !(/^සටහන්/.test(p.h) && p.lines.every(x => /^නැත[.]?$/.test(x)))) : ps; return l.length ? l : ps; };
     // AI පිළිතුර කොටස්වලට: { h: මාතෘකාව, lines, rows } — "# වාක්‍යය n" වාක්‍ය වෙන් කරයි
     function aiParts(t) {
         const out = []; let c = null; const cl = x => x.replace(/\*\*|__|`/g, '').trim();
@@ -97,8 +106,8 @@
         ps.filter(p => /^පදච්/.test(p.h)).forEach(p => aiWords(p.lines.join(' ')).forEach(w => { const k = h.indexOf(w); if (k < 0) m.push(w); else h.splice(k, 1); }));
         return m;
     }
-    function aiText(t, done) {
-        const ps = aiParts(t), miss = done ? aiMissing(ps) : [], sm = done ? sannaMissing(ps) : [], pali = /^(පදච්|අන්වය)/;
+    function aiText(t, done, w) {
+        const all = aiParts(t), ps = pickSec(all, w), miss = done && ps.some(p => /^අන්වය/.test(p.h)) ? aiMissing(all) : [], sm = done && ps.some(p => /^සන්නය/.test(p.h)) ? sannaMissing(all) : [], pali = /^(පදච්|අන්වය)/;
         return ps.map(p => (p.sen ? `<h4 class="ai-sen">${esc(p.h)}</h4>` : '') + (p.sen && !p.lines.length && !p.rows.length ? '' : `<section class="ai-sec${/^පරිවර්තනය/.test(p.h) ? ' ai-main' : ''}">${p.h && !p.sen ? `<h4>${esc(p.h)}</h4>` : ''}${/^සන්නය/.test(p.h) ? (p.raw || []).map(l => `<p class="ai-sn">${sanna(l).map(([a, b], i, L) => `${a ? `<b lang="pi">${esc(a)}</b>${b ? ', ' : ''}` : ''}${esc(b)}${i < L.length - 1 ? '; ' : ''}`).join('')}</p>`).join('') : p.lines.map(x => `<p${pali.test(p.h) ? ' lang="pi"' : ''}>${esc(x)}</p>`).join('')}${p.rows.length ? `<div class="ai-tab" role="table">${p.rows.map(r => `<div role="row"><b role="cell" lang="pi">${esc(r[0])}</b><span role="cell">${esc(r[1] || '')}</span><i role="cell">${esc(r[2] || '')}</i><small role="cell">${esc(r.slice(3).join(' · '))}</small></div>`).join('')}</div>` : ''}</section>`)).join('')
             + (sm.length ? `<p class="pv-warn">⚠️ ස්වයංක්‍රීය පරීක්ෂාව: මේ පද සන්නයේ එසේම නැත — <span lang="pi">${esc(sm.join(', '))}</span>.</p>` : '')
             + (miss.length ? `<p class="pv-warn">⚠️ ස්වයංක්‍රීය පරීක්ෂාව: මේ පද පදච්ඡේදයේ ඇතත් අන්වයේ එසේම නැත — <span lang="pi">${esc(miss.join(', '))}</span>. එම තැන් පරීක්ෂා කරන්න, නැත්නම් නැවත ලබාගන්න.</p>` : '');
@@ -120,7 +129,7 @@
             if (p && n % 5 === 0) { p.classList.add('ai-fade'); setTimeout(() => { p.textContent = TIPS[(n / 5) % TIPS.length]; p.classList.remove('ai-fade'); }, 300); }
         }, 1000);
     }
-    const aiOut = () => { const a = T.ai; return !a ? '' : `<div class="ai-body">${a.text ? `<div class="ai-out" lang="si">${aiText(a.text, a.done)}</div>` : ''}</div>${a.busy ? aiWait(a) : ''}${a.err ? `<p class="pv-warn">${esc(a.err)}</p>` : ''}${a.done && a.used ? `<p class="pv-hint">📑 ${a.used.length ? `<b>AI වෙත දුන් විවරණ ග්‍රන්ථ:</b> ${esc(a.used.join(', '))}` : 'මේ පාඨයට අට්ඨකථා හෝ ටීකා විවරණයක් හමු නොවූ නිසා, AI වෙත දුන්නේ පාඨය හා නීති පමණි.'}</p>` : ''}${a.done ? `<p class="pv-hint">⚠️ <b>AI පරිවර්තනයකි; වැරදි විය හැක.</b> ග්‍රන්ථ සමඟ සසඳන්න. ${esc(a.model)}${a.swap ? ' (තේරූ මොඩලය නොලැබුණු නිසා)' : ''}${a.lite ? ' · <b class="ai-off">සරල මොඩලයකි: වැරදි වැඩි විය හැක; ප්‍රධාන මොඩලයක සීමාව අලුත් වූ පසු නැවත ලබාගන්න</b>' : ''} · ${a.free ? 'නොමිලේ සීමාව තුළ නම් වියදමක් නැත; ගෙවන ගිණුමක නම් ' : ''}දළ වියදම ඩොලර් ${a.cost < 0.01 ? a.cost.toFixed(4) : a.cost.toFixed(3)}</p>` : ''}`; };
+    const aiOut = () => { const a = T.ai; return !a ? '' : `<div class="ai-body">${a.text ? `<div class="ai-out" lang="si">${aiText(a.text, a.done, shown(a))}</div>` : ''}</div>${a.busy ? aiWait(a) : ''}${a.err ? `<p class="pv-warn">${esc(a.err)}</p>` : ''}${a.done && a.used ? `<p class="pv-hint">📑 ${a.used.length ? `<b>AI වෙත දුන් විවරණ ග්‍රන්ථ:</b> ${esc(a.used.join(', '))}` : 'මේ පාඨයට අට්ඨකථා හෝ ටීකා විවරණයක් හමු නොවූ නිසා, AI වෙත දුන්නේ පාඨය හා නීති පමණි.'}</p>` : ''}${a.done ? `<p class="pv-hint">⚠️ <b>AI පරිවර්තනයකි; වැරදි විය හැක.</b> ග්‍රන්ථ සමඟ සසඳන්න. ${esc(a.model)}${a.swap ? ' (තේරූ මොඩලය නොලැබුණු නිසා)' : ''}${a.lite ? ' · <b class="ai-off">සරල මොඩලයකි: වැරදි වැඩි විය හැක; ප්‍රධාන මොඩලයක සීමාව අලුත් වූ පසු නැවත ලබාගන්න</b>' : ''} · ${a.free ? 'නොමිලේ සීමාව තුළ නම් වියදමක් නැත; ගෙවන ගිණුමක නම් ' : ''}දළ වියදම ඩොලර් ${a.cost < 0.01 ? a.cost.toFixed(4) : a.cost.toFixed(3)}</p>` : ''}`; };
     /* නොමිලේ සීමාව: අද භාවිතය, ඉතිරිය හා අලුත් වන වේලාව */
     const nm = m => m[1].split(' — ')[0];
     function quotaHtml(open) {
@@ -143,20 +152,21 @@
         const a = T.ai, act = `<div class="ai-act"><button type="button" class="pv-pdf" data-ai="${a && a.busy ? 'stop' : 'go'}">${a && a.busy ? 'නවත්වන්න' : a && a.done ? 'නැවත ලබාගන්න' : '🤖 AI පරිවර්තනය ලබාගන්න'}</button>
             <select id="aiModel" aria-label="AI මොඩලය" ${a && a.busy ? 'disabled' : ''}>${A.models().map(m => `<option value="${m[0]}" ${m[0] === A.model() ? 'selected' : ''}>${m[1]}</option>`).join('')}</select></div><div id="aiQuota">${quotaHtml()}</div>`;
         // පිළිතුර මුලින්, බොත්තම් ඊට පහළින්
-        return wrap(`${a ? '' : act}<div id="aiOut" aria-live="polite">${aiOut()}</div>${a ? act : `<p class="pv-hint">ඔබන විට පාළි පාඨය, පද විග්‍රහය${T.parts && T.parts.some(p => p.found.length) ? ', ජයන්ති පරිවර්තනය' : ''}, අට්ඨකථා/ටීකා විවරණ හා අන්වය නීති ${esc(A.service())} වෙත යවයි.</p>`}${a ? '' : copyBox()}`);
+        return wrap(`${wantHtml(a)}${a ? '' : act}<div id="aiOut" aria-live="polite">${aiOut()}</div>${a ? act : `<p class="pv-hint">ඔබන විට පාළි පාඨය, පද විග්‍රහය${T.parts && T.parts.some(p => p.found.length) ? ', ජයන්ති පරිවර්තනය' : ''}, අට්ඨකථා/ටීකා විවරණ හා අන්වය නීති ${esc(A.service())} වෙත යවයි.</p>`}${a ? '' : copyBox()}`);
     }
     const aiPaint = () => { const b = document.getElementById('vkAi'); if (b) b.outerHTML = aiCard(); };
     // AI වෙත යවන පණිවිඩය: පාඨය + පද විග්‍රහය (DPD) + ජයන්ති පරිවර්තනය + දළ අන්වය
     /* දිගු පාඨ කොටස්වලට: වාක්‍ය 12ක් / පද 150ක් පමණ බැගින්, එවිට පිළිතුර අගින් නොකැපේ */
-    const CH_W = 150, CH_S = 12;
-    function aiChunks(q) {
-        const u = []; let cur = '';
+    // පද සම්බන්ධ වගුව නැති විට පිළිතුර කෙටි බැවින් කොටස් විශාල කළ හැක (ඉල්ලීම් අඩු වේ)
+    const CH = { all: [150, 12, 15], both: [250, 20, 25], sn: [250, 20, 25], tr: [300, 25, 30] };
+    function aiChunks(q, w) {
+        const [CH_W, CH_S, CH_M] = CH[w || wantNow], u = []; let cur = '';
         (q.match(/[^.?!।॥\n]*(?:[.?!।॥]+[’”"')\]]*|\n\s*\n|\n|$)/g) || []).forEach(x => {     // වරහන් හෝ කෙටි ග්‍රන්ථ සංකේත (ධ. ස.) මැදින් නොකඩයි
             cur += x; if (!cur.trim()) return; const open = (cur.match(/\(/g) || []).length > (cur.match(/\)/g) || []).length;
             if (!open && /[.?!।॥]\S*\s*$|\n\s*\n$/.test(cur) && V.tokens(cur).length > 2) { u.push(cur); cur = ''; }
         });
         if (cur.trim()) u.push(cur);
-        if (u.length <= 15 && V.tokens(q).length <= CH_W * 1.3) return [q];
+        if (u.length <= CH_M && V.tokens(q).length <= CH_W * 1.3) return [q];
         const out = []; let n = 0, k = 0;
         u.forEach(x => { const w = V.tokens(x).length; if (!out.length || n + w > CH_W || k >= CH_S) { out.push(x); n = w; k = 1; } else { out[out.length - 1] += x; n += w; k++; } });
         if (out.length > 1 && V.tokens(out[out.length - 1]).length < 12) { const l = out.pop(); out[out.length - 1] += l; }
@@ -178,7 +188,7 @@
                 if (to && l.trim() && !(to === G.nt && /^\W*නැත\W*$/.test(l.replace(/[\s.*-]/g, '')))) to.push(l);
             });
         });
-        return `## සන්නය\n${G.sn.join('\n')}\n## පරිවර්තනය\n${G.tr.join('\n')}\n${G.se.join('\n')}\n## සටහන්\n${G.nt.join('\n') || 'නැත'}`;
+        return [G.sn.length && `## සන්නය\n${G.sn.join('\n')}`, G.tr.length && `## පරිවර්තනය\n${G.tr.join('\n')}`, G.se.join('\n'), `## සටහන්\n${G.nt.join('\n') || 'නැත'}`].filter(Boolean).join('\n');
     }
     async function aiMessage(q, parts, prev) {
         q = q || T.q; if (!parts && T.atP) await T.atP; parts = parts || T.parts || [];
@@ -199,16 +209,16 @@
         return `${prev ? `<preceding_text>\n${prev}\n</preceding_text>\n\n` : ''}<pali_text>\n${q}\n</pali_text>\n\n<automatic_word_analysis>\n${rows.join('\n')}\n</automatic_word_analysis>${bj ? `\n\n<buddha_jayanti_translation>\n${bj}\n</buddha_jayanti_translation>` : ''}${loc.length ? `\n\n<source_location>\n${loc.join('\n')}\n</source_location>` : ''}${cx ? `\n\n<source_context>\n${cx}\n</source_context>` : ''}${cm ? `\n\n<commentary>\n${cm}\n</commentary>` : ''}\n\nTranslate the text in <pali_text>.`;
     }
     async function aiRun() {
-        const my = seq, a = T.ai = { text: '', busy: 1, t0: Date.now() }; aiPaint(); toBox(); aiTick(a);
+        const my = seq, a = T.ai = { text: '', busy: 1, t0: Date.now(), want: wantNow }; aiPaint(); toBox(); aiTick(a);
         // සජීවිකරණය නැවත ආරම්භ නොවන සේ වෙනස් වූ කොටස පමණක් අලුත් කිරීම
-        const live = () => { const o = document.getElementById('aiOut'); if (!o || T.ai !== a) return; const w = o.querySelector('.ai-wait'), b = o.querySelector('.ai-body'); if (!w || !b || !!a.text !== w.classList.contains('ai-writing')) { o.innerHTML = aiOut(); return; } if (a.text) { b.innerHTML = `<div class="ai-out" lang="si">${aiText(a.text)}</div>`; if (a.step) w.querySelector('.ai-st').textContent = `පිළිතුර ලියමින්… ${a.step}`; } else w.querySelector('.ai-st').textContent = a.status || 'AI වාක්‍යය විග්‍රහ කරමින්…'; }; let last = 0;
+        const live = () => { const o = document.getElementById('aiOut'); if (!o || T.ai !== a) return; const w = o.querySelector('.ai-wait'), b = o.querySelector('.ai-body'); if (!w || !b || !!a.text !== w.classList.contains('ai-writing')) { o.innerHTML = aiOut(); return; } if (a.text) { b.innerHTML = `<div class="ai-out" lang="si">${aiText(a.text, 0, a.want)}</div>`; if (a.step) w.querySelector('.ai-st').textContent = `පිළිතුර ලියමින්… ${a.step}`; } else w.querySelector('.ai-st').textContent = a.status || 'AI වාක්‍යය විග්‍රහ කරමින්…'; }; let last = 0;
         try {
-            const ch = aiChunks(T.q), got = a.got = []; a.cost = 0;
+            const ch = aiChunks(T.q, a.want), got = a.got = []; a.cost = 0;
             for (let i = 0; i < ch.length; i++) {
                 if (ch.length > 1) { a.step = `කොටස ${i + 1} / ${ch.length}`; a.status = `දිගු පාඨයකි: ${a.step} විග්‍රහ කරමින්…`; live(); }
                 let msg; if (ch.length === 1) msg = await aiMessage(); else { const ps = await search(ch[i]); if (AT) for (const p of ps) p.at = await atSearch(p.text).catch(() => null); msg = await aiMessage(ch[i], ps, i ? ch[i - 1].slice(-700) : ''); }
                 if (my !== seq || T.ai !== a) return; if (a.halt) throw new DOMException('', 'AbortError');
-                const r = await A.translate(msg, t => { a.text = aiJoin([...got, t]); const n = Date.now(); if (!t || n - last > 120) { last = n; live(); } }, st => { a.status = st; live(); });
+                const r = await A.translate(msg, t => { a.text = aiJoin([...got, t]); const n = Date.now(); if (!t || n - last > 120) { last = n; live(); } }, st => { a.status = st; live(); }, a.want);
                 if (r.text) got.push(r.text); a.text = aiJoin(got);
                 Object.assign(a, { free: r.free, lite: a.lite || r.lite, swap: a.swap || r.swap, model: r.model, cost: a.cost + r.cost }); a.done = got.length ? 1 : 0;
                 if (r.note) a.err = (ch.length > 1 ? `${a.step}: ` : '') + r.note; if (!r.text) break;
@@ -218,7 +228,7 @@
         a.busy = 0; if (my === seq && T.ai === a) aiPaint();
     }
     document.addEventListener('paliai', () => { if (!A.key()) T.ai = null; aiPaint(); const k = document.querySelector('.vk-key'); if (k) k.outerHTML = keyBox(); });
-    document.addEventListener('change', e => { if (e.target.id === 'aiModel') { A.setModel(e.target.value); aiPaint(); } });
+    document.addEventListener('change', e => { if (e.target.id === 'aiModel') { A.setModel(e.target.value); aiPaint(); } if (e.target.name === 'aiWant' && WANT[e.target.value]) { wantNow = e.target.value; try { localStorage.setItem('rsAiWant', wantNow); } catch (x) { /* ignore */ } aiPaint(); const r = document.querySelector('.ai-want input:checked'); if (r) r.focus({ preventScroll: true }); } });
     document.addEventListener('click', e => {
         const b = e.target.closest('[data-ai]'); if (!b) return;
         if (b.dataset.ai === 'go') { if (!T.ai || !T.ai.busy) aiRun(); } else if (b.dataset.ai === 'stop') { if (T.ai) T.ai.halt = 1; A.stop(); }
@@ -303,11 +313,11 @@
     const pdfOpt = k => { try { return localStorage.getItem('rsPdf:' + k) === '1'; } catch (e) { return !!pdfOpt[k]; } };
     document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.pdfopt; if (!k) return; pdfOpt[k] = e.target.checked; try { localStorage.setItem('rsPdf:' + k, e.target.checked ? '1' : '0'); } catch (x) { /* ignore */ } const s = document.querySelector('.pv-pdfmsg'); if (s) s.textContent = ''; });
     function pdfModel() {
-        const ai = T.ai && T.ai.done, ps = ai ? aiParts(T.ai.text) : [], bj = pdfOpt('bj') ? T.parts.filter(p => p.found.length) : [], date = new Date().toLocaleDateString('en-CA').replace(/-/g, '.');
-        const show = T.parts.map(p => plain(p.show).trim()).join('\n'), B = [{ t: 'cover', text: 'පාළි පරිවර්තනය', sub: `${ai ? 'සන්නය, පදච්ඡේදය, පද සම්බන්ධය හා අන්වය සහිතව' : bj.length ? 'බුද්ධ ජයන්ති ත්‍රිපිටක පරිවර්තනය' : 'අට්ඨකථා හා ටීකා විවරණය සහිතව'}  ·  ${date}` }];
+        const ai = T.ai && T.ai.done, w = ai ? shown(T.ai) : 'all', full = ai ? aiParts(T.ai.text) : [], ps = pickSec(full, w), bj = pdfOpt('bj') ? T.parts.filter(p => p.found.length) : [], date = new Date().toLocaleDateString('en-CA').replace(/-/g, '.');
+        const show = T.parts.map(p => plain(p.show).trim()).join('\n'), B = [{ t: 'cover', text: 'පාළි පරිවර්තනය', sub: `${ai ? { all: 'සන්නය, පදච්ඡේදය, පද සම්බන්ධය හා අන්වය සහිතව', both: 'සන්නය හා තේරුම', tr: 'සිංහල තේරුම', sn: 'සන්නය' }[w] : bj.length ? 'බුද්ධ ජයන්ති ත්‍රිපිටක පරිවර්තනය' : 'අට්ඨකථා හා ටීකා විවරණය සහිතව'}  ·  ${date}` }];
         B.push({ t: 'pali', label: 'පාළි පාඨය', text: show, center: show.length < 260 });
         if (ai) {
-            const main = ps.find(p => /^පරිවර්තනය/.test(p.h)), miss = aiMissing(ps); let n = 0;
+            const main = ps.find(p => /^පරිවර්තනය/.test(p.h)), miss = w === 'all' ? aiMissing(ps) : []; let n = 0;
             const sn = ps.find(p => /^සන්නය/.test(p.h));
             if (sn) { B.push({ t: 'h', text: 'සන්නය' }); (sn.raw || []).forEach((l, k, R) => B.push({ t: 'text', runs: sanna(l).flatMap(([a, b], i, L) => [a ? [a, 'ba'] : '', `${a && b ? ', ' : ''}${b}${i < L.length - 1 ? '; ' : ''}`]), px: 26, after: k < R.length - 1 ? 10 : 24 })); }
             if (main) B.push({ t: 'hero', label: 'සිංහල පරිවර්තනය', runs: main.lines.join('\n') });
@@ -345,8 +355,8 @@
     document.addEventListener('click', async e => {
         const x = e.target.closest('[data-vakya]'); if (x) { showVakya(x.dataset.vakya); return; }
         const b = e.target.closest('[data-vk]'); if (!b || b.disabled) return;
-        if (b.dataset.vk === 'ai') { const ok = await copy(`${A.SYSTEM}\n\n---\n\n${await aiMessage()}`), s = document.querySelector('.vk-aimsg'); if (s) s.textContent = ok ? '✓ පිටපත් කළා. දැන් AI ඇප් එකක අලවන්න.' : 'පිටපත් කිරීමට නොහැකි විය.'; return; }
-        const say = t => { const s = document.querySelector('.pv-pdfmsg'); if (s) s.textContent = t; }, label = b.innerHTML, dl = b.dataset.vk === 'pdfdl', both = b.parentNode.querySelectorAll('.pv-pdf'), ai = T.ai && T.ai.done ? T.ai.text : '', key = [T.q, pdfOpt('bj'), pdfOpt('at'), ai].join('|');
+        if (b.dataset.vk === 'ai') { const ok = await copy(`${A.systemFor(wantNow)}\n\n---\n\n${await aiMessage()}`), s = document.querySelector('.vk-aimsg'); if (s) s.textContent = ok ? '✓ පිටපත් කළා. දැන් AI ඇප් එකක අලවන්න.' : 'පිටපත් කිරීමට නොහැකි විය.'; return; }
+        const say = t => { const s = document.querySelector('.pv-pdfmsg'); if (s) s.textContent = t; }, label = b.innerHTML, dl = b.dataset.vk === 'pdfdl', both = b.parentNode.querySelectorAll('.pv-pdf'), ai = T.ai && T.ai.done ? T.ai.text : '', key = [T.q, pdfOpt('bj'), pdfOpt('at'), ai, ai && shown(T.ai)].join('|');
         if (!ai && !T.parts.some(p => p.found.length && pdfOpt('bj') || pdfOpt('at') && p.at && (atFound(p) || p.at.notes.length))) { say(T.parts.some(p => p.found.length || atFound(p)) ? 'PDF එකට දැමීමට යමක් තෝරා නැත. ඉහත කොටසක් තෝරන්න, නැත්නම් AI පරිවර්තනය ලබාගන්න.' : 'PDF එකට දැමීමට පරිවර්තනයක් තවම නැත. පළමුව AI පරිවර්තනය ලබාගන්න.'); return; }
         both.forEach(x => { x.disabled = true; }); b.textContent = '⏳ PDF සකසමින්…'; say('');
         try {
