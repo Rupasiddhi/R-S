@@ -34,8 +34,8 @@
     function paste() {
         $('t').textContent = 'AI පිළිතුරක් PDF කිරීම'; $('pf').hidden = false; $('go').hidden = true; say('');
         $('pf').addEventListener('submit', async e => {
-            e.preventDefault(); if (busy) return; const content = $('px').value.trim(); if (!content) { say('පාඨය අලවන්න.', 1); return; }
-            const m = content.match(/^\s*#{1,6}\s+(.+)$/m), title = $('pt').value.trim() || (m ? M.runs(m[1]).map(r => r[0]).join('').trim().slice(0, 150) : '') || 'රූපසිද්ධි';
+            e.preventDefault(); if (busy) return; const content = M.math($('px').value).trim(); if (!content) { say('පාඨය අලවන්න.', 1); return; }
+            const m = content.match(/^\s*#{1,6}\s+(.+)$/m), title = $('pt').value.replace(/\u200c/g, '').trim() || (m ? M.runs(m[1]).map(r => r[0]).join('').trim().slice(0, 150) : '') || 'රූපසිද්ධි';
             $('go').hidden = false; made = ''; await make({ title, subtitle: '', content, app: '', pasted: 1 }); $('go').scrollIntoView({ block: 'nearest' });
         });
     }

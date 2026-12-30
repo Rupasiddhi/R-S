@@ -129,7 +129,7 @@
             h: b => heading(b.text, !(b.rk && o0.num)),
             sen: b => heading(b.text, 1),
             num: b => heading(`${b.no}. ${b.text}`, !o0.sen),
-            sub: b => { need(110); y += 6; para([[b.text, 'b']], { px: 25, after: 6, color: COL.head }); },
+            sub: b => { need(190); y += 6; para([[b.text, 'b']], { px: 25, after: 6, color: COL.head }); },
             p: b => para(b.runs, { just: 1, after: b.after === undefined ? 12 : b.after }),
             note: b => para(b.runs, { px: 21, lh: 1.65, color: COL.mute, after: 12 }),
             li: b => { need(60); para(b.runs, { x: MX + 50, w: CW - 50, mark: b.no, markW: 46, after: 6 }); },

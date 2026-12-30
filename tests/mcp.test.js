@@ -18,6 +18,12 @@ assert(call('rs_sadhana', { word: 'purisena' }).content[0].text.includes('අත
 assert(call('rs_sutta', { number: '999' }).isError);
 for (const [n, a] of [['search', {}], ['search', { query: 'x', khanda: 'zz' }], ['search', { query: 'x', limit: 99 }], ['rs_sutta', { number: '13', parts: ['zz'] }], ['rs_sadhana', { word: ' ' }], ['fetch', { id: 'nope' }], ['rs_guide', { zz: 1 }]]) assert(call(n, a).isError, 'දෝෂය හසු නොවීය: ' + n + JSON.stringify(a));
 for (const t of rpc('tools/list').result.tools) assert(t.title && t.annotations.title && t.annotations.readOnlyHint === true && t.name.length <= 64);
+{   // PDF: AI පිළිතුරේ LaTeX සරල පාඨයට; සාමාන්‍ය පාඨය නොවෙනස්ව
+    const M = require('../js/pdf-md.js'), f = t => M.blocks(t).map(b => b.t + ':' + (b.text || b.runs.map(r => r[0]).join(''))).join('|');
+    for (const [o, c] of [['\\[', '\\]'], ['\\\\[', '\\\\]'], ['$$', '$$'], ['[', ']'], ['', '']]) assert.strictEqual(f(`${o} \\text{පඤ්ඤා + ඉන්ද්‍රියං} \\rightarrow \\text{පඤ්ඤින්ද්‍රියං} ${c}`), 'p:පඤ්ඤා + ඉන්ද්‍රියං → පඤ්ඤින්ද්‍රියං', o);
+    assert.strictEqual(f('මෙහි \\(\\text{න} + \\text{අසි} \\to \\text{නසි}\\) වේ.'), 'p:මෙහි න + අසි → නසි වේ.'); assert.strictEqual(f('\\[\n\\text{අ}\n\\]\n**උදාහරණ 1:**\n- ක'), 'p:අ|sub:උදාහරණ 1:|text:ක');
+    assert.strictEqual(f('මිල $5 සහ $6 [1] {අ} (ක)'), 'p:මිල $5 සහ $6 [1] {අ} (ක)'); assert.strictEqual(M.blocks('\\[\\cancel{අ} + ඉ\\]')[0].runs[0][1], 'x');
+}
 {   // rs_pdf: කාඩ්පතේ පිටුව (MCP Apps) සේවාදායකයෙන් සම්පූර්ණව ලැබේ; vercel.json හි ගොනු ඇතුළත්
     const t = rpc('tools/list').result.tools.find(x => x.name === 'rs_pdf'), u = t._meta.ui.resourceUri, c = rpc('resources/read', { uri: u }).result.contents[0], inc = require('../vercel.json').functions['api/*.js'].includeFiles;
     assert(rpc('initialize', {}).result.capabilities.resources && rpc('resources/list').result.resources[0].uri === u && c.uri === u && c.mimeType === 'text/html;profile=mcp-app' && c.text.length < 300000 && c.text.includes('PadaPdf') && rpc('resources/read', { uri: 'ui://x' }).error);
