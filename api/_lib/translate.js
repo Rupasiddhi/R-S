@@ -18,7 +18,7 @@ function boot() {
     const { PadaEngine: E, PaliSinhala: PS, Vakya: V, Atuwa: AT } = w;
     E.setLoader(async f => run('data/9_padakosa/' + f)); E.setAttLoader(async f => run('data/10_atthakatha/' + f));
     PS.setRoman(E.toRoman); PS.setLoader(bin('data/16_pali_sinhala/')); V.setLoader(bin('data/12_bjt/')); AT.setLoader(bin('data/14_atuwa/')); w.Abhidhana.setLoader(bin('data/15_abhidhana/')); w.Dhatu.setRoman(E.toRoman); w.Dhatu.setLoader(bin('data/22_dhatu/'));
-    return E.ready().then(() => ({ E, V, PS, V2: w.Vutta, AB: w.Abhidhana, DT: w.Dhatu, M: w.PaliMessage({ E, V, PS, AT }) }));
+    return E.ready().then(() => ({ E, V, PS, AT, V2: w.Vutta, AB: w.Abhidhana, DT: w.Dhatu, M: w.PaliMessage({ E, V, PS, AT }) }));
 }
 const engine = () => { if (!wait) { wait = Promise.resolve().then(boot); wait.catch(() => { wait = null; }); } return wait; };
 

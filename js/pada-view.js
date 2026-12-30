@@ -91,8 +91,8 @@
     const dictSi = l => PS ? PS.SRC.map(s => uniq(l.filter(e => e.src === s).flatMap(e => PS.units(e.html)))) : [];
     const entryHtml = e => PS.runs(e).map(([t, m]) => (t === '\n' ? '<br>' : m ? `<i class="pv-dab">${esc(t)}</i>` : esc(t))).join('');
     const dictRows = l => PS.SRC.map(s => { const x = l.filter(e => e.src === s); return x.length ? `<div class="pv-dsrc"><cite><b>${s.name}</b> — ${s.by}</cite>${x.map(e => `<p><b>${esc(e.head)}</b> ${entryHtml(e)}${e.page ? ` <small>(පි. ${e.page})</small>` : ''}</p>`).join('')}</div>` : ''; }).join('');
-    /* මූලාශ්‍ර අනුපිළිවෙළ අනිවාර්යයි: 1 අට්ඨකථා-ටීකා, 2 බුද්ධ ජයන්ති පරිවර්තනය, 3 මුද්‍රිත ශබ්දකෝෂ, 4 DPD, 5 AI (බුරුමයෙන් පරිවර්තනය, එක් කළ වචන) */
-    const attSi = g => (on('att', 'tik') ? uniq([g.r.lemma, E.basicForm(g)].flatMap(k => (Object.prototype.hasOwnProperty.call(PadaAttha, k) ? PadaAttha[k].map(x => x[1]) : []))) : []);
+    /* මූලාශ්‍ර අනුපිළිවෙළ අනිවාර්යයි: 1 අට්ඨකථා-ටීකා, 2 බුද්ධ ජයන්ති පරිවර්තනය, 3 මුද්‍රිත ශබ්දකෝෂ, 4 AI (බුරුමයෙන් පරිවර්තනය, එක් කළ වචන), අවසානයට DPD */
+    const attSi = g => (on('att', 'tik') ? uniq([...(g.viv ? g.viv.si : []), ...[g.r.lemma, E.basicForm(g)].flatMap(k => (Object.prototype.hasOwnProperty.call(PadaAttha, k) ? PadaAttha[k].map(x => x[1]) : []))]) : []);
     const bjtSi = () => (on('pali') && ST.bjt && ST.bjt.words ? ST.bjt.words : []);
     const dpdSi = g => weave(g.senses.map(s => units(s.si)));
     const siOk = g => g.senses.some(s => s.si && s.siOk);
@@ -103,10 +103,32 @@
     const PBNOTE = 'අඩවියේ විස්තරය එසේම; රූපසිද්ධියෙන් උපුටාගත් සාධනයක් නොවේ — ග්‍රන්ථය සමඟ සසඳා බලන්න.';
     const pbHtml = (l, full) => l.map(e => card(`🌿 ${full ? `${S(e.word)} — ` : ''}${e.kind ? e.kind + ' පදය' : 'අර්ථය'}`, `<p class="pv-hint"><b>${PB.NAME}</b> — ${e.kind ? PBNOTE : PB.BY}</p>${full ? `<p class="pv-now"><b>${esc(e.mean)}</b></p>` : ''}${e.desc ? `<p class="pv-now">${esc(e.desc).replace(/\n/g, '<br>')}</p>` : ''}${e.vig ? `<p class="pv-now">විග්‍රහය: <b lang="pi">${esc(e.vig)}</b></p>` : ''}${e.steps.length ? `<p class="pv-now">${e.steps.map(esc).join(' → ')}</p>` : ''}${full ? e.books.map(b => `<p class="pv-hint">${esc(b)}</p>`).join('') : ''}`)).join('');
     const pbLost = r => { const k = PB && !r.analyses.length && on('dict', 'sadh') ? PB.stem(r.w) : ''; return k ? PB.find([k]).map(e => (r.rupa && r.rupa.length ? Object.assign({}, e, { kind: '', desc: '', vig: '', steps: [] }) : e)) : []; };   // රූපසිද්ධියේ පාඨයක් ඇත්නම් අර්ථය පමණි
+    const DPD = 'Digital Pāḷi Dictionary (DPD)';
+    /* අටුවා-ටීකාවල පදය විවරණය කළ කෙටි අර්ථ (js/vivarana.js) */
+    const VV = window.Vivarana; if (VV) VV.setLoader(async f => { const r = await fetch('data/24_vivarana/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); return r.arrayBuffer(); });
+    const vivOf = g => (g && g.viv && on('att', 'tik') ? g.viv.gl.filter(x => !x.src || on(x.src.layer === 'a' ? 'att' : 'tik')) : []);
+    const vivLine = x => `<span lang="pi">“<b>${S(x.head)}</b>${/ti$/.test(x.head) ? '' : 'ති'} ${esc(paliText(x.text))}”</span>`;
+    const vivHtml = (g, n) => vivOf(g).slice(0, n).map(x => `<blockquote class="pv-q"><p lang="pi"><b>${S(x.head)}</b> — ${paliHtml(x.text)}</p>${x.src ? citeHtml(x.src) : '<cite>අට්ඨකථා · ටීකා</cite>'}</blockquote>`).join('');
+    async function loadViv() {
+        const r = ST.res, my = seq; if (!VV || !r) return;
+        const main = r.analyses[ST.a], all = [...r.analyses.slice(0, 12), ...Object.values(r.partInfo || {}).flatMap(l => (l || []).slice(0, 1))].filter(g => g && g.r); if (!r.analyses.length) { r.vg = r.vg || { r: { lemma: r.w } }; all.push(r.vg); }
+        try {
+            await Promise.all(all.map(async g => { if (!g.viv) g.viv = await VV.find(r.analyses.includes(g) || g === r.vg ? r.w : g.r.lemma, [g.r.lemma, E.basicForm && g !== r.vg ? E.basicForm(g) : '']); }));
+            if (my !== seq) return; paintViv();
+            const m = main || r.vg; if (AT && m) await Promise.all(m.viv.gl.slice(0, 6).map(async x => { if (!x.src) x.src = await AT.para(x.para); }));
+            if (m && m.viv && !m.viv.ok) { const h = m.viv.gl.splice(0, 6), y = x => (x.src && x.src.layer !== 'a' ? 1 : 0); m.viv.gl.unshift(...h.sort((x, z) => y(x) - y(z))); m.viv.ok = 1; }      // අට්ඨකථා මුලින්, ඉන්පසු ටීකා
+        } catch (e) { console.error(e); }
+        if (my === seq) paintViv();
+    }
+    function paintViv() {
+        const r = ST.res, g = r.analyses[ST.a], b = document.getElementById('padaSum'), k = document.getElementById('padaPick'), v = document.getElementById('padaViv'); if (b && g) b.innerHTML = sumCard(g); if (k) k.innerHTML = pickHtml(r);
+        if (v && r.vg && vivOf(r.vg).length) v.innerHTML = card('📖 අට්ඨකථා හා ටීකා අනුව අර්ථය', `${r.vg.viv.si.length ? `<p class="pv-sum">${esc(r.vg.viv.si.join(' · '))}</p>` : ''}${vivHtml(r.vg, 5)}`);
+        document.querySelectorAll('.pv-partviv').forEach(e => { const x = (r.partInfo || {})[e.dataset.p]; if (x && x[0]) e.innerHTML = sumHtml(x[0]); });
+    }
     function siSources(g, main) {
         const d = on('dict') ? dictSi(dictOf(g)) : [], p = on('dict') ? dpdSi(g) : [];
-        return [['අට්ඨකථා · ටීකා', 'ශබ්දය යෙදෙන අර්ථ', attSi(g)], main ? ['බුද්ධ ජයන්ති ත්‍රිපිටක පරිවර්තනය', 'මේ රූපයට යෙදූ වචන; ස්වයංක්‍රීයව සොයාගත්', bjtSi()] : null,
-            ...d.map((x, i) => [PS.SRC[i].name, PS.SRC[i].by, x]), PB ? [PB.NAME, PB.BY, pbSi(g)] : null, ['Digital Pāḷi Dictionary (DPD)', siOk(g) ? 'තහවුරු කළ පරිවර්තන ඇතුළත්' : 'නොතහවුරු පරිවර්තනය', p]].filter(x => x && x[2].length);
+        return [['අට්ඨකථා · ටීකා අනුව', 'පහත පාළි විවරණ අනුව සකස් කළ සිංහල', attSi(g)], main ? ['බුද්ධ ජයන්ති ත්‍රිපිටක පරිවර්තනය', 'මේ රූපයට යෙදූ වචන; ස්වයංක්‍රීයව සොයාගත්', bjtSi()] : null,
+            ...d.map((x, i) => [PS.SRC[i].name, PS.SRC[i].by, x]), PB ? [PB.NAME, PB.BY, pbSi(g)] : null, [DPD, siOk(g) ? 'තහවුරු කළ පරිවර්තන ඇතුළත්' : 'නොතහවුරු පරිවර්තනය', p]].filter(x => x && x[2].length);
     }
     // AI මගින් සකස් කළ සිංහල: වෙනත් මූලාශ්‍ර සමඟ මිශ්‍ර නොකර, සෑම විටම "AI" ලෙස නම් කර
     function aiSources(g, l) {
@@ -117,13 +139,14 @@
     const aiHtml = l => l.map(([n, by, x, my]) => `<div class="pv-dsrc pv-aisrc"><cite><b>🤖 ${esc(n)}</b> — ${esc(by)}</cite><p class="pv-sum">${esc(x.join(' · '))}</p>${my ? `<details class="pv-my"><summary>මුල් බුරුම පාඨය</summary><p lang="my">${esc(my)}</p></details>` : ''}</div>`).join('');
     function sumHtml(g, main) {
         const l = siSources(g, main), wait = main && on('pali') && !ST.bjt ? '<p class="pv-hint">⏳ බුද්ධ ජයන්ති පරිවර්තනයේ වචන සොයමින්…</p>' : '';
-        const com = main && on('att', 'tik') && !attSi(g).length ? '<div class="pv-dsrc"><cite><b>අට්ඨකථා · ටීකා</b> — පාළි විවරණ ඇත්නම් පහත “අත්ථුද්ධාරය” හා 5 වන කොටසේ</cite></div>' : '';
-        return l.length || wait || aiSources(g, l).length ? com + wait + l.map(([n, by, x]) => `<div class="pv-dsrc"><cite><b>${esc(n)}</b> — ${esc(by)}</cite><p class="pv-sum">${esc(few(x, 14))}</p></div>`).join('') + aiHtml(aiSources(g, l)) : '';
+        const row = ([n, by, x]) => `<div class="pv-dsrc"><cite><b>${esc(n)}</b> — ${esc(by)}</cite><p class="pv-sum">${esc(few(x, 14))}</p></div>`, vh = vivHtml(g, main ? 4 : 2), at = l.filter(x => x[2] && /^අට්ඨකථා/.test(x[0])), dp = l.filter(x => x[0] === DPD), mid = l.filter(x => !at.includes(x) && !dp.includes(x));
+        const com = main && on('att', 'tik') && !attSi(g).length && !vh ? '<div class="pv-dsrc"><cite><b>අට්ඨකථා · ටීකා</b> — පාළි විවරණ ඇත්නම් පහත “අත්ථුද්ධාරය” හා 5 වන කොටසේ</cite></div>' : '';
+        return l.length || wait || vh || aiSources(g, l).length ? com + at.map(row).join('') + (vh ? `${at.length ? '' : '<div class="pv-dsrc"><cite><b>අට්ඨකථා · ටීකා අනුව</b> — පාළි විවරණය; පදයක් ස්පර්ශ කර තේරුම බලන්න</cite></div>'}${vh}` : '') + wait + mid.map(row).join('') + aiHtml(aiSources(g, l)) + dp.map(row).join('') : '';
     }
     const sumCard = g => { const h = sumHtml(g, 1); return h ? card('⭐ සිංහල අර්ථය — මූලාශ්‍ර අනුව', h) : ''; };
     // ශබ්දකෝෂවල සම්පූර්ණ පාඨය
-    const dictHtml = g => `${dictRows(dictOf(g))}<div class="pv-dsrc"><cite><b>Digital Pāḷi Dictionary (DPD)</b> — Bodhirasa Bhikkhu; අර්ථ කාණ්ඩ වශයෙන්</cite>${sensesHtml(g.senses)}</div>`;
-    const meanings = g => { const a = attSi(g), bd = dictSi(dictOf(g)), d = [...bd, pbSi(g)], p = dpdSi(g); return { src: [a.length && 'අටුවා-ටීකා', ...d.map((x, i) => x.length && (PS && PS.SRC[i] ? PS.SRC[i].short : 'පා.භා.')), p.length && 'DPD'].filter(Boolean), printed: a.length > 0 || bd.some(x => x.length), si: uniq([...a, ...weave([...d, p])]), en: weave(g.senses.map(s => s.en.replace(/\([^)]*\)/g, '').split(';').map(x => x.trim()).filter(Boolean))) }; };
+    const dictHtml = g => dictRows(dictOf(g)), dpdHtml = g => `<div class="pv-dsrc"><cite><b>Digital Pāḷi Dictionary (DPD)</b> — Bodhirasa Bhikkhu; අර්ථ කාණ්ඩ වශයෙන්</cite>${sensesHtml(g.senses)}</div>`;
+    const meanings = g => { const a = attSi(g), bd = dictSi(dictOf(g)), d = [...bd, pbSi(g)], p = dpdSi(g); return { src: [a.length && 'අටුවා-ටීකා', ...d.map((x, i) => x.length && (PS && PS.SRC[i] ? PS.SRC[i].short : 'පා.භා.')), p.length && 'DPD'].filter(Boolean), printed: a.length > 0 || bd.some(x => x.length), si: uniq([...a, ...weave(d), ...p]), first: uniq([...a, ...weave(d)]), dpd: p, en: weave(g.senses.map(s => s.en.replace(/\([^)]*\)/g, '').split(';').map(x => x.trim()).filter(Boolean))) }; };
     const few = (a, n) => a.slice(0, n).join(' · ') + (a.length > n ? ` · … (+${a.length - n})` : '');
     // නාම පදයක් (සමාස නාම) · පුල්ලිඞ්ග  /  ආඛ්‍යාත …
     const posOf = g => { const n = E.nounKind(g); return n ? [n.t, n.x && !n.k.includes(n.x) && /adj|pp|prp|ptp/.test(g.r.pos) && g.r.pos !== 'adj' ? n.x : g.r.pos === 'adj' ? 'විශේෂණ' : '', n.g].filter(Boolean).join(' · ') : (E.POS[g.r.pos] || g.r.pos).split(' (')[0]; };
@@ -161,6 +184,7 @@
         if (!ST.pl && on('pali')) loadPl();
         if (on('sadd') && !ST.sn || !ST.res.analyses.length) loadSn();
         if (on('kosa')) { loadAp(); loadPg(); }
+        if (on('att', 'tik')) loadViv();
         if (!ST.sim && on('sim')) loadSim();
         if (!ST.at && on('att', 'tik')) loadAt();
         if (!ST.ck && on('att', 'tik')) loadCx(); else paintCx();
@@ -379,7 +403,7 @@
     }
     function meanRow(g) {
         const m = meanings(g);
-        return `<span class="pv-mhead"><b>${S(E.basicForm(g))}</b> <small>${esc(posOf(g))}</small></span>${senseCom(g).slice(0, 2).map(x => `<span class="pv-mcom"><small>${/t$/.test(x[1].split(' ')[0]) ? 'ටීකා' : /a$/.test(x[1].split(' ')[0]) ? 'අටුවා' : 'පෙළ'}:</small> <span lang="pi">${esc(paliText(x[2]))}</span>${x[1] ? ` <cite>${esc(refName(x[1]))}</cite>` : ''}</span>`).join('')}${on('dict') && m.si.length ? `<span class="pv-msi">${esc(few(m.si, 10))}${m.printed || g.senses.some(s => s.si && s.siOk) ? '' : ' <span class="pv-un">නොතහවුරු</span>'} <small class="pv-srcs">(${m.src.join(', ')})</small></span>` : ''}${on('dict') ? `<span class="pv-en" lang="en">${esc(few(m.en, 8))}</span>` : ''}`;
+        return `<span class="pv-mhead"><b>${S(E.basicForm(g))}</b> <small>${esc(posOf(g))}</small></span>${vivOf(g).slice(0, 2).map(x => `<span class="pv-mcom"><small>${x.src ? (x.src.layer === 'a' ? 'අටුවා' : 'ටීකා') : 'අටුවා-ටීකා'}:</small> ${vivLine(x)}</span>`).join('')}${senseCom(g).slice(0, vivOf(g).length ? 0 : 2).map(x => `<span class="pv-mcom"><small>${/t$/.test(x[1].split(' ')[0]) ? 'ටීකා' : /a$/.test(x[1].split(' ')[0]) ? 'අටුවා' : 'පෙළ'}:</small> <span lang="pi">${esc(paliText(x[2]))}</span>${x[1] ? ` <cite>${esc(refName(x[1]))}</cite>` : ''}</span>`).join('')}${m.first.length ? `<span class="pv-msi">${esc(few(m.first, 10))} <small class="pv-srcs">(${m.src.filter(x => x !== 'DPD').join(', ')})</small></span>` : ''}${on('dict') ? `<span class="pv-mdpd">${m.dpd.length ? `<span class="${m.first.length ? 'pv-mlow' : 'pv-msi'}">${esc(few(m.dpd, m.first.length ? 5 : 10))}${g.senses.some(s => s.si && s.siOk) ? '' : ' <span class="pv-un">නොතහවුරු</span>'} <small class="pv-srcs">(DPD)</small></span>` : ''}<span class="pv-en" lang="en">${esc(few(m.en, 8))}</span></span>` : ''}`;
     }
     // අත්ථුද්ධාරය: එකම පදයට ග්‍රන්ථ දක්වන විවිධ අර්ථ
     const udHtml = () => { const h = comMeanHtml(); return h ? `<div class="panel-card pv-card"><h3 class="section-heading">📚 අත්ථුද්ධාරය — පදයට ලැබෙන විවිධ අර්ථ</h3>${h}</div>` : ''; };
@@ -695,7 +719,7 @@ let SNO = null;
         const s2 = steps + (on('sadh') ? pbHtml(pbSadh(g)) : '') + (r.book.length && on('sadh') ? bookHtml(r.book) : '') + ((on('sadh') || ST.cell) && !full ? formSteps(g) : '') + (on('table') ? tableHtml(g) : '');
         const ty = x.ctype ? `<p class="pv-now">සමාසය: <b>${esc(smType(g))}</b></p>` : x.deriv === 'taddhita' ? '<p class="pv-now">තද්ධිත පදයකි</p>' : '';
         const s3 = nip || isVerb(g) || g.pat < 0 && x.pos !== 'sandhi' || !on('vig') ? '' : card('✍️ පාළි විග්‍රහය', x.pos === 'sandhi' ? '<p class="pv-hint">සන්ධි පදයක් බැවින් විග්‍රහ වාක්‍යයක් නැත. එක් එක් පදයේ විග්‍රහය එම පදය ස්පර්ශ කර බලන්න.</p>' : `${ty}<div id="padaVig">${vigHtml(g)}</div>`);
-        const s4 = `<div id="padaSum">${sumCard(g)}</div><div id="padaMean">${udHtml()}</div><div class="pv-bjtbox pv-bjtalone"></div>` + (on('dict') ? card('📖 ශබ්දකෝෂවල සම්පූර්ණ පාඨය', dictHtml(g)) : '') + `<div id="padaSyn">${synHtml(g)}</div><div id="padaAp">${apHtml()}</div><div id="padaPg">${pgHtml()}</div><div id="padaAbh"></div><div id="padaKosa"></div><div id="padaSn"></div>`;
+        const s4 = `<div id="padaSum">${sumCard(g)}</div><div id="padaMean">${udHtml()}</div><div class="pv-bjtbox pv-bjtalone"></div>` + (on('dict') && dictHtml(g) ? card('📖 ශබ්දකෝෂවල සම්පූර්ණ පාඨය', dictHtml(g)) : '') + `<div id="padaSyn">${synHtml(g)}</div><div id="padaAp">${apHtml()}</div><div id="padaPg">${pgHtml()}</div><div id="padaAbh"></div><div id="padaKosa"></div><div id="padaSn"></div>${on('dict') && g.senses.length ? card('📖 DPD අර්ථ', dpdHtml(g)) : ''}`;
         const s5 = `<div id="padaAtuwa"></div>${attCard()}<div id="padaCod"></div>${card('🧩 වාක්‍යයේ අනෙක් පද සමඟ සම්බන්ධය', '<p class="pv-hint">පදයක කාරක සම්බන්ධය හා එතැනට ගැළපෙන අර්ථය තීරණය වන්නේ වාක්‍යයෙනි. වාක්‍යය දුන් විට අන්වය, පද සම්බන්ධය හා සන්නය ලැබේ.</p><button type="button" class="pv-open" data-act="tosent">වාක්‍යයක් දී බලන්න ›</button>')}`;
         return `<div class="panel-card pv-card pv-navcard"><div class="pv-tabs" id="padaNav" aria-label="විග්‍රහයේ අංග"></div></div>${secHtml(1, s1)}${secHtml(2, s2)}${secHtml(3, s3)}${secHtml(4, s4)}${secHtml(5, on('pali', 'att', 'tik', 'kosa', 'sadd') ? s5 : '')}<div id="padaCk">${ckHtml()}</div>`;
     }
@@ -739,7 +763,7 @@ let SNO = null;
             h += analysisHtml(g);
         }
         if (r.dhatu) h += dhatuCard(r);
-        if (!r.analyses.length && !r.splits.length) h += '<div id="padaSn"></div><div id="padaAtuwa"></div><div class="pv-bjtbox pv-bjtalone"></div>';
+        if (!r.analyses.length && !r.splits.length) h += '<div id="padaViv"></div><div id="padaSn"></div><div id="padaAtuwa"></div><div class="pv-bjtbox pv-bjtalone"></div>';
         if (r.abh && r.abh.length) h += abhUnknown(r.abh);
         if (r.rupa && r.rupa.length) h += card('📗 රූපසිද්ධියේ මේ පදය', r.rupa.map(b => `<p class="pv-hint">${badge('book')} ${b.k === 'S' ? 'සමාස' : 'තද්ධිත'} උදාහරණයකි; ශබ්දකෝෂයේ නැත.</p>${b.v ? `<p>විග්‍රහය: <b lang="pi">${esc(b.v)}</b></p>` : ''}${bookKitaHtml(b)}`).join(''));
         const lost = r.error ? [] : pbLost(r); if (lost.length) h += pbHtml(lost, 1);
@@ -748,7 +772,7 @@ let SNO = null;
             const s2 = card('🔗 විසන්ධිය / පද බෙදීම', `<p class="pv-hint">${badge('naya')} මේ පදය ශබ්දකෝෂයේ තනි පදයක් ලෙස නැත. සන්ධි සූත්‍ර අනුව, සියලු කොටස් ශබ්දකෝෂගත වන ලෙස බෙදා ඇත.${r.splits.length > 1 ? ' බෙදීම් කිහිපයක් විය හැකි බැවින් වාක්‍යාර්ථය අනුව තෝරන්න:' : ''}</p>
                 ${r.splits.length > 1 ? btns(r.splits.map(x => x.parts.map(S).join(' + ')), ST.sp, 'split') : ''}
                 ${spMeanHtml(r, sp)}<p class="pv-now">${T[sp.type]}</p>${partsHtml(sp.parts, r.partInfo)}${splitSteps(sp, r)}`);
-            const s4 = sp.parts.map(p => { const x = r.partInfo[p] && r.partInfo[p][0]; return x ? card(`▫️ ${S(p)}`, `<p class="pv-now">${esc(posOf(x))}${x.inflected.length ? ' — ' + x.inflected.slice(0, 3).map(l => esc(l.text)).join(' / ') : ''}</p>${sumHtml(x)}${on('dict') ? dictHtml(x) : ''}${r.partInfo[p].length > 1 ? `<p class="pv-hint">වෙනත් අර්ථ:</p><div class="pv-means">${r.partInfo[p].slice(1, 5).map(y => `<div class="pv-mean">${meanRow(y)}</div>`).join('')}</div>` : ''}<button type="button" class="pv-link" data-act="go" data-q="${esc(p)}">“${S(p)}” සම්පූර්ණ විග්‍රහය ›</button>`, 'pv-mini') : ''; }).join('');
+            const s4 = sp.parts.map(p => { const x = r.partInfo[p] && r.partInfo[p][0]; return x ? card(`▫️ ${S(p)}`, `<p class="pv-now">${esc(posOf(x))}${x.inflected.length ? ' — ' + x.inflected.slice(0, 3).map(l => esc(l.text)).join(' / ') : ''}</p><div class="pv-partviv" data-p="${esc(p)}">${sumHtml(x)}</div>${on('dict') ? dictHtml(x) + dpdHtml(x) : ''}${r.partInfo[p].length > 1 ? `<p class="pv-hint">වෙනත් අර්ථ:</p><div class="pv-means">${r.partInfo[p].slice(1, 5).map(y => `<div class="pv-mean">${meanRow(y)}</div>`).join('')}</div>` : ''}<button type="button" class="pv-link" data-act="go" data-q="${esc(p)}">“${S(p)}” සම්පූර්ණ විග්‍රහය ›</button>`, 'pv-mini') : ''; }).join('');
             if (g) h += s2 + s4; else h += secHtml(2, s2) + secHtml(4, s4 + '<div id="padaKosa"></div><div id="padaSn"></div>') + secHtml(5, '<div class="pv-bjtbox pv-bjtalone"></div><div id="padaAtuwa"></div>' + attCard());
         }
         if (!r.analyses.length && !r.splits.length && !r.error) h += '<div id="padaKosa"></div>' + attCard();
@@ -846,7 +870,8 @@ let SNO = null;
         if (g && on('dict', 'gram', 'vig')) {
             const facts = (l, t, rk) => { if (!l.length) return; H(t, rk); l.forEach(([k, v]) => B.push({ t: 'kv', key: k, runs: [[v, k === 'ප්‍රකෘතිය' ? 'b' : '']] })); };
             if (on('gram')) { facts(factsOf(g), '', 10); const own = A.dhatu.filter(e => e.own), d = own.length ? own : A.dhatu.slice(0, 1); d.forEach(e => B.push({ t: 'kv', key: 'ධාතු අර්ථය', runs: [[`${e.pali} — ${e.si}`, 'b'], [`${e.forms.length ? `. රූප: ${e.forms.slice(0, 10).join(', ')}` : ''} (ව්‍යාකරණ සද්දසින්ධු)`, 'm']] })); }
-            if (on('dict')) { H('ශබ්දකෝෂවල අර්ථ', 45); dictPdf(dictOf(g)); P(['Digital Pāḷi Dictionary (DPD) — Bodhirasa Bhikkhu', 'm']); senses(g.senses, 99); const ai = aiSources(g, siSources(g, 1)); if (ai.length) { H('AI මගින් සකස් කළ අර්ථ', 46); ai.forEach(([n, by, x]) => P([x.join(' · '), 'b'], [`\n${n} — ${by}`, 'm'])); } const sy = synOf(g); if (sy.length) { H('පදුද්ධාරය — එකම අර්ථයට යෙදෙන පද', 47); P(sy.slice(0, 30).map(S).join(', ')); } }
+            if (vivOf(g).length) { H('අට්ඨකථා හා ටීකා අනුව අර්ථය', 40); if (attSi(g).length) P([attSi(g).join(' · '), 'b']); vivOf(g).slice(0, 5).forEach(x => B.push({ t: 'quote', runs: [[S(x.head), 'b'], ` — ${paliText(x.text)}`], cite: x.src ? citeText(x.src) : 'අට්ඨකථා · ටීකා' })); }
+            if (on('dict')) { if (dictOf(g).length) { H('ශබ්දකෝෂවල අර්ථ', 45); dictPdf(dictOf(g)); } if (g.senses.length) { H('Digital Pāḷi Dictionary (DPD) අර්ථ', 49); P(['Bodhirasa Bhikkhu', 'm']); senses(g.senses, 99); } const ai = aiSources(g, siSources(g, 1)); if (ai.length) { H('AI මගින් සකස් කළ අර්ථ', 46); ai.forEach(([n, by, x]) => P([x.join(' · '), 'b'], [`\n${n} — ${by}`, 'm'])); } const sy = synOf(g); if (sy.length) { H('පදුද්ධාරය — එකම අර්ථයට යෙදෙන පද', 47); P(sy.slice(0, 30).map(S).join(', ')); } }
             const vg = [], bk = E.bookViggaha(g); if (on('vig') && g.pat >= 0 && !E.TENSE[g.r.pos]) {
                 if (bk) vg.push([`${bk.text} = ${bk.word}`, 'ග්‍රන්ථ සාධනය']);
                 A.kosa.filter(e => e.type === 'pada').forEach(e => e.vig.forEach(v => vg.push([paliText(E.toRoman(v.text)), `ව්‍යාකරණ සද්දසින්ධු · (${v.note})`])));
@@ -1024,7 +1049,7 @@ let SNO = null;
         const keep = () => { const y = window.scrollY, vp = document.getElementById('mainViewport'), t = vp ? vp.scrollTop : 0; render(false); if (vp) vp.scrollTop = t; window.scrollTo(0, y); paintAtt(); paintSn(); paintSim(); paintAt(); };
         switch (d.act) {
             case 'word': run(i); break;
-            case 'ana': { ST.a = i; ST.lab = 0; ST.cell = null; const g = ST.res.analyses[i]; ST.g = g.inflected[0] ? g.inflected[0].gender : null; ST.att = null; ST.sn = null; ST.ck = ST.cod = null; keep(); loadAtt(); loadSn(); loadAp(); loadPg(); loadCx(); break; }
+            case 'ana': { ST.a = i; ST.lab = 0; ST.cell = null; const g = ST.res.analyses[i]; ST.g = g.inflected[0] ? g.inflected[0].gender : null; ST.att = null; ST.sn = null; ST.ck = ST.cod = null; keep(); loadAtt(); loadSn(); loadAp(); loadPg(); loadViv(); loadCx(); break; }
             case 'sec': { const e = document.getElementById('pvSec' + i); if (e) { e.open = true; e.scrollIntoView({ block: 'start', behavior: 'smooth' }); } break; }
             case 'tosent': { const e = document.querySelector('.vk-box'); if (e) { e.open = true; e.scrollIntoView({ block: 'start', behavior: 'smooth' }); const t = document.getElementById('vakyaInput'); if (t) t.focus({ preventScroll: true }); } break; }
             case 'layer': ST.layer = d.l; ST.more = false; paintAtt(); break;

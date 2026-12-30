@@ -3,6 +3,7 @@
 const fs = require('fs'), path = require('path'), DIR = path.join(__dirname, '../../data/23_pothgula'), D = require('./data.js'), TR = require('./translate.js');
 require('../../js/pothgula.js'); const P = globalThis.Pothgula;
 P.setLoader(async f => { const b = await fs.promises.readFile(path.join(DIR, f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); }); P.setSinhala(D.sinhala);
+const V = require('../../js/vivarana.js'), VD = path.join(__dirname, '../../data/24_vivarana'); V.setLoader(async f => { const b = await fs.promises.readFile(path.join(VD, f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); });
 const cite = b => `${b.title} — ${[b.author, b.year].filter(Boolean).join(', ')}`, clean = t => t.replace(/\u0002/g, '- ');
 const nameOf = n => { const e = D.load().byId.get('sutta:' + n); return e ? e.name.replace(/\[\]\([^)]*\)/g, '') : ''; };
 async function library({ book, section, query, sutta }) {
@@ -24,7 +25,7 @@ async function library({ book, section, query, sutta }) {
     return { text: `# ${B[i][1]}\n${cite(b)} (section ${i}/${B.length - 1})\n\n${clean(B[i][2]) || '(මේ මාතෘකාවේ පාඨය ඊළඟ කොටස්වල ඇත)'}` };
 }
 async function nirutti({ word }) {
-    const { E } = await TR.engine(), w = E.toRoman(String(word).slice(0, 80).normalize('NFC').replace(/[\s\d.]/g, '')).toLowerCase(); if (!/^[a-zāīūṅñṭḍṇḷṃ]+$/.test(w)) return { error: 'පාළි පදයක් දෙන්න (බුද්ධො, akkhara, පන).' };
+    const { E, AT } = await TR.engine(), w = E.toRoman(String(word).slice(0, 80).normalize('NFC').replace(/[\s\d.]/g, '')).toLowerCase(); if (!/^[a-zāīūṅñṭḍṇḷṃ]+$/.test(w)) return { error: 'පාළි පදයක් දෙන්න (බුද්ධො, akkhara, පන).' };
     const r = await E.analyze(w).catch(() => null), o = [], seen = new Set(), S = E.toSinhala;
     for (const n of [[w], ...(r && r.analyses || []).slice(0, 4).map(g => [g.r.lemma, E.basicForm(g)])]) {
         const d = await P.word(n);
@@ -32,9 +33,13 @@ async function nirutti({ word }) {
         d.suci.forEach(x => { if (!seen.has(x.text)) { seen.add(x.text); o.push([1, x.text + x.notes.map(k => `\n[${k[0]}] ${k[1]}`).join('')]); } });
         d.nip.forEach(x => { if (!seen.has(x.text)) { seen.add(x.text); o.push([2, `### ${x.title}\n${x.text}`]); } });
     }
-    if (!o.length) return { text: `“${word}” අභිධානප්පදීපිකාසූචියේ හෝ නිපාතරතනාකරයේ හමු නොවීය.` };
-    const H = ['අභිධානප්පදීපිකාසූචිය — සිංහල අර්ථ (වස්කඩුවේ සුභූති හිමි, 1893)', 'අභිධානප්පදීපිකාසූචිය — නිරුක්තිය හා නිදසුන් (අංක: අභිධානප්පදීපිකා ගාථා)', 'නිපාතරතනාකරය (ගුණානන්ද හිමි, 1931)'];
-    return { text: `# ${S(w)}\n\n` + H.map((h, i) => [h, o.filter(x => x[0] === i)]).filter(x => x[1].length).map(([h, l]) => `## ${h}\n${l.map(x => x[1]).join(l[0][0] ? '\n\n' : '\n')}`).join('\n\n') };
+    // අටුවා-ටීකා විවරණ මුලින්
+    const gs = r && r.analyses || [], vv = await V.find(w, gs.slice(0, 4).flatMap(g => [g.r.lemma, E.basicForm(g)]));
+    vv.si.forEach(x => o.push([-1, `- **සිංහල අර්ථය (මේ විවරණ අනුව ඇප් එකට සකස් කළ)**: ${x}`]));
+    for (const x of vv.gl.slice(0, 8)) { const p = await AT.para(x.para).catch(() => null); o.push([-1, `- **${S(x.head)}**: ${S(x.text)}${p ? ` (${p.book}${p.head ? ` · ${S(p.head.toLowerCase())}` : ''} · පි. ${p.page})` : ''}`]); }
+    if (!o.length) return { text: `“${word}” අටුවා-ටීකා විවරණවල, අභිධානප්පදීපිකාසූචියේ හෝ නිපාතරතනාකරයේ හමු නොවීය.` };
+    const H = ['අට්ඨකථා හා ටීකාවල පදය විවරණය කළ සැටි', 'අභිධානප්පදීපිකාසූචිය — සිංහල අර්ථ (වස්කඩුවේ සුභූති හිමි, 1893)', 'අභිධානප්පදීපිකාසූචිය — නිරුක්තිය හා නිදසුන් (අංක: අභිධානප්පදීපිකා ගාථා)', 'නිපාතරතනාකරය (ගුණානන්ද හිමි, 1931)'];
+    return { text: `# ${S(w)}\n\n` + H.map((h, i) => [h, o.filter(x => x[0] === i - 1)]).filter(x => x[1].length).map(([h, l]) => `## ${h}\n${l.map(x => x[1]).join(l[0][0] > 0 ? '\n\n' : '\n')}`).join('\n\n') };
 }
 // rs_sutta පිළිතුරේ අගට: මේ සූත්‍රය ඇති වෙනත් පොත්
 const IDX = JSON.parse(fs.readFileSync(path.join(DIR, 'index.json'), 'utf8'));
