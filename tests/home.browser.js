@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'), assert = require('assert'), D = process.argv[2];
 (async () => {
     const b = await chromium.launch();
-    await Promise.all([['desktop', 1200, 900], ['mobile', 390, 844], ['narrow', 320, 700]].map(async ([n, width, height]) => {
+    await Promise.all([['desktop', 1200, 900], ['mobile', 390, 844], ['tablet', 900, 760], ['narrow', 320, 700]].map(async ([n, width, height]) => {
         const p = await b.newPage({ viewport: { width, height }, serviceWorkers: 'block' }), errs = [];
         p.setDefaultTimeout(20000); p.on('pageerror', e => errs.push(e.message));
         await p.goto('http://localhost:8123/index.html');
@@ -14,6 +14,7 @@ const { chromium } = require('playwright'), assert = require('assert'), D = proc
         assert(await vis('.home-verse') && await vis('.home-meaning'));
         assert(!await vis('.home-sanna') && !await vis('.intro-hero-banner'), 'ක්ලික් කිරීමට පෙර වසා තිබිය යුතුය');
         assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'පළල ඉක්මවයි');
+        assert(await p.evaluate(() => [...document.querySelectorAll('.home-verse span')].every(x => x.offsetHeight < parseFloat(getComputedStyle(x).lineHeight) * 1.5)), 'ගාථා පාදයක් කැඩී ඇත');
         if (D) await p.screenshot({ path: `${D}/home-${n}.png` });
         await p.click('#homeSanna > summary'); assert(await vis('.home-sanna') && !await vis('.intro-hero-banner'));
         if (D) await p.screenshot({ path: `${D}/home-${n}-sanna.png` });
