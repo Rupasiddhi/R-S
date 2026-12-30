@@ -234,7 +234,7 @@
         T.words = V.tokens(T.q).slice(0, MAXW).map(x => ({ r: x.r })); T.parts = parts; T.err = err; T.busy = 0; render(true);
         T.atP = parts ? loadAt(my) : null;
     }
-    window.VakyaUI = { card: boxCard, paliHtml, mark, esc };
+    window.VakyaUI = { card: boxCard, paliHtml, mark, esc, partHtml, atHtml, search, atSearch };
     window.showVakya = function (q, opts) {
         U.openPanel(); q = String(q || '').trim().slice(0, 8000);
         if (!(opts && opts.noHistory) && !window.__histRestoring && (history.state || {}).vakya !== (q || 1)) { try { history.pushState({ vakya: q || 1 }, ''); } catch (e) { /* ignore */ } }
