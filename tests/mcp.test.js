@@ -1,6 +1,6 @@
 // ධාවනය: node tests/mcp.test.js
 'use strict';
-const assert = require('assert'), D = require('../api/_lib/data.js'), mcp = require('../api/mcp.js');
+const assert = require('assert'), fs = require('fs'), path = require('path'), D = require('../api/_lib/data.js'), mcp = require('../api/mcp.js');
 const rpc = (method, params, id = 1) => { let o; const r = { setHeader() {}, end(x) { o = x && JSON.parse(x); } }; mcp({ method: 'POST', body: { jsonrpc: '2.0', id, method, params } }, r); return o; };
 const call = (name, args) => rpc('tools/call', { name, arguments: args }).result;
 const db = D.load();
@@ -41,6 +41,14 @@ assert.strictEqual(rpc('nope').error.code, -32601);
 assert.strictEqual(rpc('initialize', { protocolVersion: '2025-06-18' }).result.protocolVersion, '2025-06-18');
 // පරිවර්තනය: උපදෙස්, විවරණ හා තේරීම; පිළිතුර ලියන්නේ AI එකයි
 (async () => {
+    // ගාථා: ඇප් එකේ විග්‍රහයේ සියලු කොටස්; වුත්ත විස්තර, බන්ධන පරීක්ෂාව
+    const G = (name, args) => new Promise(ok => mcp({ method: 'POST', body: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } } }, { setHeader() {}, end(x) { const r = JSON.parse(x).result; ok(Object.assign(r, { t: r.content[0].text })); } })), Q = 'උදකඤ්හි නයන්ති නෙත්තිකා, උසුකාරා නමයන්ති තෙජනං; දාරුං නමයන්ති තච්ඡකා, අත්තානං දමයන්ති පණ්ඩිතා';
+    const g = (await G('rs_gatha', { text: Q })).t; for (const x of ['වුත්තය — වෙතාලීය', 'වුත්තෝදය 29', '4 පාදය', '| රගණ | යන් · ති · නෙත් | ∪ − ∪ | ගරු: සංයෝගයට පෙර', '## යතිය', '## පද විග්‍රහය', 'දියාළුවෝ', 'ධම්මපද අට්ඨකථා', 'වත්තමානා']) assert(g.includes(x), x); assert(!/undefined|\[object| offset /.test(g));
+    const g2 = (await G('rs_gatha', { text: 'yo pādapaṅkajamuduttalarājikehi, lokehi tīhivikalehi nirākulehi; sampāpuṇe nirupameyyatameva nātho, taṃ sabbalokamahitaṃ asamaṃ namāmi', parts: ['vutta'] })).t; assert(g2.includes('වසන්තතිලකා') && g2.includes('අක්ෂර 14') && !g2.includes('## පද විග්‍රහය'));
+    const v = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/21_vutta/vutta.json'), 'utf8')).v; for (const x of v) { const r = await G('rs_vutta', { metre: String(x.n) }); assert(!r.isError && !/undefined|\[object/.test(r.t), x.n); for (const e of x.ex) assert(!/undefined|\[object/.test((await G('rs_gatha', { text: e.t, parts: ['vutta'] })).t)); }
+    for (const [m, n] of [['වසන්තතිලකා', 92], ['vaṃsaṭṭha', 74], ['siloka', 119], ['සිලෝක', 119], ['anuṭṭhubha', 119], ['අරියා', 17]]) assert((await G('rs_vutta', { metre: m })).t.includes(`# වුත්තෝදය ${n}`), m);
+    const ok4 = await G('rs_vutta', { metre: '119', lines: ['න හි වෙරෙන වෙරානි', 'සම්මන්තීධ කුදාචනං', 'අවෙරෙන ච සම්මන්ති', 'එස ධම්මො සනන්තනො'] }), no = await G('rs_vutta', { metre: '74', lines: ['බුද්ධං සරණං ගච්ඡාමි'] }); assert(ok4.t.includes('පාද 4න් 4ක් නිවැරදියි') && no.t.includes('පාද 1න් 0ක්') && no.t.includes('“බුද්” ගරු'));
+    assert((await G('rs_vutta', { synonyms_of: 'බුද්ධො' })).t.includes('දසබලො [− − − ∪]') && (await G('rs_vutta', {})).t.includes('92. වසන්තතිලකා')); for (const [n, a] of [['rs_vutta', { metre: 'zzz' }], ['rs_vutta', { lines: ['x'] }], ['rs_vutta', { metre: '1', lines: ['x'] }], ['rs_gatha', { text: '123' }]]) assert((await G(n, a)).isError);
     const post = body => new Promise(ok => mcp({ method: 'POST', body }, { setHeader() {}, end(x) { ok(x && JSON.parse(x)); } })), msg = (args, id = 1) => ({ jsonrpc: '2.0', id, method: 'tools/call', params: { name: 'rs_translate', arguments: args } });
     const T = async a => { const r = (await post(msg(a))).result; assert(!r.isError, JSON.stringify(r)); return r.content[0].text; }, P = require('../js/ai-prompt.js'), DH = 'අප්පමාදො අමතපදං, පමාදො මච්චුනො පදං; අප්පමත්තා න මීයන්ති, යෙ පමත්තා යථා මතා.';
     const full = await T({ text: DH }); assert(full.startsWith(P.SYSTEM) && !full.includes('# Output for this request') && /<buddha_jayanti_translation>/.test(full) && /<commentary>/.test(full) && full.includes('ධම්මපද අට්ඨකථා') && !/undefined|\[object/.test(full));
