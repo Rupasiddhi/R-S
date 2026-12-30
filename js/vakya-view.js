@@ -67,6 +67,37 @@
     /* AI පරිවර්තනය (js/ai.js) — පරිශීලකයාගේම API යතුරෙන්; ඔබන තෙක් කිසිවක් නොයවයි */
     const A = window.PaliAI;
     const copyBox = () => `<details class="pv-tense"><summary>යතුරක් නැතිව: පිටපත් කර වෙනත් AI ඇප් එකකට දමන්න</summary><p class="pv-hint">පාළි පාඨය, නීති, පද විග්‍රහය හා අට්ඨකථා/ටීකා විවරණ පිටපත් වේ. එය ඔබ භාවිත කරන AI ඇප් එකක අලවන්න.</p><button type="button" class="pv-open" data-vk="ai">පිටපත් කරන්න</button><p class="vk-aimsg" role="status"></p></details>`;
+    /* තමන්ගේ Gemini ගිණුමෙන් (Free / Pro), යතුරක් නැතිව: උපදෙස් හා පාඨය පිටපත් කර Gemini විවෘත කරයි; අලවන්නේ පරිශීලකයායි.
+       Free ගිණුමේ කියවිය හැකි ප්‍රමාණය (ටෝකන 32,000) ඉක්මවන විට විවරණ කෙටි කරයි; දිගු පාඨ කොටස් වශයෙන් */
+    const GEM = 'https://gemini.google.com/app', GEM_MAX = 28000, GEM_LIM = [{}, { bj: 5000, at: 6000, n: 10 }, { bj: 3000, at: 2500, n: 5 }, { bj: 1500, at: 0, n: 0 }];
+    const gemini = { key: '', p: null };
+    async function geminiBuild(i) {
+        const q = T.q, ch = aiChunks(q); let parts = T.parts, prev = '';
+        if (ch.length > 1) { parts = await search(ch[i]); if (AT) for (const p of parts) p.at = await atSearch(p.text).catch(() => null); prev = i ? ch[i - 1].slice(-700) : ''; } else if (T.atP) { await T.atP; parts = T.parts; }
+        const head = `${window.PaliPrompt.chatFor(wantNow)}\n\n---\n\n`; let t = '', cut = 0;
+        for (const l of GEM_LIM) { t = head + await message(ch[i], parts || [], prev, null, l); if (t.length <= GEM_MAX) break; cut = 1; }
+        // තවමත් දිග නම් පද විග්‍රහයේ අග පේළි අඩු කරයි; පාළි පාඨය කිසිදා නොකපයි
+        if (t.length > GEM_MAX) t = t.replace(/(<automatic_word_analysis>\n)([\s\S]*?)(\n<\/automatic_word_analysis>)/, (m, a, b, c) => { const k = Math.max(0, b.length - (t.length - GEM_MAX)); return a + b.slice(0, b.lastIndexOf('\n', k) + 1).trimEnd() + c; });
+        return { t, cut };
+    }
+    // එකම පාඨය නැවත නොසාදයි: දෙවන වර එබූ විට වහාම පිටපත් වේ
+    function geminiText(i) {
+        const key = [T.q, wantNow, i, inEn() ? 'en' : 'si', T.parts ? 1 : 0].join('|');
+        if (gemini.key !== key) { gemini.key = key; const p = gemini.p = geminiBuild(i); p.catch(() => { if (gemini.p === p) gemini.key = ''; }); }
+        return gemini.p;
+    }
+    const geminiBox = () => { const n = aiChunks(T.q).length; return `<div class="vk-gem"><div class="vk-gemb">${Array.from({ length: n }, (_, i) => `<button type="button" class="pv-pdf" data-gemini="${i}">✨ Gemini හි අසන්න${n > 1 ? ` · කොටස ${i + 1} / ${n}` : ''}</button>`).join('')}</div>
+            <p class="pv-hint">API යතුරක් නැතිව, ඔබේම Gemini ගිණුමෙන් (Free හෝ Pro). උපදෙස් හා මේ පාඨය පිටපත් වී Gemini විවෘත වේ; එහි කොටුවේ අලවා (Paste) යවන්න.</p>${n > 1 ? '<p class="pv-hint">පාඨය දිගු නිසා කොටස් කර ඇත. එක් කොටසක පිළිතුර ලැබුණු පසු ඊළඟ කොටස අලුත් චැට් එකක අලවන්න.</p>' : ''}<div class="vk-gemmsg" role="status"></div></div>`; };
+    async function geminiAsk(b) {
+        const my = seq, w = wantNow, all = [...b.parentNode.querySelectorAll('button')], label = b.innerHTML, say = h => { const s = document.querySelector('.vk-gemmsg'); if (s) s.innerHTML = h; };
+        all.forEach(x => { x.disabled = true; }); b.textContent = '⏳ සකසමින්…'; say(''); let r = null, ok = false;
+        try { r = await geminiText(+b.dataset.gemini); if (my !== seq || w !== wantNow) return; ok = await copy(r.t); } catch (e) { console.error(e); } finally { all.forEach(x => { x.disabled = false; }); b.innerHTML = label; }
+        if (!r) { say('<p class="pv-warn">පාඨය සකස් කළ නොහැකි විය. අන්තර්ජාල සබඳතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.</p>'); return; }
+        if (!ok) { say('<p class="pv-warn">පිටපත් කළ නොහැකි විය. බොත්තම නැවත ඔබන්න.</p>'); return; }
+        // Gemini විවෘත වීම බ්‍රවුසරය අවහිර කළොත් සබැඳිය පහත ඇත
+        say(`<p>✓ පිටපත් කළා. දැන් Gemini හි කොටුවේ අලවා (Paste) යවන්න.</p>${r.cut ? '<p class="pv-hint">Free ගිණුමේ සීමාවට ගැළපෙන සේ විවරණ හා පද විග්‍රහය කෙටි කර ඇත. පාළි පාඨය සම්පූර්ණයි.</p>' : ''}<p><a class="vk-gemgo" href="${GEM}" target="_blank" rel="noopener noreferrer">Gemini විවෘත නොවූයේ නම් මෙතැන ඔබන්න ↗</a></p>`);
+        const a = document.querySelector('.vk-gemgo'); if (a) a.click();
+    }
     /* තමන්ගේ Claude ගිණුමෙන්: Rupasiddhi සම්බන්ධතාවේ rs_translate මෙවලම (api/mcp.js) මේ උපදෙස් හා විවරණම Claude වෙත දෙයි */
     const CLAUDE_ADD = 'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Rupasiddhi&connectorUrl=https%3A%2F%2Frupasiddhi.vercel.app%2Fmcp';
     const inEn = () => (window.I18n && I18n.en ? '\n\nPlease write all the meanings, the translation and the explanations in English.' : '');
@@ -154,11 +185,11 @@
     function aiCard() {
         const head = '<h3 class="section-heading">🤖 AI පරිවර්තනය</h3>', wrap = b => `<div class="panel-card pv-card" id="vkAi">${head}${b}</div>`;
         if (!A) return wrap(copyBox());
-        if (!A.key()) return wrap(`${wantHtml()}${claudeBox(1)}<p class="pv-hint">ඔබේම <b>Google Gemini</b> යතුරකින් (නොමිලේ ලබාගත හැක) පරිවර්තනයක්, අන්වයක් හා පද සම්බන්ධයක් මෙතැනම ලබාගන්න.</p>${A.formHtml()}${copyBox()}`);
+        if (!A.key()) return wrap(`${wantHtml()}${geminiBox()}${claudeBox(1)}<p class="pv-hint">ඔබේම <b>Google Gemini</b> යතුරකින් (නොමිලේ ලබාගත හැක) පරිවර්තනයක්, අන්වයක් හා පද සම්බන්ධයක් මෙතැනම ලබාගන්න.</p>${A.formHtml()}${copyBox()}`);
         const a = T.ai, act = `<div class="ai-act"><button type="button" class="pv-pdf" data-ai="${a && a.busy ? 'stop' : 'go'}">${a && a.busy ? 'නවත්වන්න' : a && a.done ? 'නැවත ලබාගන්න' : '🤖 AI පරිවර්තනය ලබාගන්න'}</button>
             <select id="aiModel" aria-label="AI මොඩලය" ${a && a.busy ? 'disabled' : ''}>${A.models().map(m => `<option value="${m[0]}" ${m[0] === A.model() ? 'selected' : ''}>${m[1]}</option>`).join('')}</select></div><div id="aiQuota">${quotaHtml()}</div>`;
         // පිළිතුර මුලින්, බොත්තම් ඊට පහළින්
-        return wrap(`${wantHtml(a)}${a ? '' : act}<div id="aiOut" aria-live="polite">${aiOut()}</div>${a ? act : `<p class="pv-hint">ඔබන විට පාළි පාඨය, පද විග්‍රහය${T.parts && T.parts.some(p => p.found.length) ? ', ජයන්ති පරිවර්තනය' : ''}, අට්ඨකථා/ටීකා විවරණ හා අන්වය නීති ${esc(A.service())} වෙත යවයි.</p>`}${claudeBox(document.querySelector('.vk-claude[open]'))}${a ? '' : copyBox()}`);
+        return wrap(`${wantHtml(a)}${a ? '' : act}<div id="aiOut" aria-live="polite">${aiOut()}</div>${a ? act : `<p class="pv-hint">ඔබන විට පාළි පාඨය, පද විග්‍රහය${T.parts && T.parts.some(p => p.found.length) ? ', ජයන්ති පරිවර්තනය' : ''}, අට්ඨකථා/ටීකා විවරණ හා අන්වය නීති ${esc(A.service())} වෙත යවයි.</p>`}${geminiBox()}${claudeBox(document.querySelector('.vk-claude[open]'))}${a ? '' : copyBox()}`);
     }
     const aiPaint = () => { const b = document.getElementById('vkAi'); if (b) b.outerHTML = aiCard(); };
     // AI වෙත යවන පණිවිඩය: පාඨය + පද විග්‍රහය (DPD) + ජයන්ති පරිවර්තනය + දළ අන්වය
@@ -331,6 +362,7 @@
     document.addEventListener('submit', e => { if (e.target.id !== 'vakyaForm') return; e.preventDefault(); const i = document.getElementById('vakyaInput'); i.blur(); if (i.value.trim()) showVakya(i.value); });
     document.addEventListener('click', async e => {
         const x = e.target.closest('[data-vakya]'); if (x) { showVakya(x.dataset.vakya); return; }
+        const g = e.target.closest('[data-gemini]'); if (g) { if (!g.disabled) geminiAsk(g); return; }
         const b = e.target.closest('[data-vk]'); if (!b || b.disabled) return;
         if (b.dataset.vk === 'claude') { const ok = await copy(claudeAsk()), s = document.querySelector('.vk-clmsg'); if (s) s.textContent = ok ? '✓ පාඨය පිටපත් කළා. Claude හි එය ලියැවී නැත්නම් අලවන්න.' : 'පිටපත් කිරීමට නොහැකි විය; පාඨය Claude හි අතින් අලවන්න.'; return; }
         if (b.dataset.vk === 'ai') { const ok = await copy(`${A.systemFor(wantNow)}\n\n---\n\n${await aiMessage()}`), s = document.querySelector('.vk-aimsg'); if (s) s.textContent = ok ? '✓ පිටපත් කළා. දැන් AI ඇප් එකක අලවන්න.' : 'පිටපත් කිරීමට නොහැකි විය.'; return; }

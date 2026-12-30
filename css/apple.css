@@ -233,7 +233,8 @@ html.night-mode .khanda-icon { filter: invert(1) hue-rotate(180deg); }
 .ai-set summary::after { content: '›'; margin-left: auto; font-size: 1.3rem; line-height: 1; color: #8E8E93; transition: transform 0.25s; } .ai-set details[open] summary::after { transform: rotate(90deg); }
 .ai-set .pv-inputrow { flex-direction: column; } .ai-set .ai-key { font-size: 0.88rem; }
 .ai-keep { display: flex !important; align-items: center; gap: 0.7rem; }
-.ai-steps { line-height: 1.9; padding-left: 1.3rem; } .ai-steps a { color: var(--theme-primary); }
+.ai-steps { line-height: 1.8; padding-left: 1.5rem; margin: 0.6rem 0; } .ai-steps a { color: var(--theme-primary); overflow-wrap: anywhere; } .ai-steps li { margin-bottom: 0.55rem; } .ai-steps li::marker { font-weight: 700; color: var(--theme-primary); } .ai-steps span { display: block; }
+.vk-gem { margin: 0.4rem 0 0.9rem; } .vk-gemb { display: flex; flex-wrap: wrap; gap: 0.6rem; } .vk-gem .pv-hint { margin: 0.5rem 0 0; } .vk-gemmsg p { margin: 0.5rem 0 0; } .vk-gemgo { color: var(--theme-primary); font-weight: 600; }
 .ai-out { line-height: 1.95; }
 .ai-sec { padding: 0.7rem 0; border-top: 0.5px solid var(--hair); }
 .ai-sec h4 { margin: 0 0 0.3rem; font-size: 0.95rem; color: var(--theme-primary); }

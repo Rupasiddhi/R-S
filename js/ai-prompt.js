@@ -101,6 +101,11 @@ Write no Sinhala sentences.`;
     const isEn = () => !!(root.I18n && root.I18n.en);
     const language = () => (isEn() ? ENGLISH : '');
     const systemFor = want => [SYSTEM, extra(want), language()].filter(Boolean).join('\n\n');
-    const P = { SYSTEM, extra, language, systemFor };
+    /* Gemini වැනි චැට් ඇප් එකක අලවන විට: පිළිතුර කියවන්නේ මේ ඇප් එක නොව පරිශීලකයා ම බැවින් හැඩය ඒ අනුව */
+    const CHAT = `# Where this answer is read
+The reader pasted this message into a chat window and reads your reply there. Everything up to the line "---" is the instructions; the material follows it. Reply with the finished answer only, in Markdown. Write word formation as plain text (න + අසි → නසි), never in LaTeX.`;
+    const CHAT_EN = `This replaces what is said above about script and headings: write all Pāḷi in Roman script with diacritics, and give the section headings, the table's header row and "none" in English (Word-by-word gloss, Translation, Word division, Word relations, Prose order, Notes; Sentence 1). Use no Sinhala script at all.`;
+    const chatFor = want => [systemFor(want), CHAT, isEn() ? CHAT_EN : ''].filter(Boolean).join('\n\n');
+    const P = { SYSTEM, extra, language, systemFor, chatFor };
     if (typeof module === 'object' && module.exports) module.exports = P; else root.PaliPrompt = P;
 })(typeof window !== 'undefined' ? window : globalThis);

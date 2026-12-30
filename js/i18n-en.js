@@ -1131,9 +1131,27 @@ AI සේවය පිළිතුරක් දුන්නේ නැත. නැ
 AI සේවය මේ ඉල්ලීමට පිළිතුරු දීම ප්‍රතික්ෂේප කළේය. ⇒ The AI service declined to answer this request.
 පිළිතුර දිගු වැඩි නිසා අගින් කැපී ඇත. කෙටි කොටස් වශයෙන් උත්සාහ කරන්න. ⇒ The answer was too long and has been cut off. Try shorter parts.
 යතුරක් නැත ⇒ no key
-වෙත ඔබේ Google ගිණුමෙන් පිවිසෙන්න. ⇒ — sign in there with your Google account.
-“Create API key” ඔබා යතුර පිටපත් කරන්න. නොමිලේ සීමාවට සාමාන්‍යයෙන් බැංකු කාඩ්පතක් අවශ්‍ය නැත. ⇒ Press “Create API key” and copy the key. The free limit does not normally need a bank card.
-එය පහත අලවා “තබන්න” ඔබන්න. ⇒ Paste it below and press “Save”.
+🔑 ඔබේම නොමිලේ Gemini API යතුරක් ලබාගන්නා හැටි ⇒ 🔑 How to get your own free Gemini API key
+Google AI Studio විවෘත කරන්න. ⇒ Open Google AI Studio.
+ඔබේ Google (Gmail) ගිණුමෙන් පිවිසෙන්න. ⇒ Sign in with your Google (Gmail) account.
+නියමවලට එකඟ වන්න. ⇒ Accept the terms.
+පළමු වර පමණක් Google හි නියම (Terms of Service) පෙන්වයි. එකඟ වූ විට යතුරක් ඉබේම සෑදී තිබිය හැක; එසේ නම් 4 වන පියවරට යන්න. ⇒ Google shows its Terms of Service the first time only. Once you accept, a key may already have been made for you; if so, go to step 4.
+“Create API key” ඔබන්න. ⇒ Press “Create API key”.
+ව්‍යාපෘතියක් (project) ඇසුවොත් ලැයිස්තුවේ ඇති එකක් තෝරන්න, නැත්නම් අලුත් එකක් සාදන්න. ⇒ If it asks for a project, choose one from the list or create a new one.
+යතුර පිටපත් කරන්න (Copy). ⇒ Copy the key.
+එය “AQ.” හෝ “AIza” ලෙස ආරම්භ වන දිගු අකුරු පෙළකි. ⇒ It is a long string of characters that begins with “AQ.” or “AIza”.
+මෙහි ආපසු ඇවිත් පහත කොටුවේ අලවන්න. ⇒ Come back here and paste it in the box below.
+ඉන්පසු “තබන්න” ඔබන්න. ⇒ Then press “Save”.
+නොමිලේ සීමාවට සාමාන්‍යයෙන් බැංකු කාඩ්පතක් අවශ්‍ය නැත. අලුත් යතුරක් ක්‍රියාත්මක වීමට විනාඩියක් පමණ ගත විය හැක; පිළිගත්තේ නැත්නම් විනාඩියකින් නැවත උත්සාහ කරන්න. පාසල් හෝ කාර්යාල ගිණුමකින් යතුරක් සෑදිය නොහැකි නම් පෞද්ගලික Gmail ගිණුමක් භාවිත කරන්න. යතුර මුරපදයක් මෙන් රහසිගතව තබාගන්න; කිසිවෙකුට නොදෙන්න. ⇒ The free limit does not normally need a bank card. A new key can take about a minute to start working; if it is not accepted, try again in a minute. If a school or work account cannot create a key, use a personal Gmail account. Keep the key secret, like a password, and do not give it to anyone.
+✨ Gemini හි අසන්න ⇒ ✨ Ask in Gemini
+API යතුරක් නැතිව, ඔබේම Gemini ගිණුමෙන් (Free හෝ Pro). උපදෙස් හා මේ පාඨය පිටපත් වී Gemini විවෘත වේ; එහි කොටුවේ අලවා (Paste) යවන්න. ⇒ No API key needed: it uses your own Gemini account (Free or Pro). The instructions and this text are copied and Gemini opens; paste them in its box and send.
+පාඨය දිගු නිසා කොටස් කර ඇත. එක් කොටසක පිළිතුර ලැබුණු පසු ඊළඟ කොටස අලුත් චැට් එකක අලවන්න. ⇒ The text is long, so it is split into parts. After the answer to one part, paste the next part in a new chat.
+⏳ සකසමින්… ⇒ ⏳ Preparing…
+✓ පිටපත් කළා. දැන් Gemini හි කොටුවේ අලවා (Paste) යවන්න. ⇒ ✓ Copied. Now paste it in the Gemini box and send.
+Free ගිණුමේ සීමාවට ගැළපෙන සේ විවරණ හා පද විග්‍රහය කෙටි කර ඇත. පාළි පාඨය සම්පූර්ණයි. ⇒ The commentary and word analysis were shortened to fit the limit of a Free account. The Pāḷi text is complete.
+Gemini විවෘත නොවූයේ නම් මෙතැන ඔබන්න ↗ ⇒ If Gemini did not open, press here ↗
+පාඨය සකස් කළ නොහැකි විය. අන්තර්ජාල සබඳතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න. ⇒ The text could not be prepared. Check your internet connection and try again.
+පිටපත් කළ නොහැකි විය. බොත්තම නැවත ඔබන්න. ⇒ It could not be copied. Press the button again.
 තබන්න ⇒ Save
 වෙනත් යතුරක් (Gemini හෝ Claude) ⇒ Another key (Gemini or Claude)
 API යතුර ⇒ API key
@@ -1157,6 +1175,7 @@ AI යතුර ⇒ AI key
 ඊළඟ කොටස ⇒ next part
 `);
 RS_EN.tpl.push(
+    [/^✨ Gemini හි අසන්න · කොටස (\d+) \/ (\d+)$/, '✨ Ask in Gemini · part $1 / $2'],
     [/^දුන් පාඨයෙන් (\d+)%ක් (?:මේ ඡේදයට )?ගැළපේ; පාඨ වෙනස්කම් තිබිය හැක\.(?: (.*))?$/, m => `${m[1]}% of the passage matches; there may be variant readings.${m[2] ? ' ' + I18n.tr(m[2]) : ''}`],
     [/^මේ පාඨය ඇති වෙනත් තැන්(?: \((\d+)\))?$/, m => `Other places with this passage${m[1] ? ` (${m[1]})` : ''}`], [/^තැන් (\d+)ක්$/, '$1 places'],
     [/^\) — පාඨය වෙනස් කර නැත(?:; (\S+) දින පිටපත)?\. අට්ඨකථා හා ටීකා: ඡට්ඨසඞ්ගායනා ත්‍?රිපිටකය \(CST\) © (.*), වාණිජ නොවන භාවිතයට\. AI වෙත යවන පද විග්‍?රහය: (.*)$/, m => `) — text unchanged${m[1] ? `; copy of ${m[1]}` : ''}. Aṭṭhakathā and Ṭīkā: Chaṭṭhasaṅgāyanā Tipiṭaka (CST) © ${m[2]}, for non-commercial use. Word analysis sent to the AI: ${m[3]}`],

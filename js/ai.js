@@ -169,7 +169,15 @@
     const has = () => models().length > 0;
     const names = () => ['gemini', 'claude'].filter(keyOf).map(v => (v === 'gemini' ? 'Gemini' : 'Claude')).join(', ');
     const status = () => (has() ? `<b class="ai-on">✓ ${names()} යතුර තබා ඇත</b>` : '<b class="ai-off">යතුරක් නැත</b>');
-    const formHtml = () => `<div class="ai-key">${has() ? '' : `<ol class="ai-steps"><li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a> වෙත ඔබේ Google ගිණුමෙන් පිවිසෙන්න.</li><li>“Create API key” ඔබා යතුර පිටපත් කරන්න. නොමිලේ සීමාවට සාමාන්‍යයෙන් බැංකු කාඩ්පතක් අවශ්‍ය නැත.</li><li>එය පහත අලවා “තබන්න” ඔබන්න.</li></ol>`}
+    /* නොමිලේ Gemini යතුරක් ලබාගන්නා හැටි (Google: aistudio.google.com/docs/api-key, 2026 දෙසැම්බර්) */
+    const guide = () => `<details class="pv-tense ai-guide" ${has() ? '' : 'open'}><summary>🔑 ඔබේම නොමිලේ Gemini API යතුරක් ලබාගන්නා හැටි</summary><ol class="ai-steps">
+        <li><b>Google AI Studio විවෘත කරන්න.</b> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey ↗</a> <span>ඔබේ Google (Gmail) ගිණුමෙන් පිවිසෙන්න.</span></li>
+        <li><b>නියමවලට එකඟ වන්න.</b> <span>පළමු වර පමණක් Google හි නියම (Terms of Service) පෙන්වයි. එකඟ වූ විට යතුරක් ඉබේම සෑදී තිබිය හැක; එසේ නම් 4 වන පියවරට යන්න.</span></li>
+        <li><b>“Create API key” ඔබන්න.</b> <span>ව්‍යාපෘතියක් (project) ඇසුවොත් ලැයිස්තුවේ ඇති එකක් තෝරන්න, නැත්නම් අලුත් එකක් සාදන්න.</span></li>
+        <li><b>යතුර පිටපත් කරන්න (Copy).</b> <span>එය “AQ.” හෝ “AIza” ලෙස ආරම්භ වන දිගු අකුරු පෙළකි.</span></li>
+        <li><b>මෙහි ආපසු ඇවිත් පහත කොටුවේ අලවන්න.</b> <span>ඉන්පසු “තබන්න” ඔබන්න.</span></li></ol>
+        <p class="pv-hint">නොමිලේ සීමාවට සාමාන්‍යයෙන් බැංකු කාඩ්පතක් අවශ්‍ය නැත. අලුත් යතුරක් ක්‍රියාත්මක වීමට විනාඩියක් පමණ ගත විය හැක; පිළිගත්තේ නැත්නම් විනාඩියකින් නැවත උත්සාහ කරන්න. පාසල් හෝ කාර්යාල ගිණුමකින් යතුරක් සෑදිය නොහැකි නම් පෞද්ගලික Gmail ගිණුමක් භාවිත කරන්න. යතුර මුරපදයක් මෙන් රහසිගතව තබාගන්න; කිසිවෙකුට නොදෙන්න.</p></details>`;
+    const formHtml = () => `<div class="ai-key">${guide()}
         <form class="ai-form"><label><span>${has() ? 'වෙනත් යතුරක් (Gemini හෝ Claude)' : 'API යතුර'}</span><span class="pv-inputrow ai-row"><input class="ai-in" type="password" placeholder="AIza… / AQ.… / sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">තබන්න</button></span></label>
         <label class="ai-keep"><input type="checkbox" class="ai-mem" checked> මේ උපාංගයේ මතක තබාගන්න</label><p class="ai-msg pv-warn" role="alert" hidden></p></form>
         <p class="pv-hint">යතුර තැබෙන්නේ මේ උපාංගයේ පමණයි; අදාළ AI සේවයට හැර වෙනත් server එකකට නොයවයි. බෙදාගන්නා පරිගණකයක නම් “මතක තබාගන්න” ඉවත් කරන්න. නොමිලේ Gemini සේවයේදී Google ඔබ යවන පාඨ ඔවුන්ගේ සේවා දියුණු කිරීමට යොදාගනී. <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">Claude යතුරක්</a> ද භාවිත කළ හැක (ගෙවිය යුතුයි).</p>
