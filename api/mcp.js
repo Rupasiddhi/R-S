@@ -1,7 +1,7 @@
 // රූපසිද්ධි MCP server — Claude, ChatGPT, Gemini CLI වැනි AI මෙවලම්වලට රූපසිද්ධිය කියවීමට.
 // ලිපිනය: https://rupasiddhi.vercel.app/mcp — කියවීමට පමණයි; ගිණුමක් හෝ යතුරක් අවශ්‍ය නැත; ප්‍රශ්න ගබඩා නොකරයි.
 'use strict';
-const D = require('./_lib/data.js');
+const D = require('./_lib/data.js'), TR = require('./_lib/translate.js');
 
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const PAGE = 14000;                                          // පිළිතුරක උපරිම අකුරු ගණන; ඉතිරිය offset මගින්
@@ -15,12 +15,14 @@ const TOOLS = [
     { name: 'fetch', description: 'Read one item by the id that search returned: "sutta:13", "pada:01b_pullinga_sadhana:1", "intro:karaka", "alphabet", "book:palibhasavatarana-1:5".', inputSchema: { type: 'object', properties: { id: str('Item id'), offset: { type: 'integer', minimum: 0, description: 'Continue a long text from this character' } }, required: ['id'] }, annotations: ro('Read an item') },
     { name: 'rs_sutta', description: 'Read a sutta by its Rūpasiddhi number (1–684; upasagga "උ1"…, nipāta "නි1"…). By default gives the meaning, vutti, sannaya, ṣaḍākāra and examples; ask for "tika" or "notes" through parts.', inputSchema: { type: 'object', properties: { number: str('Sutta number, e.g. "13"'), parts: { type: 'array', items: { type: 'string', enum: PARTS } }, offset: { type: 'integer', minimum: 0 } }, required: ['number'] }, annotations: ro('Read a sutta') },
     { name: 'rs_sadhana', description: 'Declension table and step-by-step derivation (pada sādhana) of a Pāḷi word, each step with its sutta. word is a headword or an inflected form, e.g. "පුරිස" or "purisena"; form selects one form or case ("තතියා එකවචන").', inputSchema: { type: 'object', properties: { word: str('Pāḷi word in Sinhala or roman script'), form: str('One form or case to derive fully'), offset: { type: 'integer', minimum: 0 } }, required: ['word'] }, annotations: ro('Derive a word') },
-    { name: 'rs_book', description: 'Beginner Pāḷi textbooks in Sinhala, for students: lessons on cases, declension, tenses, participles, numerals and passive, with exercises and Pāḷi–Sinhala / Sinhala–Pāḷi vocabulary (Pālibhāsāvataraṇaya 1 by Ven. Polwatte Buddhadatta). Without section, returns the table of contents; with section (e.g. "5" or "5-1"), the full lesson.', inputSchema: { type: 'object', properties: { book: str('Book id; default: the first book'), section: str('Section id from the contents, e.g. "5" or "11-4"'), offset: { type: 'integer', minimum: 0 } } }, annotations: ro('Read a textbook') }
+    { name: 'rs_book', description: 'Beginner Pāḷi textbooks in Sinhala, for students: lessons on cases, declension, tenses, participles, numerals and passive, with exercises and Pāḷi–Sinhala / Sinhala–Pāḷi vocabulary (Pālibhāsāvataraṇaya 1 by Ven. Polwatte Buddhadatta). Without section, returns the table of contents; with section (e.g. "5" or "5-1"), the full lesson.', inputSchema: { type: 'object', properties: { book: str('Book id; default: the first book'), section: str('Section id from the contents, e.g. "5" or "11-4"'), offset: { type: 'integer', minimum: 0 } } }, annotations: ro('Read a textbook') },
+    { name: 'rs_translate', description: 'Prepare a Pāḷi passage for translation into Sinhala by the traditional anvaya method, as the Rupasiddhi app does. Returns the translation method and answer format, plus reference material for this passage: word analysis, the Buddha Jayanti translation if the passage is in the Tipiṭaka, and Aṭṭhakathā/Ṭīkā explanations. You then write the translation from it. Use it whenever the user wants Pāḷi translated, glossed (සන්නය) or put in anvaya order. For a long text, pass all of it; the result says how to continue.', inputSchema: { type: 'object', properties: { text: { type: 'string', maxLength: 20000, description: 'The Pāḷi text, in Sinhala or roman script, exactly as the user gave it' }, want: { type: 'string', enum: Object.keys(TR.WANT), description: 'translation = only the plain Sinhala meaning; sannaya = only the word-by-word sannaya; both = sannaya and translation; full (default) = those plus padaccheda, word-relation table and anvaya' }, continued: { type: 'boolean', description: 'true for the second and later parts of a long text, to leave out the method already returned' } }, required: ['text'] }, annotations: ro('Translate Pāḷi') }
 ].map(t => ({ name: t.name, title: t.annotations.title, ...t }));
 
 const INSTRUCTIONS = `Rupasiddhi gives read-only access to the රූපසිද්ධි සංහිතා app: all 684 suttas of Padarūpasiddhi with vutti, Sinhala sannaya, the ṣaḍākāra analysis, ṭīkā, and step-by-step word derivations. Use it for Pāḷi grammar questions: suttas, sandhi, declension, kāraka, samāsa, taddhita, ākhyāta, kitaka, or how a word is formed.
 Search or read before answering; do not give a sutta number or a derivation step from memory. Cite suttas as "රූ. 13". Say plainly when something is not in this data. Keep quoted Pāḷi and derivation steps exactly as returned. Answer in the user's language.
-It also holds beginner textbooks (rs_book, or search with kind "book"). For a beginner's question, an exercise, a simple declension or a vocabulary item, read the textbook too, and name the book and lesson. The textbook simplifies: where it differs from the suttas, follow Rūpasiddhi for grammar rules and say what differs. A textbook is not a source for sutta numbers. When a student asks about an exercise, explain the steps and mark an answer as yours, since the book gives no key.`;
+It also holds beginner textbooks (rs_book, or search with kind "book"). For a beginner's question, an exercise, a simple declension or a vocabulary item, read the textbook too, and name the book and lesson. The textbook simplifies: where it differs from the suttas, follow Rūpasiddhi for grammar rules and say what differs. A textbook is not a source for sutta numbers. When a student asks about an exercise, explain the steps and mark an answer as yours, since the book gives no key.
+To translate a Pāḷi passage into Sinhala, or to write its sannaya or anvaya, call rs_translate first and write the answer by the method and in the format it returns. If the user asks only for the meaning, or only for the sannaya, set want to match.`;
 
 class UserError extends Error {}
 // inputSchema අනුව පරීක්ෂාව: වැරදි අගයක් නිහඬව නොසලකා, නිවැරදි කළ හැකි පණිවිඩයක් දෙයි
@@ -32,6 +34,8 @@ function check(tool, a) {
         const d = P[k]; if (!d) bad(`unknown field "${k}"; allowed: ${Object.keys(P).join(', ')}`);
         if (v === undefined || v === null) continue;
         if (d.type === 'string' && typeof v !== 'string' && typeof v !== 'number') bad(`"${k}" must be a string`);
+        if (d.maxLength && String(v).length > d.maxLength) bad(`"${k}" is too long: at most ${d.maxLength} characters`);
+        if (d.type === 'boolean' && typeof v !== 'boolean') bad(`"${k}" must be true or false`);
         if (d.type === 'integer' && (!Number.isInteger(+v) || +v < (d.minimum ?? -Infinity) || +v > (d.maximum ?? Infinity))) bad(`"${k}" must be a whole number${d.minimum !== undefined ? ' from ' + d.minimum : ''}${d.maximum !== undefined ? ' to ' + d.maximum : ''}`);
         if (d.type === 'array' && !Array.isArray(v)) bad(`"${k}" must be a list`);
         const en = d.enum || (d.items && d.items.enum), vals = Array.isArray(v) ? v : [v];
@@ -61,6 +65,7 @@ function get(id) {
 const ok = (t, structured) => ({ content: [{ type: 'text', text: t }], ...(structured && { structuredContent: structured }) });
 
 function call(name, a) {
+    if (name === 'rs_translate') return TR.translate(a).then(r => { if (r.error) throw new UserError(r.error); return ok(r.text); });
     if (name === 'rs_guide') return ok(a.topic === 'shadakara' ? D.shadakaraIntro() : overview());
     if (name === 'search') {
         const r = D.search(a.query, { khanda: a.khanda, kind: a.kind, limit: Math.min(50, Math.max(1, Math.floor(+a.limit) || 10)) });
@@ -103,19 +108,21 @@ function handle(m) {
     if (m.id === undefined) return null;                     // notification
     const done = result => ({ jsonrpc: '2.0', id: m.id, result }), p = m.params || {};
     switch (m.method) {
-        case 'initialize': return done({ protocolVersion: VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : VERSIONS[0], capabilities: { tools: {} }, serverInfo: { name: 'rupasiddhi', title: 'Rupasiddhi — රූපසිද්ධි', version: '1.2.0', websiteUrl: D.SITE + '/connect.html' }, instructions: INSTRUCTIONS });
+        case 'initialize': return done({ protocolVersion: VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : VERSIONS[0], capabilities: { tools: {} }, serverInfo: { name: 'rupasiddhi', title: 'Rupasiddhi — රූපසිද්ධි', version: '1.3.0', websiteUrl: D.SITE + '/connect.html' }, instructions: INSTRUCTIONS });
         case 'ping': return done({});
         case 'tools/list': return done({ tools: TOOLS });
-        case 'tools/call':
+        case 'tools/call': {
+            const fail = e => {
+                if (!(e instanceof UserError)) console.error(e);
+                return done({ content: [{ type: 'text', text: e instanceof UserError ? e.message : 'දෝෂයක් සිදු විය. නැවත උත්සාහ කරන්න.' }], isError: true });
+            };
             try {
                 const tool = TOOLS.find(t => t.name === p.name), a = p.arguments && typeof p.arguments === 'object' ? p.arguments : {};
                 if (!tool) return err(-32602, 'Unknown tool: ' + String(p.name).slice(0, 80));
                 check(tool, a);
-                return done(call(p.name, a));
-            } catch (e) {
-                if (!(e instanceof UserError)) console.error(e);
-                return done({ content: [{ type: 'text', text: e instanceof UserError ? e.message : 'දෝෂයක් සිදු විය. නැවත උත්සාහ කරන්න.' }], isError: true });
-            }
+                const r = call(p.name, a); return r && r.then ? r.then(done, fail) : done(r);      // rs_translate පමණක් දත්ත පූරණය වන තෙක් රැඳේ
+            } catch (e) { return fail(e); }
+        }
         default: return err(-32601, 'Method not found');
     }
 }
@@ -132,7 +139,8 @@ module.exports = (req, res) => {
     if (m === undefined) return send(400, { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } });
     if (Array.isArray(m)) {
         if (!m.length || m.length > 20) return send(400, { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid batch' } });
-        const r = m.map(handle).filter(Boolean); return r.length ? send(200, r) : send(202);
+        const all = m.map(handle), out = l => { const r = l.filter(Boolean); return r.length ? send(200, r) : send(202); };
+        return all.some(x => x && x.then) ? Promise.all(all).then(out) : out(all);
     }
-    const r = handle(m); return r ? send(200, r) : send(202);
+    const r = handle(m), out = x => (x ? send(200, x) : send(202)); return r && r.then ? r.then(out) : out(r);
 };

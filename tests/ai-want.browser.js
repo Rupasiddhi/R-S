@@ -24,5 +24,12 @@ const SN = '## සන්නය\n**භික්ඛූ**, භික්ෂූහු
     await pick('tr'); const d = p.waitForEvent('download'); await p.locator('[data-vk=pdfdl]').click(); await (await d).saveAs((D || require('os').tmpdir()) + '/ai-want.pdf');
     await p.reload(); await p.waitForFunction(() => window.showVakya); await open(); assert.strictEqual(await p.locator('.ai-want input:checked').getAttribute('value'), 'tr');
     if (D) { await p.setViewportSize({ width: 390, height: 900 }); await p.locator('#vkAi').screenshot({ path: D + '/W-m.png' }); }
+    // Claude ගිණුමෙන්: සබැඳිය තේරීමට අනුව; යතුරක් නැතත් පෙනේ; දිගු පාඨයක් URL එකට නොදමයි
+    const ask = async () => new URL(await p.locator('[data-vk=claude]').getAttribute('href')).searchParams.get('q');
+    await pick('sn'); assert(/want: sannaya/.test(await ask()) && /භික්ඛූ භගවතො වදිංසු$/.test(await ask()));
+    await p.evaluate(() => localStorage.clear()); await p.addInitScript(() => localStorage.removeItem('rsAiKey:gemini')); await p.reload(); await p.waitForFunction(() => window.showVakya); await open();
+    await pick('tr'); assert(/want: translation/.test(await ask())); assert(await p.locator('[data-vk=claude]').isVisible());
+    if (D) await p.locator('#vkAi').screenshot({ path: D + '/W-claude.png' });
+    await p.evaluate(() => showVakya('භික්ඛූ භගවතො වදිංසු. '.repeat(60))); await p.waitForFunction(() => document.querySelector('[data-vk=claude]') && !document.querySelector('[data-vk=claude]').href.includes('?q='));
     await b.close(); console.log('AI තේරීම් පරීක්ෂණ සමත් ✔');
 })().catch(e => { console.log(e.message); process.exit(1); });

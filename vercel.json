@@ -8,7 +8,7 @@
   },
   "functions": {
     "api/*.js": {
-      "includeFiles": "{index.html,data/[0-7]_*/*.js,data/18_books/*.json}",
+      "includeFiles": "{index.html,data/[0-7]_*/*.js,data/18_books/*.json,data/{8,9,10,12,14,15,16,19,20}_*/*,js/{pada-engine,pali-sinhala,vakya,atuwa,ai-message}.js}",
       "maxDuration": 30
     }
   },

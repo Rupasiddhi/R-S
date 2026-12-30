@@ -1,0 +1,36 @@
+// පාළි පාඨයක් පරිවර්තනයට අවශ්‍ය දේ: ඇප් එකේ උපදෙස් (js/ai-prompt.js) + පද විග්‍රහය, ජයන්ති පරිවර්තනය, අට්ඨකථා/ටීකා විවරණ (js/ai-message.js).
+// පරිවර්තනය ලියන්නේ සම්බන්ධ වූ AI එකයි; මෙය AI සේවයක් අමතන්නේ නැත, පාඨ ගබඩා කරන්නේද නැත.
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm'), zlib = require('zlib');
+const PROMPT = require('../../js/ai-prompt.js'), DATA = require('./data.js');
+const ROOT = path.join(__dirname, '..', '..');
+const WANT = { translation: 'tr', sannaya: 'sn', both: 'both', full: 'all' };
+const LIM = { bj: 5000, at: 7000, n: 10 };                    // AI එකේ කවුළුව පිරී නොයන සේ
+let wait = null;
+
+function boot() {
+    const w = { console, Response, Blob, DecompressionStream, TextDecoder, SuttaDatabase: DATA.load().w.SuttaDatabase };
+    w.window = w; vm.createContext(w);
+    const run = f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), w, { filename: f });
+    const bin = dir => async f => { if (f === 'meta.js') return run(dir + f); const b = await fs.promises.readFile(path.join(ROOT, dir, f)), u = b[0] === 0x1f && b[1] === 0x8b ? zlib.gunzipSync(b) : b; return u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength); };
+    for (const m of fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/<script src="(data\/(\d+)_[^"]+\.js)"/g)) if (+m[2] > 7) run(m[1]);
+    ['pada-engine', 'pali-sinhala', 'vakya', 'atuwa', 'ai-message'].forEach(f => run(`js/${f}.js`));
+    const { PadaEngine: E, PaliSinhala: PS, Vakya: V, Atuwa: AT } = w;
+    E.setLoader(async f => run('data/9_padakosa/' + f)); E.setAttLoader(async f => run('data/10_atthakatha/' + f));
+    PS.setRoman(E.toRoman); PS.setLoader(bin('data/16_pali_sinhala/')); V.setLoader(bin('data/12_bjt/')); AT.setLoader(bin('data/14_atuwa/'));
+    return E.ready().then(() => ({ E, V, M: w.PaliMessage({ E, V, PS, AT }) }));
+}
+const engine = () => { if (!wait) { wait = Promise.resolve().then(boot); wait.catch(() => { wait = null; }); } return wait; };
+
+// → { error } හෝ { text }
+async function translate({ text, want = 'full', continued = false }) {
+    const { V, M } = await engine(), t = String(text).normalize('NFC').trim(), w = WANT[want];
+    if (!V.tokens(t).length) return { error: 'පාළි පාඨයක් දෙන්න (සිංහල අකුරින් හෝ රෝම අකුරින්).' };
+    const list = M.chunks(t, w), q = list[0], rest = list.length - 1, used = [];
+    const parts = await M.search(q); for (const p of parts) p.at = await M.atSearch(p.text).catch(() => null);
+    const msg = await M.message(q, parts, '', b => used.push(...b), LIM), bj = parts.some(p => p.found.length);
+    const src = [bj && 'බුද්ධ ජයන්ති පරිවර්තනය (tipitaka.lk)', used.length && 'අට්ඨකථා/ටීකා: ' + used.join(', ') + ' (© Vipassana Research Institute)', 'පද විග්‍රහය: Digital Pāḷi Dictionary, පාලි-සිංහල ශබ්දකෝෂ'].filter(Boolean).join('; ');
+    const next = rest ? `\n\n# Next part\nThe text is long, so this result covers only its first part, the text in <pali_text>. ${rest} more part${rest > 1 ? 's' : ''} remain${rest > 1 ? '' : 's'}. Write the answer for this part, then call rs_translate again with only the remaining text, the same want, and continued: true, until all of it is done. The remaining text begins: “${list[1].slice(0, 80)}”` : '';
+    return { text: `${continued ? 'Same method and answer format as in the first rs_translate result.' : PROMPT.systemFor(w)}\n\n# Text and reference material\n${msg}\n\n# Sources used\n${src}\nAfter the answer, add one short line naming these sources and saying that this is an AI translation that may contain errors.${next}` };
+}
+module.exports = { translate, WANT };
