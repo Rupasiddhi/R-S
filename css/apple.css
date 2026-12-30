@@ -286,3 +286,13 @@ html.night-mode .khanda-icon { filter: invert(1) hue-rotate(180deg); }
 .deriv-part td, .pv-part-h { font-weight: 700; color: var(--theme-primary); background: var(--theme-tint-strong); }
 .pv-part-h { padding: 0.5rem 0.8rem; border-radius: 10px; margin: 0.5rem 0 0.2rem; }
 .pv-whole { display: block; margin: 0.4rem 0 1rem; } .pv-whole p { margin: 0.25rem 0; font-size: 1.2rem; line-height: 1.8; } .pv-whole small { color: var(--text-muted); }
+
+/* AI: ලබාගන්නා දේ තේරීම */
+.ai-want { border: 0; padding: 0; margin: 0 0 0.9rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr)); gap: 0.5rem; }
+.ai-want legend { font-weight: 600; margin-bottom: 0.45rem; padding: 0; }
+.ai-want label { display: flex; gap: 0.5rem; align-items: flex-start; padding: 0.55rem 0.7rem; border: 1.5px solid var(--border-soft); border-radius: 12px; cursor: pointer; }
+.ai-want label.on { border-color: var(--theme-primary); background: var(--theme-tint); }
+.ai-want label:focus-within { outline: 2px solid var(--theme-primary); outline-offset: 2px; }
+.ai-want input { margin-top: 0.35rem; accent-color: var(--theme-primary); flex: none; }
+.ai-want b { display: block; line-height: 1.5; } .ai-want small { display: block; color: var(--text-muted); line-height: 1.5; }
+.ai-want:disabled { opacity: 0.55; } .ai-want:disabled label { cursor: default; }
