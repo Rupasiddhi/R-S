@@ -212,6 +212,8 @@ const ASSETS_TO_CACHE = [
   './js/ai-message.js',
   './js/vakya-view.js',
   './js/vutta.js',
+  './js/pdf-md.js',
+  './js/gatha-md.js',
   './js/vutta-view.js',
   './data/21_vutta/vutta.json',
   './data/9_padakosa/core.js',
