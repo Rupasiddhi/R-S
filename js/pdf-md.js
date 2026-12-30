@@ -1,9 +1,9 @@
 /* Markdown පාඨයක් → PadaPdf කොටස් (blocks). AI එක ලියූ පිළිතුර හා ඇප් එකේ සූත්‍ර / සාධන පාඨ සඳහා. */
 (function (root) {
     'use strict';
-    // **තද**, *ඇල*, `කේත`, [නම](සබැඳිය) → [[පාඨය, style], …]
+    // ~අ~ (ලොප් වූ අකුර), **තද**, *ඇල*, `කේත`, [නම](සබැඳිය) → [[පාඨය, style], …]
     function runs(t) {
-        const o = []; t.replace(/!?\[([^\]]*)\]\((?:[^()]|\([^)]*\))*\)/g, '$1').replace(/<br\s*\/?>/gi, '\n').split(/(\*\*.+?\*\*)/).forEach(x => { const b = /^\*\*.+\*\*$/.test(x), s = (b ? x.slice(2, -2) : x).replace(/(^|[\s(“])\*([^*\s][^*]*)\*(?=[\s).,;:”?!]|$)/g, '$1$2').replace(/`([^`]*)`/g, '$1').replace(/\\([*_#|`>-])/g, '$1'); if (!s) return; const q = o.length && s.match(/^[,;:.)”’?!]+/); if (q) { o[o.length - 1][0] += q[0]; if (s.length > q[0].length) o.push([s.slice(q[0].length), b ? 'b' : '']); } else o.push([s, b ? 'b' : '']); });   // විරාම ලකුණ පෙර වචනයෙන් වෙන් නොවේ
+        const o = []; t.replace(/!?\[([^\]]*)\]\((?:[^()]|\([^)]*\))*\)/g, '$1').replace(/<br\s*\/?>/gi, '\n').split(/(\*\*.+?\*\*|~{1,2}[^~\s][^~\n]{0,30}~{1,2})/).forEach(x => { if (/^~.+~$/.test(x)) { o.push([x.replace(/~/g, ''), 'x']); return; } const b = /^\*\*.+\*\*$/.test(x), s = (b ? x.slice(2, -2) : x).replace(/(^|[\s(“])\*([^*\s][^*]*)\*(?=[\s).,;:”?!]|$)/g, '$1$2').replace(/`([^`]*)`/g, '$1').replace(/\\([*_#|`>-])/g, '$1'); if (!s) return; const q = o.length && s.match(/^[,;:.)”’?!]+/); if (q) { if (o[o.length - 1][1] === 'x') { o.push([s, b ? 'b' : '']); return; } o[o.length - 1][0] += q[0]; if (s.length > q[0].length) o.push([s.slice(q[0].length), b ? 'b' : '']); } else o.push([s, b ? 'b' : '']); });   // විරාම ලකුණ පෙර වචනයෙන් වෙන් නොවේ
         return o.length ? o : [['', '']];
     }
     const flat = t => runs(t).map(r => r[0]).join('');
@@ -19,6 +19,8 @@
             if (/^\s*>/.test(l)) { const q = []; for (; i < L.length && /^\s*>/.test(L[i]); i++) q.push(L[i].replace(/^\s*>\s?/, '')); i--; B.push({ t: 'quote', runs: runs(q.join('\n').trim()) }); continue; }
             if ((m = l.match(/^\s*[-*•]\s+(.*)$/))) { B.push({ t: 'text', runs: runs(m[1]), dot: 1, after: 4 }); continue; }
             if ((m = l.match(/^\s*(\d{1,3}[.)])\s+(.*)$/))) { B.push({ t: 'li', no: m[1], runs: runs(m[2]) }); continue; }
+            if ((m = l.match(/^\s*=\s*(\S.{0,80})$/))) { B.push({ t: 'p', runs: [['= ', 'b'], ...runs(m[1]).map(r => [r[0], 'b'])] }); continue; }   // සිද්ධ රූපය
+            if (l.length < 80 && !/^\s|[.:;,]$/.test(l) && /^\s+1\. /.test(L[i + 1] || '')) { B.push({ t: 'sub', text: flat(l) }); continue; }              // සාධනයේ පදය
             B.push({ t: 'p', runs: runs(l.trim()) });
         }
         return B;
