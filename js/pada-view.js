@@ -109,11 +109,15 @@
     const vivOf = g => (g && g.viv && on('att', 'tik') ? g.viv.gl.filter(x => !x.src || on(x.src.layer === 'a' ? 'att' : 'tik')) : []);
     const vivLine = x => `<span lang="pi">“<b>${S(x.head)}</b>${/ti$/.test(x.head) ? '' : 'ති'} ${esc(paliText(x.text))}”</span>`;
     const vivHtml = (g, n) => vivOf(g).slice(0, n).map(x => `<blockquote class="pv-q"><p lang="pi"><b>${S(x.head)}</b> — ${paliHtml(x.text)}</p>${x.src ? citeHtml(x.src) : '<cite>අට්ඨකථා · ටීකා</cite>'}</blockquote>`).join('');
+    const MK = window.MahaKosa; if (MK) { MK.setRoman(E.toRoman); MK.setLoader(async f => { const r = await fetch('data/25_maha_kosa/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); return r.arrayBuffer(); }); }
+    // සන්න හා පොත්වල අර්ථ: ලියූ රූපයේම අර්ථ; නැත්නම් එම පදයේ වෙනත් රූපවල, රූපය වරහන් තුළ
+    const mkOf = g => { const l = (g.mk || []).filter(x => !/^[අඋ]$/.test(x.code)), a = l.filter(x => x.same); return a.length ? a : l.slice(0, 8); };
+    const mkSi = g => uniq(mkOf(g).slice(0, 10).map(x => (x.same ? x.si : `${x.si} (${x.pali})`))), mkBy = g => [...new Set(mkOf(g).slice(0, 10).map(x => x.src.split(',')[0]))].slice(0, 4).join(', ');
     async function loadViv() {
         const r = ST.res, my = seq; if (!VV || !r) return;
         const main = r.analyses[ST.a], all = [...r.analyses.slice(0, 12), ...Object.values(r.partInfo || {}).flatMap(l => (l || []).slice(0, 1))].filter(g => g && g.r); if (!r.analyses.length) { r.vg = r.vg || { r: { lemma: r.w } }; all.push(r.vg); }
         try {
-            await Promise.all(all.map(async g => { if (!g.viv) g.viv = await VV.find(r.analyses.includes(g) || g === r.vg ? r.w : g.r.lemma, [g.r.lemma, E.basicForm && g !== r.vg ? E.basicForm(g) : '']); }));
+            await Promise.all(all.map(async g => { const a = [r.analyses.includes(g) || g === r.vg ? r.w : g.r.lemma, [g.r.lemma, E.basicForm && g !== r.vg ? E.basicForm(g) : '']]; if (!g.viv) g.viv = await VV.find(...a); if (MK && !g.mk) g.mk = await MK.find(...a).catch(() => []); }));
             if (my !== seq) return; paintViv();
             const m = main || r.vg; if (AT && m) await Promise.all(m.viv.gl.slice(0, 6).map(async x => { if (!x.src) x.src = await AT.para(x.para); }));
             if (m && m.viv && !m.viv.ok) { const h = m.viv.gl.splice(0, 6), y = x => (x.src && x.src.layer !== 'a' ? 1 : 0); m.viv.gl.unshift(...h.sort((x, z) => y(x) - y(z))); m.viv.ok = 1; }      // අට්ඨකථා මුලින්, ඉන්පසු ටීකා
@@ -122,13 +126,13 @@
     }
     function paintViv() {
         const r = ST.res, g = r.analyses[ST.a], b = document.getElementById('padaSum'), k = document.getElementById('padaPick'), v = document.getElementById('padaViv'); if (b && g) b.innerHTML = sumCard(g); if (k) k.innerHTML = pickHtml(r);
-        if (v && r.vg && vivOf(r.vg).length) v.innerHTML = card('📖 අට්ඨකථා හා ටීකා අනුව අර්ථය', `${r.vg.viv.si.length ? `<p class="pv-sum">${esc(r.vg.viv.si.join(' · '))}</p>` : ''}${vivHtml(r.vg, 5)}`);
+        if (v && r.vg && (vivOf(r.vg).length || (r.vg.mk || []).length)) v.innerHTML = !vivOf(r.vg).length ? card('📖 සන්න හා පොත් අනුව අර්ථය', `<p class="pv-sum">${esc(mkSi(r.vg).join(' · '))}</p><p class="pv-hint">${esc(mkBy(r.vg))}</p>`) : card('📖 අට්ඨකථා හා ටීකා අනුව අර්ථය', `${r.vg.viv.si.length ? `<p class="pv-sum">${esc(r.vg.viv.si.join(' · '))}</p>` : ''}${vivHtml(r.vg, 5)}`);
         document.querySelectorAll('.pv-partviv').forEach(e => { const x = (r.partInfo || {})[e.dataset.p]; if (x && x[0]) e.innerHTML = sumHtml(x[0]); });
     }
     function siSources(g, main) {
         const d = on('dict') ? dictSi(dictOf(g)) : [], p = on('dict') ? dpdSi(g) : [];
         return [['අට්ඨකථා · ටීකා අනුව', 'පහත පාළි විවරණ අනුව සකස් කළ සිංහල', attSi(g)], main ? ['බුද්ධ ජයන්ති ත්‍රිපිටක පරිවර්තනය', 'මේ රූපයට යෙදූ වචන; ස්වයංක්‍රීයව සොයාගත්', bjtSi()] : null,
-            ...d.map((x, i) => [PS.SRC[i].name, PS.SRC[i].by, x]), PB ? [PB.NAME, PB.BY, pbSi(g)] : null, [DPD, siOk(g) ? 'තහවුරු කළ පරිවර්තන ඇතුළත්' : 'නොතහවුරු පරිවර්තනය', p]].filter(x => x && x[2].length);
+            MK && on('dict') ? ['සන්න හා පොත්', mkBy(g), mkSi(g)] : null, ...d.map((x, i) => [PS.SRC[i].name, PS.SRC[i].by, x]), PB ? [PB.NAME, PB.BY, pbSi(g)] : null, [DPD, siOk(g) ? 'තහවුරු කළ පරිවර්තන ඇතුළත්' : 'නොතහවුරු පරිවර්තනය', p]].filter(x => x && x[2].length);
     }
     // AI මගින් සකස් කළ සිංහල: වෙනත් මූලාශ්‍ර සමඟ මිශ්‍ර නොකර, සෑම විටම "AI" ලෙස නම් කර
     function aiSources(g, l) {
@@ -244,22 +248,22 @@
         const g0 = g && g.r.root && E.root(g.r.root) ? E.root(g.r.root)[0] : 0; dh.sort((a, b) => (b.gana === g0) - (a.gana === g0));
         // සෙවූ පදයම ධාතු නාමයක් නම් (හු, පච …) එම ධාතුද
         if (isRoot) SN.dhatu([r.w]).forEach(x => { if (!dh.some(y => y.at === x.at)) dh.push(x); });
-        const dt = await DT.ready().then(() => DT.find([bare && E.citedRoot(g.r.root), bare, !g && r.w], [r.w, ...(g ? [g.r.lemma, E.basicForm(g)] : [])], g0)).catch(e => { console.error(e); return null; });
+        const dt = await DT.ready().then(() => DT.find([bare && E.citedRoot(g.r.root), bare, !g && r.w], [r.w, ...(g ? [g.r.lemma, E.basicForm(g)] : [])], g0)).then(d => (MK ? MK.fillDhatu(d).catch(() => d) : d)).catch(e => { console.error(e); return null; });
         const forms = g ? [g.r.lemma, E.basicForm(g), ...(g.pat >= 0 ? [].concat(...(E.patternTable(g) || []).map(c => c.forms)) : [])] : [];
         return { dh, dt, isRoot, own: isRoot && !!dh[0] && dh[0].roots.includes(r.w), men: SN.mentions([r.w, ...forms]).slice(0, 60) };
     }
     /* ධාත්වත්ථවණ්ණනාව හා ධාතුපාඨය: ධාතුව, අර්ථය, ගණය හා පොතේම විග්‍රහ. පාඨය පොතේ ඇති සැටියෙනි */
     const dtText = (t, mk) => esc(t).replace(/[\u0d80-\u0dff\u200d]+/g, w => { const r = E.toRoman(w); return `<span class="pv-w${mk && mk(r) ? ' pv-hit' : ''}" data-w="${r}">${w}</span>`; });
     const dtTag = x => (x.def ? ' <small>· ✍️ මේ පදය විග්‍රහ කර ඇත</small>' : x.own.length ? ' <small>· මේ පදය සඳහන් වේ</small>' : '');
-    const dtEntry = (x, i, n, mk) => `<div class="pv-mean"><span class="pv-mhead"><b>${x.roots.map(esc).join(' · ')}</b>${x.ganaName ? ` <small>${esc(x.ganaName)} ගණය</small>` : ''}</span><span class="pv-msi"><b lang="pi">${dtText(x.artha)}</b></span>
+    const dtEntry = (x, i, n, mk) => `<div class="pv-mean"><span class="pv-mhead"><b>${x.roots.map(esc).join(' · ')}</b>${x.ganaName ? ` <small>${esc(x.ganaName)} ගණය</small>` : ''}</span><span class="pv-msi"><b lang="pi">${dtText(x.artha)}</b>${x.si ? ` — ${esc(x.si)}` : ''}</span>
             <details class="pv-tense" ${i || !n ? '' : 'open'}><summary>පොතේ විවරණය (අංක ${esc(x.no)})${dtTag(x)}</summary><blockquote class="pv-q"><p lang="pi">${dtText(x.text, mk).replace(/\n/g, '<br>')}</p>${x.notes.map(t => `<p class="pv-hint">* ${esc(t)}</p>`).join('')}<cite>${esc(DT.NAME)} · අංක ${esc(x.no)}</cite></blockquote></details></div>`;
     function dtHtml() {
         const n = ST.sn, d = n && n.dt; if (!on('sadd') || !dtSome(d)) return '';
         const g = ST.res.analyses[ST.a], ws = [ST.res.w, ...(g ? [g.r.lemma, E.basicForm(g)] : [])].map(DT.rom), mk = w => ws.includes(DT.rom(w));
         return card('🌱 ධාතුව — ධාත්වත්ථවණ්ණනාව හා ධාතුපාඨය අනුව', `${d.v.length > 1 ? '<p class="pv-hint">එකම රූපයේ ධාතු කිහිපයකි. පදයේ අර්ථයට ගැළපෙන ධාතුව තෝරාගන්න.</p>' : ''}${d.v.length ? `<div class="pv-means">${d.v.map((x, i) => dtEntry(x, i, 1, mk)).join('')}</div>` : ''}
             ${d.d.length ? `<h4 class="pv-ch">${d.v.length ? 'පොත මේ පදය වෙනත් ධාතුවකින්ද විග්‍රහ කරයි' : 'පොත මේ පදය විග්‍රහ කරන තැන්'}</h4><div class="pv-means">${d.d.map((x, i) => dtEntry(x, i, !d.v.length, mk)).join('')}</div>` : ''}
-            ${d.p.length ? `<h4 class="pv-ch">${esc(DT.PNAME)}</h4><ul class="pv-dt">${d.p.map(x => `<li><b lang="pi">${x.roots.map(r => '√' + esc(r)).join(' ')} — ${dtText(x.artha)}</b> <small>(${esc(x.ganaName)}, අංක ${esc(x.no)})</small></li>`).join('')}</ul>` : ''}
-            <p class="pv-hint">${esc(DT.NAME)}: ${esc(DT.BY)}. ${esc(DT.PNAME)}: ${esc(DT.PBY)}. පාඨය පොත්වල ඇති සැටියෙනි; පදයක් ස්පර්ශ කර තේරුම බලන්න.</p>`);
+            ${d.p.length ? `<h4 class="pv-ch">${esc(DT.PNAME)}</h4><ul class="pv-dt">${d.p.map(x => `<li><b lang="pi">${x.roots.map(r => '√' + esc(r)).join(' ')} — ${dtText(x.artha)}</b>${x.si ? ` — ${esc(x.si)}` : ''} <small>(${esc(x.ganaName)}, අංක ${esc(x.no)})</small></li>`).join('')}</ul>` : ''}
+            <p class="pv-hint">${esc(DT.NAME)}: ${esc(DT.BY)}. ${esc(DT.PNAME)}: ${esc(DT.PBY)}. පාළි පාඨය පොත්වල ඇති සැටියෙනි; අර්ථයේ සිංහල මේ ඇප් එකට සකස් කළ එකකි. පදයක් ස්පර්ශ කර තේරුම බලන්න.</p>`);
     }
     const snDhatu = (x, i) => {
         const mk = w => x.roots.includes(w) || w === ST.res.w, ids = Array.from({ length: x.n }, (_, k) => x.at + k);
@@ -838,8 +842,8 @@ let SNO = null;
         }
         if (on('sadd') && ST.sn && (want.mean || want.att) && dtSome(ST.sn.dt)) {
             H('ධාත්වත්ථවණ්ණනාව හා ධාතුපාඨය අනුව', 47.5); const d = ST.sn.dt, cut = t => (t.length > 700 ? t.slice(0, t.lastIndexOf(' ', 700)) + ' …' : t);
-            [...d.v.slice(0, 3), ...d.d.slice(0, 2)].forEach(x => { P([`${x.roots.join(' · ')} — ${x.artha}`, 'b'], [x.ganaName ? `  (${x.ganaName} ගණය)` : '', 'm']); if (x.text) B.push({ t: 'quote', runs: cut(x.text), cite: `${DT.NAME} · අංක ${x.no}` }); });
-            d.p.forEach(x => P([`${x.roots.map(r => '√' + r).join(' ')} — ${x.artha}`, 'b'], [`  (${x.ganaName}) — ${DT.PNAME}, අංක ${x.no}`, 'm']));
+            [...d.v.slice(0, 3), ...d.d.slice(0, 2)].forEach(x => { P([`${x.roots.join(' · ')} — ${x.artha}`, 'b'], x.si ? ` — ${x.si}` : '', [x.ganaName ? `  (${x.ganaName} ගණය)` : '', 'm']); if (x.text) B.push({ t: 'quote', runs: cut(x.text), cite: `${DT.NAME} · අංක ${x.no}` }); });
+            d.p.forEach(x => P([`${x.roots.map(r => '√' + r).join(' ')} — ${x.artha}`, 'b'], x.si ? ` — ${x.si}` : '', [`  (${x.ganaName}) — ${DT.PNAME}, අංක ${x.no}`, 'm']));
         }
         if (on('sadd') && ST.sn && (want.mean || want.att) && (ST.sn.dh.length || ST.sn.men.length)) {
             H('සද්දනීතිය අනුව', 48);

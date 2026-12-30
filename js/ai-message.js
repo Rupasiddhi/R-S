@@ -2,7 +2,7 @@
    ඇප් එකටත් (js/vakya-view.js) Claude සම්බන්ධතාවටත් (api/_lib/translate.js) පොදුය. */
 (function (root) {
     'use strict';
-    root.PaliMessage = function ({ E, V, PS, AT }) {
+    root.PaliMessage = function ({ E, V, PS, AT, VV, MK }) {
     const S = E.toSinhala, MAXW = 150;
     const plain = t => t.replace(/\*\*|__|\$\$|\{[^}]*\}/g, '');
     const sinh = t => t.replace(/‘‘/g, '“').replace(/’’/g, '”').replace(/[A-Za-zāīūṅñṭḍṇḷṃṁĀĪŪṄÑṬḌṆḶṂṀ]+/g, w => S(w.toLowerCase().replace(/ṁ/g, 'ṃ')));
@@ -59,13 +59,21 @@
     async function message(q, parts, prev, onUsed, lim = {}) {
         const L = Object.assign({ bj: 9000, at: 12000, n: 16 }, lim); if (PS) await PS.ready().catch(() => null);
         const siOf = x => { const u = PS ? [...new Set(PS.find([x.r.lemma, E.basicForm(x)]).flatMap(e => PS.units(e.html).slice(0, 4)))].slice(0, 6) : []; return u.length ? ` | සිංහල ශබ්දකෝෂ (අටුවා-ටීකා හා ජයන්ති පරිවර්තනයට පසුව පමණක් බලන්න): ${u.join(', ')}` : ''; };
+        /* අර්ථ පෙළගැස්ම: අටුවා-ටීකා විවරණ, සන්න හා පොත් (මහා කෝෂය), මුද්‍රිත ශබ්දකෝෂ, අවසානයට DPD */
+        const cutTo = (t, k) => (t.length > k ? t.slice(0, k).replace(/\s+\S*$/, '') + '…' : t);
+        const srcOf = async (w, r) => {
+            const nm = (r.analyses || []).slice(0, 3).flatMap(x => [x.r.lemma, E.basicForm(x)]), v = VV ? await VV.find(w, nm).catch(() => null) : null, m = MK ? (await MK.find(w, nm).catch(() => [])).filter(x => !/^[අඋ]$/.test(x.code)) : [], same = m.filter(x => x.same);
+            const gl = v ? v.gl.slice(0, 2).map(x => `${sinh(x.head)}: ${cutTo(sinh(x.text), 110)}`) : [], sn = (same.length ? same : m).slice(0, 4).map(x => `${x.same ? '' : x.pali + ' '}${x.si}`);
+            return `${gl.length ? ` | අටුවා-ටීකා විවරණ: ${gl.join(' ॥ ')}` : ''}${v && v.si.length ? ` | ඒ අනුව සිංහල: ${v.si.slice(0, 3).join(', ')}` : ''}${sn.length ? ` | සන්නවල: ${[...new Set(sn)].join(', ')}` : ''}`;
+        };
         const seen = new Set(), rows = [];
         for (const w of V.tokens(q).slice(0, MAXW)) {
             if (seen.has(w.r)) continue; seen.add(w.r); const r = await E.analyze(w.r).catch(() => null); if (!r) continue;
-            const g = x => `${x.r.lemma} [${x.r.pos}] ${x.inflected.slice(0, 4).map(l => l.verb ? `${l.tense} ${l.person} ${l.num}` : l.kase ? `${l.gender || ''} ${l.kase} ${l.num}` : '').filter(Boolean).join(' / ')} = ${x.senses.slice(0, 2).map(s => s.en).filter(Boolean).join('; ')}${siOf(x)}`;
+            const g = x => `${x.r.lemma} [${x.r.pos}] ${x.inflected.slice(0, 4).map(l => l.verb ? `${l.tense} ${l.person} ${l.num}` : l.kase ? `${l.gender || ''} ${l.kase} ${l.num}` : '').filter(Boolean).join(' / ')}${siOf(x)} | DPD: ${x.senses.slice(0, 2).map(s => s.en).filter(Boolean).join('; ')}`;
             const t = r.analyses && r.analyses.length ? r.analyses.slice(0, 3).map(g).join(' || ') : r.splits && r.splits.length ? 'sandhi: ' + r.splits.slice(0, 2).map(s => s.parts.join(' + ')).join(' or ') : 'unknown';
-            rows.push(`${S(w.r)} (${w.r}): ${t}`);
+            rows.push(`${S(w.r)} (${w.r})${await srcOf(w.r, r)}: ${t}`);
         }
+        const ph = MK ? (await MK.phrases(q).catch(() => [])).slice(0, 12) : []; if (ph.length) rows.push('සන්නවල වාක්‍ය ඛණ්ඩ: ' + ph.map(x => `${x.pali} = ${x.si}`).join('; '));
         const bj = parts.filter(p => p.found.length).map(p => p.found[0].entries.map(e => `${plain(e.pali)}\n→ ${plain(e.sinh)}`).join('\n')).join('\n\n').slice(0, L.bj);
         const at = parts.filter(p => p.at), un = [...new Map(at.flatMap(p => p.at.notes).map(x => [x.p.i, x])).values()], k = Math.max(400, Math.min(1300, Math.floor(L.at / (un.length || 1))));
         const cx = at.filter(p => !p.found.length && p.at.found.length).slice(0, 4).flatMap(p => p.at.ctx || []).map(q => sinh(AT.excerpt(q.text, 0, 600) || q.text).replace(/\*\*/g, '')).join('\n\n');

@@ -36,5 +36,5 @@
         D.p.forEach((p, i) => { const raw = p[4].toLowerCase(), t = raw.replace(/\*\*/g, ''), m = t.match(re); if (m) out.push([(sadd.test(raw) ? 4 : 0) + (bold.test(raw) ? 3 : 0) + Math.min(2, m.length * 0.5), i]); });
         return out.sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[1]);
     }
-    root.Saddaniti = { ready, dhatu, mentions, para, isRoot: w => !!byRoot && byRoot.has(w), GANA, setLoader(f) { load = f; } };
+    root.Saddaniti = { ready, SI, dhatu, mentions, para, isRoot: w => !!byRoot && byRoot.has(w), GANA, setLoader(f) { load = f; } };
 })(typeof window !== 'undefined' ? window : globalThis);

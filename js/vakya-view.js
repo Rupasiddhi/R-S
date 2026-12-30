@@ -9,7 +9,7 @@
         const r = await fetch(DIR + f); if (!r.ok) throw new Error(f + ' ' + r.status); return r.arrayBuffer();
     });
     // පාඨය සෙවීම හා AI පණිවිඩය: js/ai-message.js
-    const { plain, sinh, atCite, chunks, search, atSearch, message } = window.PaliMessage({ E, V, PS: window.PaliSinhala, AT: window.Atuwa });
+    const { plain, sinh, atCite, chunks, search, atSearch, message } = window.PaliMessage({ E, V, PS: window.PaliSinhala, AT: window.Atuwa, VV: window.Vivarana, MK: window.MahaKosa });
     const aiChunks = (q, w) => chunks(q, w || wantNow);
     const T = { q: '', parts: null, ai: null, words: [], busy: 0, err: 0 }; let seq = 0;
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
