@@ -21,10 +21,12 @@ const MD = '# අප්පමාද ගාථාව\n\nමෙය **පරීක�
     assert.strictEqual(await run({ title: 'අප්පමාද ගාථාව', subtitle: 'ධම්මපදය 21', content: MD }, 'අප්පමාද ගාථාව.pdf', 0), 1);
     assert((await run({ title: 'සරා සරෙ ලොපං / පුරිසෙන', items: ['sutta:13', 'pada:01b_pullinga_sadhana:1', 'sadhana:purisena', 'book:palibhasavatarana-1:5'] }, 'සරා සරෙ ලොපං පුරිසෙන.pdf', 1)) > 3);
     const a = call({ title: 'x', items: ['sutta:13', 'sadhana:purisena', 'book:palibhasavatarana-1:5'] }).structuredContent.app; assert(!/id: |form ලෙස|පිළිතුරේ පොතේ/.test(a) && a.includes('පුරිසෙන'));
+    assert.strictEqual(a.split('\nඅජ්ජුපොසථො\n  1.').length, 2);
     // බාගැනීම නොදෙන ඇප්: වෙබ් අඩවියේ pdf.html, පාඨය # කොටසේ (සේවාදායකයට නොයයි)
     const args = { title: 'අප්පමාද ගාථාව', content: MD }; await show(args, call(args), {}, 'light'); await ready(); await fr.locator('#go').click(); await p.waitForFunction(() => window.got.some(m => m.method === 'ui/open-link'));
     const url = await p.evaluate(() => window.got.find(m => m.method === 'ui/open-link').params.url); assert(url.startsWith('https://rupasiddhi.github.io/R-S/pdf.html#') && url.length < 4000, url.length);
     await p.goto(url.replace('https://rupasiddhi.github.io/R-S', 'http://localhost:8123')); await p.locator('#go:not([disabled])').waitFor(); const d = p.waitForEvent('download'); await p.locator('#go').click(); assert(['අප්පමාද ගාථාව.pdf', 'download'].includes((await d).suggestedFilename()));   // 'download': UTF-8 නොවන locale එකකදී Chromium
     assert(await p.evaluate(() => { const l = PdfMd.blocks('| a | b |\n|---|---|\n| 1 |\n\n---\n<script>x</script>'); return l.length === 2 && l[0].t === 'cols' && l[0].rows.length === 1; }));
+    assert(await p.evaluate(() => { const l = PdfMd.blocks('ලොකග්ගපුග්ගලො\n  1. ලොක් - ~අ~ + අග්ග — සරා සරෙ ලොපං.\n  = ලොකග්ගපුග්ගලො'); return l.map(x => x.t).join() === 'sub,li,p' && l[1].runs[1][1] === 'x'; }));
     assert.deepStrictEqual(errs.filter(x => !/service ?worker/i.test(x)), []); await b.close(); console.log('✓ rs_pdf කාඩ්පත හා PDF');
 })().catch(e => { console.error(e); process.exit(1); });

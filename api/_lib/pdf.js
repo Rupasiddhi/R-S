@@ -14,11 +14,13 @@ function page() {
 }
 // AI එකට පමණක් අදාළ පේළි හා අයිතම id PDF එකෙන් ඉවත් කරයි; ග්‍රන්ථ පාඨය වෙනස් නොකරයි
 const tidy = t => t.replace(/^\((.*?);? ?id: [^)\s]+\)$/gm, (m, a) => (a ? `(${a})` : '')).replace(/^\(රූපයක සම්පූර්ණ සාධනය සඳහා form .*\)$/gm, '').replace(/ පිළිතුරේ පොතේ නම සඳහන් කරන්න\./g, '');
+// දත්තවල එකම පදයේ එකම සාධනය දෙවරක් ඇති විට එක් වරක් පමණක්
+const once = t => t.replace(/(## පද සාධනය[^\n]*\n)([\s\S]*?)(?=\n\n## |$)/g, (m, h, b) => h + [...new Set(b.split(/\n(?=\S)/))].join('\n'));
 function items(ids, get, UserError) {
     return ids.map(id => {
         const s = String(id).normalize('NFC').trim(), m = s.match(/^sadhana:(.+)$/);
         if (m) { const f = D.findPada(m[1]), l = f.head.length ? f.head.map(e => D.renderPada(e)) : f.form.map(e => D.renderPada(e, D.sinhala(m[1]))); if (!l.length) throw new UserError(`“${m[1].slice(0, 60)}” සඳහා සකස් කළ සාධනයක් මෙහි නැත.`); return tidy(l.join('\n\n')); }
-        const e = get(s); return tidy(e.book ? D.renderBook(e) : e.r.derivations ? D.renderPada(e) : D.renderSutta(e));
+        const e = get(s); return tidy(e.book ? D.renderBook(e) : e.r.derivations ? D.renderPada(e) : once(D.renderSutta(e)));
     }).join('\n\n');
 }
 function make(a, get, UserError) {
