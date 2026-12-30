@@ -1,0 +1,19 @@
+// ධාවනය: node tests/pothgula.test.js — පොත්ගුල (js/pothgula.js, data/23_pothgula, rs_library, rs_nirutti)
+'use strict';
+const assert = require('assert'), L = require('../api/_lib/pothgula.js'), P = globalThis.Pothgula, D = require('../api/_lib/data.js'), mcp = require('../api/mcp.js');
+const call = (name, args) => new Promise(ok => mcp({ method: 'POST', body: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } } }, { setHeader() {}, end(x) { const r = JSON.parse(x).result; ok(Object.assign(r, { t: r.content[0].text })); } }));
+(async () => {
+    const M = await P.ready(); assert.strictEqual(M.books.length, 11);
+    for (const b of M.books) { const B = await P.book(b.id); assert(B.length === b.n && b.toc.length === b.n && B.every(x => x[1] && x[0] >= 1 && x[0] <= 3 && !/\[\*\d|undefined|\*{4}/.test(x[2])), b.id); assert(!B.some(x => /සංස්කාරක සටහන|සංශෝධන සටහන/.test(x[1])), b.id); }
+    // සූත්‍ර සම්බන්ධතා: සෑම එකක්ම පවතින සූත්‍රයකට හා නම ගැළපෙන කොටසකට
+    const db = D.load(), k = t => P.key(t).replace(/ළ/g, 'ල').replace(/ණ/g, 'න'); let same = 0, n = 0;
+    for (const [s, l] of Object.entries(M.sutta)) { const e = db.byId.get('sutta:' + s); assert(e, s); for (const [id, i, j] of l) { const B = await P.book(id), t = id === 'balavatara-puccha' ? B[i][2].split('\n')[j] : B[i][1]; n++; if (k(t).includes(k(e.name).slice(0, 12))) same++; } }
+    assert(n > 700 && same / n > 0.93, `${same}/${n}`);
+    const w = await P.word(['buddha']); assert(w.voc.length && w.suci.some(x => /බුධ/.test(x.text)) && w.voc.every(x => x.si && !/\*/.test(x.si)));
+    assert((await P.word(['පන'])).nip[0].title === 'පන' && !(await P.word(['zzz'])).suci.length); assert((await P.word(['saṅgha'])).voc.length);
+    const r = await P.search('sarā sare'); assert(r.total > 3 && r.hits[0].text.length); assert(!(await P.search('ඤඤඤඤ')).total && !(await P.search('')).total);
+    const q = await P.part(...M.sutta['13'].find(x => x[0] === 'balavatara-puccha')); assert(q.includes('සරා සරෙ ලොපං') && q.split('\n').length < 100);
+    for (const [n, a, x] of [['rs_library', {}, 'tatvadipika'], ['rs_library', { sutta: '13' }, 'තත්වදීපිකාව'], ['rs_library', { query: 'උපසග්ග', book: 'nipataratanakara' }, 'section:'], ['rs_library', { book: 'tatvadipika' }, 'පටුන'], ['rs_library', { book: 'nipataratanakara', section: '5' }, 'නිපාතරතනාකරය'], ['rs_nirutti', { word: 'buddho' }, 'සුභූති'], ['rs_nirutti', { word: 'පන' }, 'නිපාතරතනාකරය'], ['rs_sutta', { number: '13' }, 'rs_library']]) { const r = await call(n, a); assert(!r.isError && r.t.includes(x) && !/undefined|\[object|\u0002/.test(r.t), n + JSON.stringify(a) + r.t.slice(0, 200)); }
+    for (const [n, a] of [['rs_library', { book: 'zz' }], ['rs_library', { book: 'tatvadipika', section: '9999' }], ['rs_library', { sutta: '9999' }], ['rs_nirutti', { word: '!!' }]]) assert((await call(n, a)).isError, JSON.stringify(a));
+    console.log('pothgula: OK', `${same}/${n}`);
+})().catch(e => { console.error(e); process.exit(1); });

@@ -497,7 +497,7 @@ function hideSidebarMenu() {
  * සූත්‍රයක් තෝරා ගැනීම සහ අදාළ Renderer එක කැඳවීම
  */
 function selectSuttaItem(suttaNum, subId) {
-    try { return _selectSuttaItemCore(suttaNum, subId); } finally { try { renderSuttaPager(suttaNum, subId); } catch (e) {} try { appHistoryPush({ sub: subId, num: suttaNum, khanda: AppState.activeKhandaKey }); } catch (e) {} }
+    try { return _selectSuttaItemCore(suttaNum, subId); } finally { try { renderSuttaPager(suttaNum, subId); } catch (e) {} try { if (window.pothgulaSutta) window.pothgulaSutta(suttaNum, subId); } catch (e) {} try { appHistoryPush({ sub: subId, num: suttaNum, khanda: AppState.activeKhandaKey }); } catch (e) {} }
 }
 
 function _selectSuttaItemCore(suttaNum, subId) {
@@ -985,6 +985,8 @@ window.addEventListener('popstate', (e) => {
             }
         } else if (st.sources) {
             if (typeof showSources === 'function') showSources({ noHistory: true });
+        } else if (st.pothgula) {
+            if (typeof showPothgula === 'function') showPothgula(st.pothgula, { noHistory: true });
         } else if (st.vakya) {
             if (typeof showVakya === 'function') showVakya(st.vakya === 1 ? '' : st.vakya, { noHistory: true });
         } else if (st.vutta) {
