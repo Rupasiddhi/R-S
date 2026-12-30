@@ -155,4 +155,9 @@ async function vutta({ metre, lines, synonyms_of: syn }) {
     }
     return { text: [...o, SRC].join('\n\n') };
 }
-module.exports = { gatha, vutta, PARTS };
+// පරිවර්තනයට (translate.js): පාඨය ගාථාවක් නම් එහි වුත්ත විග්‍රහය; ගද්‍ය නම් ''
+function verseOnly(X, text) {
+    const r = X.V2.analyse(roman(X.E)(text)), ok = v => (v.P.length >= 2 && v.hit) || (v.P.length >= 4 && (v.nearVatta || v.nearVet || (v.near || []).length)); if (!r.verses.length || !r.verses.every(ok)) return '';
+    return r.verses.map((v, i) => verse({ V: X.V2, S: X.E.toSinhala }, r.syl, v, i, r.verses.length)).join('\n\n');
+}
+module.exports = { gatha, vutta, verseOnly, PARTS, SRC };
