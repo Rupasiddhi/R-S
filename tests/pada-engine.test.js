@@ -56,7 +56,13 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     for (const [q, v] of [['buddhavacanaṃ', 'බුද්ධස්ස වචනං'], ['bhikkhusaṅgho', 'භික්ඛූනං සඞ්ඝො'], ['jarāmaraṇaṃ', 'ජරා ච මරණං ච'], ['mahāsatto', 'මහන්තො ච සො සත්තො ච'], ['tisaraṇaṃ', 'තීණි සරණානි සමාහටානි'], ['avijjā', 'න විජ්ජා'], ['kāḷakeso', 'කාළො කෙසො යස්ස සොයං'], ['dosajo', 'දොසම්හා ජායති']]) { const x = await full(q); assert(x && x.startsWith(v + '|') && x.endsWith('|' + P.toSinhala(q)), q + ' ' + x); }
     for (const q of ['paṭiccasamuppādo', 'dhātusuttaṃ']) { const g = (await P.analyze(q)).analyses.find(x => x.stemSteps.length); assert.strictEqual(g.stemSteps[0].vigSanna, 4, q); assert(!/→/.test(g.stemSteps[0].type)); }
     // ශබ්දකෝෂයේ නැති සමාස පද: පොතේ ඇත්නම් එම සාධනයම වරනැඟූ රූපයටත්
-    for (const [q, re] of [['amaccaputtassa', /^අමච්චස්ස පුත්තො\|.*\|අමච්චපුත්තස්ස$/], ['mahosadhapaṇḍito', /^මහොසධො ච සො පණ්ඩිතො ච\|.*\|මහොසධපණ්ඩිතො$/], ['kaṭhinacīvaraṃ', /^කඨින \+ චීවර\|.*\|කඨිනචීවරං$/]]) { const a = await P.analyze(q), d = P.splitSadhana(a.splits[0], a.partInfo, a.w), x = d && d.steps.map(y => y.formula).concat(d.final).join('|'); assert(re.test(x), q + ' ' + x); }
+    for (const [q, re] of [['amaccaputtassa', /^අමච්චස්ස පුත්තො\|.*\|අමච්චපුත්තස්ස$/], ['mahosadhapaṇḍito', /^මහොසධො ච සො පණ්ඩිතො ච\|.*\|මහොසධපණ්ඩිතො$/], ['kaṭhinacīvaraṃ', /^කඨින \+ චීවරං\|කඨින \+ චීවර~අං~\|කඨින \+ චීවර\|.*\|කඨිනචීවරං$/]]) { const a = await P.analyze(q), d = P.splitSadhana(a.splits[0], a.partInfo, a.w), x = d && d.steps.map(y => y.formula).concat(d.final).join('|'); assert(re.test(x), q + ' ' + x); }
+    // 3f2. "තෙසං විභත්තියො ලොපා ච" හි කෘත්‍යය: අබ්‍යය පුබ්බපද, අලුත්ත, තුං, …සත, සහ විග්‍රහය නිසැක නොවන පද
+    for (const [q, re] of [
+        ['yonisomanasikāro', /^යොනිසො මනසිකාරො\|යොනිසො \+ මනසිකාරො\|යොනිසො~සි~ \+ මනසිකාරො\|යොනිසො \+ මනසිකාර~ඔ~\|යොනිසො \+ මනසිකාර\|යොනිසොමනසිකාර\|.*\|යොනිසොමනසිකාරො$/],
+        ['pāraṅgato', /^පාරං ගතො\|.*\|පාරං \+ ගත~ඔ~\|පාරං \+ ගත\|පාර \+ ං→ඞ් \+ ගත\|/], ['khāditukāmo', /^ඛාදිතුං කාමො\|.*\|ඛාදිතුං \+ කාම~ඔ~\|.*\|ඛාදිතු~ං~ \+ කාම\|/],
+        ['buddhasataṃ', /^බුද්ධානං සතං\|.*\|බුද්ධා~නං~ \+ සත~අං~\|බුද්ධ \+ සත\|/], ['agati', /\|න \+ ගති~සි~\|න \+ ගති\|/],
+        ['satalakkhaṇadhārī', /\|සතලක්ඛණා~නි~ \+ ධාරී\|සතලක්ඛණ \+ ධාරී\|/], ['dhātusuttaṃ', /^ධාතු \+ සුත්තං\|ධාතු \+ සුත්ත~අං~\|ධාතු \+ සුත්ත\|/]]) { const x = await full(q); assert(re.test(x), q + ' ' + x); }
     // ඇප් එකේ ද්වන්ද්ව සාධන සම්පූර්ණයි (තතො ච විභත්තියො …)
     for (const w of ['මාතාපිතරො', 'දම්පතී', 'ජයම්පතිකා', 'හත්ථිගවස්සවළවං']) assert(D["06_samasa_dvanda"].flatMap(i => i.examples || []).filter(e => e.word === w).every(e => e.steps.some(x => /^තතො ච/.test(x.rule)) && e.steps.some(x => /^ලිඞ්ගත්ථෙ/.test(x.rule))), w);
     // 3g. "තෙසං විභත්තියො ලොපා ච": ලොප් වන විභත්තිය කපා පෙන්විය යුතුය (පොතේ සාධන සියල්ල හා සාදන ලද සාධන)

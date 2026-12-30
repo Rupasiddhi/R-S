@@ -28,5 +28,11 @@ const MD = '# අප්පමාද ගාථාව\n\nමෙය **පරීක�
     await p.goto(url.replace('https://rupasiddhi.github.io/R-S', 'http://localhost:8123')); await p.locator('#go:not([disabled])').waitFor(); const d = p.waitForEvent('download'); await p.locator('#go').click(); assert(['අප්පමාද ගාථාව.pdf', 'download'].includes((await d).suggestedFilename()));   // 'download': UTF-8 නොවන locale එකකදී Chromium
     assert(await p.evaluate(() => { const l = PdfMd.blocks('| a | b |\n|---|---|\n| 1 |\n\n---\n<script>x</script>'); return l.length === 2 && l[0].t === 'cols' && l[0].rows.length === 1; }));
     assert(await p.evaluate(() => { const l = PdfMd.blocks('ලොකග්ගපුග්ගලො\n  1. ලොක් - ~අ~ + අග්ග — සරා සරෙ ලොපං.\n  = ලොකග්ගපුග්ගලො'); return l.map(x => x.t).join() === 'sub,li,p' && l[1].runs[1][1] === 'x'; }));
+    {   // සබැඳියක් නැති pdf.html: අලවන ලද AI පිළිතුර → PDF (ChatGPT හි කාඩ්පත නොපෙනෙන විට)
+        await p.setViewportSize({ width: 390, height: 800 }); await p.goto('about:blank'); await p.goto('http://localhost:8123/pdf.html'); await p.locator('#pf').waitFor(); if (D) await p.screenshot({ path: `${D}/paste.png` });
+        await p.fill('#px', process.env.RS_MD ? fs.readFileSync(process.env.RS_MD, 'utf8') : MD); await p.click('#pf button'); await p.locator('#go:not([disabled])').waitFor(); assert.strictEqual(await p.textContent('#t'), process.env.RS_MD ? 'කම්මධාරය සමාසය' : 'අප්පමාද ගාථාව');
+        const dl = p.waitForEvent('download'); await p.click('#go'); const f = await (await dl).path(); assert(fs.readFileSync(f).subarray(0, 5).toString() === '%PDF-'); if (D) { fs.copyFileSync(f, `${D}/pasted.pdf`); await p.screenshot({ path: `${D}/paste2.png`, fullPage: true }); }
+        assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
     assert.deepStrictEqual(errs.filter(x => !/service ?worker/i.test(x)), []); await b.close(); console.log('✓ rs_pdf කාඩ්පත හා PDF');
 })().catch(e => { console.error(e); process.exit(1); });

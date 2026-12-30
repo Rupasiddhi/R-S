@@ -1749,3 +1749,8 @@ RS_EN.add(`
 (කැමති නම් ගරු) ⇒ (heavy if wished)
 කැමති නම් ගරු ⇒ heavy if wished
 `);
+RS_EN.add(`
+මේ සඳහා බොහෝ විට ගෙවන ChatGPT ගිණුමක් අවශ්‍යයි; සමහර නොමිලේ ගිණුම්වලත් ක්‍රියා කරයි. ⇒ This usually needs a paid ChatGPT account; it also works on some free accounts.
+AI පිළිතුරක් PDF කරන්න ↗ ⇒ Make a PDF from an AI answer ↗
+ChatGPT සාදන PDF වල සිංහල අකුරු කැඩේ. පිළිතුර පිටපත් කර මෙහි අලවන්න. ⇒ Sinhala letters break in PDFs made by ChatGPT. Copy the answer and paste it here.
+`);

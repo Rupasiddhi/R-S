@@ -27,13 +27,22 @@
             if (!host) { window.PadaPdf.save(blob, name); say('✓ PDF එක බාගත විය.'); }
             else if (caps.downloadFile) { const r = await req('ui/download-file', { contents: [{ type: 'resource', resource: { uri: 'file:///' + name, mimeType: 'application/pdf', blob: await b64(blob) } }] }); say(r && r.isError ? 'බාගත කිරීම සම්පූර්ණ නොවීය. නැවත උත්සාහ කරන්න.' : '✓ බාගත කිරීම ආරම්භ විය.', r && r.isError); }
             else { const r = await req('ui/open-link', { url: `${window.RS_SITE}/pdf.html#${await pack(D)}` }); say(r && r.isError ? 'පිටුව විවෘත කිරීමට නොහැකි විය.' : 'විවෘත වූ පිටුවෙන් PDF එක බාගන්න.', r && r.isError); }
-        } catch (e) { console.error(e); say('බාගත කිරීමට නොහැකි විය. Claude වෙබ් හෝ desktop ඇප් එකෙන් උත්සාහ කරන්න.', 1); }
+        } catch (e) { console.error(e); say('බාගත කිරීමට නොහැකි විය. නැවත උත්සාහ කරන්න.', 1); }
         busy = 0; $('go').disabled = false;
     });
+    // සබැඳියක් නැතිව විවෘත කළ විට: AI පිළිතුර අලවා PDF එකක් (කාඩ්පත නොපෙනෙන ChatGPT වැනි ඇප් සඳහා)
+    function paste() {
+        $('t').textContent = 'AI පිළිතුරක් PDF කිරීම'; $('pf').hidden = false; $('go').hidden = true; say('');
+        $('pf').addEventListener('submit', async e => {
+            e.preventDefault(); if (busy) return; const content = $('px').value.trim(); if (!content) { say('පාඨය අලවන්න.', 1); return; }
+            const m = content.match(/^\s*#{1,6}\s+(.+)$/m), title = $('pt').value.trim() || (m ? M.runs(m[1]).map(r => r[0]).join('').trim().slice(0, 150) : '') || 'රූපසිද්ධි';
+            $('go').hidden = false; made = ''; await make({ title, subtitle: '', content, app: '', pasted: 1 }); $('go').scrollIntoView({ block: 'nearest' });
+        });
+    }
     if (!host) {
         document.documentElement.classList.add('web');
-        if (location.hash.length > 1) unpack(location.hash.slice(1)).then(d => make({ title: String(d.title || 'රූපසිද්ධි'), subtitle: String(d.subtitle || ''), content: String(d.content || ''), app: String(d.app || '') })).catch(() => say('සබැඳිය සම්පූර්ණ නැත. නැවත Claude වෙතින් ඉල්ලන්න.', 1));
-        else say('මෙම පිටුව විවෘත වන්නේ AI ඇප් එකක රූපසිද්ධි PDF කාඩ්පතෙනි.'); return;
+        if (location.hash.length > 1) unpack(location.hash.slice(1).split(/[?&]/)[0]).then(d => make({ title: String(d.title || 'රූපසිද්ධි'), subtitle: String(d.subtitle || ''), content: String(d.content || ''), app: String(d.app || '') })).catch(() => say('සබැඳිය සම්පූර්ණ නැත. නැවත AI ඇප් එකෙන් ඉල්ලන්න.', 1));
+        else paste(); return;
     }
     window.addEventListener('message', e => {
         const m = e.data; if (e.source !== window.parent || !m || m.jsonrpc !== '2.0') return;
@@ -46,5 +55,5 @@
         else if (m.id !== undefined) post(m.method === 'ping' || m.method === 'ui/resource-teardown' ? { id: m.id, result: {} } : { id: m.id, error: { code: -32601, message: 'Method not found' } });
     });
     new ResizeObserver(size).observe(document.body);
-    req('ui/initialize', { appInfo: { name: 'rupasiddhi-pdf', version: '1.0.0' }, appCapabilities: { availableDisplayModes: ['inline'] }, protocolVersion: '2026-01-26' }).then(r => { caps = r.hostCapabilities || {}; theme(r.hostContext); post({ method: 'ui/notifications/initialized' }); size(); }).catch(e => { console.error(e); say('Claude සමඟ සම්බන්ධ වීමට නොහැකි විය.', 1); });
+    req('ui/initialize', { appInfo: { name: 'rupasiddhi-pdf', version: '1.0.0' }, appCapabilities: { availableDisplayModes: ['inline'] }, protocolVersion: '2026-01-26' }).then(r => { caps = r.hostCapabilities || {}; theme(r.hostContext); post({ method: 'ui/notifications/initialized' }); size(); }).catch(e => { console.error(e); say('AI ඇප් එක සමඟ සම්බන්ධ වීමට නොහැකි විය.', 1); });
 })();
