@@ -9,6 +9,7 @@
  * PadaPdf.download(blob, name, title) → 'saved' | 'documents' (Android) | share හි ප්‍රතිඵලය
  * blocks: {t:'title'|'roman'|'lead'|'h'|'sub'|'p'|'li'|'kv'|'quote'|'step'|'table'|'result'|'note', …}
  * වාක්‍ය පරිවර්තනය: 'cover' | 'pali' | 'hero' | 'sen' | 'num' (අංකිත මාතෘකාව) | 'words' | 'rel' (පද සම්බන්ධ වගුව) | 'anvaya' | 'text'
+ * m.brand: සෑම පිටුවකම රූපසිද්ධි ලාංඡනය හා ජල සලකුණ (Claude හරහා සාදන PDF; js/pdf-card.js)
  * පාඨ කොටස් (runs): string හෝ [string, style] ලැයිස්තුවක් — style: b තද, m අළු, a වර්ණ, x කැපූ අකුරු
  * ==========================================================================
  */
@@ -21,14 +22,20 @@
     const ink = (st, color) => (/x/.test(st) ? COL.cut : /a/.test(st) ? COL.acc : /m/.test(st) ? COL.mute : color || COL.text);
     const runsOf = r => (Array.isArray(r) ? r : [r]).filter(x => x != null && x !== '').map(x => Array.isArray(x) ? x : [String(x), '']);
 
+    // ජල සලකුණ: ලාංඡනයේ රන්වන් රේඛා පමණක්, තද පසුබිම ඉවත් කර
+    function waterOf(im) {
+        const c = document.createElement('canvas'), n = c.width = c.height = 512, x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, n, n);
+        const d = x.getImageData(0, 0, n, n), p = d.data; for (let i = 0; i < p.length; i += 4) { const a = Math.max(0, Math.min(1, (p[i] - 90) / 110)); p[i] = 138; p[i + 1] = 98; p[i + 2] = 24; p[i + 3] = Math.round(a * p[i + 3]); }
+        x.putImageData(d, 0, 0); return c;
+    }
     let ICON = null;                                                  // ශීර්ෂයේ යෙදුම් අයිකනය
     function Doc(footer, o0) {
-        const pages = []; let cv, g, y;
+        const pages = [], sc = o0.sc || SC, water = o0.brand && ICON ? waterOf(ICON) : null; let cv, g, y;
         const font = (px, st) => `${/b/.test(st) ? '700' : '400'} ${px}px ${FONT}`;
         const newPage = () => {
             if (cv) pages.push(cv);
-            cv = document.createElement('canvas'); cv.width = Math.round(W * SC); cv.height = Math.round(H * SC);
-            g = cv.getContext('2d'); g.scale(SC, SC); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
+            cv = document.createElement('canvas'); cv.width = Math.round(W * sc); cv.height = Math.round(H * sc);
+            g = cv.getContext('2d'); g.scale(sc, sc); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
             g.textBaseline = 'alphabetic'; y = TOP;
         };
         const need = h => { if (y + h > BOT) newPage(); };
@@ -131,6 +138,11 @@
             step: b => grid([[[b.no, 'b']], b.runs, b.rule], [70, 440, CW - 510], { more: b.end ? 110 : 0 }),
             result: b => { y += 12; panel({ runs: [['සිද්ධ රූපය   ', 'm'], [b.text, 'b']], px: 28 }); },
             table: b => { const w = [200, 420, CW - 620], head = th(b.head, w); need(200); head(); b.rows.forEach(r => grid(r, w, { head })); },
+            // ඕනෑම තීරු ගණනක වගුව: පළල පාඨයේ දිග අනුව
+            cols: b => {
+                const n = b.head.length, L = b.head.map((x, i) => Math.max(5, Math.min(40, Math.max(...[b.head, ...b.rows].map(r => runsOf(r[i] || '').map(q => q[0]).join('').length))))), t = L.reduce((a, x) => a + x, 0), min = Math.min(150, CW / n), px = n > 5 ? 19 : 22;
+                const w = L.map(x => min + (CW - min * n) * x / t), head = () => grid(b.head.map(r => runsOf(r).map(q => [q[0], 'b'])), w, { fill: COL.th, px }); need(180); head(); b.rows.forEach(r => grid(w.map((_, i) => r[i] || ''), w, { px, head })); y += 14;
+            },
             rel: b => {
                 const w = [200, 230, 340, CW - 770], head = th(['පදය', 'අර්ථය', 'සම්බන්ධය', 'ව්‍යාකරණය'], w); need(200); head();
                 b.rows.forEach(q => grid([[[q[0], 'b']], q[1] || '', q[2] || '', q.slice(3).join(' · ')], w, { px: 22, head }));
@@ -145,6 +157,12 @@
             add(b) { if (TBL[prev] && prev !== b.t && b.t !== 'result') y += 18; draw[b.t](b); prev = b.t; },
             end() {
                 pages.push(cv);
+                if (o0.brand) pages.forEach((c, i) => {
+                    g = c.getContext('2d'); if (ICON && i) { g.save(); box(MX, 32, 46, 46, 10); g.clip(); g.drawImage(ICON, MX, 32, 46, 46); g.restore(); }
+                    if (i) { g.font = font(20, 'b'); g.fillStyle = COL.acc; g.fillText('රූපසිද්ධි සංහිතා', MX + 60, 62); }
+                    g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.13; if (water) g.drawImage(water, (W - 660) / 2, (H - 760) / 2, 660, 660);
+                    g.font = font(60, 'b'); g.fillStyle = '#8A6218'; const t = 'රූපසිද්ධි සංහිතා'; g.fillText(t, (W - g.measureText(t).width) / 2, (H - 760) / 2 + 745); g.restore();
+                });
                 pages.forEach((c, i) => { g = c.getContext('2d'); const L = wrap([[footer, 'm']], 19, CW - 240)[0] || []; line(L, MX, H - 56, 19, '', 'center', CW); const n = `${i + 1} / ${pages.length}`; g.font = font(19, ''); g.fillStyle = COL.mute; g.fillText(n, W - MX - g.measureText(n).width, H - 56); });
                 return pages;
             }
@@ -179,11 +197,12 @@
 
     async function build(m) {
         // අකුරු පූරණය වන තෙක් රැඳීම (offline නම් උපාංගයේ සිංහල අකුරු)
-        try { await Promise.race([Promise.all(['400', '700'].map(w => document.fonts.load(`${w} 25px 'Noto Serif Sinhala'`, 'සිංහල'))), new Promise(r => setTimeout(r, 2500))]); } catch (e) { /* උපාංගයේ අකුරු */ }
-        if (m.blocks.some(b => b.t === 'cover') && !ICON) { const im = new Image(); im.src = 'icons/rs-512.png'; try { await Promise.race([im.decode(), new Promise((r, no) => setTimeout(no, 4000))]); ICON = im; } catch (e) { /* අයිකනය නැතිව */ } }
-        const d = Doc(m.footer || '', { num: m.blocks.some(b => b.t === 'num'), sen: m.blocks.some(b => b.t === 'sen') });
+        try { await Promise.race([Promise.all(['400', '700'].map(w => document.fonts.load(`${w} 25px 'Noto Serif Sinhala'`, 'සිංහල'))), new Promise(r => setTimeout(r, m.wait || 2500))]); } catch (e) { /* උපාංගයේ අකුරු */ }
+        if (m.blocks.some(b => b.t === 'cover') && !ICON) { const im = new Image(); im.src = window.RS_LOGO || 'icons/rs-512.png'; try { await Promise.race([im.decode(), new Promise((r, no) => setTimeout(no, 4000))]); ICON = im; } catch (e) { /* අයිකනය නැතිව */ } }
+        const d = Doc(m.footer || '', { num: m.blocks.some(b => b.t === 'num'), sen: m.blocks.some(b => b.t === 'sen'), brand: m.brand, sc: m.sc });
         m.blocks.forEach(b => d.add(b));
-        return toPdf(d.end(), m.title);
+        const pages = d.end(); if (m.onPages) m.onPages(pages);
+        return toPdf(pages, m.title);
     }
 
     /* ---------- බෙදාගැනීම ---------- */
