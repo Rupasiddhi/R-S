@@ -5,12 +5,8 @@
     const KEY = 'rsAiKey', MODEL = 'rsAiModel', G = 'https://generativelanguage.googleapis.com/v1beta/';
     // [id, නම, ඩොලර්/මිලියන ටෝකන: ආදානය, ප්‍රතිදානය, cache කියවීම, සේවය]
     const MODELS = [
-        ['gemini-helium', 'Gemini Helium — නොමිලේ සීමාවක් ඇත', 1.5, 7.5, 0.075, 'gemini'],
+        ['gemini-helium', 'Gemini Helium — හොඳම; නොමිලේ සීමාවක් ඇත', 1.5, 7.5, 0.075, 'gemini'],
         ['gemini-4-hydrogen', 'Gemini Hydrogen — නොමිලේ සීමාවක් ඇත', 1.5, 7.5, 0.075, 'gemini'],
-        ['gemini-3.8-flash', 'Gemini 3.8 Flash — නොමිලේ සීමාවක් ඇත', 1.5, 7.5, 0.15, 'gemini'],
-        ['gemini-3.6-flash', 'Gemini 3.6 Flash — නොමිලේ සීමාවක් ඇත', 1.5, 7.5, 0.15, 'gemini'],
-        ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite — නොමිලේ සීමාව වැඩියි, නිවැරදිබව අඩුයි', 0.3, 2.5, 0.03, 'gemini'],
-        ['gemini-4-carbon', 'Gemini Carbon — ගෙවන ගිණුම් සඳහා', 4, 20, 0.2, 'gemini'],
         ['claude-opus-5-6', 'Claude Opus 5.6 — වඩා නිවැරදි', 4, 20, 0.2, 'claude'],
         ['claude-sonnet-5-6', 'Claude Sonnet 5.6 — වියදම අඩු', 2, 10, 0.1, 'claude']];
     const SERVICE = { gemini: 'Google (Gemini)', claude: 'Anthropic (Claude)' };
@@ -179,7 +175,7 @@ Cover the whole text, however long it is. Do not write the පදච්ඡේද
     const translate = (user, onText, onStatus, want) => (cur()[5] === 'gemini' ? geminiTry(user, onText, onStatus || (() => {}), want) : claude(user, onText, want));
     /* Gemini Interactions API; store:false = සංවාදය Google හි ගබඩා නොකරන ලෙස */
     // කාර්යබහුල නම් නැවත උත්සාහය; එසේත් නැත්නම් / සීමාව ඉක්මවා නම් වෙනත් නොමිලේ මොඩලයක් (ගෙවන මොඩලයකට ස්වයංක්‍රීයව මාරු නොවේ)
-    const FREE = ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];   // හොඳම එක මුලින්
+    const FREE = ['gemini-helium', 'gemini-4-hydrogen'];   // හොඳම එක මුලින්
     const nameOf = P => P[1].split(' — ')[0];
     async function geminiTry(user, onText, onStatus, want) {
         stop(); const ac = live = new AbortController(), first = cur(), chain = [first, ...FREE.filter(x => x !== first[0]).map(x => MODELS.find(m => m[0] === x))]; let err = null;
