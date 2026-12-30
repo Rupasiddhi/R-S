@@ -505,6 +505,29 @@
 }
 @media (prefers-reduced-motion: reduce) { .shx-pop { animation: none; } .shx-tile { transition: none; } }
 
+/* මුල් පිටුව: නමස්කාරය හා ධර්මචක්‍රය */
+.home-namo { --gold: #B5872A; text-align: center; }
+.namo-crest { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+.namo-wheel { flex: none; width: 8.5rem; height: 8.5rem; }
+.namo-vine { flex: 0 1 13.75rem; min-width: 0; height: auto; }
+.namo-vine:last-child { transform: scaleX(-1); }
+.v-line { fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; }
+.v-leaf, .w-gold { fill: var(--gold); }
+.w-rim { stroke: var(--theme-primary); }
+.w-line { stroke: var(--gold); }
+.w-pearl { fill: #F3DDA3; }
+.w-red { fill: var(--theme-primary); }
+.namo-turn { animation: namoTurn 2.6s cubic-bezier(0.16, 0.84, 0.3, 1) both; }
+@keyframes namoTurn { from { transform: rotate(-135deg); } to { transform: none; } }
+.namo-text { margin: 0.6rem 0 0; font-size: 1.7rem; font-weight: 700; line-height: 1.75; color: var(--theme-primary); }
+.namo-text span { display: inline-block; }
+@media (max-width: 640px) {
+    .namo-crest { gap: 0.5rem; }
+    .namo-wheel { width: 6.25rem; height: 6.25rem; }
+    .namo-text { font-size: 1.25rem; line-height: 1.65; }
+}
+@media (prefers-reduced-motion: reduce) { .namo-turn { animation: none; } }
+
 /* මුල් පිටුව: බුද්ධ වන්දනා ගාථාව */
 .home-vandana { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 1.75rem; align-items: center; }
 .home-buddha { display: block; width: 100%; height: auto; border-radius: 14px; }

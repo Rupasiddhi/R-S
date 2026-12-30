@@ -1,4 +1,4 @@
-// මුල් පිටුව: ගාථාව හා තේරුම පෙනේ; සන්නය හා ෂඩාකාර විවරණය ක්ලික් කළ පසු පමණි.
+// මුල් පිටුව: නමස්කාරය මුලින්ම; ගාථාව හා තේරුම පෙනේ; සන්නය හා ෂඩාකාර විවරණය ක්ලික් කළ පසු පමණි.
 // ධාවනය: python3 -m http.server 8123  →  node tests/home.browser.js [රූප ෆෝල්ඩරය]
 const { chromium } = require('playwright'), assert = require('assert'), D = process.argv[2];
 (async () => {
@@ -9,6 +9,8 @@ const { chromium } = require('playwright'), assert = require('assert'), D = proc
         await p.goto('http://localhost:8123/index.html');
         const vis = s => p.locator(s).first().isVisible();
         await p.waitForFunction(() => { const i = document.querySelector('.home-buddha'); return i && i.complete && i.naturalWidth > 0; });
+        // නමස්කාරය මුලින්ම
+        assert.strictEqual(await p.evaluate(() => document.querySelector('#viewIntroPanel').firstElementChild.className), 'panel-card home-namo'); assert(await vis('.namo-wheel')); await p.waitForTimeout(2700);
         assert(await vis('.home-verse') && await vis('.home-meaning'));
         assert(!await vis('.home-sanna') && !await vis('.intro-hero-banner'), 'ක්ලික් කිරීමට පෙර වසා තිබිය යුතුය');
         assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'පළල ඉක්මවයි');
