@@ -1,0 +1,24 @@
+/* භාෂාව තේරීම හා ඉංග්‍රීසි දර්ශනය (js/i18n.js) */
+html.lang-pick body { overflow: hidden; } html.lang-pick body > *:not(#langPick) { visibility: hidden; }
+#langPick { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 1.2rem; overflow: auto; background: var(--theme-light, #F2F2F7); color: var(--text-dark, #1c1c1e); }
+.lp-box { width: min(24rem, 100%); margin: auto; text-align: center; display: grid; gap: .8rem; justify-items: stretch; }
+.lp-box img { justify-self: center; border-radius: 20px; }
+.lp-box h1 { margin: .2rem 0 0; font-size: 1.6rem; line-height: 1.5; color: var(--theme-primary, #7A1B2D); }
+.lp-box .lp-sub { margin: -.7rem 0 .6rem; color: var(--text-muted, #6b6b70); }
+.lp-box h2 { margin: 0 0 .2rem; font-size: 1.1rem; line-height: 1.6; } .lp-box h2 span, .lp-box h2 small { display: block; } .lp-box h2 small { font-size: .95rem; font-weight: 400; }
+.lp-box button { min-height: 56px; border: 0; border-radius: 14px; background: var(--theme-primary, #7A1B2D); color: #fff; font: inherit; font-size: 1.15rem; font-weight: 600; cursor: pointer; }
+.lp-box button:hover { filter: brightness(1.1); } .lp-box button:focus-visible { outline: 3px solid var(--text-dark, #1c1c1e); outline-offset: 3px; }
+.lp-note { margin: .3rem 0 0; font-size: .88rem; line-height: 1.7; color: var(--text-muted, #6b6b70); }
+.lang-btn { flex: none; font: inherit; font-size: .84rem; font-weight: 700; line-height: 1; }
+/* මූලාශ්‍රවල සිංහල පෙළ: ඉංග්‍රීසි දර්ශනයේ බොත්තමෙන් පෙන්වයි */
+html:not(.lang-en) .en-only { display: none !important; } html.lang-en .si-only { display: none !important; }
+html.lang-en .en-fold:not(.open) > :not(.en-foldb) { display: none; }
+.en-foldb { min-height: 44px; margin: .4rem 0; padding: .4rem 1rem; border: 1px solid var(--border-color, #d1d1d6); border-radius: 12px; background: transparent; color: var(--theme-primary, #7A1B2D); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+.en-foldb::after { content: ' ▾'; } .en-fold.open > .en-foldb::after { content: ' ▴'; }
+html.lang-en .pv-senses .pv-si, html.lang-en .pv-senses .pv-ok, html.lang-en .pv-senses .pv-un { display: none; } html.lang-en .pv-senses .pv-en { font-size: 1em; color: inherit; }
+html.lang-en .pv-mean .pv-en { font-size: 1rem; color: inherit; }
+.lang-btn span { font-size: .95rem; }
+/* සිංහලෙන් පමණක් ඇති කොටස් */
+html.lang-en :is(#viewSuttaPanel, #viewSourcesPanel, #viewPothgulaPanel, #viewKosaPanel)::before { content: 'This section is available in Sinhala only.'; display: block; margin: 0 0 .8rem; padding: .6rem 1rem; border: 1px solid var(--border-color, #d1d1d6); border-radius: 12px; font-size: .9rem; color: var(--text-muted, #6b6b70); }
+/* සිංහල මුහුණතේ ā ī ū ṃ නැති නිසා රෝමානු අකුරු Noto Serif වලින් */
+html.lang-en { --font-sinhala: 'Noto Serif', 'Noto Serif Sinhala', 'Iskoola Pota', Georgia, serif; }

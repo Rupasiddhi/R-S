@@ -16,7 +16,7 @@
 (function () {
     'use strict';
     const W = 1240, H = 1754, SC = 1.35, MX = 118, TOP = 100, BOT = 1754 - 122, CW = W - 2 * MX;   // A4, 150 dpi × SC
-    const FONT = "'Noto Serif Sinhala', 'Noto Sans Sinhala', 'Iskoola Pota', 'Nirmala UI', 'Sinhala MN', serif";
+    const FONT0 = "'Noto Serif Sinhala', 'Noto Sans Sinhala', 'Iskoola Pota', 'Nirmala UI', 'Sinhala MN', serif";
     // පෙනුම: සුදු පිටුව, කළු මාතෘකා, අළු උපුටන කොටු, නිල් මූලාශ්‍ර, සිහින් ඉරි සහිත වගු
     const COL = { text: '#222222', head: '#111111', mute: '#5F6368', acc: '#7A1B2D', line: '#D0D3D6', quote: '#F0F0F0', bar: '#9A9A9A', link: '#1A5FB4', call: '#E8F5E9', callB: '#5FA56A', th: '#F6F6F6', cut: '#C0392B' };
     const ink = (st, color) => (/x/.test(st) ? COL.cut : /a/.test(st) ? COL.acc : /m/.test(st) ? COL.mute : color || COL.text);
@@ -31,7 +31,7 @@
     let ICON = null;                                                  // ශීර්ෂයේ යෙදුම් අයිකනය
     function Doc(footer, o0) {
         const pages = [], sc = o0.sc || SC, water = o0.brand && ICON ? waterOf(ICON) : null; let cv, g, y;
-        const font = (px, st) => `${/b/.test(st) ? '700' : '400'} ${px}px ${FONT}`;
+        const font = (px, st) => `${/b/.test(st) ? '700' : '400'} ${px}px ${FONT()}`;
         const newPage = () => {
             if (cv) pages.push(cv);
             cv = document.createElement('canvas'); cv.width = Math.round(W * sc); cv.height = Math.round(H * sc);
@@ -136,7 +136,7 @@
             inner: b => para(b.runs, { just: 1, px: 23, x: MX + 74, w: CW - 74, bar: 1, after: 8 }),
             kv: b => grid([[[b.key, 'b']], b.runs], [270, CW - 270], { key: 1 }),
             step: b => grid([[[b.no, 'b']], b.runs, b.rule], [70, 440, CW - 510], { more: b.end ? 110 : 0 }),
-            result: b => { y += 12; panel({ runs: [['සිද්ධ රූපය   ', 'm'], [b.text, 'b']], px: 28 }); },
+            result: b => { y += 12; panel({ runs: [[`${L10('සිද්ධ රූපය')}   `, 'm'], [b.text, 'b']], px: 28 }); },
             table: b => { const w = [200, 420, CW - 620], head = th(b.head, w); need(200); head(); b.rows.forEach(r => grid(r, w, { head })); },
             // ඕනෑම තීරු ගණනක වගුව: පළල පාඨයේ දිග අනුව
             cols: b => {
@@ -159,9 +159,9 @@
                 pages.push(cv);
                 if (o0.brand) pages.forEach((c, i) => {
                     g = c.getContext('2d'); if (ICON && i) { g.save(); box(MX, 32, 46, 46, 10); g.clip(); g.drawImage(ICON, MX, 32, 46, 46); g.restore(); }
-                    if (i) { g.font = font(20, 'b'); g.fillStyle = COL.acc; g.fillText('රූපසිද්ධි සංහිතා', MX + 60, 62); }
+                    if (i) { g.font = font(20, 'b'); g.fillStyle = COL.acc; g.fillText(L10('රූපසිද්ධි සංහිතා'), MX + 60, 62); }
                     g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.05; if (water) g.drawImage(water, (W - 660) / 2, (H - 760) / 2, 660, 660);
-                    g.font = font(60, 'b'); g.fillStyle = '#8A6218'; const t = 'රූපසිද්ධි සංහිතා'; g.fillText(t, (W - g.measureText(t).width) / 2, (H - 760) / 2 + 745); g.restore();
+                    g.font = font(60, 'b'); g.fillStyle = '#8A6218'; const t = L10('රූපසිද්ධි සංහිතා'); g.fillText(t, (W - g.measureText(t).width) / 2, (H - 760) / 2 + 745); g.restore();
                 });
                 pages.forEach((c, i) => { g = c.getContext('2d'); const L = wrap([[footer, 'm']], 19, CW - 240)[0] || []; line(L, MX, H - 56, 19, '', 'center', CW); const n = `${i + 1} / ${pages.length}`; g.font = font(19, ''); g.fillStyle = COL.mute; g.fillText(n, W - MX - g.measureText(n).width, H - 56); });
                 return pages;
@@ -195,9 +195,13 @@
         return new Blob(parts, { type: 'application/pdf' });
     }
 
+    // ඉංග්‍රීසියෙන්: ā ī ū ṃ නිවැරදිව පෙන්වීමට රෝමානු අකුරු Noto Serif වලින් (සිංහල මුහුණතේ ඒවා නැත)
+    const FONT = () => (window.I18n && I18n.en ? `'Noto Serif', ${FONT0}` : FONT0);
+    const L10 = t => (window.I18n && I18n.en ? I18n.tr(t) : t);
     async function build(m) {
+        if (window.I18n && I18n.en) m = I18n.pdf(m);                                 // ඉංග්‍රීසි දර්ශනය
         // අකුරු පූරණය වන තෙක් රැඳීම (offline නම් උපාංගයේ සිංහල අකුරු)
-        try { await Promise.race([Promise.all(['400', '700'].map(w => document.fonts.load(`${w} 25px 'Noto Serif Sinhala'`, 'සිංහල'))), new Promise(r => setTimeout(r, m.wait || 2500))]); } catch (e) { /* උපාංගයේ අකුරු */ }
+        try { await Promise.race([Promise.all(['400', '700'].flatMap(w => [document.fonts.load(`${w} 25px 'Noto Serif Sinhala'`, 'සිංහල'), ...(window.I18n && I18n.en ? [document.fonts.load(`${w} 25px 'Noto Serif'`, 'aāṃ')] : [])])), new Promise(r => setTimeout(r, m.wait || 2500))]); } catch (e) { /* උපාංගයේ අකුරු */ }
         if (m.blocks.some(b => b.t === 'cover') && !ICON) { const im = new Image(); im.src = window.RS_LOGO || 'icons/rs-512.png'; try { await Promise.race([im.decode(), new Promise((r, no) => setTimeout(no, 4000))]); ICON = im; } catch (e) { /* අයිකනය නැතිව */ } }
         const d = Doc(m.footer || '', { num: m.blocks.some(b => b.t === 'num'), sen: m.blocks.some(b => b.t === 'sen'), brand: m.brand, sc: m.sc });
         m.blocks.forEach(b => d.add(b));

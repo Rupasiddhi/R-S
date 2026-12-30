@@ -10,7 +10,7 @@ const SN = '## සන්නය\n**භික්ඛූ**, භික්ෂූහු
         const sn = /\n## සන්නය/.test(only), tr = /\n## පරිවර්තනය/.test(only), text = !only ? SN + TR + AN : (sn ? SN : '') + (tr ? TR : '');
         r.fulfill({ contentType: 'text/event-stream', headers: { 'access-control-allow-origin': '*' }, body: `data: ${JSON.stringify({ event_type: 'step.delta', delta: { type: 'text', text } })}\n\ndata: ${JSON.stringify({ event_type: 'interaction.completed', interaction: { status: 'completed', usage: {} } })}\n\n` });
     });
-    await p.goto('http://localhost:8123/index.html'); await p.waitForFunction(() => window.showVakya);
+    await p.addInitScript(() => { try { if (!localStorage.rsLang) localStorage.rsLang = 'si'; } catch (e) { /* භාෂාව තේරීම */ } }); await p.goto('http://localhost:8123/index.html'); await p.waitForFunction(() => window.showVakya);
     const open = async () => { await p.evaluate(() => showVakya('භික්ඛූ භගවතො වදිංසු')); await p.waitForSelector('.ai-want'); }, pick = w => p.locator(`.ai-want input[value=${w}]`).check(), heads = () => p.locator('#aiOut .ai-sec > h4').allInnerTexts(), run = async () => { const n = sent.length; await p.locator('[data-ai=go]').click(); await p.waitForFunction(() => !document.querySelector('.ai-wait') && document.querySelector('.ai-out')); assert.strictEqual(sent.length, n + 1); };
     await p.evaluate(() => localStorage.setItem('rsAiModel', 'gemini-3.8-flash'));   // ඉවත් කළ මොඩලයක් තේරී තිබුණත් හොඳම එකට මාරු වේ
     await open(); assert.deepStrictEqual(await p.locator('#aiModel option').evaluateAll(l => l.map(x => x.value)), ['gemini-helium', 'gemini-4-hydrogen', 'gemini-4-carbon']); assert.strictEqual(await p.locator('#aiModel').inputValue(), 'gemini-helium');

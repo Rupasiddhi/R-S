@@ -4,7 +4,7 @@
     const V = window.Vutta, U = window.PadaUI, E = window.PadaEngine, K = window.VakyaUI, AB = window.Abhidhana; if (!V || !U || !E) return;
     const S = E.toSinhala, R = t => E.toRoman(String(t)), esc = K ? K.esc : s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
     const EX = ['යො සබ්බලොකමහිතො කරුණාධිවාසො, මොක්ඛාකරො රවිකුලම්බර පුණ්ණචන්දො; ඤෙය්‍යොදධිං සුවිපුලං සකලං විබුද්ධො, ලොකුත්තමං නමථ තං සිරසා මුනින්දං', 'න හි වෙරෙන වෙරානි, සම්මන්තීධ කුදාචනං; අවෙරෙන ච සම්මන්ති, එස ධම්මො සනන්තනො', 'Udakañhi nayanti nettikā, usukārā namayanti tejanaṃ; dāruṃ namayanti tacchakā, attānaṃ damayanti paṇḍitā'];
-    const T = { tab: 'an', q: '', r: null, words: null, parts: null, err: 0 }, C = { m: 'v119', L: [], at: 0, syn: '', res: null }; let B = null, wait = null, seq = 0;
+    const I = window.I18n && window.RS_EN; const T = { tab: 'an', q: '', r: null, words: null, parts: null, err: 0 }, C = { m: 'v119', L: [], at: 0, syn: '', res: null }; let B = null, wait = null, seq = 0;
     try { const s = JSON.parse(localStorage.getItem('rsGatha') || 'null'); if (s && Array.isArray(s.L)) { C.m = String(s.m); C.L = s.L.map(String); } } catch (e) { /* පෙරනිමිය */ }
     const save = () => { try { localStorage.setItem('rsGatha', JSON.stringify({ m: C.m, L: C.L })); } catch (e) { /* ignore */ } };
     const book = () => { if (!wait) { wait = fetch('data/21_vutta/vutta.json').then(r => { if (!r.ok) throw new Error('vutta ' + r.status); return r.json(); }).then(d => { d.by = new Map(d.v.map(x => [x.n, x])); return (B = d); }); wait.catch(() => { wait = null; }); } return wait; };
@@ -40,8 +40,8 @@
     const BK = 'වුත්තාලංකාරය (වුත්තෝදය වර්ණනාව)';
     function bookHtml(no, open) {
         const x = B && B.by.get(no); if (!x) return '';
-        return `<blockquote class="pv-q"><p lang="pi">${esc(x.s)}</p><cite>වුත්තෝදය ${no}</cite></blockquote>${x.t[0] ? `<p class="vt-t">${esc(x.t[0])}</p>` : ''}
-            <details class="pv-tense" ${open ? 'open' : ''}><summary>පොතේ පද අරුත හා විස්තරය</summary>${x.g ? `<p class="vt-t">${esc(x.g)}</p>` : ''}${x.t.slice(1, 14).map(t => `<p class="vt-t">${esc(t)}</p>`).join('')}<cite class="pv-src">${BK} · ${no}</cite></details>
+        return `<blockquote class="pv-q"><p lang="pi">${esc(x.s)}</p><cite>වුත්තෝදය ${no}</cite></blockquote>${I && RS_EN.metre(no, V) ? `<p class="vt-t en-only" lang="en">${esc(RS_EN.metre(no, V))}</p>` : ''}${x.t[0] ? `<p class="vt-t si-only" lang="si">${esc(x.t[0])}</p>` : ''}
+            <details class="pv-tense" ${open ? 'open' : ''}><summary>පොතේ පද අරුත හා විස්තරය</summary><p class="pv-hint en-only" lang="en">The book is written in Sinhala; its text is shown as it stands.</p>${x.t[0] ? `<p class="vt-t en-only" lang="si">${esc(x.t[0])}</p>` : ''}${x.g ? `<p class="vt-t" lang="si">${esc(x.g)}</p>` : ''}${x.t.slice(1, 14).map(t => `<p class="vt-t" lang="si">${esc(t)}</p>`).join('')}<cite class="pv-src">${BK} · ${no}</cite></details>
             ${x.ex.length ? `<details class="pv-tense"><summary>මේ වුත්තයේ උදාහරණ ගාථා (${x.ex.length})</summary>${x.ex.map(e => `<blockquote class="pv-q"><p lang="pi">${esc(e.t)}</p>${e.src ? `<cite>${esc(e.src)}</cite>` : ''}<button type="button" class="pv-link" data-vtq="${esc(e.t)}">මේ ගාථාව විග්‍රහ කරන්න ›</button></blockquote>`).join('')}</details>` : ''}`;
     }
     const ganaLine = h => (h.m ? (h.m.g2 ? `විසම පාද: ${h.m.g} · සම පාද: ${h.m.g2}` : `සෑම පාදයකම: ${h.m.g}`) : '');
@@ -90,7 +90,7 @@
         try { const p = await K.search(T.q); if (my !== seq) return; T.parts = p; show(); for (const x of p.slice(8)) x.at = { found: [], notes: [] }; for (const x of p.slice(0, 8)) { let r = null; try { r = await K.atSearch(x.text); } catch (e) { console.error(e); } if (my !== seq) return; x.at = r; show(); } } catch (e) { console.error(e); if (my !== seq) return; T.err = 1; show(); }
     }
     /* ---------- PDF: තිරයේ ඇති ගාථා විග්‍රහයම (වුත්ත පෙළ js/gatha-md.js; පරිවර්තනය js/vakya-view.js) ---------- */
-    const G = window.GathaMd; if (G) G.setBook(() => B || { by: new Map() });
+    const G = window.GathaMd; if (G) G.setBook(() => { const b = B || { by: new Map() }; return I && I18n.en ? { by: { get: no => { const x = b.by.get(no), m = RS_EN.metre(no, V); return x && { s: x.s, g: '', t: m ? [m] : [], ex: x.ex }; } } } : b; }); // ඉංග්‍රීසියෙන්: පොතේ සිංහල විස්තරය වෙනුවට ඉංග්‍රීසි සටහන
     const pdfCard = () => (G && window.PdfMd && K.pdfRun ? `<div class="panel-card pv-card pv-share" id="vtPdf"><p class="vk-opt-h">PDF එකට ඇතුළත් කරන්න</p>${K.pdfOpts([['gv', 'වුත්තය, ගරු ලහු, ගණ හා යතිය'], ['gw', 'පද විග්‍රහය'], ['gb', 'බුද්ධ ජයන්ති පරිවර්තනය'], ['ga', 'අට්ඨකථා හා ටීකා විවරණ']])}<p class="pv-hint">ඉහත AI පරිවර්තනය ලබාගෙන ඇත්නම් එයද ඇතුළත් වේ.</p><div class="pv-pdfrow"><button type="button" class="pv-pdf" data-vtpdf="share">📤 PDF ලෙස බෙදාගන්න</button><button type="button" class="pv-pdf pv-dl" data-vtpdf="dl">📥 PDF බාගන්න</button></div><p class="pv-pdfmsg" role="status"></p></div>` : '');
     async function pdfModel() {
         const o = k => K.pdfOpt(k), r = T.r, q = T.q, X = { V, S }; await Promise.all([o('gw') && T.wp, (o('gb') || o('ga')) && T.pp, book().catch(() => null)]);
@@ -197,5 +197,7 @@
         if (d.vt === 'check') { showVutta(fullText(p)); return; }
         let ok = false; try { await navigator.clipboard.writeText(fullText(p)); ok = true; } catch (x) { /* පරණ WebView */ } say(ok ? '✓ ගාථාව පිටපත් කළා.' : 'පිටපත් කිරීමට නොහැකි විය.');
     });
+    // භාෂාව මාරු කළ විට: පදවල අර්ථ එම භාෂාවෙන් නැවත
+    document.addEventListener('rslang', () => { if (T.words && T.q) { const my = seq; loadWords(my); } });
     document.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('btnGatha'); if (b) b.addEventListener('click', ev => { ev.stopPropagation(); showVutta('', { tab: T.tab }); }); });
 })();
