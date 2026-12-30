@@ -33,4 +33,14 @@ for (const [n, a] of [['rs_guide', {}], ['rs_guide', { topic: 'shadakara' }], ['
 }
 assert.strictEqual(rpc('nope').error.code, -32601);
 assert.strictEqual(rpc('initialize', { protocolVersion: '2025-06-18' }).result.protocolVersion, '2025-06-18');
-console.log('MCP පරීක්ෂණ සාර්ථකයි:', db.suttas.length, 'සූත්‍ර/අබ්‍යය,', db.padas.length, 'පද');
+// පරිවර්තනය: උපදෙස්, විවරණ හා තේරීම; පිළිතුර ලියන්නේ AI එකයි
+(async () => {
+    const post = body => new Promise(ok => mcp({ method: 'POST', body }, { setHeader() {}, end(x) { ok(x && JSON.parse(x)); } })), msg = (args, id = 1) => ({ jsonrpc: '2.0', id, method: 'tools/call', params: { name: 'rs_translate', arguments: args } });
+    const T = async a => { const r = (await post(msg(a))).result; assert(!r.isError, JSON.stringify(r)); return r.content[0].text; }, P = require('../js/ai-prompt.js'), DH = 'අප්පමාදො අමතපදං, පමාදො මච්චුනො පදං; අප්පමත්තා න මීයන්ති, යෙ පමත්තා යථා මතා.';
+    const full = await T({ text: DH }); assert(full.startsWith(P.SYSTEM) && !full.includes('# Output for this request') && /<buddha_jayanti_translation>/.test(full) && /<commentary>/.test(full) && full.includes('ධම්මපද අට්ඨකථා') && !/undefined|\[object/.test(full));
+    const tr = await T({ text: 'Appamādo amatapadaṃ, pamādo maccuno padaṃ', want: 'translation' }); assert(tr.includes(P.extra('tr')) && /<buddha_jayanti_translation>/.test(tr));
+    const long = await T({ text: DH.repeat(1) + ' එවං මෙ සුතං එකං සමයං භගවා සාවත්ථියං විහරති ජෙතවනෙ.'.repeat(60), continued: true }); assert(/# Next part/.test(long) && !long.includes(P.SYSTEM.slice(0, 60)));
+    for (const a of [{ text: '123' }, { text: '' }, { text: DH, want: 'zz' }, { text: DH, continued: 'yes' }, { text: 'ක'.repeat(20001) }]) assert((await post(msg(a))).result.isError, JSON.stringify(a).slice(0, 60));
+    const batch = await post([msg({ text: DH, want: 'sannaya' }, 7), { jsonrpc: '2.0', id: 8, method: 'ping' }]); assert.deepStrictEqual(batch.map(x => x.id), [7, 8]);
+    console.log('MCP පරීක්ෂණ සාර්ථකයි:', db.suttas.length, 'සූත්‍ර/අබ්‍යය,', db.padas.length, 'පද');
+})().catch(e => { console.error(e); process.exit(1); });
