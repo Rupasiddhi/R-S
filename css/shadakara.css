@@ -504,3 +504,28 @@
     .shx-nav-btn { padding: 0.4rem 0.6rem; font-size: 0.82rem; }
 }
 @media (prefers-reduced-motion: reduce) { .shx-pop { animation: none; } .shx-tile { transition: none; } }
+
+/* මුල් පිටුව: බුද්ධ වන්දනා ගාථාව */
+.home-vandana { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 1.75rem; align-items: center; }
+.home-buddha { display: block; width: 100%; height: auto; border-radius: 14px; }
+.home-verse { margin: 0; font-size: 1.4rem; font-weight: 700; line-height: 1.95; color: var(--theme-primary); overflow-wrap: break-word; }
+.home-verse span { display: block; }
+.home-meaning { margin: 1rem 0; font-size: 1.08rem; line-height: 1.95; }
+.home-gatha small { color: var(--text-muted); line-height: 1.6; }
+.home-more { scroll-margin-top: calc(var(--header-height) + 0.6rem); }
+.home-more > summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; list-style: none; cursor: pointer; padding: 0.95rem 1.5rem; border-radius: 18px; background: var(--surface-card); box-shadow: var(--shadow-soft); font-size: 1.1rem; font-weight: 600; }
+.home-more > summary::-webkit-details-marker { display: none; }
+.home-more > summary::after { content: ""; flex: none; width: 0.55rem; height: 0.55rem; border: solid var(--theme-primary); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.home-more[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.home-more > summary:hover { background: var(--surface-soft); }
+.home-more > summary:focus-visible { outline: 2px solid var(--theme-primary); outline-offset: 2px; }
+.home-more-body { display: flex; flex-direction: column; gap: 1rem; padding-top: 1rem; }
+.home-sanna { margin: 0; line-height: 2.1; }
+.home-sanna b { color: var(--theme-primary); }
+@media (max-width: 640px) {
+    .home-vandana { grid-template-columns: minmax(0, 1fr); gap: 1rem; text-align: center; }
+    .home-buddha { width: min(11.5rem, 58%); margin: 0 auto; }
+    .home-verse { font-size: 1.12rem; }
+    .home-meaning { font-size: 1rem; }
+    .home-more-body { gap: 0.7rem; padding-top: 0.7rem; }
+}

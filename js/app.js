@@ -600,7 +600,7 @@ function selectKhanda(khandaKey) {
 /**
  * 0. ෂඩාකාරය හැඳින්වීම පෙන්වීම
  */
-function showShadakaraIntro() {
+function showShadakaraIntro(openShadakara) {
     try { appHistoryPush({ intro: 1 }); } catch (e) {}
     AppState.currentMode = 'intro';
     AppState.activeKhandaKey = null;
@@ -623,7 +623,7 @@ function showShadakaraIntro() {
     renderKhandaTreeNavigation();
     
     if (typeof renderShadakaraFullIntro === 'function') {
-        renderShadakaraFullIntro();
+        renderShadakaraFullIntro(openShadakara);
     }
 }
 
@@ -763,7 +763,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnIntro) {
         btnIntro.addEventListener('click', (e) => {
             e.stopPropagation();
-            showShadakaraIntro();
+            // මෙනු බොත්තම: ෂඩාකාර විවරණය විවෘත කර එතැනට යයි
+            showShadakaraIntro(true);
+            if (isDrawerMode()) hideSidebarMenuNow();
+            const shad = document.getElementById('homeShadakara');
+            if (shad) shad.scrollIntoView({ block: 'start' });
         });
     }
 

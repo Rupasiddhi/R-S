@@ -7,7 +7,31 @@
  * ==========================================================================
  */
 
-function renderShadakaraFullIntro() {
+// මුල් පිටුවේ බුද්ධ වන්දනා ගාථාව. සන්නය: [පාළි, සිංහල අර්ථය] අන්වය පිළිවෙළින්
+const HOME_GATHA = {
+    lines: ['පඤ්ඤාපභාහතතමං කරුණානිධානං,', 'සංසාරසාගරනිමුග්ගජනස්ස නාථං;', 'රාගාදිදොසරහිතං සුවිසුද්ධසීලං,', 'වන්දාමි බුද්ධමසමං සිරසා මුනින්දං.'],
+    meaning: 'ප්‍රඥා නමැති ආලෝකයෙන් මෝහ අඳුර නැසූ, කරුණාවට නිධානයක් වූ, සසර සයුරේ ගිලුණු ජනයාට පිළිසරණ වූ, රාගාදී දොසින් තොර, අතිශයින් පිරිසිදු සිල් ඇති, අසමසම මුනීන්ද්‍ර වූ බුදුරජාණන් වහන්සේට මම හිස නමා වඳිමි.',
+    sanna: [['(අහං)', 'මම'], ['සිරසා', 'හිසින්'], ['පඤ්ඤාපභාහතතමං', 'ප්‍රඥා නමැති ආලෝකයෙන් නසන ලද මෝහ අඳුර ඇති'], ['කරුණානිධානං', 'කරුණාවට නිධානයක් වූ'], ['සංසාරසාගරනිමුග්ගජනස්ස නාථං', 'සසර නමැති සයුරෙහි ගිලුණු ජනයාගේ පිළිසරණ වූ'], ['රාගාදිදොසරහිතං', 'රාගාදී දෝෂයන්ගෙන් තොර වූ'], ['සුවිසුද්ධසීලං', 'ඉතා පිරිසිදු සිල් ඇති'], ['අසමං', 'සම කෙනෙක් නැති'], ['මුනින්දං', 'මුනීන්ට ඉන්ද්‍ර වූ'], ['බුද්ධං', 'බුදුරජාණන් වහන්සේට'], ['වන්දාමි', 'වඳිමි']]
+};
+
+function homeVandanaHtml() {
+    const g = HOME_GATHA;
+    return `
+        <section class="panel-card home-vandana" aria-label="බුද්ධ වන්දනා ගාථාව">
+            <img class="home-buddha" src="icons/buddha-dhammacakka.webp" width="660" height="1000" alt="ධර්මචක්‍ර මුද්‍රාවෙන් වැඩහිඳින බුදුපිළිමය, සාරනාත්">
+            <div class="home-gatha">
+                <p class="home-verse" lang="pi">${g.lines.map(l => `<span>${l}</span>`).join('')}</p>
+                <p class="home-meaning">${g.meaning}</p>
+                <small>වසන්තතිලකා වෘත්තය · AI මගින් අලුතින් රචිත ගාථාවකි (2026)</small>
+            </div>
+        </section>
+        <details class="home-more" id="homeSanna">
+            <summary>ගාථාවේ සන්නය</summary>
+            <div class="home-more-body"><p class="panel-card home-sanna">${g.sanna.map(([p, m]) => `<b lang="pi">${p},</b> ${m}`).join('; ')}.</p></div>
+        </details>`;
+}
+
+function renderShadakaraFullIntro(openShadakara) {
     const data = window.ShadakaraDetails;
     const introPanel = document.getElementById('viewIntroPanel');
     
@@ -17,7 +41,11 @@ function renderShadakaraFullIntro() {
     }
     if (!introPanel) return;
 
-    introPanel.innerHTML = `
+    // මුල් පිටුවේ පෙනෙන්නේ වන්දනා ගාථාව හා තේරුම පමණි; සන්නය හා ෂඩාකාර විවරණය ක්ලික් කළ පසු
+    introPanel.innerHTML = `${homeVandanaHtml()}
+        <details class="home-more" id="homeShadakara"${openShadakara ? ' open' : ''}>
+        <summary>ෂඩාකාර විවරණය</summary>
+        <div class="home-more-body">
         <!-- 01. ප්‍රාරම්භක හැඳින්වීම හා ආයාචනය -->
         <div class="panel-card intro-hero-banner">
             <span class="hero-badge">ප්‍රාරම්භක ව්‍යාකරණ ප්‍රවේශය</span>
@@ -265,5 +293,7 @@ function renderShadakaraFullIntro() {
                 🙏 ${data.colophon.final_blessing}
             </div>
         </div>
+        </div>
+        </details>
     `;
 }
