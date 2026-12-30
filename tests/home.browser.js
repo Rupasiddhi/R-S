@@ -20,6 +20,8 @@ const { chromium } = require('playwright'), assert = require('assert'), D = proc
         // සම්පූර්ණ විග්‍රහය: පාද හතරේ ම අක්ෂර ගාථාවට හා වසන්තතිලකා රටාවට සමයි
         const g = await p.evaluate(() => ({ h: [...document.querySelectorAll('.home-vigraha h3')].length, m: [...document.querySelectorAll('.hv-marks')].map(x => x.textContent.replace(/ /g, '')),
             s: HOME_VIGRAHA.syl.map(x => x.replace(/ /g, '')), l: HOME_GATHA.lines.map(x => x.replace(/[ ,;.]/g, '')), w: document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.hv-table')].every(t => t.scrollWidth <= t.parentNode.clientWidth) }));
+        // අන්වය: සිරසා ක්‍රියාවට (වන්දාමි) කලින්ම, කර්මයට පසුව — සන්නය, පද සම්බන්ධය, අන්වය තුනේම
+        for (const l of await p.evaluate(() => [HOME_GATHA.sanna.map(x => x[0]), HOME_VIGRAHA.rel.map(x => x[0]), HOME_VIGRAHA.anvaya])) assert.deepStrictEqual(l.slice(-3), ['බුද්ධං', 'සිරසා', 'වන්දාමි']);
         assert.strictEqual(g.h, 9); assert.deepStrictEqual(g.m, Array(4).fill('∪∪–∪–––∪––∪–∪∪')); assert.deepStrictEqual(g.s, g.l); assert(g.w, 'වගුව පළල ඉක්මවයි');
         if (D) await p.locator('.home-vigraha').screenshot({ path: `${D}/home-${n}-vigraha.png` });
         if (D) await p.screenshot({ path: `${D}/home-${n}-sanna.png` });
