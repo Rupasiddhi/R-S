@@ -1047,6 +1047,9 @@ Rupasiddhi සම්බන්ධ කරන්න ↗ ⇒ Connect Rupasiddhi ↗
 පාඨය Claude හි ලියැවී නැත්නම් එය අලවන්න (බොත්තම එබූ විට පිටපත් වේ). ⇒ If the text does not appear in Claude, paste it (it is copied when you press the button).
 මේ පාඨය දිගු නිසා Claude හි එය නොලියැවේ. බොත්තම එබූ විට පිටපත් වේ; Claude හි පණිවිඩ කොටුවේ Ctrl + V (දුරකථනයේ: Paste) මගින් අලවා යවන්න. ⇒ This text is too long to appear in Claude by itself. The button copies it; in Claude’s message box, paste it with Ctrl + V (on a phone: Paste) and send.
 ✓ පාඨය පිටපත් කළා. දැන් Claude හි පණිවිඩ කොටුවේ Ctrl + V (දුරකථනයේ: Paste) මගින් අලවා යවන්න. ⇒ ✓ Text copied. Now paste it into Claude’s message box with Ctrl + V (on a phone: Paste) and send.
+PDF එකක් ගැනීමට: ⇒ To get a PDF:
+පිළිතුර ලැබුණු පසු Claude හි මෙසේ ලියන්න: ⇒ after the answer appears, write this in Claude:
+“පාළි පාඨයත් සමඟ මේ පිළිතුර Rupasiddhi හි rs_pdf මෙවලමෙන් PDF කරන්න” ⇒ “Make a PDF of this answer, with the Pāḷi text, using the Rupasiddhi rs_pdf tool”
 සම්පූර්ණ විග්‍රහය ⇒ Full analysis
 සන්නය, තේරුම, පදච්ඡේදය, පද සම්බන්ධය හා අන්වය ⇒ Gloss, meaning, word division, word relations and prose order
 පද සම්බන්ධය හා අන්වය ⇒ word relations and prose order

@@ -38,10 +38,20 @@
         }
         return B;
     }
+    // AI පරිවර්තනයක "පාළි පාඨය" හා "පරිවර්තනය" කොටස් ඇප් එකේ PDF එකේ මෙන් කොටු තුළ (vakya-view.js pdfModel); වගු, ලැයිස්තු හෝ උපමාතෘකා ඇත්නම් සාමාන්‍ය පරිදි
+    function boxed(B) {
+        const o = []; for (let i = 0; i < B.length; i++) {
+            const b = B[i], t = b.t === 'h' || b.t === 'sub' ? b.text.trim().replace(/^\d+[.)]\s*|\s*\(AI\)$|\s*[:：]$/g, '') : '', k = /^(මුල් )?පාළි (පාඨය|පෙළ)$/.test(t) ? 'pali' : /^(සිංහල )?(පරිවර්තනය|තේරුම)$/.test(t) ? 'hero' : ''; if (!k) { o.push(b); continue; }
+            let j = i + 1; while (j < B.length && !/^(h|sub)$/.test(B[j].t) && !(j > i + 1 && k === 'hero' && B[j].t === 'p' && /^[(\s]*මූලාශ්‍ර|(^|[^A-Za-z])AI([^A-Za-z]|$)/.test(B[j].runs.map(r => r[0]).join('')))) j++;       // අගින් ලියන මූලාශ්‍ර පේළිය කොටුවෙන් පිටත
+            const l = B.slice(i + 1, j); if (!l.length || !l.every(x => x.t === 'p' || x.t === 'quote')) { o.push(b); continue; }
+            const s = l.map(x => x.runs.map(r => r[0]).join('')).join('\n'); o.push(k === 'pali' ? { t: 'pali', label: 'පාළි පාඨය', text: s, center: s.length < 260 } : { t: 'hero', label: 'සිංහල පරිවර්තනය', runs: s }); i = j - 1;
+        }
+        return o;
+    }
     // d: { title, subtitle, content (AI පාඨය), app (ඇප් එකේ පාඨය) } → PadaPdf.build ආදානය
     function model(d) {
         const date = new Date().toLocaleDateString('en-CA').replace(/-/g, '.'), n = (d.content || '').length + (d.app || '').length, B = [{ t: 'cover', text: d.title, sub: [d.subtitle, 'රූපසිද්ධි සංහිතා', date].filter(Boolean).join(' · ') }];
-        if (d.content) B.push(...blocks(d.content, d.title)); if (d.app) B.push(...blocks(d.app, d.title));
+        if (d.content) B.push(...boxed(blocks(d.content, d.title))); if (d.app) B.push(...blocks(d.app, d.title));
         B.push({ t: 'note', runs: [d.content && d.app ? 'මෙහි මුල් කොටස AI මගින් සකස් කළ එකකි; ඉන්පසු ඇති සූත්‍ර, සාධන හෝ පාඩම් රූපසිද්ධි සංහිතා ඇප් එකෙන් ගෙන ඇත.' : d.pasted ? 'මෙහි පාඨය පරිශීලකයා ලබා දුන් එකකි.' : d.content ? 'මෙහි පාඨය රූපසිද්ධි සම්බන්ධතාව ඔස්සේ AI මගින් සකස් කළ එකකි.' : 'පාඨය: රූපසිද්ධි සංහිතා ඇප් එකෙන්.', d.content ? ' වැරදි තිබිය හැක; ග්‍රන්ථ සමඟ සසඳන්න.' : ''].join('') });
         return { title: d.title, footer: 'රූපසිද්ධි සංහිතා · rupasiddhi.github.io/R-S', blocks: B, brand: 1, sc: n > 25000 ? 1 : 1.35 };
     }

@@ -2,7 +2,7 @@
 // PDF එක සෑදෙන්නේ පරිශීලකයාගේ උපාංගයේය; මෙහි කිසිවක් ගබඩා නොවේ.
 'use strict';
 const fs = require('fs'), path = require('path'), D = require('./data.js'), GA = require('./gatha.js'), ROOT = path.join(__dirname, '..', '..');
-const URI = 'ui://rupasiddhi/pdf-v3.html', MIME = 'text/html;profile=mcp-app', MAX = 60000, SITE = 'https://rupasiddhi.github.io/R-S';
+const URI = 'ui://rupasiddhi/pdf-v4.html', MIME = 'text/html;profile=mcp-app', MAX = 60000, SITE = 'https://rupasiddhi.github.io/R-S';
 const META = { ui: { csp: { resourceDomains: ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'] }, prefersBorder: false }, 'openai/widgetCSP': { resource_domains: ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'], connect_domains: [], redirect_domains: ['https://rupasiddhi.github.io'] } };   // redirect_domains: ChatGPT හි සබැඳිය විවෘත කිරීමට
 let html = '';
 function page() {
