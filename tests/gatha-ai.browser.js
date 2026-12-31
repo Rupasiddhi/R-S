@@ -11,7 +11,7 @@ const A = '## සන්නය\n**ඉධ**, මේ ලෝකයෙහි; **ව�
     const pdf = async n => { const d = p.waitForEvent('download'); await p.locator('[data-vtpdf=dl]').click(); const x = await d; await x.saveAs(`${OUT}/${n}.pdf`); assert(fs.readFileSync(`${OUT}/${n}.pdf`).subarray(0, 5).toString() === '%PDF-'); await p.waitForFunction(() => !document.querySelector('[data-vtpdf=dl]').disabled); return p.evaluate(() => JSON.stringify(window.__m.blocks)); };
     await p.evaluate(q => showVutta(q), Q); await p.waitForSelector('#vkAi .ai-want');
     // AI නැතිවද PDF: වුත්තය, පද, ජයන්ති පරිවර්තනය
-    let m = await pdf('gatha-1'); for (const x of ['පථ්‍යාවත්තං', '∪', 'යතිය', 'පද විග්‍රහය', 'බුද්ධ ජයන්ති පරිවර්තනය', 'වුත්තෝදය']) assert(m.includes(x), x); assert(!m.includes('AI පරිවර්තනය') && !/undefined|\[object/.test(m));
+    let m = await pdf('gatha-1'); for (const x of ['පථ්‍යාවත්තං', '∪', 'යතිය', 'පද විග්‍රහය (ග්‍රන්ථ අනුව)', 'බුද්ධ ජයන්ති පරිවර්තනය', 'වුත්තෝදය']) assert(m.includes(x), x); assert(!m.includes('AI පරිවර්තනය') && !/undefined|\[object/.test(m));
     await p.locator('[data-ai=go]').click(); await p.waitForFunction(() => document.querySelector('#aiOut .ai-out') && !document.querySelector('.ai-wait'));
     assert.deepStrictEqual(await p.locator('#aiOut .ai-sec > h4').allInnerTexts(), ['සන්නය', 'පරිවර්තනය', 'පදච්ඡේදය', 'පද සම්බන්ධය', 'අන්වය', 'සටහන්']); assert(sent.length === 1 && /buddha_jayanti_translation/.test(sent[0]) && /<commentary>/.test(sent[0]));
     m = await pdf('gatha-2'); for (const x of ['AI පරිවර්තනය', 'උක්ත කර්තෘ', 'වෛරය කිසි කලෙකත් නොසන්සිඳේ', '"t":"anvaya"']) assert(m.includes(x), x);

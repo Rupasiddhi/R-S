@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path'), TR = require('./translate.js'), ROOT = path.join(__dirname, '..', '..');
 const PROMPT = require('../../js/ai-prompt.js');
 // ප්‍රතිඵලය එකවර කියවිය හැකි විය යුතුය (api/mcp.js: GPAGE 30000): දිගු නම් පොදු ශබ්දකෝෂ අර්ථ හා වෙනත් සන්දර්භවල විවරණ මුලින් අඩු කරයි
-const MAX = 29900, LIMS = [{ bj: 5000, at: 6000, n: 6 }, { bj: 5000, at: 6000, n: 6, dict: 2, other: 2 }, { bj: 5000, at: 5000, n: 5, dict: 1, other: 0 }, { bj: 4000, at: 4000, n: 3, dict: 0, other: 0 }, { bj: 3000, at: 3000, n: 3, dict: 0, other: 0, roots: 0 }];
+const MAX = 29900, LIMS = [{ bj: 5000, at: 6000, n: 6 }, { bj: 5000, at: 6000, n: 6, dict: 2, other: 2 }, { bj: 5000, at: 5000, n: 5, dict: 1, other: 0 }, { bj: 4000, at: 4000, n: 3, dict: 0, other: 0 }, { bj: 3000, at: 3000, n: 3, dict: 0, other: 0, roots: 0 }, { bj: 3000, at: 2400, n: 3, dict: 0, other: 0, roots: 0 }];
 const PARTS = ['vutta', 'words', 'translation', 'commentary'];
 const GM = require('../../js/gatha-md.js'), { MARK, WN, BK, KEY, SRC, sign, table, quote, verse, bookText } = GM;
 let B = null;
@@ -12,38 +12,28 @@ const book = () => { if (!B) { B = JSON.parse(fs.readFileSync(path.join(ROOT, 'd
 GM.setBook(book);
 const roman = E => t => E.toRoman(String(t).normalize('NFC')).toLowerCase().replace(/ṁ/g, 'ṃ');
 
-/* ---------- පද ---------- */
-async function words({ E, V, PS, S }, text) {
-    const seen = new Set(), rows = []; await PS.ready().catch(() => null);
-    for (const w of V.tokens(text).slice(0, 90)) {
-        if (seen.has(w.r)) continue; seen.add(w.r); const a = await E.analyze(w.r).catch(() => null), g = a && a.analyses && a.analyses[0], sp = !g && a && a.splits && a.splits[0];
-        if (!g) { rows.push([S(w.r), sp ? sp.parts.map(S).join(' + ') : 'විග්‍රහයක් හමු නොවීය', '']); continue; }
-        const n = E.nounKind(g), pos = n ? [n.t, g.r.pos === 'adj' ? 'විශේෂණ' : '', n.g].filter(Boolean).join(' · ') : (E.POS[g.r.pos] || g.r.pos).split(' (')[0];
-        const si = [...new Set(PS.find([g.r.lemma, E.basicForm(g)]).flatMap(e => PS.units(e.html).slice(0, 4)))].slice(0, 4), en = g.senses.slice(0, 2).map(s => s.en).filter(Boolean).join('; ');
-        const inf = [...new Set(g.inflected.map(l => String(l.text || '').split(' · ').filter(x => x && !(n && x === n.g) && x !== 'පරස්සපද').join(' ')).filter(Boolean))].slice(0, 3).join(' / ');
-        rows.push([S(w.r), [pos, inf].filter(Boolean).join(' — '), si.join(' · ') || en]);
-    }
-    return table(['පදය', 'විග්‍රහය', 'අර්ථය'], rows);
-}
 // method: true → AI එකට පරිවර්තනය ලියන ක්‍රමයද සමඟ (rs_gatha); false → ඇප් එකේ විග්‍රහය පමණි (rs_pdf)
-async function gatha({ text, parts }, method = true, lvl = 0) {
-    const X = await TR.engine(), t = TR.sinhalaText(X.E, String(text).normalize('NFC').trim()), want = parts && parts.length ? parts : PARTS, has = p => want.includes(p), Y = Object.assign({ S: X.E.toSinhala }, X), r = X.V2.analyse(roman(X.E)(t));
+async function gatha({ text, parts }, method = true, lvl = 0, short = false) {
+    const X = await TR.engine(), t = TR.sinhalaText(X.E, String(text).normalize('NFC').trim()), want = parts && parts.length ? parts : PARTS, has = p => want.includes(p), S = X.E.toSinhala, r = X.V2.analyse(roman(X.E)(t));
     if (!r.verses.length) return { error: 'පාළි ගාථාවක් දෙන්න (සිංහල හෝ රෝම අකුරින්).' };
     const o = ['# ගාථා විග්‍රහය', quote(t)], tr = has('translation'); let ref = '';
-    if (has('vutta')) r.verses.forEach((v, i) => o.push(verse({ V: X.V2, S: Y.S }, r.syl, v, i, r.verses.length)));
-    if (has('words')) o.push('## පද විග්‍රහය', 'පදයේ පළමු විග්‍රහය පමණි; සන්දර්භයට ගැළපෙන්නේදැයි බලන්න. (Digital Pāḷi Dictionary, පාලි-සිංහල ශබ්දකෝෂ)', await words(Y, t));
-    if (tr || has('commentary')) {
+    if (has('vutta')) r.verses.forEach((v, i) => o.push(verse({ V: X.V2, S }, r.syl, v, i, r.verses.length)));
+    if (tr || has('commentary') || has('words')) {
         const M = X.M, ps = (await M.search(t)).slice(0, 8), used = []; for (const p of ps) p.at = await M.atSearch(p.text).catch(() => null);
+        // පද විග්‍රහය: රූපසිද්ධිය, අටුවා-ටීකා, ධාතු පොත් හා සන්න අනුව (js/gatha-pada.js)
+        if (has('words')) { const G = X.GP, w = await G.analyse(t, await M.glossOf(ps).catch(() => new Map())); o.push('## පද විග්‍රහය (ග්‍රන්ථ අනුව)', table(G.HEAD, G.rows(w, short)), ...(short ? [G.SRC1] : [G.NOTE, G.SRC])); }
         const m = await M.message(tr ? t : '', ps, '', b => used.push(...b), LIMS[lvl]), re = k => new RegExp(`<${k}>\\n([\\s\\S]*?)\\n</${k}>\\n*`), tag = k => (m.match(re(k)) || [])[1] || '';
         if (tr) { const b = tag('buddha_jayanti_translation'); o.push('## බුද්ධ ජයන්ති ත්‍රිපිටක පරිවර්තනය', b || 'මේ පාඨයට ජයන්ති පරිවර්තනයක් හමු නොවීය.'); }
         if (has('commentary')) { const c = tag('commentary'), l = tag('source_location'); if (l) o.push(`**පාඨය එන තැන:** ${l.replace(/\n/g, '; ')}`); o.push('## අට්ඨකථා හා ටීකා විවරණ', c || 'මේ පාඨයට විවරණයක් හමු නොවීය.'); if (c) o.push('පාළි පෙළ © Vipassana Research Institute.'); }
         // විග්‍රහයේ දැනටමත් ඇති කොටස් නැවත නොයවයි
-        if (tr) ref = ['buddha_jayanti_translation', ...(has('commentary') ? ['commentary'] : [])].reduce((s, k) => s.replace(re(k), ''), m);
+        // අවසාන මට්ටමේදී: පද වගුවේ දැනටමත් ඇති අර්ථ, පද දත්තවල නැවත නොයවයි (ව්‍යාකරණ විග්‍රහය හා මේ පාඨයේම විවරණ රැඳේ)
+        const lean = s => (has('words') && lvl === LIMS.length - 1 ? s.replace(/ \| (?:අටුවා-ටීකා විවරණ|ඒ අනුව සිංහල|සන්නවල|අභිධානප්පදීපිකා \(\d+\)|සිංහලාර්ථ කාණ්ඩය \(සුභූති හිමි\)): [^|\n]*/g, '') : s);
+        if (tr) ref = ['buddha_jayanti_translation', ...(has('commentary') ? ['commentary'] : [])].reduce((s, k) => s.replace(re(k), ''), lean(m));
     }
     const body = [...o, SRC].join('\n\n'); if (!tr || !method) return { text: body };
     const out = `# How to answer
 1. Give the user the analysis inside <app_analysis> in full and in the same order, with its tables, rule quotations and source line. The app computed it: do not change, shorten or recompute it.
-2. Then, under the heading “# පරිවර්තනය (AI)”, translate the whole verse yourself by the method below, with all of its sections: සන්නය, පරිවර්තනය, පදච්ඡේදය, පද සම්බන්ධය, අන්වය, සටහන්. Its quality rests on the anvaya: a verse has its words out of order for the metre, so first resolve every sandhi and compound, find the finite verb and its kattā and kamma, join each adjective to its noun and restore the prose order (a word such as සිරසා, which tells how the action is done, goes after the kamma and its adjectives, directly before the verb); only then write the Sinhala, following that anvaya. The word table shows only the first possible analysis of each word: choose the one that fits the verse. Check the result against the Jayanti translation and the commentary in the analysis.
+2. Then, under the heading “# පරිවර්තනය (AI)”, translate the whole verse yourself by the method below, with all of its sections: සන්නය, පරිවර්තනය, පදච්ඡේදය, පද සම්බන්ධය, අන්වය, සටහන්. Its quality rests on the anvaya: a verse has its words out of order for the metre, so first resolve every sandhi and compound, find the finite verb and its kattā and kamma, join each adjective to its noun and restore the prose order (a word such as සිරසා, which tells how the action is done, goes after the kamma and its adjectives, directly before the verb); only then write the Sinhala, following that anvaya. <automatic_word_analysis> in the reference material is only for your own work and shows possible analyses: choose the one that fits the verse, and do not show that analysis or a table of it to the user. The word table in <app_analysis> is different: it comes from the books it names, so show it. Check the result against the Jayanti translation and the commentary in the analysis.
 3. Close with one line saying that this translation is by AI and may contain errors, then one line offering the whole answer as a PDF. If the user wants it, call rs_pdf with items ["gatha:" followed by the verse] and, in content, your translation sections only.
 
 <app_analysis>
@@ -55,7 +45,8 @@ ${PROMPT.systemFor('all')}
 
 # Text and reference material
 ${ref}`;
-    return out.length > MAX && lvl < LIMS.length - 1 ? gatha({ text, parts }, method, lvl + 1) : { text: out };
+    // දිග වැඩි නම් මුලින් පද වගුව කෙටි කරයි; ඉන්පසු පමණක් විවරණ
+    return out.length > MAX && (!short || lvl < LIMS.length - 1) ? gatha({ text, parts }, method, short ? lvl + 1 : lvl, true) : { text: out };
 }
 /* ---------- වුත්ත විස්තර හා බන්ධනය ---------- */
 const VET = { 29: 'GLGLG', 30: 'GLGLGG', 31: 'GLLGG' }, AR = { 17: ['30', '27'], 25: ['30', '30'], 26: ['27', '27'], 27: ['27', '30'] };

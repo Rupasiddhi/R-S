@@ -9,7 +9,7 @@
         const r = await fetch(DIR + f); if (!r.ok) throw new Error(f + ' ' + r.status); return r.arrayBuffer();
     });
     // පාඨය සෙවීම හා AI පණිවිඩය: js/ai-message.js
-    const { plain, sinh, atCite, chunks, search, atSearch, message, claudeLink } = window.PaliMessage({ E, V, PS: window.PaliSinhala, AT: window.Atuwa, VV: window.Vivarana, MK: window.MahaKosa, PG: window.Pothgula, AB: window.Abhidhana, SN: window.SinhalaNama });
+    const { plain, sinh, atCite, chunks, search, atSearch, message, claudeLink, glossOf } = window.PaliMessage({ E, V, PS: window.PaliSinhala, AT: window.Atuwa, VV: window.Vivarana, MK: window.MahaKosa, PG: window.Pothgula, AB: window.Abhidhana, SN: window.SinhalaNama });
     const aiChunks = (q, w) => chunks(q, w || wantNow);
     const T = { q: '', parts: null, ai: null, words: [], busy: 0, err: 0 }; let seq = 0;
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -360,7 +360,7 @@
         } catch (err) { console.error(err); pdfSay('PDF එක සෑදීමට නොහැකි විය. නැවත උත්සාහ කරන්න.'); }
         both.forEach(x => { x.disabled = false; }); b.innerHTML = label;
     }
-    window.VakyaUI = { card: boxCard, paliHtml, mark, esc, partHtml, atHtml, search, atSearch, aiOpen, aiParts: aiParts2, pdfOpt, pdfOpts, pdfAi: () => (T.ai && T.ai.done ? aiBlocks() : []), pdfSrc: srcBlocks, pdfNote: noteBlock, pdfRun, aiKey: () => (T.ai && T.ai.done ? shown(T.ai) + T.ai.text : ''), aiBusy: () => !!(T.ai && T.ai.busy) };
+    window.VakyaUI = { card: boxCard, paliHtml, mark, esc, partHtml, atHtml, search, atSearch, sinh, glossOf, aiOpen, aiParts: aiParts2, pdfOpt, pdfOpts, pdfAi: () => (T.ai && T.ai.done ? aiBlocks() : []), pdfSrc: srcBlocks, pdfNote: noteBlock, pdfRun, aiKey: () => (T.ai && T.ai.done ? shown(T.ai) + T.ai.text : ''), aiBusy: () => !!(T.ai && T.ai.busy) };
     document.addEventListener('submit', e => { if (e.target.id !== 'vakyaForm') return; e.preventDefault(); const i = document.getElementById('vakyaInput'); i.blur(); if (i.value.trim()) showVakya(i.value); });
     document.addEventListener('click', async e => {
         const x = e.target.closest('[data-vakya]'); if (x) { showVakya(x.dataset.vakya); return; }

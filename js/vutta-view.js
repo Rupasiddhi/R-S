@@ -1,4 +1,4 @@
-/* ගාථා විග්‍රහය හා ගාථා බන්ධනය: js/vutta.js එන්ජිම + data/21_vutta/vutta.json (වුත්තාලංකාරයේ පෙළ) + ඇප් එකේ පද විග්‍රහය හා පරිවර්තන. */
+/* ගාථා විග්‍රහය හා ගාථා බන්ධනය: js/vutta.js එන්ජිම + data/21_vutta/vutta.json (වුත්තාලංකාරයේ පෙළ) + ග්‍රන්ථ අනුව පද විග්‍රහය (js/gatha-pada.js) + ඇප් එකේ පරිවර්තන හා විවරණ. */
 (function () {
     'use strict';
     const V = window.Vutta, U = window.PadaUI, E = window.PadaEngine, K = window.VakyaUI, AB = window.Abhidhana; if (!V || !U || !E) return;
@@ -72,17 +72,15 @@
         return o + U.card('📏 පාද, ගරු ලහු හා ගණ', `<p class="vt-key"><span class="vt-c vt-G"><i>∪</i></span> ගරු (මත්තා 2) <span class="vt-c vt-L"><i>−</i></span> ලහු (මත්තා 1) <small>— වුත්තාලංකාරයේ සලකුණු ක්‍රමය</small></p>${rowsHtml(syl, v)}<details class="pv-tense"><summary>එක් එක් අක්ෂරය ගරු හෝ ලහු වීමට හේතුව</summary>${why}<p class="pv-hint">නියමය: වුත්තෝදය 7–8.</p></details><h4 class="vt-h">යතිය</h4>${yatiHtml(syl, v)}<p class="pv-hint">නියමය: වුත්තෝදය 10; සුබෝධාලඞ්කාර 48–53.</p>`);
     }
     /* ---------- ඇප් එකේ දත්ත: පද, පරිවර්තනය, විවරණ ---------- */
+    const GP = window.GathaPada && K && K.glossOf ? window.GathaPada({ E, V: window.Vakya, PS: window.PaliSinhala, VV: window.Vivarana, MK: window.MahaKosa, PG: window.Pothgula, AB, DT: window.Dhatu, M: K }) : null;
+    const line = l => `<li><b>${esc(l.k)}:</b> <span lang="pi">${esc(l.t)}</span>${l.s ? ` <small>${esc(l.s)}</small>` : ''}</li>`, mean = l => `<li><span${l.p ? ' lang="pi"' : ''}>${esc(l.t)}</span> <small>${esc(l.s)}</small></li>`;
     function wordsHtml() {
-        if (!T.words) return U.card('🔬 පද විග්‍රහය', '<p class="pv-hint">⏳ පද විග්‍රහ කරමින්…</p>');
-        return U.card('🔬 පද විග්‍රහය', `<p class="pv-hint">සම්පූර්ණ විග්‍රහය, විසන්ධිය හා සාධනය සඳහා පදය ඔබන්න. මෙහි පෙන්වන්නේ පදයේ පළමු විග්‍රහය පමණි; සන්දර්භයට ගැළපෙන්නේදැයි බලන්න.</p><div class="vt-words">${T.words.map(w => `<button type="button" class="vt-w pv-w" data-w="${esc(w.r)}"><b lang="pi">${esc(S(w.r))}</b>${w.sp ? `<span lang="pi">${esc(w.sp)}</span>` : ''}${w.pos ? `<small>${esc(w.pos)}</small>` : ''}${w.si ? `<span>${esc(w.si)}</span>` : ''}${!w.pos && !w.sp ? '<small>විග්‍රහයක් හමු නොවීය</small>' : ''}</button>`).join('')}</div>`);
+        if (!GP) return ''; const H = '🔬 පද විග්‍රහය (ග්‍රන්ථ අනුව)'; if (!T.words) return U.card(H, '<p class="pv-hint">⏳ ග්‍රන්ථ අනුව පද විග්‍රහ කරමින්…</p>');
+        return U.card(H, `<p class="pv-hint">${esc(GP.NOTE)} සම්පූර්ණ සාධනය සඳහා පදය ඔබන්න.</p><div class="vt-words">${T.words.map(w => `<div class="vt-w${w.sub ? ' vt-sub-w' : ''}"><button type="button" class="pv-w" data-w="${esc(w.r)}" lang="pi">${esc(S(w.r))}</button><ul>${w.L.length ? w.L.map(line).join('') : `<li class="pv-hint">${GP.NONE}</li>`}</ul>${w.A.length ? `<ul class="vt-a">${w.A.map(mean).join('')}</ul>` : ''}</div>`).join('')}</div><p class="hv-src">${esc(GP.SRC)}</p>`);
     }
     async function loadWords(my) {
-        const seen = new Set(), out = [];
-        for (const r of (R(T.q).toLowerCase().replace(/ṁ/g, 'ṃ').replace(/[’‘'\u200b-\u200d]/g, '').match(/[a-zāīūṅñṭḍṇḷṃ]+/g) || []).slice(0, 90)) {
-            if (seen.has(r)) continue; seen.add(r); let a = null; try { a = await E.analyze(r); } catch (e) { console.error(e); } if (my !== seq) return;
-            const g = a && a.analyses && a.analyses[0], sp = !g && a && a.splits && a.splits[0]; out.push({ r, pos: g ? U.posOf(g) : '', si: g ? U.partMeaning(g) : '', sp: sp ? sp.parts.map(S).join(' + ') : '' });
-        }
-        T.words = out; const b = document.getElementById('vtWords'); if (b) b.innerHTML = wordsHtml();
+        if (!GP) return; await T.pp; if (my !== seq) return; const l = await K.glossOf((T.parts || []).filter(p => p.at).slice(0, 8)).catch(() => new Map()), w = await GP.analyse(T.q, l).catch(e => { console.error(e); return []; }); if (my !== seq) return;
+        T.words = w; const b = document.getElementById('vtWords'); if (b) b.innerHTML = wordsHtml();
     }
     const partsHtml = () => (T.err ? '<div class="panel-card pv-card"><p class="pv-warn">පරිවර්තන දත්ත පූරණය කිරීමට නොහැකි විය. අන්තර්ජාල සබඳතාව පරීක්ෂා කරන්න.</p></div>' : !T.parts ? '<div class="panel-card pv-card pv-hint">⏳ ත්‍රිපිටක පෙළේ හා අටුවා ටීකාවල සොයමින්…</div>' : T.parts.map(p => K.partHtml(p) + K.atHtml(p)).join(''));
     async function loadParts(my) {
@@ -91,15 +89,15 @@
     }
     /* ---------- PDF: තිරයේ ඇති ගාථා විග්‍රහයම (වුත්ත පෙළ js/gatha-md.js; පරිවර්තනය js/vakya-view.js) ---------- */
     const G = window.GathaMd; if (G) G.setBook(() => { const b = B || { by: new Map() }; return I && I18n.en ? { by: { get: no => { const x = b.by.get(no), m = RS_EN.metre(no, V); return x && { s: x.s, g: '', t: m ? [m] : [], ex: x.ex }; } } } : b; }); // ඉංග්‍රීසියෙන්: පොතේ සිංහල විස්තරය වෙනුවට ඉංග්‍රීසි සටහන
-    const pdfCard = () => (G && window.PdfMd && K.pdfRun ? `<div class="panel-card pv-card pv-share" id="vtPdf"><p class="vk-opt-h">PDF එකට ඇතුළත් කරන්න</p>${K.pdfOpts([['gv', 'වුත්තය, ගරු ලහු, ගණ හා යතිය'], ['gw', 'පද විග්‍රහය'], ['gb', 'බුද්ධ ජයන්ති පරිවර්තනය'], ['ga', 'අට්ඨකථා හා ටීකා විවරණ']])}<p class="pv-hint">ඉහත AI පරිවර්තනය ලබාගෙන ඇත්නම් එයද ඇතුළත් වේ.</p><div class="pv-pdfrow"><button type="button" class="pv-pdf" data-vtpdf="share">📤 PDF ලෙස බෙදාගන්න</button><button type="button" class="pv-pdf pv-dl" data-vtpdf="dl">📥 PDF බාගන්න</button></div><p class="pv-pdfmsg" role="status"></p></div>` : '');
+    const pdfCard = () => (G && window.PdfMd && K.pdfRun ? `<div class="panel-card pv-card pv-share" id="vtPdf"><p class="vk-opt-h">PDF එකට ඇතුළත් කරන්න</p>${K.pdfOpts([['gv', 'වුත්තය, ගරු ලහු, ගණ හා යතිය'], ['gw', 'පද විග්‍රහය (ග්‍රන්ථ අනුව)'], ['gb', 'බුද්ධ ජයන්ති පරිවර්තනය'], ['ga', 'අට්ඨකථා හා ටීකා විවරණ']])}<p class="pv-hint">ඉහත AI පරිවර්තනය ලබාගෙන ඇත්නම් එයද ඇතුළත් වේ.</p><div class="pv-pdfrow"><button type="button" class="pv-pdf" data-vtpdf="share">📤 PDF ලෙස බෙදාගන්න</button><button type="button" class="pv-pdf pv-dl" data-vtpdf="dl">📥 PDF බාගන්න</button></div><p class="pv-pdfmsg" role="status"></p></div>` : '');
     async function pdfModel() {
         const o = k => K.pdfOpt(k), r = T.r, q = T.q, X = { V, S }; await Promise.all([o('gw') && T.wp, (o('gb') || o('ga')) && T.pp, book().catch(() => null)]);
         const ai = K.pdfAi(), P = T.parts || [], bj = o('gb') && P.some(p => p.found.length), at = o('ga') && P.some(p => p.at && (p.at.notes.length || !p.found.length && p.at.found.length)), name = r.verses.map(v => v.hit && v.hit.name).filter(Boolean);
         const show = S(R(q)), D = [{ t: 'cover', text: 'ගාථා විග්‍රහය', sub: [[...new Set(name)].slice(0, 3).join(', '), new Date().toLocaleDateString('en-CA').replace(/-/g, '.')].filter(Boolean).join('  ·  ') }, { t: 'pali', label: 'පාළි ගාථාව', text: show }];
         if (o('gv')) r.verses.forEach((v, i) => D.push(...window.PdfMd.blocks(G.verse(X, r.syl, v, i, r.verses.length))));
-        if (o('gw') && T.words) D.push({ t: 'h', text: 'පද විග්‍රහය' }, { t: 'cols', head: ['පදය', 'විග්‍රහය', 'අර්ථය'], rows: T.words.map(w => [[[S(w.r), 'b']], [w.sp, w.pos].filter(Boolean).join(' · ') || 'විග්‍රහයක් හමු නොවීය', w.si || '']) }, { t: 'note', runs: 'පදයේ පළමු විග්‍රහය පමණි; සන්දර්භයට ගැළපෙන්නේදැයි බලන්න.' });
+        if (o('gw') && GP && T.words && T.words.length) D.push({ t: 'h', text: 'පද විග්‍රහය (ග්‍රන්ථ අනුව)' }, { t: 'cols', head: GP.HEAD, rows: GP.rows(T.words).map(([a, b, c]) => [[[a, 'b']], b, c]) }, { t: 'note', runs: GP.NOTE });
         if (ai.length) D.push({ t: 'h', text: 'AI පරිවර්තනය' }, ...ai);
-        D.push(...K.pdfSrc(bj, at)); if (o('gv')) D.push({ t: 'note', runs: G.SRC }); if (o('gw')) D.push({ t: 'note', runs: 'පද විග්‍රහය: Digital Pāḷi Dictionary © Bodhirasa Bhikkhu (CC BY-NC-SA 4.0), පාලි-සිංහල ශබ්දකෝෂ (CC BY-NC-ND 4.0).' });
+        D.push(...K.pdfSrc(bj, at)); if (o('gv')) D.push({ t: 'note', runs: G.SRC }); if (o('gw') && GP) D.push({ t: 'note', runs: GP.SRC });
         if (ai.length || bj || at) D.push(K.pdfNote(ai.length, bj, at));
         return { title: 'ගාථා විග්‍රහය', footer: 'රූපසිද්ධි සංහිතා — ගාථා විග්‍රහය', blocks: D };
     }
@@ -179,7 +177,7 @@
         if (!o.noHistory && !window.__histRestoring && (history.state || {}).vutta !== st) { try { history.pushState({ vutta: st }, ''); } catch (e) { /* ignore */ } }
         const same = T.tab === 'co' || q && q === T.q && T.r; let my = seq;
         if (!same) { my = ++seq; Object.assign(T, { q, r: null, words: null, parts: null, err: 0 }); if (q) { const r = V.analyse(R(q)); if (r.verses.length) T.r = r; } }
-        if (!same && T.r) { T.wp = loadWords(my); T.pp = K && K.search ? loadParts(my) : null; } render(true);
+        if (!same && T.r) { T.pp = K && K.search ? loadParts(my) : null; T.wp = loadWords(my); } render(true);
         if (!B) { try { await book(); T.bookErr = 0; } catch (e) { console.error(e); T.bookErr = 1; } const h = document.querySelector('#viewPadaPanel .vt-hero'), f = document.activeElement; if (h && !(f && h.parentNode.contains(f) && /INPUT|TEXTAREA/.test(f.tagName))) render(); }
     };
     const live = i => { const p = plan(), b = document.getElementById('vtLive' + i); if (b) b.innerHTML = liveHtml(p.L[i], i); const s = document.getElementById('vtSyn'); if (s && C.res && !C.res.busy) s.innerHTML = synHtml(); };
@@ -197,7 +195,5 @@
         if (d.vt === 'check') { showVutta(fullText(p)); return; }
         let ok = false; try { await navigator.clipboard.writeText(fullText(p)); ok = true; } catch (x) { /* පරණ WebView */ } say(ok ? '✓ ගාථාව පිටපත් කළා.' : 'පිටපත් කිරීමට නොහැකි විය.');
     });
-    // භාෂාව මාරු කළ විට: පදවල අර්ථ එම භාෂාවෙන් නැවත
-    document.addEventListener('rslang', () => { if (T.words && T.q) { const my = seq; loadWords(my); } });
     document.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('btnGatha'); if (b) b.addEventListener('click', ev => { ev.stopPropagation(); showVutta('', { tab: T.tab }); }); });
 })();

@@ -422,6 +422,10 @@ RS_EN.add(`
 /* ---------- පද විග්‍රහය ---------- */
 RS_EN.add(`
 🔬 පද විග්‍රහය ⇒ 🔬 Word analysis
+🔬 පද විග්‍රහය (ග්‍රන්ථ අනුව) ⇒ 🔬 Word analysis (from the books)
+පද විග්‍රහය (ග්‍රන්ථ අනුව) ⇒ Word analysis (from the books)
+⏳ ග්‍රන්ථ අනුව පද විග්‍රහ කරමින්… ⇒ ⏳ Analysing the words from the books…
+ග්‍රන්ථවලින් තහවුරු කළ විග්‍රහයක් හමු නොවීය ⇒ No analysis confirmed by the books was found
 ඕනෑම පාළි පදයක් ලියන්න ⇒ Type any Pāḷi word
 විග්‍රහ කරන්න ⇒ Analyse
 ⏳ විග්‍රහ කරමින්… ⇒ ⏳ Analysing…
@@ -1282,10 +1286,7 @@ RS_EN.add(`
 එක් එක් අක්ෂරය ගරු හෝ ලහු වීමට හේතුව ⇒ Why each syllable is heavy or light
 නියමය: වුත්තෝදය 7–8. ⇒ Rule: Vuttodaya 7–8.
 නියමය: වුත්තෝදය 10; සුබෝධාලඞ්කාර 48–53. ⇒ Rules: Vuttodaya 10; Subodhālaṅkāra 48–53.
-⏳ පද විග්‍රහ කරමින්… ⇒ ⏳ Analysing the words…
 විග්‍රහයක් හමු නොවීය ⇒ no analysis found
-සම්පූර්ණ විග්‍රහය, විසන්ධිය හා සාධනය සඳහා පදය ඔබන්න. මෙහි පෙන්වන්නේ පදයේ පළමු විග්‍රහය පමණි; සන්දර්භයට ගැළපෙන්නේදැයි බලන්න. ⇒ Tap a word for its full analysis, sandhi split and derivation. Only the first analysis is shown here; check whether it fits the context.
-පදයේ පළමු විග්‍රහය පමණි; සන්දර්භයට ගැළපෙන්නේදැයි බලන්න. ⇒ Only the first analysis of each word; check whether it fits the context.
 පරිවර්තන දත්ත පූරණය කිරීමට නොහැකි විය. අන්තර්ජාල සබඳතාව පරීක්ෂා කරන්න. ⇒ The translation data could not be loaded. Check your internet connection.
 ⏳ ත්‍රිපිටක පෙළේ හා අටුවා ටීකාවල සොයමින්… ⇒ ⏳ Searching the Tipiṭaka, Aṭṭhakathā and Ṭīkā…
 වුත්තය, ගරු ලහු, ගණ හා යතිය ⇒ Metre, heavy and light, gaṇas and caesura

@@ -204,6 +204,8 @@
         if (!si || (!/[a-zāīūṅñṭḍṇḷṃ]/i.test(t) && E.toSinhala(r) === t)) { u = to(short(r)); if (fits(u)) return { url: u, paste: false }; }
         return { url: NEW, paste: true };
     }
-    return { plain, sinh, atCite, chunks: aiChunks, search, atSearch, message, claudeLink };
+    // පාඨයටම අදාළ අට්ඨකථා/ටීකා විවරණවල පද අර්ථ (js/gatha-pada.js)
+    const glossOf = async parts => (AT ? localGloss((await related(parts)).own.slice(0, 16)) : new Map());
+    return { plain, sinh, glossOf, atCite, chunks: aiChunks, search, atSearch, message, claudeLink };
     };
 })(typeof window !== 'undefined' ? window : globalThis);

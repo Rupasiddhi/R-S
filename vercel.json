@@ -8,7 +8,7 @@
   },
   "functions": {
     "api/*.js": {
-      "includeFiles": "{index.html,data/[0-7]_*/*.js,data/18_books/*.json,data/{8,9,1[0-24-69],2?}_*/*,js/{pada-engine,pali-sinhala,vakya,atuwa,ai-message,vutta,abhidhana,dhatu,pothgula,vivarana,maha-kosa,nama,pada-pdf,pdf-md,pdf-card}.js,pdf.html,icons/rs-pdf.jpg}",
+      "includeFiles": "{index.html,data/[0-7]_*/*.js,data/18_books/*.json,data/{8,9,1[0-24-69],2?}_*/*,js/{pada-engine,pali-sinhala,vakya,atuwa,ai-message,vutta,abhidhana,dhatu,pothgula,vivarana,maha-kosa,nama,gatha-pada,pada-pdf,pdf-md,pdf-card}.js,pdf.html,icons/rs-pdf.jpg}",
       "maxDuration": 30
     }
   },
