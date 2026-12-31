@@ -10,6 +10,6 @@ else {
     for (const x of a) {
         console.log(text(await nirutti({ word: x }))); const r = await E.analyze(E.toRoman(x).toLowerCase()), gs = r.analyses.slice(0, 4);
         const d = PS.find([E.toRoman(x).toLowerCase(), ...gs.flatMap(g => [g.r.lemma, E.basicForm(g)])]); if (d.length) console.log('\n## මුද්‍රිත ශබ්දකෝෂ\n' + d.map(e => `- **${e.head}**: ${PS.units(e.html).join(', ')} (${e.src.name})`).join('\n'));
-        if (gs.length) console.log('\n## DPD (අවසානයට; නිරවද්‍යතාව අඩුයි)\n' + gs.map(g => `- ${E.toSinhala(g.r.lemma)} [${g.r.pos}]: ${g.senses.slice(0, 4).map(s => s.en).join('; ')}`).join('\n') + '\n');
+        if (E.dpdMeanings && gs.length) console.log('\n## DPD (අවසානයට; නිරවද්‍යතාව අඩුයි)\n' + gs.map(g => `- ${E.toSinhala(g.r.lemma)} [${g.r.pos}]: ${g.senses.slice(0, 4).map(s => s.en).join('; ')}`).join('\n') + '\n');
     }
 }

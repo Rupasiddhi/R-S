@@ -92,7 +92,8 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     const G = await P.glosses(['dhamma', '√dhara']), has = (l, re) => assert(G.some(x => x.layer === l && re.test(x.text)), l + re);
     has('a', /^Dhammasaddo panāyaṃ pariyattihetuguṇanissattanijjīvatādīsu dissati/); has('b', /^Dhammo sabhāve pariyattipaññā/); has('s', /^Dhara dharaṇe/); has('t', /./); has('m', /./);
     assert.strictEqual(G.find(x => /^Dhammasaddo panāyaṃ pariyattihetu/.test(x.text) && x.layer === 'a').page, 81);   // TPR: Dhammasaṅgaṇī-aṭṭhakathā, p. 81
-    const dm = (await P.analyze('dhammo')).analyses[0], X = await P.extras(dm.senses.map(z => z.i)); assert(Object.values(X).some(z => /suttaṃ/.test(z.com)));
+    const dm = (await P.analyze('dhammo')).analyses[0], X = await P.extras(dm.senses.map(z => z.i));
+    if (!P.dpdMeanings) { assert(dm.r.lemma === 'dhamma' && dm.inflected.length && dm.senses.every(z => !z.si && !z.en && !z.lit)); assert(Object.values(X).every(z => !z.syn && !z.ant)); }   // DPD අර්ථ අක්‍රිය විට ව්‍යාකරණය පමණි assert(Object.values(X).some(z => /suttaṃ/.test(z.com)));
     // 5c. පාළි විග්‍රහය: ග්‍රන්ථවලින් උපුටාගත් / පොතේ නයින්
     const vig = (await P.glosses(['dhamma', 'paṭiccasamuppāda', 'satthar'])).filter(x => x.kind === 'w').map(x => x.text);
     for (const t of ['Attano sabhāvaṃ dhārentīti dhammā', 'paṭicco ca so samuppādo cāti paṭiccasamuppādo']) assert(vig.includes(t), t);
@@ -160,6 +161,7 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     assert(Sn.isRoot('paca') && !Sn.isRoot('buddhassa') && P.rootsNamed('gamu').length && Sn.mentions(['mātugāma']).length > 2);
     for (const e of SD.d) assert(e[3] < SD.p.length && e[4] >= 1 && e[2] >= 1 && e[2] <= 8);
     // 5n. අන්වය — පරිශීලක ලේඛනවල නිදසුන් (පද සම්බන්ධය / Phrases & Clauses)
+    const dpdWas = P.dpdMeanings; P.setDpdMeanings(true);   // js/anvaya.js (ඇප් එකේ දැනට භාවිත නොවේ) DPD අර්ථ මත රඳා පවතී
     w.PadaEngine = w.PadaEngine || P; run('js/anvaya-lex.js'); run('js/anvaya.js'); const An = w.Anvaya;
     for (const [q, an, si] of [
         ['සූරියො ආකාසෙ උදෙති', '[සූරියො] [ආකාසෙ] [උදෙති]', 'හිරු අහසෙහි උදා වෙයි.'],
@@ -195,6 +197,7 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     ]) { const x = await An.analyze(q); assert.strictEqual(x.si, si); assert(x.roles.some(z => z[2] === no), q + ' ' + no); }
     { const x = await An.analyze('වන්දාමි බුද්ධං සිරසා මුනින්දං'); assert(/\[සිරසා\] \[වන්දාමි\]$/.test(x.anvaya), x.anvaya); }      // සිරසා ක්‍රියාව ළඟම
     assert((await An.translate(w.AnvayaLex.EX[0][0]))[0].known && (await An.translate('Sukhakāmāni bhūtāni yo daṇḍena vihiṃsati attano sukhamesāno pecca so na labhate sukhaṃ'))[0].known);
+    P.setDpdMeanings(dpdWas);
     // 5m. පෙළ පාඨ දර්ශකය
     for (const k of ['tathāgata', 'dhamma', 'rukkha', 'upādinna', 'vatthukāma']) {
         const q = await V.pali([k]); assert(q.total > 0 && q.ids.length && new Set(q.ids).size === q.ids.length, k);

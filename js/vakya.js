@@ -130,12 +130,24 @@
         }
         return o;
     }
+    /* අට්ඨකථා ඡේදයක් විවරණය කරන පෙළ: pre = ගොනු නාම මුල් කොටස් (kn-snp), ls = උපුටන පද [{ k: [පද] }], keys = මාතෘකා යතුරු.
+       පළමුව පද තුනකට වැඩි උද්ධෘත සෙවීමෙන්; නැත්නම් එම ග්‍රන්ථයේ ගොනු (හයක් දක්වා) කියවා */
+    async function source(pre, ls, phrases, keys, stem, score) {
+        await ready(); const mine = f => pre.includes(f.split('-').slice(0, 2).join('-'));
+        for (const t of phrases.slice(0, 4)) { const r = (await find(t)).find(x => mine(x.file) && x.cover >= 0.8); if (r) return r; }
+        const fs = META.files.map((f, i) => i).filter(i => mine(META.files[i][0])); if (!ls.length || !fs.length || fs.length > 6) return null;
+        let best = null; const R = root.PadaEngine.toRoman;
+        for (const i of fs) { const d = await doc(i); let on = 0;
+            d.e.forEach((e, j) => { if (e[1] === 'heading') { on = keys.includes(stem(R(e[3].replace(/\{[^}]*\}/g, '')))) ? 1 : 0; return; } const h = score(ls, tokens(e[3]).map(x => x.n)).v, v = h + (on ? 1.5 : 0); if (h >= (on ? 0.8 : 1.8) && (!best || v > best.v)) best = { v, i, j }; }); }
+        if (!best) return null; const d = await doc(best.i), e = d.e[best.j];
+        return { cover: 0, path: pathOf(best.i, d, best.j), page: e[0], file: META.files[best.i][0], entries: [{ page: e[0], type: e[1], pali: e[3], sinh: e[4] }], notes: [] };
+    }
     async function passages(ids) {
         await ready(); const out = [];
         for (const id of ids) { const fi = fileOf(id), d = await doc(fi), i = id - META.files[fi][1], e = d.e[i]; out.push({ path: pathOf(fi, d, i), page: e[0], pali: e[3], sinh: e[4] }); }
         return out;
     }
-    root.Vakya = { find, words, pali, passages, tokens, norm, picks, pairs, ready, _postings: postings, _doc: doc, setLoader(f) { load = f; }, 
+    root.Vakya = { find, source, words, pali, passages, tokens, norm, picks, pairs, ready, _postings: postings, _doc: doc, setLoader(f) { load = f; },
         // කෙටි පාඨයක අහඹු ගැළපීම් වැළැක්වීමට දැඩි සීමාවක්
         enough: (r, t) => { const n = tokens(t).length; return r.cover >= (n <= 4 ? 0.99 : n <= 7 ? 0.8 : 0.6); } };
 })(typeof window !== 'undefined' ? window : globalThis);

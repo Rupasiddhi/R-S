@@ -9,7 +9,7 @@
         const r = await fetch(DIR + f); if (!r.ok) throw new Error(f + ' ' + r.status); return r.arrayBuffer();
     });
     // පාඨය සෙවීම හා AI පණිවිඩය: js/ai-message.js
-    const { plain, sinh, atCite, chunks, search, atSearch, message } = window.PaliMessage({ E, V, PS: window.PaliSinhala, AT: window.Atuwa, VV: window.Vivarana, MK: window.MahaKosa });
+    const { plain, sinh, atCite, chunks, search, atSearch, message } = window.PaliMessage({ E, V, PS: window.PaliSinhala, AT: window.Atuwa, VV: window.Vivarana, MK: window.MahaKosa, PG: window.Pothgula, AB: window.Abhidhana });
     const aiChunks = (q, w) => chunks(q, w || wantNow);
     const T = { q: '', parts: null, ai: null, words: [], busy: 0, err: 0 }; let seq = 0;
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -69,7 +69,7 @@
     const copyBox = () => `<details class="pv-tense"><summary>යතුරක් නැතිව: පිටපත් කර වෙනත් AI ඇප් එකකට දමන්න</summary><p class="pv-hint">පාළි පාඨය, නීති, පද විග්‍රහය හා අට්ඨකථා/ටීකා විවරණ පිටපත් වේ. එය ඔබ භාවිත කරන AI ඇප් එකක අලවන්න.</p><button type="button" class="pv-open" data-vk="ai">පිටපත් කරන්න</button><p class="vk-aimsg" role="status"></p></details>`;
     /* තමන්ගේ Gemini ගිණුමෙන් (Free / Pro), යතුරක් නැතිව: උපදෙස් හා පාඨය පිටපත් කර Gemini විවෘත කරයි; අලවන්නේ පරිශීලකයායි.
        Free ගිණුමේ කියවිය හැකි ප්‍රමාණය (ටෝකන 32,000) ඉක්මවන විට විවරණ කෙටි කරයි; දිගු පාඨ කොටස් වශයෙන් */
-    const GEM = 'https://gemini.google.com/app', GEM_MAX = 28000, GEM_LIM = [{}, { bj: 5000, at: 6000, n: 10 }, { bj: 3000, at: 2500, n: 5 }, { bj: 1500, at: 0, n: 0 }];
+    const GEM = 'https://gemini.google.com/app', GEM_MAX = 28000, GEM_LIM = [{}, { dict: 2, other: 3, bj: 5000 }, { dict: 1, other: 0, bj: 5000, at: 8000 }, { dict: 0, other: 0, bj: 3000, at: 6000, n: 8 }, { dict: 0, other: 0, roots: 0, bj: 3000, at: 4000, n: 6 }, { dict: 0, other: 0, roots: 0, bj: 1500, at: 2000, n: 3 }];
     const gemini = { key: '', p: null };
     async function geminiBuild(i) {
         const q = T.q, ch = aiChunks(q); let parts = T.parts, prev = '';
@@ -192,7 +192,7 @@
         return wrap(`${wantHtml(a)}${a ? '' : act}<div id="aiOut" aria-live="polite">${aiOut()}</div>${a ? act : `<p class="pv-hint">ඔබන විට පාළි පාඨය, පද විග්‍රහය${T.parts && T.parts.some(p => p.found.length) ? ', ජයන්ති පරිවර්තනය' : ''}, අට්ඨකථා/ටීකා විවරණ හා අන්වය නීති ${esc(A.service())} වෙත යවයි.</p>`}${geminiBox()}${claudeBox(document.querySelector('.vk-claude[open]'))}${a ? '' : copyBox()}`);
     }
     const aiPaint = () => { const b = document.getElementById('vkAi'); if (b) b.outerHTML = aiCard(); };
-    // AI වෙත යවන පණිවිඩය: පාඨය + පද විග්‍රහය (DPD) + ජයන්ති පරිවර්තනය + දළ අන්වය
+    // AI වෙත යවන පණිවිඩය (js/ai-message.js): පාඨය හා වර්ගය + පද හා ධාතු අර්ථ + ජයන්ති පරිවර්තනය + අදාළ අට්ඨකථා/ටීකා
     // කොටස්වල පිළිතුරු එකක් ලෙස: සන්නය, පරිවර්තනය, වාක්‍ය (අලුත් අංක), සටහන්
     function aiJoin(list) {
         list = list.filter(Boolean); if (list.length < 2) return list[0] || '';

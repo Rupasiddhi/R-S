@@ -14,6 +14,10 @@
 (function (root) {
     'use strict';
 
+    /* DPD අර්ථ තාවකාලිකව අක්‍රියයි. නැවත පෙන්වීමට: true කර, sw.js හි CACHE_NAME වැඩි කරන්න.
+       සිංහල / ඉංග්‍රීසි අර්ථ, ධාතු අර්ථ, සමාන හා විරුද්ධ පද පමණක් සැඟවේ; ප්‍රකෘතිය, ලිඞ්ගය, ධාතුව හා වරනැඟිලි දිගටම භාවිත වේ. */
+    let DPD_MEANINGS = false;
+
     /* ================= අකුරු: සිංහල ↔ roman ================= */
     const CON = { 'ක': 'k', 'ඛ': 'kh', 'ග': 'g', 'ඝ': 'gh', 'ඞ': 'ṅ', 'ච': 'c', 'ඡ': 'ch', 'ජ': 'j', 'ඣ': 'jh', 'ඤ': 'ñ', 'ට': 'ṭ', 'ඨ': 'ṭh', 'ඩ': 'ḍ', 'ඪ': 'ḍh', 'ණ': 'ṇ', 'ත': 't', 'ථ': 'th', 'ද': 'd', 'ධ': 'dh', 'න': 'n', 'ප': 'p', 'ඵ': 'ph', 'බ': 'b', 'භ': 'bh', 'ම': 'm', 'ය': 'y', 'ර': 'r', 'ල': 'l', 'ව': 'v', 'ස': 's', 'හ': 'h', 'ළ': 'ḷ' };
     const VOW = { 'අ': 'a', 'ආ': 'ā', 'ඉ': 'i', 'ඊ': 'ī', 'උ': 'u', 'ඌ': 'ū', 'එ': 'e', 'ඔ': 'o' };
@@ -194,7 +198,7 @@
         const n = 1500, need = [...new Set(ids.map(i => Math.floor(i / n)))];
         await Promise.all(need.map(k => (root.PadaKosaExt && root.PadaKosaExt[k]) ? 0 : attLoader('px_' + String(k).padStart(2, '0') + '.js')));
         const o = {};
-        ids.forEach(i => { const a = root.PadaKosaExt[Math.floor(i / n)][i % n] || []; o[i] = { com: a[0] || '', syn: a[1] || '', ant: a[2] || '', ex: a[3] || '', src: a[4] || '', skt: a[5] || '' }; });
+        ids.forEach(i => { const a = root.PadaKosaExt[Math.floor(i / n)][i % n] || []; o[i] = { com: a[0] || '', syn: DPD_MEANINGS && a[1] || '', ant: DPD_MEANINGS && a[2] || '', ex: a[3] || '', src: a[4] || '', skt: a[5] || '' }; });
         return o;
     }
     function rec(i) {
@@ -1548,7 +1552,7 @@
             const r = rec(x.i), p = IDX[x.i].p;
             const key = [r.lemma, p, r.pos, r.root, r.con.split('\n')[0], p === -2 ? r.grammar : '', x.rule ? 'rule' : ''].join('|');
             if (!map.has(key)) map.set(key, { r, pat: p, stem: IDX[x.i].stem, freq: IDX[x.i].f, end: x.end, labels: (x.labels || []).map(parseLabel), fixed: !!x.fixed, rule: !!x.rule, senses: [], w });
-            map.get(key).senses.push({ i: r.i, si: r.si, siOk: r.siOk, en: r.en, lit: r.lit });
+            map.get(key).senses.push(DPD_MEANINGS ? { i: r.i, si: r.si, siOk: r.siOk, en: r.en, lit: r.lit } : { i: r.i, si: '', siOk: false, en: '', lit: '' });
         });
         let gs = [...map.values()];
         const lemmas = new Set(gs.filter(g => g.pat >= 0).map(g => g.r.lemma));
@@ -1777,6 +1781,7 @@
     }
 
     const API = {
+        get dpdMeanings() { return DPD_MEANINGS; }, setDpdMeanings(v) { DPD_MEANINGS = !!v; },
         similar, suggest, displaySteps, fullSadhana, splitSadhana, lopaSteps, swapSteps, nounKind, abyaOf, analyze, ready, readQuery, toRoman, toSinhala, parseLabel, sadhana, declFor, patternTable, declension, nominalSteps, transposeSteps, splits, joins, forms, rec, bookHits,
         basicForm, samasaName, siPart, _joinAll: joinAll, CASE, CASE_ORDER, CASE_SENSE, GENDER, NUM, TENSE, PERSON, POS, PARA, paradigm, paradigmOf,
         root: k => CORE.roots[k], gana: n => GANA[n], pattern: p => CORE.pats[p],
@@ -1784,7 +1789,7 @@
         abhidhan, setAbhLoader(f) { abhLoader = f; },
         glosses, extras, viggahaNaya, bookViggaha, citedRoot: k => citeOf(k)[0], citeOf,
         // ධාතු පාඨයේ නමින් (gamu, paca …) ශබ්දකෝෂ ධාතු
-        rootsNamed: w => Object.keys(CORE.roots).filter(k => CORE.roots[k][3] === w || citeOf(k)[0] === w).map(k => ({ key: k, gana: CORE.roots[k][0], en: CORE.roots[k][2], pali: citeOf(k)[1] })),
+        rootsNamed: w => Object.keys(CORE.roots).filter(k => CORE.roots[k][3] === w || citeOf(k)[0] === w).map(k => ({ key: k, gana: CORE.roots[k][0], en: DPD_MEANINGS ? CORE.roots[k][2] : '', pali: citeOf(k)[1] })),
         setLoader(f) { loader = f; }, setAttLoader(f) { attLoader = f; }, get db() { return DB; }
     };
     root.PadaEngine = API;

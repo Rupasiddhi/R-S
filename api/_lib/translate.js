@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), zlib = req
 const PROMPT = require('../../js/ai-prompt.js'), DATA = require('./data.js');
 const ROOT = path.join(__dirname, '..', '..');
 const WANT = { translation: 'tr', sannaya: 'sn', both: 'both', full: 'all' };
-const LIM = { bj: 5000, at: 7000, n: 10 };                    // AI එකේ කවුළුව පිරී නොයන සේ
+const LIM = { bj: 5000, at: 8000, n: 10, dict: 3, other: 4 };                    // AI එකේ කවුළුව පිරී නොයන සේ
 let wait = null;
 
 function boot() {
@@ -14,11 +14,11 @@ function boot() {
     const run = f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), w, { filename: f });
     const bin = dir => async f => { if (f === 'meta.js') return run(dir + f); const b = await fs.promises.readFile(path.join(ROOT, dir, f)), u = b[0] === 0x1f && b[1] === 0x8b ? zlib.gunzipSync(b) : b; return u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength); };
     for (const m of fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').matchAll(/<script src="(data\/(\d+)_[^"]+\.js)"/g)) if (+m[2] > 7) run(m[1]);
-    ['pada-engine', 'pali-sinhala', 'vakya', 'atuwa', 'ai-message', 'vutta', 'abhidhana', 'dhatu', 'vivarana', 'maha-kosa'].forEach(f => run(`js/${f}.js`));
+    ['pada-engine', 'pali-sinhala', 'vakya', 'atuwa', 'ai-message', 'vutta', 'abhidhana', 'dhatu', 'vivarana', 'maha-kosa', 'pothgula'].forEach(f => run(`js/${f}.js`));
     const { PadaEngine: E, PaliSinhala: PS, Vakya: V, Atuwa: AT } = w;
     E.setLoader(async f => run('data/9_padakosa/' + f)); E.setAttLoader(async f => run('data/10_atthakatha/' + f));
-    PS.setRoman(E.toRoman); PS.setLoader(bin('data/16_pali_sinhala/')); V.setLoader(bin('data/12_bjt/')); AT.setLoader(bin('data/14_atuwa/')); w.Abhidhana.setLoader(bin('data/15_abhidhana/')); w.Dhatu.setRoman(E.toRoman); w.Vivarana.setLoader(bin('data/24_vivarana/')); w.MahaKosa.setRoman(E.toRoman); w.MahaKosa.setLoader(bin('data/25_maha_kosa/')); w.Dhatu.setLoader(bin('data/22_dhatu/'));
-    return E.ready().then(() => ({ E, V, PS, AT, V2: w.Vutta, AB: w.Abhidhana, DT: w.Dhatu, MK: w.MahaKosa, M: w.PaliMessage({ E, V, PS, AT, VV: w.Vivarana, MK: w.MahaKosa }) }));
+    PS.setRoman(E.toRoman); PS.setLoader(bin('data/16_pali_sinhala/')); V.setLoader(bin('data/12_bjt/')); AT.setLoader(bin('data/14_atuwa/')); w.Abhidhana.setLoader(bin('data/15_abhidhana/')); w.Dhatu.setRoman(E.toRoman); w.Vivarana.setLoader(bin('data/24_vivarana/')); w.MahaKosa.setRoman(E.toRoman); w.MahaKosa.setLoader(bin('data/25_maha_kosa/')); w.Dhatu.setLoader(bin('data/22_dhatu/')); w.Pothgula.setLoader(bin('data/23_pothgula/')); w.Pothgula.setSinhala(E.toSinhala);
+    return E.ready().then(() => ({ E, V, PS, AT, V2: w.Vutta, AB: w.Abhidhana, DT: w.Dhatu, MK: w.MahaKosa, M: w.PaliMessage({ E, V, PS, AT, VV: w.Vivarana, MK: w.MahaKosa, PG: w.Pothgula, AB: w.Abhidhana }) }));
 }
 const engine = () => { if (!wait) { wait = Promise.resolve().then(boot); wait.catch(() => { wait = null; }); } return wait; };
 
@@ -30,7 +30,7 @@ async function translate({ text, want = 'full', continued = false }) {
     const parts = await M.search(q); for (const p of parts) p.at = await M.atSearch(p.text).catch(() => null);
     const msg = await M.message(q, parts, '', b => used.push(...b), LIM), bj = parts.some(p => p.found.length);
     const GA = require('./gatha.js'), vt = w === 'all' ? GA.verseOnly(X, q) : '';                // ගාථාවක් නම් වුත්තය, ගරු ලහු, ගණ, යතිය (වුත්තෝදය, වුත්තාලංකාරය)
-    const src = [vt && 'වුත්තෝදය, වුත්තාලංකාරය, සුබෝධාලඞ්කාරය (ගාථාවේ වුත්තය, ගරු ලහු, ගණ හා යතිය)', bj && 'බුද්ධ ජයන්ති පරිවර්තනය (tipitaka.lk)', used.length && 'අට්ඨකථා/ටීකා: ' + used.join(', ') + ' (© Vipassana Research Institute)', 'පද විග්‍රහය: Digital Pāḷi Dictionary, පාලි-සිංහල ශබ්දකෝෂ'].filter(Boolean).join('; ');
+    const src = [vt && 'වුත්තෝදය, වුත්තාලංකාරය, සුබෝධාලඞ්කාරය (ගාථාවේ වුත්තය, ගරු ලහු, ගණ හා යතිය)', bj && 'බුද්ධ ජයන්ති පරිවර්තනය (tipitaka.lk)', used.length && 'අට්ඨකථා/ටීකා: ' + used.join(', ') + ' (© Vipassana Research Institute)', 'පද අර්ථ: අටුවා-ටීකා, සන්න, පාලි-සිංහල ශබ්දකෝෂ, ධාතු පොත්', 'ව්‍යාකරණ විග්‍රහය: Digital Pāḷi Dictionary'].filter(Boolean).join('; ');
     const next = rest ? `\n\n# Next part\nThe text is long, so this result covers only its first part, the text in <pali_text>. ${rest} more part${rest > 1 ? 's' : ''} remain${rest > 1 ? '' : 's'}. Write the answer for this part, then call rs_translate again with only the remaining text, the same want, and continued: true, until all of it is done. The remaining text begins: “${list[1].slice(0, 80)}”` : '';
     return { text: `${continued ? 'Same method and answer format as in the first rs_translate result.' : PROMPT.systemFor(w)}\n\n# Text and reference material\n${msg}${vt ? `\n\n# Verse analysis\nThis text is a verse. Begin your answer with the analysis between the tags, copied in full with its tables and rule quotations, and then write the translation sections. It was computed by the app; do not change, shorten or recompute it.\n<verse_analysis>\n${vt}\n</verse_analysis>` : ''}\n\n# Sources used\n${src}\nAfter the answer, add one short line naming these sources and saying that this is an AI translation that may contain errors.${next}` };
 }
