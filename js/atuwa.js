@@ -125,5 +125,39 @@
         }
         return out;
     }
-    root.Atuwa = { catukka, codana, find, para, ready, search, excerpt, setLoader(f) { load = f; } };
+    /* ---------- අට්ඨකථාව ↔ ටීකාව, පෙළ → අට්ඨකථාව (tools/build_tika_link.mjs → sec.bin) ----------
+       ග්‍රන්ථ අංක meta.js හි අනුපිළිවෙළයි; tests/ai-message.test.js මගින් ඒවා පරීක්ෂා කරයි. */
+    const TIKA = { 0: [3, 30, 31], 1: [4], 2: [5], 6: [9], 7: [10], 8: [11], 12: [17], 13: [18], 14: [19], 15: [20], 16: [21], 22: [26], 23: [27], 24: [28], 25: [29], 55: [56, 57], 58: [63, 64, 67, 68], 59: [65, 67, 68, 72], 60: [65, 67, 68, 72], 61: [65, 67, 68, 72], 62: [65, 67, 68, 72], 66: [69], 73: [70], 74: [77, 80], 75: [78], 76: [79, 81], 86: [88], 87: [89] };
+    const MULA = { 'dn-1': [0], 'dn-2': [1], 'dn-3': [2], 'mn-1': [6], 'mn-2': [7], 'mn-3': [8], 'sn-1': [12], 'sn-2': [13], 'sn-3': [14], 'sn-4': [15], 'sn-5': [16], 'an-1': [22], 'an-2': [23], 'an-3': [23], 'an-4': [23], 'an-5': [24], 'an-6': [24], 'an-7': [24], 'an-8': [25], 'an-9': [25], 'an-10': [25], 'an-11': [25],
+        'kn-khp': [32], 'kn-dhp': [33], 'kn-ud': [34], 'kn-iti': [35], 'kn-snp': [36], 'kn-vv': [37], 'kn-pv': [38], 'kn-thag': [39, 40], 'kn-thig': [41], 'kn-ap': [42], 'kn-bv': [43], 'kn-cp': [44], 'kn-jat': [45, 46, 47, 48, 49, 50, 51], 'kn-mn': [52], 'kn-nc': [53], 'kn-ps': [54], 'kn-nett': [55],
+        'vp-prj': [58], 'vp-pct': [59], 'vp-mv': [60], 'vp-cv': [61], 'vp-pv': [62], 'ap-dhs': [74], 'ap-vbh': [75], 'ap-kvu': [76], 'ap-dhk': [76], 'ap-pug': [76], 'ap-yam': [76] };
+    const inv = o => { const r = {}; Object.keys(o).forEach(k => o[k].forEach(v => (r[v] = r[v] || []).push(/^\d+$/.test(k) ? +k : k))); return r; };
+    const ATTHA = inv(TIKA), TEXT = inv(MULA), pre = f => String(f).split('-').slice(0, 2).join('-');
+    // "4. Maṅgalasuttavaṇṇanā", "මඞ්ගල සුත්තං" (රෝම අකුරින්) → එකම යතුර
+    const stem = h => root.Vakya.norm(String(h || '').toLowerCase().replace(/[\d().\-–\s]+/g, '').replace(/ṁ/g, 'ṃ').replace(/(vaṇṇanā|vibhāvanā|yojanā)$/, '').replace(/ṃ$/, '').replace(/o$/, 'a'));
+    const forms = n => { const m = n.length > 4 && n.match(/^(.{2,}?)ti(adi[a-zM]*)?$/); return m ? [n, m[1]] : [n]; };      // "X ti", "X tiādi…"
+    const lemmas = t => { const o = new Map(); spans(t).forEach(s => { const k = root.Vakya.tokens(s.s).map(x => x.n); if (k.length && k.length < 9 && !o.has(k.join(' '))) o.set(k.join(' '), { k, at: s.at }); }); return [...o.values()]; };
+    // උපුටන පද පාඨයේ එම අනුපිළිවෙළින්ම තිබේදැයි; දිගු පද හා පද කිහිපයක උද්ධෘත වැඩි බරක් ගනී
+    function hits(ls, seq) {
+        let v = 0, at = -1; const S = seq.map(forms), has = new Map(); S.forEach((f, i) => f.forEach(x => { if (!has.has(x)) has.set(x, []); has.get(x).push(i); }));
+        for (const { k, at: a } of ls) { const f0 = forms(k[0]), st = new Set(f0.flatMap(x => has.get(x) || [])); if (![...st].some(i => k.every((y, j) => S[i + j] && forms(y).some(z => S[i + j].includes(z))))) continue; v += k.length > 1 ? 1 + 0.5 * k.length : k[0].length > 3 ? Math.min(1.2, k[0].length / 6) : 0; if (at < 0) at = a; }
+        return { v, at };
+    }
+    const secs = async bs => { const d = await gz('sec.bin'); return d.filter(b => bs.includes(b[0])).flatMap(([b, end, l]) => l.map(([s, h], i) => ({ b, lo: s, hi: i + 1 < l.length ? l[i + 1][0] - 1 : end, key: stem(M.heads[h]), sub: !/^\s*\d|sutta/i.test(M.heads[h]) }))); };
+    /* bs: ග්‍රන්ථ, keys: මාතෘකා යතුරු, num: § අංකය, score(ඡේදය) → { v, at }.  මාතෘකාව නොගැළපුණොත් කුඩා ග්‍රන්ථයක් මුළුමනින්, දැඩි සීමාවකින් */
+    async function pick(bs, keys, num, score, max, wide, sub) {
+        if (!bs.length) return []; await ready(); const all = await secs(bs), K = new Set(keys.filter(k => k.length > 3)); let on = 0, l = all.filter(s => (on = K.has(s.key) ? s.b + 1 : sub && s.sub && on === s.b + 1 ? on : 0)), min = 0.8;   // sub: සූත්‍රය යටතේ එන උපමාතෘකාද
+        if (!l.length) { if (!wide || all.reduce((a, s) => a + s.hi - s.lo + 1, 0) > 5200) return []; l = all; min = 3; }
+        const out = []; for (const s of l) for (let i = s.lo; i <= s.hi; i++) { const p = await para(i); if (!p) continue; const h = score(p); if (h.v >= min) out.push({ p, at: h.at, v: h.v + (num && p.num === num ? 1 : 0) }); }
+        out.sort((a, b) => b.v - a.v || a.p.i - b.p.i); const top = out.length ? out[0].v : 0; return out.filter(x => x.v >= top * 0.3).slice(0, max);
+    }
+    const seqOf = t => root.Vakya.tokens(prep(t)).map(x => x.n);
+    // අට්ඨකථා ඡේදයක (text: එහි අවශ්‍ය කොටස) පද විවරණය කරන ටීකා ඡේද
+    const tikaOf = (p, text, max = 4) => { const q = seqOf(text); return pick(TIKA[p.bi] || [], [stem(p.head)], p.num, t => hits(lemmas(t.text), q), max, 1); };
+    // ටීකා ඡේදයක් විවරණය කරන අට්ඨකථා ඡේද
+    const atthaOf = (p, text, max = 2) => { const q = seqOf(text), l = lemmas(p.text).filter(x => hits([x], q).v); return l.length ? pick(ATTHA[p.bi] || [], [stem(p.head)], p.num, t => hits(l, seqOf(t.text)), max, 1) : Promise.resolve([]); };
+    // පෙළ ගොනුවකට (dn-1-3) හා එහි මාතෘකාවලට (රෝම අකුරින්) අදාළ අට්ඨකථා ඡේද
+    const mulaAttha = (file, heads, text, wide, max = 4) => { const q = seqOf(text); return pick(MULA[pre(file)] || [], heads.map(stem), 0, t => hits(lemmas(t.text), q), max, wide, 1); };
+    const books = { tika: bi => TIKA[bi] || [], attha: bi => ATTHA[bi] || [], text: bi => TEXT[bi] || [], ofText: f => MULA[pre(f)] || [], pre };
+    root.Atuwa = { tikaOf, atthaOf, mulaAttha, books, stem, lemmas, hits, seqOf, catukka, codana, find, para, ready, search, excerpt, setLoader(f) { load = f; } };
 })(typeof window !== 'undefined' ? window : globalThis);
