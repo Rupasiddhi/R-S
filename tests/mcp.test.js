@@ -32,6 +32,7 @@ for (const t of rpc('tools/list').result.tools) assert(t.title && t.annotations.
     assert.strictEqual(MD.map(b => b.t).join(), 'cover,pali,h,p,hero,p,h,text,note'); assert(MD[1].text === 'එකං සමයං\nභගවා' && MD[4].runs === 'එක් කලෙක.\nදෙවැන්න.');
     assert.strictEqual(ty({ content: '## 1. පාළි පාඨය:\n> අ\n# පරිවර්තනය (AI)\n## සන්නය\nආ' }).map(b => b.t).join(), 'cover,pali,h,h,p,note'); assert.strictEqual(ty({ content: '## පරිවර්තනය\n| අ | ආ |\n|---|---|\n| ක | ග |' }).map(b => b.t).join(), 'cover,h,cols,note'); assert.strictEqual(ty({ app: '## පරිවර්තනය\nඅ' }).map(b => b.t).join(), 'cover,h,p,note');
     for (const f of ['pada-pdf', 'pdf-md', 'pdf-card', 'pdf.html', 'icons/rs-pdf.jpg']) assert(inc.includes(f), f);
+    assert(/always begin content with the heading “## පාළි පාඨය”/.test(t.description) && t.inputSchema.properties.content.description.includes('## පාළි පාඨය'));
     assert(/Never make that PDF with Python/.test(t.description) && call('rs_pdf', { title: 'x', content: 'අ' }).content[0].text.includes('/pdf.html')); assert.deepStrictEqual(c._meta['openai/widgetCSP'].redirect_domains, ['https://rupasiddhi.github.io']);
     const r = call('rs_pdf', { title: 'x', content: '# අ', items: ['sutta:13', 'sadhana:purisena'] }); assert(!r.isError && r.structuredContent.app.includes('සරා සරෙ ලොපං') && !r.content[0].text.includes('සරා')); assert(call('rs_pdf', { title: 'x' }).isError && call('rs_pdf', { title: 'x', items: ['nope'] }).isError);
 }
