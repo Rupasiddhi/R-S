@@ -73,8 +73,10 @@
         for (const [i, p] of list.entries()) {
             const t = kinds[i]; if (!t) continue; const B = AT.books;
             if (t.k === 'm') {
-                o.types.push(`${LAYER.m}: ${t.b.path.map(plain).join(' · ')}`); const bs = B.ofText(t.b.file), at = p.at ? p.at.notes.filter(x => bs.includes(x.p.bi)) : [];
-                const l = await AT.mulaAttha(t.b.file, t.b.path.map(R), p.text, !at.length).catch(() => []), a = [...l, ...at.filter(x => !l.some(y => y.p.i === x.p.i))].slice(0, 4); add(a, 'අට්ඨකථාව');
+                o.types.push(`${LAYER.m}: ${t.b.path.map(plain).join(' · ')}`); // එකම ගාථාව / පාඨය පෙළෙහි තැන් කිහිපයක එයි නම් ඒ සියල්ලේම අට්ඨකථාව අදාළයි
+                const twin = p.found.filter(x => x !== t.b && !/^anya/.test(x.file) && (x.cover || 0) >= (t.b.cover || 0) - 0.001).slice(0, 4), bs = [t.b, ...twin].flatMap(x => B.ofText(x.file)); if (twin.length) say(`මේ පාඨය පෙළෙහි මෙහිද එයි: ${uq(twin.map(x => x.path.map(plain).join(' · '))).join('; ')}`);
+                const at = p.at ? p.at.notes.filter(x => bs.includes(x.p.bi)) : [];
+                const l = await AT.mulaAttha(t.b.file, t.b.path.map(R), p.text, !at.length).catch(() => []), al = [...l, ...at.filter(x => !l.some(y => y.p.i === x.p.i))], a = [...al.filter((x, i) => al.findIndex(y => y.p.bi === x.p.bi) === i), ...al.filter((x, i) => al.findIndex(y => y.p.bi === x.p.bi) !== i)].slice(0, 4); add(a, 'අට්ඨකථාව');
                 if (!a.length) say('මේ පෙළට එහිම අට්ඨකථාවෙන් විවරණයක් හමු නොවීය.');
                 for (const x of a.slice(0, 2)) add(await AT.tikaOf(x.p, AT.excerpt(x.p.text, x.at, 900) || x.p.text, 2).catch(() => []), 'ඒ අට්ඨකථාවේ ටීකාව');
                 continue;

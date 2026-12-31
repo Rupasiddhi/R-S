@@ -18,6 +18,8 @@ const assert = require('assert'), T = require('../api/_lib/translate.js');
         'පුරිසො අජ්ජ නගරං ගන්ත්වා ඔදනං පචති'].map(q => build(q)));
     // පෙළ → එහි අට්ඨකථාව හා ඒ අට්ඨකථාවේ ටීකාව
     assert(/^පෙළ .*මහාසතිපට්ඨානසුත්තං/.test(get(mula, 'source_location'))); assert(/\[අට්ඨකථාව: දීඝනිකාය මහාවග්ග අට්ඨකථා/.test(own(mula)) && /\[ඒ අට්ඨකථාවේ ටීකාව: දීඝනිකාය මහාවග්ග ටීකා/.test(own(mula))); assert(get(mula, 'buddha_jayanti_translation'));
+    // පෙළෙහි තැන් කිහිපයක එන ගාථාව: ඒ සියල්ලේම අට්ඨකථා
+    const tw = await build('උදකඤ්හි නයන්ති නෙත්තිකා, උසුකාරා නමයන්ති තෙජනං; දාරුං නමයන්ති තච්ඡකා, අත්තානං දමයන්ති පණ්ඩිතා'); for (const x of ['මජ්ඣිමනිකාය මජ්ඣිමපණ්ණාස අට්ඨකථා', 'ධම්මපද අට්ඨකථා', 'ථෙරගාථා අට්ඨකථා']) assert(own(tw).includes('[අට්ඨකථාව: ' + x), x); assert(/මෙහිද එයි:.*ධම්මපදපාළි/.test(get(tw, 'source_location')));
     // අට්ඨකථාව → එහි ටීකාව හා විවරණය වන පෙළ (ජයන්ති පරිවර්තනය සමඟ)
     assert(/^අට්ඨකථා: දීඝනිකාය මහාවග්ග/.test(get(att, 'source_location'))); assert(/\[මේ අට්ඨකථාවේ ටීකාව: දීඝනිකාය මහාවග්ග ටීකා[^\]]*\]\nඑකායනොති/.test(own(att)), own(att).slice(0, 400)); assert(/මහාසතිපට්ඨානසුත්තං\]\n.*එකායනො අයං[\s\S]*\n→ /.test(get(att, 'explained_text')));
     // ටීකාවක් නැති අට්ඨකථාවක්: ඒ බව කියයි; "…ති" පදවලටද අර්ථ
@@ -37,5 +39,9 @@ const assert = require('assert'), T = require('../api/_lib/translate.js');
     // කෙටි කළ විට පාඨයටම අදාළ විවරණ ඉතිරි වේ
     const s = await build('එකායනො අයං, භික්ඛවෙ, මග්ගො සත්තානං විසුද්ධියා, සොකපරිදෙවානං සමතික්කමාය, දුක්ඛදොමනස්සානං අත්ථඞ්ගමාය', { dict: 0, other: 0, roots: 0, bj: 3000, at: 4000, n: 6 });
     assert(s.length < mula.length * 0.75 && own(s) && !/සිංහල ශබ්දකෝෂ|### එම පදම/.test(s) && !get(s, 'root_meanings'), s.length + '/' + mula.length);
+    // උපදෙස්: සම්පූර්ණ විග්‍රහයේ සන්නය, වගුව හා අන්වය එකම පිළිවෙළට; වාක්‍යය අරඹන පද මුලින්ම (rs_translate full / both)
+    const [full, both] = await Promise.all(['full', 'both'].map(want => T.translate({ text: 'ඉමස්ස පනත්ථස්ස පකාසනත්ථං ඉමස්මිං ඨානෙ මහාඅට්ඨකථායං ද්වාරකථා කථිතා. තත්ථ තීණි කම්මානි, තීණි කම්මද්වාරානි', want }))), O = '[ඉමස්ස පන අත්ථස්ස පකාසනත්ථං] [ඉමස්මිං ඨානෙ] [මහාඅට්ඨකථායං] [ද්වාරකථා] [කථිතා (හොති)]';
+    for (const x of [full, both]) assert(x.text.includes(O) && !/in anvaya order:/.test(x.text)); assert(/in the order of the සන්නය: phrases/.test(full.text) && !/This replaces "# Answer format"/.test(full.text) && /This replaces "# Answer format"/.test(both.text));
+    assert.strictEqual(full.text.split('# Text and reference material')[1], both.text.split('# Text and reference material')[1]);      // දෙකටම එකම මූලාශ්‍ර
     console.log('ai-message: OK', links, [mula, att, kn, tik, other, s].map(x => x.length).join(' '));
 })().catch(e => { console.error(e); process.exit(1); });
