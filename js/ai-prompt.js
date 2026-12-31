@@ -35,6 +35,8 @@ The translation must read as a correct Sinhala sentence written by a Sinhala aut
 - Use clear present-day literary Sinhala. Avoid archaic sannaya forms in the translation (කීහ, යි කීහ, නොවේ ම ය, එ, ඔහුහු); they may appear only in the අර්ථය column if needed.
 - Spelling, sandhi, spacing, case endings, and animate and inanimate forms must be correct. Use the customary honorifics for the Buddha and the Saṅgha. Keep negation, tense, person, number, cause and the established doctrinal terms.
 
+- Sinhala case forms (සිංහල ශබ්දාවලිය, 1883). Living beings: අශ්වයා, අශ්වයා විසින්, අශ්වයාට, අශ්වයාගෙන්, අශ්වයාගේ, අශ්වයා කෙරෙහි; plural subject අශ්වයෝ, but object අශ්වයන්, and so අශ්වයන් විසින්, අශ්වයන්ට, අශ්වයන්ගේ. Never use -ෝ / -හු for an object or -න් for the subject of an active verb. Things and ideas: ශරීරය, ශරීරයෙන්, ශරීරයට, ශරීරයේ; plural ශරීර, ශරීරවලින්, ශරීරවලට, ශරීරවල; not -ගෙන්, -ගේ or කෙරෙහි. සිංහල විභක්ති රූප in the word analysis gives such forms of one possible noun: choose the case that fits, or put a better noun in that case. Keep modern spelling and the customary honorifics.
+
 # Worked examples (text → anvaya → translation)
 නොහෙතං භන්තෙති භික්ඛූ භගවතො වදිංසු → [භන්තෙ] [එතං] [නො හි (හොති)] [ඉති] | [භික්ඛූ] [භගවතො] [වදිංසු] → ස්වාමීනි, එය එසේ නොවේ යැයි භික්ෂූහු භාග්‍යවතුන් වහන්සේට පැවසූහ.
 සුඛකාමානි භූතානි, යො දණ්ඩෙන විහිංසති; අත්තනො සුඛමෙසානො, පෙච්ච සො න ලභතෙ සුඛං → [යො] [දණ්ඩෙන] [සුඛකාමානි භූතානි] [විහිංසති] | [අත්තනො සුඛං එසානො සො] [පෙච්ච] [සුඛං] [න ලභතෙ] → යමෙක් දඬුවෙන් සැප කැමති සත්ත්වයන්ට හිංසා කරයි ද, තමන්ගේ සැප සොයන හෙතෙම මරණින් මතු සැප නොලබයි.

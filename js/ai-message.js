@@ -2,7 +2,7 @@
    ඇප් එකටත් (js/vakya-view.js) Claude සම්බන්ධතාවටත් (api/_lib/translate.js) පොදුය. */
 (function (root) {
     'use strict';
-    root.PaliMessage = function ({ E, V, PS, AT, VV, MK, PG, AB }) {
+    root.PaliMessage = function ({ E, V, PS, AT, VV, MK, PG, AB, SN }) {
     const S = E.toSinhala, MAXW = 150;
     const plain = t => t.replace(/\*\*|__|\$\$|\{[^}]*\}/g, '');
     const sinh = t => t.replace(/‘‘/g, '“').replace(/’’/g, '”').replace(/[A-Za-zāīūṅñṭḍṇḷṃṁĀĪŪṄÑṬḌṆḶṂṀ]+/g, w => S(w.toLowerCase().replace(/ṁ/g, 'ṃ')));
@@ -133,10 +133,20 @@
         if (sn.length) o.push('සන්නවල: ' + uq(sn.map(x => `${x.same ? '' : x.pali + ' '}${x.si} [${x.src.split(/ — |,/)[0]}]`)).join(', '));
         const ds = PS && n && !(n < 3 && lg.length && sn.length) ? PS.find(uq([w, ...nm])) : [], by = new Map(); ds.forEach(e => { const u = PS.units(e.html).filter(x => x.trim()).slice(0, 4); if (!u.length) return; if (!by.has(e.src.short)) by.set(e.src.short, []); by.get(e.src.short).push(...u); });
         if (by.size) o.push('සිංහල ශබ්දකෝෂ: ' + [...by].map(([k, u]) => `${uq(u).slice(0, n).join(', ')} [${k}]`).join('; '));
+        const sf = n ? await sinhalaForms(gs, [...(v ? v.si : []), ...[...by.values()].flat(), ...sn.map(x => x.si)]) : ''; if (sf) o.push(sf);
         const known = lg.length || (v && v.si.length) || sn.length || by.size;
         if (!known && PG) { const x = (await PG.word(uq([w, ...nm]), false).catch(() => ({ voc: [] }))).voc.slice(0, 2); if (x.length) { o.push('සිංහලාර්ථ කාණ්ඩය (සුභූති හිමි): ' + x.map(y => cutTo(y.si, 80)).join('; ')); return o; } }
         if (!known && AB && nm.length) { await AB.ready().catch(() => null); const x = AB.find(gs[0].r.lemma, y => nm.includes(y))[0]; if (x) o.push(`අභිධානප්පදීපිකා (${x.no}): ${cutTo(sinh(x.text).replace(/\s*\n\s*/g, ' / '), 150)}`); }
         return o;
+    }
+    // අර්ථය දෙන සිංහල නාමය මේ පදයේ විභක්තියෙන් හා වචනයෙන් (සිංහල ශබ්දාවලිය 1883): පණ්ඩිතානං → පණ්ඩිතයන්ට, පණ්ඩිතයන්ගේ
+    async function sinhalaForms(gs, words) {
+        const g = SN && gs.find(x => /^(masc|fem|nt)$/.test(x.r.pos) && x.inflected.some(l => l.kase)); if (!g) return '';
+        const cs = [...new Map(g.inflected.filter(l => l.kase).map(l => [l.kase + l.num, [l.kase, l.num]])).values()].slice(0, 4);
+        // පාළි පදයට සමීපම සිංහල නාමය මුලින් (පණ්ඩිත: උගතා ට පෙර පණ්ඩිතයා)
+        const lem = S(g.r.lemma), near = w => { let i = 0; while (i < lem.length && lem[i] === w[i]) i++; return i > 1 ? i : 0; }, list = uq(words.map(x => String(x).replace(/[\s.,;!?]+$/, '').trim())).filter(w => !/\s/.test(w)).sort((a, b) => near(b) - near(a));
+        for (const w of list) { const e = await SN.find(w).catch(() => null), f = e ? SN.pick(e, cs) : []; if (f.length) return 'සිංහල විභක්ති රූප: ' + f.join(', '); }
+        return '';
     }
     const gram = x => `${x.r.lemma} [${x.r.pos}] ${x.inflected.slice(0, 4).map(l => l.verb ? `${l.tense} ${l.person} ${l.num}` : l.kase ? `${l.gender || ''} ${l.kase} ${l.num}` : '').filter(Boolean).join(' / ')}`.trim();
     async function rootOf(g) {
@@ -187,6 +197,13 @@
         const loc = rel ? [...rel.types, ...rel.say] : [], tag = (k, t) => (t ? `\n\n<${k}>\n${t}\n</${k}>` : '');
         return `${prev ? `<preceding_text>\n${prev}\n</preceding_text>\n\n` : ''}<pali_text>\n${q}\n</pali_text>${tag('source_location', loc.join('\n'))}\n\n<automatic_word_analysis>\n${rows.join('\n')}\n</automatic_word_analysis>${tag('root_meanings', roots.join('\n'))}${tag('buddha_jayanti_translation', bj)}${tag('explained_text', mu)}${tag('source_context', cx)}${tag('commentary', cm)}\n\nTranslate the text in <pali_text>.`;
     }
-    return { plain, sinh, atCite, chunks: aiChunks, search, atSearch, message };
+    // Claude විවෘත කරන සබැඳිය. සිංහල අකුරක් සබැඳියේ අකුරු 9ක් බැවින් දිගු පාඨය රෝම අකුරින්; ආපසු හැරවූ විට අකුරක් හෝ වෙනස් නම්, නැතහොත් එයත් දිගු වැඩි නම් අලවන්න (paste)
+    function claudeLink(ask, short, q) {
+        const NEW = 'https://claude.ai/new', to = t => NEW + '?q=' + encodeURIComponent(t), fits = u => u.length <= 7000; let u = to(ask); if (fits(u)) return { url: u, paste: false };
+        const t = String(q).normalize('NFC').trim(), si = /[\u0d80-\u0dff]/.test(t), r = si ? E.toRoman(t) : t;
+        if (!si || (!/[a-zāīūṅñṭḍṇḷṃ]/i.test(t) && E.toSinhala(r) === t)) { u = to(short(r)); if (fits(u)) return { url: u, paste: false }; }
+        return { url: NEW, paste: true };
+    }
+    return { plain, sinh, atCite, chunks: aiChunks, search, atSearch, message, claudeLink };
     };
 })(typeof window !== 'undefined' ? window : globalThis);

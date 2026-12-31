@@ -27,7 +27,7 @@ async function words({ E, V, PS, S }, text) {
 }
 // method: true → AI එකට පරිවර්තනය ලියන ක්‍රමයද සමඟ (rs_gatha); false → ඇප් එකේ විග්‍රහය පමණි (rs_pdf)
 async function gatha({ text, parts }, method = true, lvl = 0) {
-    const X = await TR.engine(), t = String(text).normalize('NFC').trim(), want = parts && parts.length ? parts : PARTS, has = p => want.includes(p), Y = Object.assign({ S: X.E.toSinhala }, X), r = X.V2.analyse(roman(X.E)(t));
+    const X = await TR.engine(), t = TR.sinhalaText(X.E, String(text).normalize('NFC').trim()), want = parts && parts.length ? parts : PARTS, has = p => want.includes(p), Y = Object.assign({ S: X.E.toSinhala }, X), r = X.V2.analyse(roman(X.E)(t));
     if (!r.verses.length) return { error: 'පාළි ගාථාවක් දෙන්න (සිංහල හෝ රෝම අකුරින්).' };
     const o = ['# ගාථා විග්‍රහය', quote(t)], tr = has('translation'); let ref = '';
     if (has('vutta')) r.verses.forEach((v, i) => o.push(verse({ V: X.V2, S: Y.S }, r.syl, v, i, r.verses.length)));

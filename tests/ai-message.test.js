@@ -39,9 +39,23 @@ const assert = require('assert'), T = require('../api/_lib/translate.js');
     // කෙටි කළ විට පාඨයටම අදාළ විවරණ ඉතිරි වේ
     const s = await build('එකායනො අයං, භික්ඛවෙ, මග්ගො සත්තානං විසුද්ධියා, සොකපරිදෙවානං සමතික්කමාය, දුක්ඛදොමනස්සානං අත්ථඞ්ගමාය', { dict: 0, other: 0, roots: 0, bj: 3000, at: 4000, n: 6 });
     assert(s.length < mula.length * 0.75 && own(s) && !/සිංහල ශබ්දකෝෂ|### එම පදම/.test(s) && !get(s, 'root_meanings'), s.length + '/' + mula.length);
+    // සිංහල විභක්ති රූප (සිංහල ශබ්දාවලිය 1883): පොතේ රූපම, නව අක්ෂර වින්‍යාසය, ශුද්ධිපත්‍රය, අනුමාන නොකිරීම
+    const N = require('../js/nama.js'); N.setLoader(async f => require('fs').readFileSync(require('path').join(__dirname, '../data/26_sinhala_nama', f))); const nf = async (w, k, n) => { const e = await N.find(w); return e && e.c[k][n]; };
+    assert((await N.ready()).P.length >= 100); assert.deepStrictEqual(await nf('මොනරා', 'nom', 1), ['මොනරු']); assert.deepStrictEqual(await nf('අශ්වයා', 'acc', 1), ['අශ්වයන්', 'අශ්වයින්']); assert.deepStrictEqual(await nf('පණ්ඩිතයා', 'dat', 1), ['පණ්ඩිතයන්ට', 'පණ්ඩිතයින්ට']); assert.deepStrictEqual(await nf('ශරීරය', 'instr', 0), ['ශරීරයෙන්']); assert.deepStrictEqual(await nf('ගාථාව', 'loc', 1), ['ගාථාවල']);
+    assert.deepStrictEqual(await nf('හේතුව', 'abl', 0), ['හේතුවෙන්']); assert.deepStrictEqual(await nf('භාර්යාව', 'acc', 1), ['භාර්යාවන්']); assert.deepStrictEqual(await nf('අලියා', 'dat', 1), ['අලින්ට']); assert.strictEqual(await N.find('මාර්ගයා'), null);
+    for (const p of (await N.ready()).P) for (const [k, v] of Object.entries(p.c)) assert(v[0].length && v.flat().every(f => /^[\u0d80-\u0dff\u200d ]+$/.test(f)), p.n + ' ' + k + ' ' + JSON.stringify(v));
+    assert(/සිංහල විභක්ති රූප: බාලයන්ට[^|]*\(dat pl\), බාලයන්ගේ/.test(row(vs, 'බාලානං')) && /පණ්ඩිතයන්ට/.test(row(vs, 'පණ්ඩිතානං')) && !/සිංහල විභක්ති රූප/.test(s));
     // උපදෙස්: සම්පූර්ණ විග්‍රහයේ සන්නය, වගුව හා අන්වය එකම පිළිවෙළට; වාක්‍යය අරඹන පද මුලින්ම (rs_translate full / both)
     const [full, both] = await Promise.all(['full', 'both'].map(want => T.translate({ text: 'ඉමස්ස පනත්ථස්ස පකාසනත්ථං ඉමස්මිං ඨානෙ මහාඅට්ඨකථායං ද්වාරකථා කථිතා. තත්ථ තීණි කම්මානි, තීණි කම්මද්වාරානි', want }))), O = '[ඉමස්ස පන අත්ථස්ස පකාසනත්ථං] [ඉමස්මිං ඨානෙ] [මහාඅට්ඨකථායං] [ද්වාරකථා] [කථිතා (හොති)]';
     for (const x of [full, both]) assert(x.text.includes(O) && !/in anvaya order:/.test(x.text)); assert(/in the order of the සන්නය: phrases/.test(full.text) && !/This replaces "# Answer format"/.test(full.text) && /This replaces "# Answer format"/.test(both.text));
     assert.strictEqual(full.text.split('# Text and reference material')[1], both.text.split('# Text and reference material')[1]);      // දෙකටම එකම මූලාශ්‍ර
+    // Claude සබැඳිය: කෙටි පාඨ සිංහලෙන්ම; දිගු පාඨ රෝම අකුරින්; අකුරක් වෙනස් වේ නම් හෝ ඉතා දිගු නම් අලවන්න
+    const Y = await T.engine(), CL = (q, n = 1) => { const t = Array(n).fill(q).join(' '); return [t, Y.M.claudeLink('උපදෙස ' + t, r => 'Ask ' + r, t)]; }, asked = u => new URL(u).searchParams.get('q'), P1 = 'අසෙවනා ච බාලානං, පණ්ඩිතානඤ්ච සෙවනා;\nබ්‍රාහ්මණො දළ්හං ව්‍යඤ්ජනං.';
+    const [q1, l1] = CL(P1), [q2, l2] = CL(P1, 20), [, l3] = CL(P1, 200), [, l4] = CL(P1 + ' භියෙ\u0dd9\u200d්‍යා', 20), [, l5] = CL(P1 + ' word', 20);
+    assert.strictEqual(asked(l1.url), 'උපදෙස ' + q1); assert(!l1.paste && !l2.paste && l2.url.length <= 7000 && /^Ask asevanā ca/.test(asked(l2.url))); assert.strictEqual(T.sinhalaText(Y.E, asked(l2.url).slice(4)), q2);
+    for (const l of [l3, l4, l5]) assert(l.paste && l.url === 'https://claude.ai/new');
+    // මෙවලම්: රෝම අකුරින් දුන්නත් ප්‍රතිඵලය අකුරක්වත් වෙනස් නොවේ; පාළි නොවන අකුරු ඇති පාඨ එලෙසම
+    for (const f of [t => T.translate({ text: t, want: 'both' }), t => require('../api/_lib/gatha.js').gatha({ text: t })]) { const v = 'අසෙවනා ච බාලානං, පණ්ඩිතානඤ්ච සෙවනා;\nපූජා ච පූජනීයානං, එතං මඞ්ගලමුත්තමං.', a = await f(v), b = await f(Y.E.toRoman(v).replace('asev', 'Asev')); assert.strictEqual(b.text, a.text); }
+    assert.strictEqual(T.sinhalaText(Y.E, 'dhamma for wisdom'), 'dhamma for wisdom');
     console.log('ai-message: OK', links, [mula, att, kn, tik, other, s].map(x => x.length).join(' '));
 })().catch(e => { console.error(e); process.exit(1); });

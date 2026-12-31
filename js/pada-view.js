@@ -109,6 +109,7 @@
     const vivOf = g => (g && g.viv && on('att', 'tik') ? g.viv.gl.filter(x => !x.src || on(x.src.layer === 'a' ? 'att' : 'tik')) : []);
     const vivLine = x => `<span lang="pi">“<b>${S(x.head)}</b>${/ti$/.test(x.head) ? '' : 'ති'} ${esc(paliText(x.text))}”</span>`;
     const vivHtml = (g, n) => vivOf(g).slice(0, n).map(x => `<blockquote class="pv-q"><p lang="pi"><b>${S(x.head)}</b> — ${paliHtml(x.text)}</p>${x.src ? citeHtml(x.src) : '<cite>අට්ඨකථා · ටීකා</cite>'}</blockquote>`).join('');
+    if (window.SinhalaNama) window.SinhalaNama.setLoader(async f => { const r = await fetch('data/26_sinhala_nama/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); return r.arrayBuffer(); });
     const MK = window.MahaKosa; if (MK) { MK.setRoman(E.toRoman); MK.setLoader(async f => { const r = await fetch('data/25_maha_kosa/' + f); if (!r.ok) throw new Error(f + ' ' + r.status); return r.arrayBuffer(); }); }
     // සන්න හා පොත්වල අර්ථ: ලියූ රූපයේම අර්ථ; නැත්නම් එම පදයේ වෙනත් රූපවල, රූපය වරහන් තුළ
     const mkOf = g => { const l = (g.mk || []).filter(x => !/^[අඋ]$/.test(x.code)), a = l.filter(x => x.same); return a.length ? a : l.slice(0, 8); };

@@ -1045,6 +1045,8 @@ AI පරිවර්තනය ඉහතින් ලබාගන්න. ⇒ Get
 Rupasiddhi සම්බන්ධ කරන්න ↗ ⇒ Connect Rupasiddhi ↗
 මේ පාඨය Claude හි විවෘත කරන්න ↗ ⇒ Open this passage in Claude ↗
 පාඨය Claude හි ලියැවී නැත්නම් එය අලවන්න (බොත්තම එබූ විට පිටපත් වේ). ⇒ If the text does not appear in Claude, paste it (it is copied when you press the button).
+මේ පාඨය දිගු නිසා Claude හි එය නොලියැවේ. බොත්තම එබූ විට පිටපත් වේ; Claude හි පණිවිඩ කොටුවේ Ctrl + V (දුරකථනයේ: Paste) මගින් අලවා යවන්න. ⇒ This text is too long to appear in Claude by itself. The button copies it; in Claude’s message box, paste it with Ctrl + V (on a phone: Paste) and send.
+✓ පාඨය පිටපත් කළා. දැන් Claude හි පණිවිඩ කොටුවේ Ctrl + V (දුරකථනයේ: Paste) මගින් අලවා යවන්න. ⇒ ✓ Text copied. Now paste it into Claude’s message box with Ctrl + V (on a phone: Paste) and send.
 සම්පූර්ණ විග්‍රහය ⇒ Full analysis
 සන්නය, තේරුම, පදච්ඡේදය, පද සම්බන්ධය හා අන්වය ⇒ Gloss, meaning, word division, word relations and prose order
 පද සම්බන්ධය හා අන්වය ⇒ word relations and prose order
