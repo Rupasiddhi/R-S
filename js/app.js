@@ -511,7 +511,7 @@ function hideSidebarMenu() {
  * සූත්‍රයක් තෝරා ගැනීම සහ අදාළ Renderer එක කැඳවීම
  */
 function selectSuttaItem(suttaNum, subId) {
-    try { return _selectSuttaItemCore(suttaNum, subId); } finally { try { renderSuttaPager(suttaNum, subId); } catch (e) {} try { if (window.pothgulaSutta) window.pothgulaSutta(suttaNum, subId); } catch (e) {} try { appHistoryPush({ sub: subId, num: suttaNum, khanda: AppState.activeKhandaKey }); } catch (e) {} }
+    try { return _selectSuttaItemCore(suttaNum, subId); } finally { try { renderKitakaLinks(suttaNum, subId); } catch (e) {} try { renderSuttaPager(suttaNum, subId); } catch (e) {} try { if (window.pothgulaSutta) window.pothgulaSutta(suttaNum, subId); } catch (e) {} try { appHistoryPush({ sub: subId, num: suttaNum, khanda: AppState.activeKhandaKey }); } catch (e) {} }
 }
 
 function _selectSuttaItemCore(suttaNum, subId) {

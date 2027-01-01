@@ -80,9 +80,10 @@ function load() {
 }
 
 /* ---------- පෙන්වීම ---------- */
-const vibhattiNote = require('../../js/vibhatti-note.js');
+const vibhattiNote = require('../../js/vibhatti-note.js'), kitakaLinks = require('../../js/kitaka-links.js');
 const steps = a => (a || []).map((s, i) => { const n = vibhattiNote(a, i); return `  ${i + 1}. ${text(s.formula)} — ${text(s.rule)}${n ? `\n     [සටහන: ${n}]` : ''}`; }).join('\n');
 const list = a => (Array.isArray(a) ? a : a ? [a] : []).map(x => text(typeof x === 'string' ? x : JSON.stringify(x))).filter(Boolean);
+const LINKS = 'මෙම සූත්‍රයට අදාළ කිතක පද සාධන (සම්පූර්ණ සාධනය: rs_sadhana)';
 const extra = (db, e, kind) => (db.w[EXTRA[e.khanda] + kind] || {})[e.n] || [];
 
 // සූත්‍රයක කොටස්: [යතුර, මාතෘකාව, පාඨය]
@@ -106,6 +107,7 @@ function parts(e) {
     add('examples', 'සෑදුණු පද', list(r.formed_words).join('\n'));
     add('examples', 'ප්‍රත්‍යුදාහරණ', list(r.counter_examples).join('\n'));
     add('examples', 'පද සාධනය (පියවරෙන් පියවර)', ex.filter(x => x && x.word).map(x => `${text(x.word)}${x.steps ? '\n' + steps(x.steps) : ''}${x.final_result ? '\n  = ' + text(x.final_result) : ''}`).join('\n'));
+    if (real) add('examples', LINKS, kitakaLinks(db.w.SuttaDatabase, e.sub, r).map(o => `- ${text(o.item.word)}: ` + (o.at.length ? o.at.map(i => `පියවර ${i + 1}. ${text(o.item.stem_steps[i].formula)}`).join('; ') : o.notes.map(text).join(' ')) + ` (id: pada:${o.item.sub_khanda_id}:${o.item.sutta_number})`).join('\n'));
     if (e.id === 'alphabet') {
         const a = r.pali_alphabet;
         add('sutta', 'අක්ෂර', a.rows.map(q => `${q.si} (${q.en}): ` + a.columns.map(c => (q.cells[c.id] || []).map(x => `${x[0]} ${x[1]} [${c.si}${c.sub ? ', ' + c.sub : ''}]`).join(', ')).filter(Boolean).join('; ')).join('\n'));
@@ -151,7 +153,7 @@ let IDX = null;
 function index() {
     if (IDX) return IDX;
     const db = load();
-    IDX = db.suttas.map(e => ({ e, name: norm(e.name), segs: parts(e).map(p => [p[0], p[1], p[2], norm(p[2])]) }))
+    IDX = db.suttas.map(e => ({ e, name: norm(e.name), segs: parts(e).filter(p => p[1] !== LINKS).map(p => [p[0], p[1], p[2], norm(p[2])]) }))
         .concat(db.padas.map(e => ({ e, name: norm(e.r.word), pada: true, forms: (e.r.derivations || []).map(d => [d, norm(d.word)]), segs: [['pada', 'පද විස්තර', [e.r.meaning, e.r.similar_words].map(text).filter(Boolean).join(' · ')]].map(s => [...s, norm(s[2])]) })))
         .concat(db.books.flatMap(b => b.items.map(e => ({ e, name: norm(e.s.title), book: true, segs: [['book', b.title, e.s.text, norm(e.s.text)]] }))));
     return IDX;

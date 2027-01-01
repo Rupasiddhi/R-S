@@ -17,6 +17,11 @@ assert.strictEqual(D.sinhala('saññā buddhaṃ aṭṭhakathā'), 'සඤ්�
 assert(call('rs_sadhana', { word: 'purisena' }).content[0].text.includes('අතො නෙන'));
 { const t = call('rs_sadhana', { word: 'පටිපන්නො' }).content[0].text; for (const x of ['පටි + පද + [ත → අන්න]', 'භිදාදිතො ඉන්න-අන්න-ඊණා වා', 'පටි + ප් + අන්න → පටිපන්න', 'සාධනය – කර්තෘ සාධනය']) assert(t.replace(/\*/g, '').includes(x), 'paṭipanno: ' + x + '\n' + t); }
 for (const [w, xs] of [['කිච්චං', ['ක~ර්~ + ~ර්~ + ඉච්ච', 'රම්හි රන්තො රාදි නො', 'කිච්ච + සි→අං']], ['බුජ්ඣිතබ්බො', ['බු + [ධ් + ය → ඣ] + තබ්බ', 'බු + [ඣ්ඣ → ජ්ඣ] + තබ්බ']], ['ගන්තබ්බො', ['ග[ම් → න්] + තබ්බ']], ['භොත්තබ්බං', ['භො~ජ්~ + [ත → ත්ත] + බ්බ']], ['කාරෙතබ්බං', ['[ක → කා]ර් + එ', 'කාරෙ + තබ්බ']], ['කාරාපෙතබ්බං', ['කර් + ~ණ්~ + ආපෙ', 'කාර් + ආපෙ → කාරාපෙ']]]) { const t = call('rs_sadhana', { word: w }).content[0].text; xs.forEach(x => assert(t.includes(x), w + ': ' + x + '\n' + t)); }
+// කිතක පද සාධන අදාළ සූත්‍ර පිටුවලද (js/kitaka-links.js): සෑම පදයක්ම සූත්‍රයකටවත් සම්බන්ධ විය යුතුය
+{ const D = require('../api/_lib/data.js'), K = require('../js/kitaka-links.js'), db = D.load(), all = new Set(db.suttas.flatMap(e => K(db.w.SuttaDatabase, e.sub, e.r).map(o => o.item.word)));
+    for (const x of db.w.SuttaDatabase['07b_kitaka_pada_sadhana']) assert(all.has(x.word), x.word);
+    for (const [n, x] of [[551, 'ගන්තබ්බො: පියවර 5. ග[ම් → න්] + තබ්බ'], [560, 'භොත්තබ්බං: පියවර'], [560, '- කාරෙතබ්බං: '], [637, 'කාතබ්බං: පියවර'], [540, 'කාරාපෙතබ්බං: පියවර 4.']]) assert(D.renderSutta(db.byId.get('sutta:' + n), ['examples']).includes(x), n + ' ' + x);
+    assert(!D.renderSutta(db.byId.get('sutta:13'), ['examples']).includes('කිතක පද සාධන')); }
 assert(call('rs_sutta', { number: '999' }).isError);
 for (const [n, a] of [['search', {}], ['search', { query: 'x', khanda: 'zz' }], ['search', { query: 'x', limit: 99 }], ['rs_sutta', { number: '13', parts: ['zz'] }], ['rs_sadhana', { word: ' ' }], ['fetch', { id: 'nope' }], ['rs_guide', { zz: 1 }]]) assert(call(n, a).isError, 'දෝෂය හසු නොවීය: ' + n + JSON.stringify(a));
 for (const t of rpc('tools/list').result.tools) assert(t.title && t.annotations.title && t.annotations.readOnlyHint === true && t.name.length <= 64);
