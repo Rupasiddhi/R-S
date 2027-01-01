@@ -33,6 +33,17 @@ ${JSON_TEXT}
 
 Answer in English.`
     };
+    // ChatGPT: @Rupasiddhi තෝරා පරිවර්තනයක් ඉල්ලන පණිවිඩය. මෙවලම නොකැඳවා මතකයෙන් පිළිතුරු දීම වැළැක්වීමට එය නමින්ම ඉල්ලයි
+    const ASK = {
+        si: `Rupasiddhi හි rs_translate මෙවලම කැඳවා (want: both), පහත පාළි පාඨය වෙනස් නොකර සම්පූර්ණයෙන් එයට දෙන්න. මෙවලම දෙන ක්‍රමයට හා හැඩයටම සිංහලෙන් පිළිතුරු දෙන්න. එහි අටුවා-ටීකා විවරණ අනුව අර්ථ තෝරන්න. මෙවලම කැඳවිය නොහැකි නම්, පරිවර්තනය නොකර ඒ බව කියන්න.
+
+පාළි පාඨය:
+`,
+        en: `Call the Rupasiddhi rs_translate tool (want: both) and give it the Pāḷi text below, complete and unchanged. Answer by the method and in the format it returns, but write the meanings and the translation in English. Choose the meanings by the commentary passages it returns. If you cannot call the tool, do not translate; tell me so.
+
+Pāḷi text:
+`
+    };
     // clipboard API එක නැති හෝ අවහිර තැන්වල පැරණි ක්‍රමය; සාර්ථක නම් true
     async function copy(text) {
         try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* පැරණි ක්‍රමයට */ }
@@ -43,5 +54,5 @@ Answer in English.`
         t.remove(); if (back && back.focus) back.focus({ preventScroll: true });
         return ok;
     }
-    return { url: URL, json: JSON_TEXT, prompt: lang => PROMPT[lang === 'en' ? 'en' : 'si'], copy };
+    return { url: URL, json: JSON_TEXT, prompt: lang => PROMPT[lang === 'en' ? 'en' : 'si'], ask: lang => ASK[lang === 'en' ? 'en' : 'si'], copy };
 })();

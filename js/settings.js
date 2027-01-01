@@ -157,6 +157,18 @@ document.addEventListener('DOMContentLoaded', () => {
         document.addEventListener('rslang', () => { antiMsg.textContent = HINT; antiText.hidden = true; antiText.value = ''; });
     }
 
+    // ChatGPT: පරිවර්තනය ඉල්ලන පණිවිඩය
+    const ask = document.getElementById('settingsAiAsk'), askMsg = document.getElementById('settingsAiAskMsg'), askText = document.getElementById('settingsAiAskText');
+    if (ask && askMsg && askText && window.RSConnect) {
+        ask.addEventListener('click', async () => {
+            const text = RSConnect.ask(window.I18n && I18n.en ? 'en' : 'si'), ok = await RSConnect.copy(text);
+            askMsg.textContent = ok ? '✓ පණිවිඩය පිටපත් විය. ChatGPT හි @Rupasiddhi තෝරා අලවන්න.' : 'ස්වයංක්‍රීයව පිටපත් කළ නොහැකි විය. පහත පණිවිඩය තෝරා පිටපත් කරන්න.';
+            askText.hidden = ok; askText.value = text;
+            if (!ok) { askText.focus(); askText.select(); }
+        });
+        document.addEventListener('rslang', () => { askMsg.textContent = ''; askText.hidden = true; askText.value = ''; });
+    }
+
     const ver = document.getElementById('settingsVersion');
     if (ver) ver.textContent = 'රූපසිද්ධි සංහිතා ' + RS_APP_VERSION;
 

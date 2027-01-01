@@ -93,6 +93,7 @@ html.js:not(.en) #en,html.js.en #si{display:none}
 <li>Authentication: <b>No authentication</b>.</li>
 <li>අවවාදය කියවා <b>I understand and want to continue</b> සලකුණු කර, <b>Create as a plugin</b> ඔබන්න.</li>
 <li>එය <b>Install</b> කර, අලුත් chat එකක <b>@</b> ටයිප් කර <b>Rupasiddhi</b> තෝරා අසන්න.</li>
+<li>පරිවර්තනයකට නම්, මේ පණිවිඩය අලවා ඊට යටින් පාළි පාඨය දමා යවන්න. සන්නය හා තේරුම ලැබේ; සම්පූර්ණ විග්‍රහයට <code>both</code> වෙනුවට <code>full</code> යොදන්න. හැකි නම් Thinking මොඩලයක් තෝරන්න.<br><button type="button" class="btn" data-copy="ask">පරිවර්තන පණිවිඩය පිටපත් කරන්න</button><details><summary>පණිවිඩය බලන්න</summary><pre data-ask style="white-space:pre-wrap"></pre></details></li>
 </ol>
 <p>OpenAI උපදෙස්වල මේ පහසුකම සඳහන් වන්නේ Business, Enterprise හා Edu ගිණුම්වලටය. Business ගිණුමක එය එක් කළ හැක්කේ admin හෝ owner කෙනෙකුට පමණි. වෙනත් සමහර ගිණුම්වලද එය පෙනිය හැක. “Add custom MCP server” නොපෙනේ නම්, ඔබේ ගිණුමට මේ පහසුකම නැත.</p>
 <p><b>ChatGPT වෙතින් PDF:</b> ChatGPT තමන්ම සාදන PDF වල සිංහල අකුරු කැඩේ. “<b>@Rupasiddhi rs_pdf මෙවලමෙන්</b> PDF එකක් කරන්න” යැයි ඉල්ලන්න. කාඩ්පතක් නොපෙනේ නම්, පිළිතුර Copy බොත්තමෙන් පිටපත් කර <a href="pdf.html">AI පිළිතුරක් PDF කිරීම</a> පිටුවේ අලවන්න.</p>
@@ -202,6 +203,7 @@ html.js:not(.en) #en,html.js.en #si{display:none}
 <li>Authentication: <b>No authentication</b>.</li>
 <li>Read the warning, tick <b>I understand and want to continue</b>, and select <b>Create as a plugin</b>.</li>
 <li><b>Install</b> it, start a new chat, type <b>@</b>, choose <b>Rupasiddhi</b> and ask.</li>
+<li>For a translation, paste this message, add the Pāḷi text under it and send. It gives the word-by-word gloss and the translation; for the full analysis, change <code>both</code> to <code>full</code>. If you can, choose a Thinking model.<br><button type="button" class="btn" data-copy="ask">Copy the translation message</button><details><summary>See the message</summary><pre data-ask style="white-space:pre-wrap"></pre></details></li>
 </ol>
 <p>OpenAI's instructions list this feature for Business, Enterprise and Edu accounts. On Business, only an admin or owner can add it. Some other accounts may show it too. If you don't see “Add custom MCP server”, your account doesn't have it.</p>
 <p>PDFs that ChatGPT builds by itself break Sinhala letters. Ask it to use the <code>rs_pdf</code> tool, or copy the answer and paste it into the <a href="pdf.html">PDF page</a>.</p>
@@ -268,12 +270,13 @@ html.js:not(.en) #en,html.js.en #si{display:none}
     window.addEventListener('hashchange', fromHash);
     document.querySelectorAll('[data-l]').forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.l); history.replaceState(null, '', '#' + b.dataset.l); }); });
     document.querySelectorAll('[data-prompt]').forEach(function (p) { p.textContent = RSConnect.prompt(p.closest('section').id); });
+    document.querySelectorAll('[data-ask]').forEach(function (p) { p.textContent = RSConnect.ask(p.closest('section').id); });
     document.querySelectorAll('[data-copy]').forEach(function (b) {
-        var sec = b.closest('section'), en = sec.id === 'en', prompt = b.dataset.copy === 'prompt', label = b.textContent, timer; b.setAttribute('aria-live', 'polite');
+        var sec = b.closest('section'), en = sec.id === 'en', kind = b.dataset.copy, prompt = kind !== 'url', label = b.textContent, timer; b.setAttribute('aria-live', 'polite');
         b.addEventListener('click', function () {
-            RSConnect.copy(prompt ? RSConnect.prompt(sec.id) : RSConnect.url).then(function (ok) {
+            RSConnect.copy(prompt ? RSConnect[kind](sec.id) : RSConnect.url).then(function (ok) {
                 b.textContent = ok ? (en ? '✓ Copied' : '✓ පිටපත් විය') : (en ? 'Could not copy. Select the text and copy it.' : 'පිටපත් නොවීය. පෙළ තෝරා පිටපත් කරන්න.');
-                if (!ok && prompt) sec.querySelector('[data-prompt]').parentNode.open = true;
+                if (!ok && prompt) sec.querySelector('[data-' + kind + ']').parentNode.open = true;
                 clearTimeout(timer); timer = setTimeout(function () { b.textContent = label; }, 4000);
             });
         });

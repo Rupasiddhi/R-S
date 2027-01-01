@@ -24,6 +24,7 @@ const { chromium } = require('playwright'), assert = require('assert'), D = proc
         await p.locator(`[data-l=${l}]`).click(); assert.deepStrictEqual(await p.locator('section:visible').evaluateAll(x => x.map(e => e.id)), [l]);
         for (const s of ['antigravity', 'claude', 'chatgpt']) { await p.locator(`#${l} .pick a[href="#${l}-${s}"]`).click(); assert(await p.locator(`#${l}-${s}`).isVisible()); }
         await p.locator(`#${l} [data-copy=prompt]`).click(); await has(`#${l} [data-copy=prompt]`, '✓'); check(await clip(), l === 'si'); assert.strictEqual(await p.locator(`#${l} [data-prompt]`).textContent(), await clip());
+        await p.locator(`#${l} [data-copy=ask]`).click(); await has(`#${l} [data-copy=ask]`, '✓'); assert(/rs_translate/.test(await clip()) && SI.test(await clip()) === (l === 'si')); assert.strictEqual(await p.locator(`#${l} [data-ask]`).textContent(), await clip());
         await p.locator(`#${l} [data-copy=url]`).click(); await has(`#${l} [data-copy=url]`, '✓'); assert.strictEqual(await clip(), MCP);
     }
     assert(!/vercel\.app\/mcp|app%2Fmcp/.test(await p.content()));

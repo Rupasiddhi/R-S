@@ -1162,6 +1162,22 @@ Google AI Studio විවෘත කරන්න. ⇒ Open Google AI Studio.
 ඉන්පසු “තබන්න” ඔබන්න. ⇒ Then press “Save”.
 නොමිලේ සීමාවට සාමාන්‍යයෙන් බැංකු කාඩ්පතක් අවශ්‍ය නැත. අලුත් යතුරක් ක්‍රියාත්මක වීමට විනාඩියක් පමණ ගත විය හැක; පිළිගත්තේ නැත්නම් විනාඩියකින් නැවත උත්සාහ කරන්න. පාසල් හෝ කාර්යාල ගිණුමකින් යතුරක් සෑදිය නොහැකි නම් පෞද්ගලික Gmail ගිණුමක් භාවිත කරන්න. යතුර මුරපදයක් මෙන් රහසිගතව තබාගන්න; කිසිවෙකුට නොදෙන්න. ⇒ The free limit does not normally need a bank card. A new key can take about a minute to start working; if it is not accepted, try again in a minute. If a school or work account cannot create a key, use a personal Gmail account. Keep the key secret, like a password, and do not give it to anyone.
 ✨ Gemini හි අසන්න ⇒ ✨ Ask in Gemini
+යතුරක් නැතිව: ඔබේ ChatGPT ගිණුමෙන් පරිවර්තනය කරන්න ⇒ Without a key: translate with your own ChatGPT account
+ChatGPT වෙත Rupasiddhi එක් කරන ආකාරය ↗ ⇒ How to add Rupasiddhi to ChatGPT ↗
+මේ පාඨය ChatGPT හි විවෘත කරන්න ↗ ⇒ Open this passage in ChatGPT ↗
+ChatGPT හි ⇒ In ChatGPT, press
+ඔබා යවන්න. ⇒ and send.
+මේ පාඨය දිගු නිසා ChatGPT හි එය නොලියැවේ. බොත්තම එබූ විට පිටපත් වේ; ChatGPT හි පණිවිඩ කොටුවේ අලවා (Paste) යවන්න. ⇒ This text is too long to appear in ChatGPT by itself. The button copies it; paste it into ChatGPT’s message box and send.
+පණිවිඩය ChatGPT හි ලියැවී නැත්නම් එය අලවන්න (බොත්තම එබූ විට පිටපත් වේ). ⇒ If the message does not appear in ChatGPT, paste it (it is copied when you press the button).
+Rupasiddhi එක් කළ ගිණුමට ඇතුළු වී සිටිය යුතුයි. මෙවලම නොකැඳවූයේ නම්, කොටුවේ @ ටයිප් කර Rupasiddhi තෝරා නැවත යවන්න. ⇒ You must be logged in to the account where you added Rupasiddhi. If the tool was not called, type @ in the box, choose Rupasiddhi and send again.
+✓ පණිවිඩය පිටපත් කළා. දැන් ChatGPT හි පණිවිඩ කොටුවේ අලවා (Paste) යවන්න. ⇒ ✓ Message copied. Now paste it into ChatGPT’s message box and send.
+✓ පණිවිඩය පිටපත් කළා. ChatGPT හි එය ලියැවී නැත්නම් අලවන්න. ⇒ ✓ Message copied. If it does not appear in ChatGPT, paste it.
+පිටපත් කිරීමට නොහැකි විය; පාඨය ChatGPT හි අතින් අලවන්න. ⇒ It could not be copied; please enter the text in ChatGPT by hand.
+ඔබේ Gemini ගිණුම ⇒ Your Gemini account
+Free ගිණුම ⇒ Free account
+සීමාවට ගැළපෙන සේ විවරණ කෙටි කර යවයි ⇒ Shortens the commentary to fit the limit
+Pro ගිණුම (ගෙවන) ⇒ Pro account (paid)
+අටුවා-ටීකා හා පද විග්‍රහය කිසිවක් කෙටි නොකර යවයි ⇒ Sends all the commentary and word analysis, nothing shortened
 API යතුරක් නැතිව, ඔබේම Gemini ගිණුමෙන් (Free හෝ Pro). උපදෙස් හා මේ පාඨය පිටපත් වී Gemini විවෘත වේ; එහි කොටුවේ අලවා (Paste) යවන්න. ⇒ No API key needed: it uses your own Gemini account (Free or Pro). The instructions and this text are copied and Gemini opens; paste them in its box and send.
 පාඨය දිගු නිසා කොටස් කර ඇත. එක් කොටසක පිළිතුර ලැබුණු පසු ඊළඟ කොටස අලුත් චැට් එකක අලවන්න. ⇒ The text is long, so it is split into parts. After the answer to one part, paste the next part in a new chat.
 ⏳ සකසමින්… ⇒ ⏳ Preparing…
@@ -1784,6 +1800,12 @@ RS_EN.add(`
 කැමති නම් ගරු ⇒ heavy if wished
 `);
 RS_EN.add(`
+පරිවර්තනයකට නම්, පහත පණිවිඩය පිටපත් කර අලවා, ඊට යටින් පාළි පාඨය දමා යවන්න. හැකි නම් ⇒ For a translation, copy the message below, paste it, add the Pāḷi text under it and send. If you can, choose a
+මොඩලයක් තෝරන්න. ⇒ model.
+පරිවර්තන පණිවිඩය පිටපත් කරන්න ⇒ Copy the translation message
+ChatGPT සඳහා පරිවර්තන පණිවිඩය ⇒ Translation message for ChatGPT
+✓ පණිවිඩය පිටපත් විය. ChatGPT හි @Rupasiddhi තෝරා අලවන්න. ⇒ ✓ Message copied. In ChatGPT, choose @Rupasiddhi and paste it.
+ස්වයංක්‍රීයව පිටපත් කළ නොහැකි විය. පහත පණිවිඩය තෝරා පිටපත් කරන්න. ⇒ It could not be copied automatically. Select the message below and copy it.
 මේ සඳහා බොහෝ විට ගෙවන ChatGPT ගිණුමක් අවශ්‍යයි; සමහර නොමිලේ ගිණුම්වලත් ක්‍රියා කරයි. ⇒ This usually needs a paid ChatGPT account; it also works on some free accounts.
 AI පිළිතුරක් PDF කරන්න ↗ ⇒ Make a PDF from an AI answer ↗
 ChatGPT සාදන PDF වල සිංහල අකුරු කැඩේ. පිළිතුර පිටපත් කර මෙහි අලවන්න. ⇒ Sinhala letters break in PDFs made by ChatGPT. Copy the answer and paste it here.

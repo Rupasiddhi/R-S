@@ -198,8 +198,8 @@
         return `${prev ? `<preceding_text>\n${prev}\n</preceding_text>\n\n` : ''}<pali_text>\n${q}\n</pali_text>${tag('source_location', loc.join('\n'))}\n\n<automatic_word_analysis>\n${rows.join('\n')}\n</automatic_word_analysis>${tag('root_meanings', roots.join('\n'))}${tag('buddha_jayanti_translation', bj)}${tag('explained_text', mu)}${tag('source_context', cx)}${tag('commentary', cm)}\n\nTranslate the text in <pali_text>.`;
     }
     // Claude විවෘත කරන සබැඳිය. සිංහල අකුරක් සබැඳියේ අකුරු 9ක් බැවින් දිගු පාඨය රෝම අකුරින්; ආපසු හැරවූ විට අකුරක් හෝ වෙනස් නම්, නැතහොත් එයත් දිගු වැඩි නම් අලවන්න (paste)
-    function claudeLink(ask, short, q) {
-        const NEW = 'https://claude.ai/new', to = t => NEW + '?q=' + encodeURIComponent(t), fits = u => u.length <= 7000; let u = to(ask); if (fits(u)) return { url: u, paste: false };
+    function claudeLink(ask, short, q, NEW = 'https://claude.ai/new', max = 7000) {
+        const to = t => NEW + '?q=' + encodeURIComponent(t), fits = u => u.length <= max; let u = to(ask); if (fits(u)) return { url: u, paste: false };
         const t = String(q).normalize('NFC').trim(), si = /[\u0d80-\u0dff]/.test(t), r = si ? E.toRoman(t) : t;
         if (!si || (!/[a-zāīūṅñṭḍṇḷṃ]/i.test(t) && E.toSinhala(r) === t)) { u = to(short(r)); if (fits(u)) return { url: u, paste: false }; }
         return { url: NEW, paste: true };

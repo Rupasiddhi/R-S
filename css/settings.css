@@ -260,6 +260,7 @@
 }
 .settings-ai-gpt { margin-top: 1.1rem; }
 button.settings-ai-main { width: 100%; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+.settings-ai-ask { display: block; width: 100%; margin: 0.5rem 0 0.3rem; }
 .settings-ai-guide { display: block; margin: 0 0 0.9rem; font-weight: 700; color: var(--theme-primary, #5C1422); }
 .settings-ai-text { width: 100%; box-sizing: border-box; margin-top: 0.4rem; padding: 0.5rem; font: inherit; font-size: 0.8rem; color: var(--text-dark, #1C1C1E); background: var(--surface-soft, #FAFAFC); border: 1px solid var(--border-soft, #E5E5EA); border-radius: 8px; }
 .settings-ai-copy { display: flex; gap: 0.4rem; }

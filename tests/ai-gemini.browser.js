@@ -14,6 +14,8 @@ const Q = 'භික්ඛූ භගවතො වදිංසු', PARA = 'එ�
     let t = await ask(); assert(t.startsWith(await p.evaluate(() => PaliAI.systemFor('all')))); assert.strictEqual(paliOf(t), Q); assert(/<automatic_word_analysis>\n\S/.test(t) && t.length <= 28000, t.length);
     assert(/✓ පිටපත් කළා/.test(await p.locator('.vk-gemmsg').innerText())); assert(await p.locator('.vk-gemgo').isVisible()); await shot('G-si', '#vkAi');
     for (const s of ['[data-vk=claude]', '#vkAi .ai-form', '#vkAi .ai-steps']) assert(await p.locator(s).first().isVisible(), s); assert.strictEqual(await p.locator('#vkAi .ai-steps li').count(), 5);
+    // Pro ගිණුම: කිසිවක් කෙටි නොකරයි; තේරීම මතක තබා ගනී
+    const freeLen = t.length; await p.locator('[name=gemPlan][value=pro]').check(); t = await ask(); assert(t.length >= freeLen && paliOf(t) === Q && !/කෙටි කර ඇත/.test(await p.locator('.vk-gemmsg').innerText())); assert.strictEqual(await p.evaluate(() => localStorage.rsGemPlan), 'pro'); await p.locator('[name=gemPlan][value=free]').check();
     await p.locator('.ai-want input[value=tr]').check(); t = await ask(); assert(/# Output for this request/.test(t));
     // 2. දිගු පාඨ: සීමාව තුළ, පාළි පාඨය නොකැපී
     await p.locator('.ai-want input[value=all]').check(); await open(PARA); t = await ask(); assert(t.length <= 28000, t.length); assert.strictEqual(paliOf(t).trim(), PARA.trim()); assert(/<\/automatic_word_analysis>/.test(t));
