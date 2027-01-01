@@ -729,7 +729,7 @@
             BSTEM = new Map(); const nama = x => /^තද්ධිතසමාසකිතකා/.test(x.rule || '');
             Object.keys(DB).filter(k => /samasa|taddhita|07b_kitaka/.test(k)).forEach(k => (DB[k] || []).forEach(it => [...(it.examples || []).map(e => [e.word, e.steps]), [it.word, it.stem_steps]].forEach(([w, ss]) => {
                 if (!w || !Array.isArray(ss)) return; const i = ss.findIndex(nama); if (i < 1) return; const key = toRoman(String(ss[i].formula).replace(/[^\u0d80-\u0dff\u200d]/g, ''));
-                if (key && !BSTEM.has(key)) BSTEM.set(key, { steps: ss.slice(0, i + 1).map(x => st(x.formula, x.rule, x.note)), n: /sadhana/.test(k) ? 0 : it.sutta_number, kind: /samasa/.test(k) ? 'samasa' : /taddhita/.test(k) ? 'taddhita' : 'kitaka', word: String(w).replace(/<[^>]*>/g, '') });
+                if (key && !BSTEM.has(key)) BSTEM.set(key, { steps: ss.slice(0, i + 1).map(x => st(x.formula, x.rule, x.note)), n: /sadhana/.test(k) ? 0 : it.sutta_number, kind: /samasa/.test(k) ? 'samasa' : /taddhita/.test(k) ? 'taddhita' : 'kitaka', word: String(w).replace(/<[^>]*>/g, ''), level: it.arranged ? 'naya' : 'book' });
             })));
         }
         return BSTEM.get(lemma) || null;
@@ -999,7 +999,7 @@
         // පොතේ සාධනයම ඇති පද
         if (whole && (whole.kind === 'samasa' ? r.ctype || !r.root && !r.deriv : whole.kind === 'taddhita' ? r.deriv === 'taddhita' : r.root && !TENSE[r.pos] && !r.ctype)) {
             const nm = { samasa: 'සමාස', taddhita: 'තද්ධිත', kitaka: 'කිතක' }[whole.kind], bk = whole.kind === 'kitaka' ? bookKita(r) : null;
-            out.push({ kind: whole.kind, title: `${nm} සාධනය (රූපසිද්ධිය)${r.ctype && whole.kind === 'samasa' && r.ctype !== 'x' && !(bs && bs.length) ? ` — ${samasaName(r.ctype)}` : ''}`, vig: whole.steps[0].formula, steps: whole.steps, final: S(stem), level: 'book', books: bk ? [bk.x] : bs || bt || [] });
+            out.push({ kind: whole.kind, title: `${nm} සාධනය (රූපසිද්ධිය)${r.ctype && whole.kind === 'samasa' && r.ctype !== 'x' && !(bs && bs.length) ? ` — ${samasaName(r.ctype)}` : ''}`, vig: whole.steps[0].formula, steps: whole.steps, final: S(stem), level: whole.level, books: bk ? [bk.x] : bs || bt || [] });
             if (whole.kind !== 'samasa' || !r.root) return r.pos === 'sandhi' ? out : out;
         }
         // සමාස
