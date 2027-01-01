@@ -1,6 +1,6 @@
 /* ප්‍රශ්න ඇසීම: පරිශීලකයාගේම ChatGPT / Claude ගිණුමෙන්, Rupasiddhi මෙවලම් යොදාගෙන.
    ප්‍රශ්නය සබැඳියෙන් එහි කොටුවේ ලියැවේ; යවන්නේ පරිශීලකයායි. මෙතැනින් කිසිවක් නොයවයි.
-   Gemini ඇප් එක මෙහි නැත: එයට Rupasiddhi මෙවලම් සම්බන්ධ නොවන නිසා සූත්‍ර අංක මතකයෙන් කියයි. */
+   Gemini ඇප් එක මෙහි නැත: එය සබැඳියකින් ප්‍රශ්නයක් භාර නොගනී (පරිවර්තනයට: js/vakya-view.js gemcBox). */
 window.RSAsk = (function () {
     'use strict';
     const C = window.RSConnect; if (!C) return null;

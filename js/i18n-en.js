@@ -1176,6 +1176,17 @@ Rupasiddhi එක් කළ ගිණුමට ඇතුළු වී සිට�
 ✓ පණිවිඩය පිටපත් කළා. ChatGPT හි එය ලියැවී නැත්නම් අලවන්න. ⇒ ✓ Message copied. If it does not appear in ChatGPT, paste it.
 පිටපත් කිරීමට නොහැකි විය; පාඨය ChatGPT හි අතින් අලවන්න. ⇒ It could not be copied; please enter the text in ChatGPT by hand.
 ඔබේ Gemini ගිණුම ⇒ Your Gemini account
+යතුරක් නැතිව: ඔබේ Gemini ගිණුමෙන් පරිවර්තනය කරන්න ⇒ Without a key: translate with your own Gemini account
+මේ ඇප් එකේ පරිවර්තන උපදෙස්, පද විග්‍රහය හා අට්ඨකථා/ටීකා විවරණ Gemini විසින්ම Rupasiddhi මෙවලමෙන් කියවා, ඉහත තේරූ දේ ලියා දෙයි. ⇒ Gemini itself reads this app’s translation instructions, word analysis and commentary passages through the Rupasiddhi tool, and writes what you chose above.
+Gemini වෙත Rupasiddhi එක් කරන ආකාරය ↗ ⇒ How to add Rupasiddhi to Gemini ↗
+පිටපත් කර Gemini විවෘත කරන්න ↗ ⇒ Copy and open Gemini ↗
+Gemini හි පණිවිඩ කොටුවේ @ ටයිප් කර Rupasiddhi තෝරන්න. ඉන්පසු අලවා (Paste) යවන්න. ⇒ In Gemini’s message box, type @ and choose Rupasiddhi. Then paste and send.
+පරිගණකයේ Gemini ඇප් එක භාවිත කරන්නේ නම්, එය විවෘත කර එහි අලවන්න. ඔබේ ගිණුමට Rupasiddhi එක් කළ නොහැකි නම්, පහත “වෙනත් ක්‍රම” තුළ ඇති Gemini බොත්තම භාවිත කරන්න. ⇒ If you use the Gemini app on a computer, open it and paste there. If Rupasiddhi cannot be added to your account, use the Gemini button under “Other ways” below.
+✓ පිටපත් කළා. Gemini හි Pro තෝරා, @ ටයිප් කර Rupasiddhi තෝරා, අලවා (Paste) යවන්න. ⇒ ✓ Copied. In Gemini, choose Pro, type @, choose Rupasiddhi, then paste and send.
+Gemini Pro නිර්දේශිතයි ⇒ Gemini Pro recommended
+Gemini හි මොඩල තේරීමෙන් ⇒ In Gemini’s model menu, choose
+තෝරන්න. හොඳ පරිවර්තනයක් ලැබෙන්නේ එයිනි. ⇒ — it gives the better translation.
+Rupasiddhi සම්බන්ධ නොකර, Gemini හි ⇒ In Gemini, without connecting Rupasiddhi
 Free ගිණුම ⇒ Free account
 සීමාවට ගැළපෙන සේ විවරණ කෙටි කර යවයි ⇒ Shortens the commentary to fit the limit
 Pro ගිණුම (ගෙවන) ⇒ Pro account (paid)
