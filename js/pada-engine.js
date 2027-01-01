@@ -1443,20 +1443,33 @@
     const closed = new Set(['ind', 'pron']);
     const ENCL = new Set('iti ti eva api pi ca va vā hi nu kho iva idha ahaṃ ayaṃ assa atthi idaṃ etaṃ asmi amhi amhā asi ete etha na no me te ce'.split(' '));
     const MID = new Set('eva api ca vā hi kho ayaṃ ahaṃ idaṃ etaṃ'.split(' ')); let midOk = false;
+    // මේ කෙටි පද දිගු පදයක මුල, මැද හෝ අග ඇතැයි සිතීම බොහෝ විට වැරදිය: අස්සසිත = අස්ස + සිත නොව, …ජීවිතෙන = …තෙ + න නොවේ
+    const WEAKA = new Set('assa asi asmi amhi amhā te me no ete etha'.split(' ')), WEAKB = new Set('na no te me'.split(' ')), weak = (A, B) => (WEAKA.has(A) ? 1.5 : 0) + (WEAKB.has(B) ? 5 : 0);
+    // එකම තැනින් බෙදෙන විට ද්විත්වය මුලින් (අඞ්ගුට්ඨ + පමාණ, අප්පමාණ නොව); “…මත්ත” අග පදය සම්පූර්ණයෙන් (පස්සසිත + මත්ත, පස්ස + සිතමත්ත නොව)
+    const fit = (A, B, a) => ((!a || a.comp >= 0) && /[aā]$/.test(A) && /^a(kk|gg|cc|jj|ñ?ñ|ṭṭ|ḍḍ|tt|dd|pp|bb|mm|yy|ll|vv|ss|nn)/.test(B) && pieceInfo(B.slice(2)) ? 0.6 : 0) - (/^matt(a|o|ā|aṃ|ena|assa|e|āya|ato|āni)$/.test(B) ? 1.6 : 0);
+    // ශබ්දකෝෂයේ නැති අතීත කෘදන්තය, එහි ක්‍රියාවෙන්: අස්සසිත ← අස්සසති
+    function pastOf(w, known) {
+        const m = /^([a-zāīūṅñṭḍṇḷṃ]{4,})it(a|o|ā|aṃ|ena|assa|e|ānaṃ|ehi|esu|āya|āni)$/.exec(w); if (!m || !known && forms(w).length) return null;
+        const v = m[1] + 'ati', x = forms(v).find(y => y.labels && y.labels.includes('pr 3rd sg')); return x ? { verb: v, stem: m[1] + 'ita', f: IDX[x.i].f } : null;
+    }
     function pieceInfo(w) {
-        const f = forms(w);
+        const f = forms(w), pv = f.length ? null : pastOf(w);
+        if (pv) return { full: /ita$/.test(w) ? -1 : pv.f, comp: /ita$/.test(w) ? pv.f : -1, noun: pv.f, ind: false };
         if (!f.length) return null;
         let full = -1, comp = -1, noun = -1, ind = false;
         f.forEach(x => {
             const fr = IDX[x.i].f;
             if (!x.labels) { full = Math.max(full, fr); if (!x.fixed) ind = true; return; }
             x.labels.forEach(l => { if (l === 'citation') return; if (l === 'in comps') comp = Math.max(comp, fr); else full = Math.max(full, fr); });
+            // කෘදන්ත හා විශේෂණ ප්‍රකෘතියද සමාසයක පූර්ව පදයකි (පස්සසිත + මත්ත, පරිසුද්ධ + චිත්ත)
+            if (/[^ā]a$/.test(w) && / (adj|pp|ptp|prp|ordin)/.test(CORE.pats[IDX[x.i].p]) && x.labels.includes('masc voc sg')) comp = Math.max(comp, fr);
             // සමාසයක අවසාන පදය නාමයක් විය යුතුය (ආඛ්‍යාත / සබ්බනාම නොවේ)
             if (/ (masc|fem|nt|adj|pp|ptp|prp|ordin|card)/.test(CORE.pats[IDX[x.i].p]) && x.labels.some(l => l !== 'in comps' && l !== 'citation')) noun = Math.max(noun, fr);
         });
         return { full, comp, noun, ind };
     }
     const lenCost = w => { const l = phones(w).length; return ENCL.has(w) ? (w === 'pi' || w === 'ti' || w === 'va' ? 1.5 : 0) : l <= 1 ? 9 : l === 2 ? 5 : l === 3 ? 2 : l === 4 ? 0.7 : 0; };
+    const headCost = w => (w === 'mā' ? 1.5 : lenCost(w));                            // පදය මුල “මා” ප්‍රතිෂේධය
     function split(w, depth, memo, top) {
         const key = w + depth;
         if (memo.has(key)) return memo.get(key);
@@ -1468,12 +1481,12 @@
             const j = joins(A, B).filter(x => x.w === w).sort((x, y) => x.cost - y.cost)[0];
             if (!j) continue;
             const a = pieceInfo(A);
-            const bc = 6 - b.full * 0.35 + lenCost(B), enc = ENCL.has(B) || b.ind;
+            const bc = 6 - b.full * 0.35 + lenCost(B) + weak(A, B) + fit(A, B, pieceInfo(A)), enc = ENCL.has(B) || b.ind;
             if (a) {
                 // සන්ධි: දෙපස සම්පූර්ණ පද, එකක් වත් නිපාත/සබ්බනාම; සමාස: පූර්ව පදය සමාස රූපයෙන්
                 const closedPair = enc || a.ind || ENCL.has(A);
-                if (a.full >= 0 && (closedPair || j.rules.length)) res.push({ parts: [A, B], type: UPA.has(A) && !ENCL.has(B) ? 'upa' : 'sandhi', cost: 6 - a.full * 0.35 + lenCost(A) + bc + j.cost + (UPA.has(A) ? 1.5 : 0) + (ENCL.has(B) ? -1.5 : closedPair ? 1 : 2.5), joins: [j] });
-                if (a.comp >= 0 && b.noun >= 0 && !ENCL.has(B)) res.push({ parts: [A, B], type: 'samasa', cost: 6 - a.comp * 0.35 + lenCost(A) + bc + j.cost + 0.5, joins: [j] });
+                if (a.full >= 0 && (closedPair || j.rules.length)) res.push({ parts: [A, B], type: UPA.has(A) && !ENCL.has(B) ? 'upa' : 'sandhi', cost: 6 - a.full * 0.35 + headCost(A) + bc + j.cost + (UPA.has(A) ? 1.5 : 0) + (ENCL.has(B) ? -1.5 : closedPair ? 1 : 2.5), joins: [j] });
+                if (a.comp >= 0 && b.noun >= 0 && !ENCL.has(B)) res.push({ parts: [A, B], type: 'samasa', cost: 6 - a.comp * 0.35 + headCost(A) + bc + j.cost + 0.5, joins: [j] });
             }
             if (depth > 1 && phones(A).length > 4) {
                 split(A, depth - 1, memo).slice(0, 4).forEach(s => {
@@ -1483,7 +1496,7 @@
                     // මැද නිපාතයක් ඇති සන්ධි: පඤ්ඤත්තානි + එව + ආසනානි (වෙනත් බෙදීමක් නැති විට; ස්වර සන්ධියකින් එක් වූ සම්පූර්ණ පදයක් පමණි)
                     const okMid = midOk && !okEnc && !okComp && MID.has(lw) && j.rules.length > 0 && phones(B).length > 3;
                     if (!(okEnc || okComp || okMid)) return;
-                    res.push({ parts: s.parts.concat(B), type: okEnc || okMid ? 'sandhi' : s.type, cost: s.cost + bc + j.cost + (ENCL.has(B) ? -1.5 : okMid ? 1 : 0.5), joins: s.joins.concat(j) });
+                    res.push({ parts: s.parts.concat(B), type: okEnc || okMid ? 'sandhi' : s.type, cost: s.cost + (!/^i?ti$/.test(B) && (WEAKA.has(lw) || WEAKA.has(s.parts[0])) ? 2.5 : 0) + bc + j.cost + (ENCL.has(B) ? -1.5 : okMid ? 1 : 0.5), joins: s.joins.concat(j) });
                 });
             }
         }
@@ -1494,7 +1507,27 @@
         memo.set(key, fin);
         return fin;
     }
+    /* දිගු සමාස අතින් බෙදූ ලැයිස්තුව (data/19_sandhi_pada/samasa.js): ප්‍රකෘතියෙන්, සියලු විභක්ති රූපවලට. by: 1 = AI, 2 = පරිශීලකයා තහවුරු කළ */
+    let HAND = null;
+    const TAILS = [[/nti$/, ['ṃ'], 'iti'], [/ñca$/, ['ṃ'], 'ca'], [/mpi$/, ['ṃ'], 'api'], [/ñhi$/, ['ṃ'], 'hi'], [/āti$/, ['ā', 'a'], 'iti'], [/īti$/, ['ī', 'i'], 'iti'], [/ūti$/, ['ū', 'u'], 'iti'], [/ti$/, [''], 'iti'], [/pi$/, [''], 'api']];
+    function handSplit(w) {
+        if (!root.SamasaPada || w.length < 9) return null;
+        if (!HAND) { HAND = new Map(); for (const k of Object.keys(root.SamasaPada)) HAND.set(k.slice(0, -1), root.SamasaPada[k]); }
+        const one = (x, enc) => {
+            for (let i = x.length; i > 7; i--) {
+                const e = HAND.get(x.slice(0, i)); if (!e) continue;
+                const ps = e[0].split('+'), m = ps.pop(), t = m.slice(0, -1) + x.slice(i), ok = forms(t).some(y => y.labels && y.labels.some(l => l !== 'citation')), odd = !forms(m).length, last = ok || odd ? t : m; if (!ok && !((e[2] === 'x' || odd) && /^(a|o|ā|aṃ|e|ena|assa|āya|ānaṃ|ehi|esu|ato|āni|āyo|āyaṃ|ī|i|iṃ|ino|inā|iyā|iyaṃ|īnaṃ|īhi|īsu)$/.test(x.slice(i)))) continue;
+                const parts = [...ps, last, ...(enc ? [enc] : [])], js = joinAll(parts, w), steps = [st(parts.map(S).join(' + '), enc || e[2] === 's' ? R.jina : 'නාමානං සමාසො යුත්තත්ථො. ' + R.vibhlopa)].concat(js && js.length ? js : [st(`${parts.map(S).join(' + ')} → ${S(w)}`, R.nama)]);
+                return { parts, type: enc || e[2] === 's' ? 'sandhi' : 'samasa', cost: 0, steps, final: S(w), level: 'naya', rules: [...new Set((js || []).map(y => y.rule))].filter(z => z !== R.viyoj && z !== R.naye), hand: e[1], note: e[3] || '' };
+            }
+            return null;
+        };
+        const r = one(w); if (r) return r;
+        for (const [re, to, enc] of TAILS) if (re.test(w)) for (const t of to) { const y = one(w.replace(re, t), enc); if (y) return y; }
+        return null;
+    }
     function splits(w) {
+        const hd = handSplit(w); if (hd) return [hd].concat(autoSplits(w).filter(x => x.parts.join('+') !== hd.parts.join('+'))).slice(0, 4);
         const list = autoSplits(w), k = root.SandhiPada && Object.prototype.hasOwnProperty.call(root.SandhiPada, w) ? root.SandhiPada[w] : null;
         if (!k) return list;
         // ග්‍රන්ථ අභ්‍යාසවලින් තහවුරු වූ බෙදීම පළමුව; ගණනය කළ විකල්ප ඊට පසුව
@@ -1507,7 +1540,7 @@
     }
     function autoSplits(w) {
         const n = phones(w).length;
-        if (n < 3 || n > 60) return [];
+        if (n < 3 || n > 60 || pastOf(w)) return [];
         const depth = n > 34 ? 5 : n > 22 ? 4 : 3;
         let all = split(w, depth, new Map(), 10);
         if (!all.length) { midOk = true; try { all = split(w, depth, new Map(), 10); } finally { midOk = false; } }
@@ -1782,7 +1815,7 @@
 
     const API = {
         get dpdMeanings() { return DPD_MEANINGS; }, setDpdMeanings(v) { DPD_MEANINGS = !!v; },
-        similar, suggest, displaySteps, fullSadhana, splitSadhana, lopaSteps, swapSteps, nounKind, abyaOf, analyze, ready, readQuery, toRoman, toSinhala, parseLabel, sadhana, declFor, patternTable, declension, nominalSteps, transposeSteps, splits, joins, forms, rec, bookHits,
+        similar, suggest, displaySteps, pastOf, fullSadhana, splitSadhana, lopaSteps, swapSteps, nounKind, abyaOf, analyze, ready, readQuery, toRoman, toSinhala, parseLabel, sadhana, declFor, patternTable, declension, nominalSteps, transposeSteps, splits, joins, forms, rec, bookHits,
         basicForm, samasaName, siPart, _joinAll: joinAll, CASE, CASE_ORDER, CASE_SENSE, GENDER, NUM, TENSE, PERSON, POS, PARA, paradigm, paradigmOf,
         root: k => CORE.roots[k], gana: n => GANA[n], pattern: p => CORE.pats[p],
         kosaEntries, kosaRoots, kosaParse, setKosaLoader(f) { kosaLoader = f; },

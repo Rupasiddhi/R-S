@@ -37,11 +37,14 @@ const norm = s => s.formula.replace(/\s/g, '') + '|' + s.rule.replace(/[\s\u200d
     }));
     P._noBook = 0; console.log('ආඛ්‍යාත සාධන සමාන:', n); assert.strictEqual(n, 98);
     // 3. විසන්ධිය
-    for (const [q, parts] of [['සම්මාසම්බුද්ධස්සෙව', 'sammāsambuddhassa+eva'], ['පඤ්ඤත්තානෙවාසනානි', 'paññattāni+eva+āsanāni'], ['මහාකාරුණිකොපි', 'mahākāruṇiko+api'], ['ධම්මචක්කප්පවත්තනානුභාවෙන', 'dhammacakkappavattana+anubhāvena']]) assert.strictEqual((await P.analyze(q)).splits[0].parts.join('+'), parts);
+    for (const [q, parts] of [['සම්මාසම්බුද්ධස්සෙව', 'sammāsambuddhassa+eva'], ['පඤ්ඤත්තානෙවාසනානි', 'paññattāni+eva+āsanāni'], ['මහාකාරුණිකොපි', 'mahākāruṇiko+api'], ['ධම්මචක්කප්පවත්තනානුභාවෙන', 'dhammacakkappavattana+anubhāvena'], ['පරිසුද්ධචිත්තො', 'parisuddha+citto'], ['පඤ්ඤාජීවිතෙන', 'paññā+jīvitena'], ['අස්සසිතපස්සසිතමත්තෙන', 'assasita+passasita+mattena'], ['අඞ්ගුට්ඨප්පමාණො', 'aṅguṭṭha+pamāṇo'], ['තිචීවරාදිනියාමෙනෙව', 'ticīvara+ādi+niyāmena+eva']]) assert.strictEqual((await P.analyze(q)).splits[0].parts.join('+'), parts);
     // 3b. තහවුරු කළ සන්ධි පද: සෑම එකක්ම සූත්‍රවලින් ගොඩනැඟිය හැකි විය යුතුය; බෙදීම පළමුව, ගණනය කළ විකල්ප නැති නොවී
     for (const k in w.SandhiPada) assert(P._joinAll(w.SandhiPada[k][0].split('+'), k) && w.SandhiPada[k][1], k + ' බෙදීම / අර්ථය');
     { const s = (await P.analyze('පඤ්ඤත්තානෙවාසනානි')).splits[0]; assert(s.src && s.mean === 'පණවන ලද්දා වූ ම ආසනයෝ' && s.steps.some(x => x.rule === 'සරා සරෙ ලොපං.')); }
     { const s = (await P.analyze('ඡායාව')).splits; assert(s[0].parts.join('+') === 'chāyā+iva' && s.some(x => x.parts.join('+') === 'chāyā+eva')); assert(!P.splits('constructor').length); }
+    // 3b2. අතින් බෙදූ දිගු සමාස: සියලු විභක්ති රූපවලට, ඉති / ච සමඟද; AI බෙදීම් ලෙස සලකුණු කර
+    { for (const k in w.SamasaPada) { const e = w.SamasaPada[k]; assert(/^[a-zāīūṅñṭḍṇḷṃ]+(\+[a-zāīūṅñṭḍṇḷṃ]+)+$/.test(e[0]) && (e[1] === 1 || e[1] === 2), k); }
+        for (const [q, p] of [['kusalādidhammānaṃ', 'kusala+ādi+dhammānaṃ'], ['kulasaṅgahatthāya', 'kula+saṅgaha+atthāya'], ['anuññātakāraṇābhāvoti', 'anuññāta+kāraṇa+abhāvo+iti'], ['līnatthapakāsaniyā', 'līna+attha+pakāsaniyā'], ['pabhinnapaṭisambhido', 'pabhinna+paṭisambhidā'], ['yathādhippetamatthaṃ', 'yathādhippetaṃ+atthaṃ'], ['ciradīghamantare', 'ciraṃ+dīghaṃ+antare'], ['vipākadhammadhammā', 'vipāka+dhamma+dhammā'], ['kasiṇugghāṭimākāse', 'kasiṇa+ugghāṭima+ākāse'], ['heṭṭhupariyavasena', 'heṭṭhā+upariya+vasena'], ['tabbipariyāyato', 'tad+vipariyāyato'], ['assādādīnavatā', 'assādo+ādīnavatā']]) { const s = P.splits(q)[0]; assert(s.parts.join('+') === p && s.hand, q + ' ' + s.parts.join('+')); } assert(!P.splits('parisuddhacitto')[0].hand); }
     // 3c. පාලි භාෂාවතරණය II වචනමාලාව
     { const pb = JSON.parse(fs.readFileSync(path.join(root, 'data/20_pb_kosa/words.json'), 'utf8')); run('js/pb-kosa.js'); w.PbKosa.setLoader(async () => pb); await w.PbKosa.ready();
         for (const k in pb) pb[k].forEach(e => assert(e.length === 8 && 'sktau'.includes(e[0]) && e[2] && !/<|undefined/.test(e.join('|')), k));

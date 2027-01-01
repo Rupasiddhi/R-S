@@ -177,26 +177,35 @@
     async function wordTable(q, local, L) {
         const seen = new Set(), rows = [], roots = new Map(), D = L.dict;
         const root = async (l, w) => { const c = L.roots && l.length ? rootReads(l) : [], t = S(w) + (c.length > 1 ? ' (ධාතුව අනිශ්චිතයි)' : ''); for (const g of c) { const d = await rootOf(g); if (!d) continue; if (!roots.has(d.key)) roots.set(d.key, { d, w: [] }); if (!roots.get(d.key).w.includes(t)) roots.get(d.key).w.push(t); } };
+        // ශබ්දකෝෂයේ නැති අතීත කෘදන්තය: එහි ක්‍රියාවේ ධාතුව හා අර්ථය (අස්සසිත ← අස්සසති)
+        const past = async (p, pv, local) => {
+            const all = reads(await E.analyze(pv.verb).catch(() => null), pv.verb, 1), gs = all.slice(0, 2), own = V.tokens(p).some(t => local.has(t.n)) ? await meaning(p, [], local, 0) : [], m = gs.length ? await meaning(pv.verb, gs, new Map(), D) : []; await root(all, p);
+            return `${S(p)} = ${pv.stem} [pp] අතීත කෘදන්තය, ${S(pv.verb)} ක්‍රියාවෙන්${bl(all)}${own.length ? ' | ' + own.join(' | ') : ''}${m.length ? ` | ${S(pv.verb)}: ${m.join(' | ')}` : own.length ? '' : ' | ' + NONE}`;
+        };
+        // කෘදන්තයට අර්ථයක් නැත්නම් එහි ක්‍රියාවේ අර්ථය (පස්සසිත ← පස්සසති)
+        const byVerb = async (p, gs) => { const pv = gs[0] && gs[0].r.pos === 'pp' && E.pastOf(p, 1); if (!pv) return []; const g = reads(await E.analyze(pv.verb).catch(() => null), pv.verb, 1).slice(0, 2), m = g.length ? await meaning(pv.verb, g, new Map(), D) : []; return m.length ? [`${S(pv.verb)}: ${m.join(' | ')}`] : []; };
+        const MATTA = /^matt(a|o|ā|aṃ|ena|assa|e|āya|ato|āni)$/, tail = (p, i) => (i && MATTA.test(p) ? 'සමාසයක අග “මත්ත” බොහෝ විට “පමණ, මාත්‍රය” යන අර්ථයයි; “මත් වූ” නොවේ' : '');
         // කොටසක් (සන්ධි / සමාස): කෙටි විග්‍රහය හා අර්ථ; අර්ථයක් නැත්නම් null
-        const piece = async (p, deep) => {
-            const r = await E.analyze(p).catch(() => null), all = reads(r, p, 1), gs = all.slice(0, 2), sx = !!gs[0] && gs[0].r.pos === 'sandhi', m = sx ? [] : await meaning(p, gs, local, D); await root(all, p); let sub = [];
+        const piece = async (p, deep, i) => {
+            const pv = E.pastOf(p); if (pv) return past(p, pv, local);
+            const r = await E.analyze(p).catch(() => null), all = reads(r, p, 1), gs = all.slice(0, 2), sx = !!gs[0] && gs[0].r.pos === 'sandhi', m = sx ? [] : await meaning(p, gs, local, D); await root(all, p); if (!m.length) m.push(...await byVerb(p, gs)); if (tail(p, i)) m.unshift(tail(p, i)); let sub = [];
             if (!m.length && deep) for (const y of partsOf(gs[0], r)) { const z = await piece(y); if (z) sub.push(z); }
             return m.length || sub.length || gs.length ? `${S(p)}${gs[0] ? ` = ${gram(gs[0])}${bl(all)}` : ''}${m.length ? ' | ' + m.join(' | ') : sub.length ? ' { ' + sub.join(' + ') + ' }' : ' | ' + NONE}` : null;
         };
-        const best = r => { const n = s => s.parts.filter(x => !ITI.test(x)).length; return r.splits.slice(0, 3).reduce((a, s) => (n(s) < n(a) ? s : a)); };      // කොටස් අඩුම බෙදීම
+        const best = r => { if (r.splits[0].hand) return r.splits[0]; const n = s => s.parts.filter((x, i) => !i || !ITI.test(x)).length; return r.splits.slice(0, 3).reduce((a, s) => (n(s) < n(a) ? s : a)); };      // කොටස් අඩුම බෙදීම
         const bl = l => { const t = L.roots ? build(l) : ''; return t ? ' | ' + t : ''; };
         const sandhiOf = g => { const c = String(g.r.con || '').split('\n')[0].trim(); if (c) return c; const l = E.splits(g.r.lemma).filter(x => x.type === 'sandhi'); return l.length ? best({ splits: l }).parts.join(' + ') : ''; };
         const NONE = 'අර්ථය මූලාශ්‍රවල හමු නොවීය';
         const partsOf = (g, r) => { const c = g && (g.r.pos === 'sandhi' ? sandhiOf(g) : String(g.r.con || '').split('\n')[0]).split(/\s*\+\s*/).map(x => x.split('>')[0].trim()), sx = g && g.r.pos === 'sandhi', sp = r && !(r.analyses || []).length && r.splits && r.splits[0] && best(r); if (sp) return sp.parts.filter(x => !ITI.test(x)); return c && c.length > 1 && (g.r.ctype || sx) && c.every(x => /^[a-zāīūṅñṭḍṇḷṃ]+$/.test(x)) ? c.filter(x => (sx ? !ITI.test(x) : x.length > 2)) : []; };
         const toks = V.tokens(q).slice(0, MAXW), VN = L.verse ? 0 : toks.length > 12 ? 1 : 2;      // දිගු පාඨවල පදයකට විග්‍රහ එකක් (හා වර්ගය වෙනස් නම් පොතේ එකද)
         for (const [ti, w] of toks.entries()) {
-            if (seen.has(w.r)) continue; seen.add(w.r); const r = await E.analyze(w.r).catch(() => null); if (!r) continue; const all = reads(r, w.r), gs = all.slice(0, 3), head = `${S(w.r)} (${w.r})`;
+            if (seen.has(w.r)) continue; seen.add(w.r); const pv = E.pastOf(w.r); if (pv) { rows.push(`${await past(w.r, pv, local)}${await viggaha(w.r, [], local, VN)}`.replace(' = ', ` (${w.r}): `)); continue; } const r = await E.analyze(w.r).catch(() => null); if (!r) continue; const all = reads(r, w.r), gs = all.slice(0, 3), head = `${S(w.r)} (${w.r})`;
             if (gs.length) {
-                const sx = gs[0].r.pos === 'sandhi', m = sx ? [] : await meaning(w.r, gs, local, D); await root(all, w.r); const g = gs.map(x => gram(x) + (E.dpdMeanings ? ` {DPD: ${x.senses.slice(0, 2).map(s => s.en).filter(Boolean).join('; ')}}` : '')).join(' || ');
+                const sx = gs[0].r.pos === 'sandhi', m = sx ? [] : await meaning(w.r, gs, local, D); await root(all, w.r); if (!m.length) m.push(...await byVerb(w.r, gs)); const g = gs.map(x => gram(x) + (E.dpdMeanings ? ` {DPD: ${x.senses.slice(0, 2).map(s => s.en).filter(Boolean).join('; ')}}` : '')).join(' || ');
                 rows.push(`${head}: ${sx ? `sandhi: ${sandhiOf(gs[0])}` : g + bl(all) + await viggaha(w.r, gs, local, VN)}${m.length ? ' | ' + m.join(' | ') : ''}`); let k = 0; if (!m.length) for (const p of partsOf(gs[0], r)) { const x = await piece(p, 1); if (x) { rows.push('  · ' + x); k++; } } if (!m.length && !k) rows[rows.length - 1] += ' | ' + NONE;
             } else if (r.splits && r.splits.length) {
                 const b = best(r), ps = b.parts.filter(x => !ITI.test(x));
-                rows.push(`${head}: ${b.type === 'samasa' ? 'compound' : 'sandhi'}: ${[b, ...r.splits.filter(s => s !== b)].slice(0, 2).map(s => s.parts.join(' + ')).join(' or ')}${await verbToo(w.r, toks[ti + 1] && toks[ti + 1].r)}${ps.length > 2 ? ' (ස්වයංක්‍රීය බෙදීමකි; අනිශ්චිතයි)' : ''}${await viggaha(w.r, [], local, VN)}`); for (const p of ps) { const x = await piece(p, 1); if (x) rows.push('  · ' + x); }
+                rows.push(`${head}: ${b.type === 'samasa' ? 'compound' : 'sandhi'}: ${[b, ...r.splits.filter(s => s !== b)].slice(0, b.hand ? 1 : 2).map(s => s.parts.join(' + ')).join(' or ')}${await verbToo(w.r, toks[ti + 1] && toks[ti + 1].r)}${b.hand ? (b.hand === 2 ? ` (පරිශීලකයා තහවුරු කළ බෙදීම${b.note ? '; ' + b.note : ''})` : ' (AI බෙදීමකි; මූලාශ්‍රවලින් තහවුරු කර නැත)') : ps.length > 2 ? ' (ස්වයංක්‍රීය බෙදීමකි; අනිශ්චිතයි)' : ''}${await viggaha(w.r, [], local, VN)}`); for (const [i, p] of ps.entries()) { const x = await piece(p, 1, i); if (x) rows.push('  · ' + x); }
             } else { const m = await meaning(w.r, [], local, D); rows.push(`${head}: unknown${await viggaha(w.r, [], local, VN)} | ${m.length ? m.join(' | ') : NONE}`); }
         }
         return { rows, roots: [...roots.values()].slice(0, 45).map(x => `${x.d.head}: ${x.d.t} — ${x.w.slice(0, 4).join(', ')}`) };

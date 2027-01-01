@@ -37,7 +37,7 @@
         if (g && g.r.pos !== 'sandhi') return null;
         if (g) { const c = String(g.r.con || '').split('\n')[0].split(/\s*\+\s*/).map(x => x.split('>')[0].trim()), k = E.splits(a.w)[0]; if (k && k.src) return k; const js = c.length > 1 && c.every(x => /^[a-zāīūṅñṭḍṇḷṃ]+$/.test(x)) && E._joinAll(c, a.w); return js ? { parts: c, type: 'sandhi', rules: js.map(x => x.rule) } : null; }
         // ස්වයංක්‍රීය බෙදීම: ග්‍රන්ථ අභ්‍යාසවලින් තහවුරු වූ ඒවා, කොටස් දෙකක පැහැදිලි බෙදීම්, හෝ සියලු කොටස් ශබ්දකෝෂවල ඇති දිගු පද වූ සමාස පමණි
-        const l = a.splits || [], s = l[0]; if (s && (s.src || (s.parts.length === 2 && s.cost < 12 && /^(samasa|sandhi)$/.test(s.type) && s.parts.every(p => p.length > 1)) || (s.type === 'upa' && s.parts.length === 2))) return s;
+        const l = a.splits || [], s = l[0]; if (s && (s.src || s.hand || (s.parts.length === 2 && s.cost < 12 && /^(samasa|sandhi)$/.test(s.type) && s.parts.every(p => p.length > 1)) || (s.type === 'upa' && s.parts.length === 2))) return s;
         const known = p => p.length > 3 && PS && PS.find([p, p.replace(/(o|aṃ|ā)$/, 'a'), p.replace(/ṃ$/, '')]).length > 0, y = l.find(x => x.parts.length < 4 && x.parts.slice(0, -1).every(p => /[aiu]$/.test(p)) && x.parts.every(known)); return y ? Object.assign({}, y, { type: 'samasa' }) : null;
     }
     function vibhatti(g, w) {

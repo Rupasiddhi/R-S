@@ -824,6 +824,8 @@ AI එක් කළ සිංහල වචන ⇒ Sinhala words added by AI
 සමාස පදයක් ලෙස ⇒ as a compound
 උපසග්ග සහිත පදයක් ලෙස ⇒ as a word with a prefix
 🔗 විසන්ධිය / පද බෙදීම ⇒ 🔗 Sandhi split / word division
+🤖 AI බෙදීමකි; මූලාශ්‍රවලින් තවම තහවුරු කර නැත. අඩුපාඩුවක් දුටුවොත් පසුව නිවැරදි කෙරේ. ⇒ 🤖 Split by AI; not yet confirmed from the sources. Mistakes will be corrected later.
+✅ පරිශීලකයා තහවුරු කළ බෙදීමකි. ⇒ ✅ Split confirmed by the user.
 විසන්ධිය / පද බෙදීම ⇒ Sandhi split / word division
 බෙදීම් කිහිපයක් විය හැකි බැවින් වාක්‍යාර්ථය අනුව තෝරන්න: ⇒ Several divisions are possible; choose by the meaning of the sentence:
 මේ පදය ශබ්දකෝෂයේ තනි පදයක් ලෙස නැත. සන්ධි සූත්‍ර අනුව, සියලු කොටස් ශබ්දකෝෂගත වන ලෙස බෙදා ඇත. ⇒ This word is not in the dictionary as a single word. It has been divided by the sandhi suttas so that every part is in the dictionary.
