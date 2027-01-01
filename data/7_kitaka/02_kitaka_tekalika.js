@@ -73,14 +73,6 @@ window.SuttaDatabase["02_kitaka_tekalika"] = [
                 "word": "ධඤ්ඤමාය",
                 "steps": [
                     {
-                        "formula": "√---ආ + ණ....",
-                        "rule": ""
-                    },
-                    {
-                        "formula": "√---ආ→ආය+ ණ....",
-                        "rule": ""
-                    },
-                    {
                         "formula": "ධඤ්ඤං මිනාති",
                         "rule": ""
                     },
@@ -97,7 +89,11 @@ window.SuttaDatabase["02_kitaka_tekalika"] = [
                         "rule": ""
                     }
                 ],
-                "final_result": "ධඤ්ඤමාය"
+                "final_result": "ධඤ්ඤමාය",
+                "notes": [
+                    "√---ආ + ණ....",
+                    "√---ආ→ආය+ ණ...."
+                ]
             }
         ],
         "category_badge": "තෙකාලික කිතකප්පච්චයන්තනය",
@@ -321,14 +317,6 @@ window.SuttaDatabase["02_kitaka_tekalika"] = [
                 "word": "රථකාරක",
                 "steps": [
                     {
-                        "formula": "යු > අන",
-                        "rule": ""
-                    },
-                    {
-                        "formula": "ණ්වු > අක",
-                        "rule": ""
-                    },
-                    {
                         "formula": "රථං කරොති",
                         "rule": ""
                     },
@@ -349,7 +337,11 @@ window.SuttaDatabase["02_kitaka_tekalika"] = [
                         "rule": ""
                     }
                 ],
-                "final_result": "රථකාරක"
+                "final_result": "රථකාරක",
+                "notes": [
+                    "යු > අන",
+                    "ණ්වු > අක"
+                ]
             },
             {
                 "word": "අන්නදායක",
@@ -418,26 +410,6 @@ window.SuttaDatabase["02_kitaka_tekalika"] = [
                 "word": "සඤ්ජානනක",
                 "steps": [
                     {
-                        "formula": "යු > අන / ආනන",
-                        "rule": ""
-                    },
-                    {
-                        "formula": "ණ්වු > අක / ආනනක",
-                        "rule": ""
-                    },
-                    {
-                        "formula": "A B C",
-                        "rule": ""
-                    },
-                    {
-                        "formula": "අණකරවන්නා අණකරන්නා අණ පිළිගන්නා",
-                        "rule": ""
-                    },
-                    {
-                        "formula": "ආණාපක",
-                        "rule": ""
-                    },
-                    {
                         "formula": "සඤ්ඤාපෙතීති සඤ්ජානනකො",
                         "rule": ""
                     },
@@ -458,7 +430,11 @@ window.SuttaDatabase["02_kitaka_tekalika"] = [
                         "rule": ""
                     }
                 ],
-                "final_result": "සඤ්ජානනක"
+                "final_result": "සඤ්ජානනක",
+                "notes": [
+                    "යු > අන / ආනන",
+                    "ණ්වු > අක / ආනනක"
+                ]
             },
             {
                 "word": "නිබ්බානසම්පාපක",
@@ -716,10 +692,6 @@ window.SuttaDatabase["02_kitaka_tekalika"] = [
                 "word": "රාග",
                 "steps": [
                     {
-                        "formula": "ර න්ජ→ජ+ ණ්..... (භාවකරණඉච්චෙතෙස්වත්ථෙසු)",
-                        "rule": ""
-                    },
-                    {
                         "formula": "ර න්ජ→ජ+ ණ",
                         "rule": ""
                     },
@@ -732,15 +704,14 @@ window.SuttaDatabase["02_kitaka_tekalika"] = [
                         "rule": ""
                     }
                 ],
-                "final_result": "රාග"
+                "final_result": "රාග",
+                "notes": [
+                    "ර න්ජ→ජ+ ණ්..... (භාවකරණඉච්චෙතෙස්වත්ථෙසු)"
+                ]
             },
             {
                 "word": "වොහාර",
                 "steps": [
-                    {
-                        "formula": "ප+තුද+ණ",
-                        "rule": ""
-                    },
                     {
                         "formula": "වොහරීයතීති",
                         "rule": ""
@@ -892,30 +863,65 @@ window.SuttaDatabase["02_kitaka_tekalika"] = [
                 "final_result": "සඞ්ඛාර"
             },
             {
-                "word": "√මුහ+ ණ",
+                "word": "පරික්ඛාර",
                 "steps": [
                     {
-                        "formula": "පරික්ඛාරො",
-                        "rule": "= පරිකරීයතීති = (පුරුෂාදීන් විසින් කරනු ලැබේනුයි)"
-                    },
-                    {
-                        "formula": "පුරෙක්ඛාරො",
-                        "rule": "= පුරෙකරීයතීති, = (පෙර කරනු ලැබේනුයි, ආදි කරනු ලැබේනුයි) වාති කිං? උපකාරො. (මෙහිදී මෙම ආදේශ නොවේ.)"
-                    },
-                    {
-                        "formula": "√ලුභ + ණ",
+                        "formula": "පරිකරීයතීති",
                         "rule": ""
                     },
                     {
-                        "formula": "√ දුස + ණ",
+                        "formula": "පරි+√කර + ණ",
                         "rule": ""
                     },
                     {
-                        "formula": "√මුහ+ ණ",
+                        "formula": "පරි+√කර → ඛර + ණ",
+                        "rule": ""
+                    },
+                    {
+                        "formula": "පරි+ක්+ ඛ්-අ→ආ ර්-අ + ණ්-අ",
+                        "rule": ""
+                    },
+                    {
+                        "formula": "පරික්ඛාර",
                         "rule": ""
                     }
                 ],
-                "final_result": "√මුහ+ ණ"
+                "final_result": "පරික්ඛාර",
+                "notes": [
+                    "විග්‍රහයේ අර්ථය: පුරුෂාදීන් විසින් කරනු ලැබේනුයි",
+                    "මෙහි පියවර පොතේ සඞ්ඛාර සාධනය අනුව පෙළගස්වා ඇත (වුත්තිය: “සඞ්ඛාරො. එවං පරික්ඛාරො, පුරෙක්ඛාරො”)."
+                ]
+            },
+            {
+                "word": "පුරෙක්ඛාර",
+                "steps": [
+                    {
+                        "formula": "පුරෙකරීයතීති",
+                        "rule": ""
+                    },
+                    {
+                        "formula": "පුරෙ+√කර + ණ",
+                        "rule": ""
+                    },
+                    {
+                        "formula": "පුරෙ+√කර → ඛර + ණ",
+                        "rule": ""
+                    },
+                    {
+                        "formula": "පුරෙ+ක්+ ඛ්-අ→ආ ර්-අ + ණ්-අ",
+                        "rule": ""
+                    },
+                    {
+                        "formula": "පුරෙක්ඛාර",
+                        "rule": ""
+                    }
+                ],
+                "final_result": "පුරෙක්ඛාර",
+                "notes": [
+                    "විග්‍රහයේ අර්ථය: පෙර කරනු ලැබේනුයි, ආදි කරනු ලැබේනුයි",
+                    "වාති කිං? උපකාරො. (මෙහිදී මෙම ආදේශ නොවේ.)",
+                    "මෙහි පියවර පොතේ සඞ්ඛාර සාධනය අනුව පෙළගස්වා ඇත (වුත්තිය: “සඞ්ඛාරො. එවං පරික්ඛාරො, පුරෙක්ඛාරො”)."
+                ]
             }
         ],
         "category_badge": "තෙකාලික කිතකප්පච්චයන්තනය",
@@ -996,7 +1002,7 @@ window.SuttaDatabase["02_kitaka_tekalika"] = [
         "counter_examples": "",
         "examples": [
             {
-                "word": "විභා",
+                "word": "සම්භූ",
                 "steps": [
                     {
                         "formula": "සම්භවතීති",
@@ -1011,9 +1017,15 @@ window.SuttaDatabase["02_kitaka_tekalika"] = [
                         "rule": ""
                     },
                     {
-                        "formula": "සම්භූ // ",
+                        "formula": "සම්භූ",
                         "rule": ""
-                    },
+                    }
+                ],
+                "final_result": "සම්භූ"
+            },
+            {
+                "word": "විභා",
+                "steps": [
                     {
                         "formula": "විභාති",
                         "rule": ""
@@ -1512,10 +1524,6 @@ window.SuttaDatabase["02_kitaka_tekalika"] = [
                         "rule": ""
                     },
                     {
-                        "formula": "සම්මා (එව කිලෙසදරථෙ) හනති",
-                        "rule": ""
-                    },
-                    {
                         "formula": "සං+ හන→ඝ + ර",
                         "rule": ""
                     },
@@ -1571,34 +1579,6 @@ window.SuttaDatabase["02_kitaka_tekalika"] = [
                 "word": "පාචන",
                 "steps": [
                     {
-                        "formula": "කරණෙ – (උදාහරණ දක්වනු ලැබේ.)",
-                        "rule": ""
-                    },
-                    {
-                        "formula": "වි+ආ+√කර+යු",
-                        "rule": ""
-                    },
-                    {
-                        "formula": "සො පුරිසො අනෙන (උදකෙන) රුක්ඛං සූදති.",
-                        "rule": ""
-                    },
-                    {
-                        "formula": "තෙන පුරිසෙන අනෙන (උදකෙන) රුක්ඛො සුජ්ජතෙ.",
-                        "rule": ""
-                    },
-                    {
-                        "formula": "කස්සකො අනෙන (වායුනා) ධඤ්ඤං පුනාති",
-                        "rule": ""
-                    },
-                    {
-                        "formula": "භික්ඛු අනෙන (සත්ථෙන) පාපං සමෙති",
-                        "rule": ""
-                    },
-                    {
-                        "formula": "භික්ඛු අනෙන (සමථෙන / විපස්සනාය) චිත්තං භාවෙති",
-                        "rule": ""
-                    },
-                    {
                         "formula": "සාකටිකො අනෙන (පතොදෙන) ගවං පාචෙති (පච+ණෙ+ති) (යවයි)",
                         "rule": ""
                     },
@@ -1621,10 +1601,6 @@ window.SuttaDatabase["02_kitaka_tekalika"] = [
                 "word": "පාචන",
                 "steps": [
                     {
-                        "formula": "(පජ මග්ග සංවරණෙ ගතෙ භජ විභාජනෙ;)",
-                        "rule": ""
-                    },
-                    {
                         "formula": "සූදජෙට්ඨො සූදෙන අනෙන (ථාලකෙන) භත්තං පාචාපෙති (පච+ණෙ+ති) (පිසවයි)",
                         "rule": ""
                     },
@@ -1641,7 +1617,10 @@ window.SuttaDatabase["02_kitaka_tekalika"] = [
                         "rule": ""
                     }
                 ],
-                "final_result": "පාචන"
+                "final_result": "පාචන",
+                "notes": [
+                    "(පජ මග්ග සංවරණෙ ගතෙ භජ විභාජනෙ;)"
+                ]
             },
             {
                 "word": "ඨාන",
@@ -1921,18 +1900,6 @@ window.SuttaDatabase["02_kitaka_tekalika"] = [
                 "word": "බුද්ධ",
                 "steps": [
                     {
-                        "formula": "(වර්ග චතුත්ථ / හ) අන්ත ධාතු + ධ",
-                        "rule": ""
-                    },
-                    {
-                        "formula": "(වර්ග චතුත්ථ / හ) → ද + ධ",
-                        "rule": ""
-                    },
-                    {
-                        "formula": "(ඝ /ඣ/ඪ / ධ / භ / හ) → ද + ධ",
-                        "rule": ""
-                    },
-                    {
                         "formula": "අබුජ්ඣි, බුජ්ඣති, බුජ්ඣිස්සති",
                         "rule": ""
                     },
@@ -1953,7 +1920,12 @@ window.SuttaDatabase["02_kitaka_tekalika"] = [
                         "rule": ""
                     }
                 ],
-                "final_result": "බුද්ධ"
+                "final_result": "බුද්ධ",
+                "notes": [
+                    "(වර්ග චතුත්ථ / හ) අන්ත ධාතු + ධ",
+                    "(වර්ග චතුත්ථ / හ) → ද + ධ",
+                    "(ඝ /ඣ/ඪ / ධ / භ / හ) → ද + ධ"
+                ]
             }
         ],
         "category_badge": "තෙකාලික කිතකප්පච්චයන්තනය",

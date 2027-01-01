@@ -37,19 +37,11 @@ window.SuttaDatabase["05_kitaka_vattamana"] = [
                 "word": "සමාන",
                 "steps": [
                     {
-                        "formula": "සූදො ඔදනං පචමානො (හොති)",
-                        "rule": "= පචති"
-                    },
-                    {
-                        "formula": "සූදෙන ඔදනො පච්චමානො (හොති)",
-                        "rule": "= පචීයති"
-                    },
-                    {
                         "formula": "අස+මාන",
                         "rule": ""
                     },
                     {
-                        "formula": "අස+මාන",
+                        "formula": "~අ~ස+මාන",
                         "rule": ""
                     },
                     {
@@ -57,23 +49,14 @@ window.SuttaDatabase["05_kitaka_vattamana"] = [
                         "rule": ""
                     }
                 ],
-                "final_result": "සමාන"
+                "final_result": "සමාන",
+                "notes": [
+                    "වුත්තිය: “‘‘සබ්බත්ථාසස්සාදිලොපො චා’’ති අකාරස්ස ලොපො”"
+                ]
             },
             {
                 "word": "කුබ්බං",
                 "steps": [
-                    {
-                        "formula": "ජනී+ය (විකරණය) + මාන",
-                        "rule": ""
-                    },
-                    {
-                        "formula": "ජ (න්+ය) ඤ ඤ්ඤ + මාන",
-                        "rule": ""
-                    },
-                    {
-                        "formula": "කර+ඔ+අන්ත",
-                        "rule": ""
-                    },
                     {
                         "formula": "කර+ඔ+අන්ත",
                         "rule": ""

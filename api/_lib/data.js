@@ -106,7 +106,7 @@ function parts(e) {
     const ex = (r.examples || []).concat(real ? (db.w.SandhiExtraExamples || {})[r.sutta_name] || [] : []);
     add('examples', 'සෑදුණු පද', list(r.formed_words).join('\n'));
     add('examples', 'ප්‍රත්‍යුදාහරණ', list(r.counter_examples).join('\n'));
-    add('examples', 'පද සාධනය (පියවරෙන් පියවර)', ex.filter(x => x && x.word).map(x => `${text(x.word)}${x.steps ? '\n' + steps(x.steps) : ''}${x.final_result ? '\n  = ' + text(x.final_result) : ''}`).join('\n'));
+    add('examples', 'පද සාධනය (පියවරෙන් පියවර)', ex.filter(x => x && x.word).map(x => `${text(x.word)}${x.steps ? '\n' + steps(x.steps) : ''}${x.final_result ? '\n  = ' + text(x.final_result) : ''}${(x.notes || []).map(t => '\n  [සටහන] ' + text(t)).join('')}`).join('\n'));
     if (real) add('examples', LINKS, kitakaLinks(db.w.SuttaDatabase, e.sub, r).map(o => `- ${text(o.item.word)}: ` + (o.at.length ? o.at.map(i => `පියවර ${i + 1}. ${text(o.item.stem_steps[i].formula)}`).join('; ') : o.notes.map(text).join(' ')) + ` (id: pada:${o.item.sub_khanda_id}:${o.item.sutta_number})`).join('\n'));
     if (e.id === 'alphabet') {
         const a = r.pali_alphabet;

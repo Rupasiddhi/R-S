@@ -17,6 +17,11 @@ assert.strictEqual(D.sinhala('saññā buddhaṃ aṭṭhakathā'), 'සඤ්�
 assert(call('rs_sadhana', { word: 'purisena' }).content[0].text.includes('අතො නෙන'));
 { const t = call('rs_sadhana', { word: 'පටිපන්නො' }).content[0].text; for (const x of ['පටි + පද + [ත → අන්න]', 'භිදාදිතො ඉන්න-අන්න-ඊණා වා', 'පටි + ප් + අන්න → පටිපන්න', 'සාධනය – කර්තෘ සාධනය']) assert(t.replace(/\*/g, '').includes(x), 'paṭipanno: ' + x + '\n' + t); }
 for (const [w, xs] of [['කිච්චං', ['ක~ර්~ + ~ර්~ + ඉච්ච', 'රම්හි රන්තො රාදි නො', 'කිච්ච + සි→අං']], ['බුජ්ඣිතබ්බො', ['බු + [ධ් + ය → ඣ] + තබ්බ', 'බු + [ඣ්ඣ → ජ්ඣ] + තබ්බ']], ['ගන්තබ්බො', ['ග[ම් → න්] + තබ්බ']], ['භොත්තබ්බං', ['භො~ජ්~ + [ත → ත්ත] + බ්බ']], ['කාරෙතබ්බං', ['[ක → කා]ර් + එ', 'කාරෙ + තබ්බ']], ['කාරාපෙතබ්බං', ['කර් + ~ණ්~ + ආපෙ', 'කාර් + ආපෙ → කාරාපෙ']]]) { const t = call('rs_sadhana', { word: w }).content[0].text; xs.forEach(x => assert(t.includes(x), w + ': ' + x + '\n' + t)); }
+// කිතක සූත්‍රවල උදාහරණ: පදය එක් වචනයක් විය යුතුය (වාක්‍ය, ධාතු නොවේ); විස්තර පේළි notes හි
+{ const D = require('../api/_lib/data.js'), db = D.load(), ex = n => D.renderSutta(db.byId.get('sutta:' + n), ['examples']);
+    for (const e of db.suttas) if (/^0\d_kitaka/.test(e.sub)) for (const x of e.r.examples || []) assert(!/[\s√+.]/.test(x.word) && x.steps.length && x.final_result === x.word, e.n + ' ' + x.word);
+    for (const [n, x] of [[582, 'පරි+√කර → ඛර + ණ'], [626, 'පු(ච්ඡ+ත) → ට්ඨ'], [570, '[සටහන] යු > අන'], [560, '= තිතික්ඛාපෙතබ්බ']]) assert(ex(n).includes(x), n + ' ' + x);
+    assert(!ex(572).includes('A B C')); }
 // කිතක පද සාධන අදාළ සූත්‍ර පිටුවලද (js/kitaka-links.js): සෑම පදයක්ම සූත්‍රයකටවත් සම්බන්ධ විය යුතුය
 { const D = require('../api/_lib/data.js'), K = require('../js/kitaka-links.js'), db = D.load(), all = new Set(db.suttas.flatMap(e => K(db.w.SuttaDatabase, e.sub, e.r).map(o => o.item.word)));
     for (const x of db.w.SuttaDatabase['07b_kitaka_pada_sadhana']) assert(all.has(x.word), x.word);

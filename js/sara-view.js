@@ -121,6 +121,7 @@ function renderSaraDerivationTable(example) {
             <span class="sara-result-label">සිද්ධ රූපය (අවසන් ඵලය):</span>
             <span class="sara-result-word">${example.final_result || example.word}</span>
         </div>
+        ${(example.notes || []).length ? `<div class="ks-hint"><strong>සටහන්:</strong>${example.notes.map(x => `<p class="ps-note">• ${x}</p>`).join('')}</div>` : ''}
     `;
 }
 

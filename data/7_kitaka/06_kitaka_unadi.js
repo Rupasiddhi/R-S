@@ -222,18 +222,6 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
                 "word": "වෙපථු",
                 "steps": [
                     {
-                        "formula": "√වෙපු-සී-දව-වමු + ථු",
-                        "rule": ""
-                    },
-                    {
-                        "formula": "√කු දා භූ + ත්තිම",
-                        "rule": ""
-                    },
-                    {
-                        "formula": "√හූ +ණිම",
-                        "rule": ""
-                    },
-                    {
                         "formula": "වෙපෙන නිබ්බත්තො",
                         "rule": ""
                     },
@@ -246,7 +234,12 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
                         "rule": ""
                     }
                 ],
-                "final_result": "වෙපථු"
+                "final_result": "වෙපථු",
+                "notes": [
+                    "√වෙපු-සී-දව-වමු + ථු",
+                    "√කු දා භූ + ත්තිම",
+                    "√හූ +ණිම"
+                ]
             },
             {
                 "word": "ඔහාවිම",
@@ -366,22 +359,52 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [
             {
+                "word": "ඡත්ත",
+                "steps": [
+                    {
+                        "formula": "ආතපං ඡාදෙතීති",
+                        "rule": ""
+                    },
+                    {
+                        "formula": "ඡද + ත",
+                        "rule": ""
+                    },
+                    {
+                        "formula": "ඡ ද් + ත",
+                        "rule": ""
+                    },
+                    {
+                        "formula": "ඡ ද්→ත්+ ත",
+                        "rule": ""
+                    },
+                    {
+                        "formula": "ඡත්ත",
+                        "rule": ""
+                    }
+                ],
+                "final_result": "ඡත්ත"
+            },
+            {
                 "word": "ඡත්‍ර",
                 "steps": [
                     {
-                        "formula": "ඡද + ත ඡද + ත්‍රණ්",
+                        "formula": "ආතපං ඡාදෙතීති",
                         "rule": ""
                     },
                     {
-                        "formula": "ඡ ද් + ත ඡ ද් + ත්‍ර ණ්",
+                        "formula": "ඡද + ත්‍රණ්",
                         "rule": ""
                     },
                     {
-                        "formula": "ඡ ද්→ත්+ ත ඡ ද්→ත් + ත්‍ර",
+                        "formula": "ඡ ද් + ත්‍ර ණ්",
                         "rule": ""
                     },
                     {
-                        "formula": "ඡත්ත // ඡ ත් ත් ර් අ",
+                        "formula": "ඡ ද්→ත් + ත්‍ර",
+                        "rule": ""
+                    },
+                    {
+                        "formula": "ඡ ත් ත් ර් අ",
                         "rule": ""
                     },
                     {
@@ -389,7 +412,10 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
                         "rule": ""
                     }
                 ],
-                "final_result": "ඡත්‍ර"
+                "final_result": "ඡත්‍ර",
+                "notes": [
+                    "වුත්තිය: “බ්‍යඤ්ජනත්තයෙ සරූපානමෙකස්ස ලොපො”"
+                ]
             },
             {
                 "word": "පවිත්ත",
