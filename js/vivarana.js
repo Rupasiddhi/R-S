@@ -16,6 +16,12 @@
         const nm = names.map(key), same = x => (x.head === w ? 2 : nm.includes(key(x.head)) ? 1 : 0);
         return { si: (S && ks.map(k => S.get(k)).find(Boolean)) || [], gl: gl.map((x, i) => [x, i]).sort((a, b) => same(b[0]) - same(a[0]) || a[1] - b[1]).map(x => x[0]) };
     }
-    const api = { key, shard, NSH, find, setLoader(f) { load = f; } };
+    /* පද විග්‍රහ (vg.bin, tools/build_viggaha.mjs) → [{ v: විග්‍රහය, head, type, book }] ; අටුවා-ටීකා මුලින්, කච්චායනවිග්ගහටීකා (own: false) අවසානයට */
+    async function viggaha(w, names) {
+        const d = await once('vg.bin', gz), out = [];
+        for (const k of new Set([...names, w].filter(Boolean).map(x => key(String(x).replace(/[\s\d.√]+/g, ''))))) if (k !== '#' && Object.prototype.hasOwnProperty.call(d, k)) for (const [v, head, type, b] of d[k]) out.push({ v, head, type, at: b >= 0, book: b >= 0 ? d['#'][b] : 'කච්චායනවිග්ගහටීකා' });
+        return out.sort((a, b) => b.at - a.at);
+    }
+    const api = { viggaha, key, shard, NSH, find, setLoader(f) { load = f; } };
     root.Vivarana = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

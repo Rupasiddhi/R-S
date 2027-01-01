@@ -102,7 +102,7 @@
         own.forEach(x => { for (const g of x.p.text.matchAll(/\*\*(?:‘‘)?([^*]{2,60}?)(?:’’)?\*\*(?:’’)?(n?ti) ([^*]{4,260}?)(?:[.;](?=\s|$)|,(?= \*\*)|$)/g)) {
             const k = V.tokens(g[1] + (g[2] === 'nti' ? 'ṃ' : '')); if (k.length !== 1 || /^(ādi|ettha|idaṃ|vuttaṃ|vacanaṃ)/i.test(g[3])) continue; const v = [cutTo(sinh(g[3].trim()), 160), x.p.book, top.get(x.rel) === x]; if (!m.has(k[0].n)) m.set(k[0].n, []); if (m.get(k[0].n).length < 2) m.get(k[0].n).push(v);
         } });
-        return m;
+        m.text = sq(own.map(x => x.p.text.replace(/\*\*/g, '')).join(' ')); return m;
     }
     /* පදයේ විග්‍රහ තෝරා ගැනීම. සර්වනාමයක් නම් එම විග්‍රහ පමණි (එතං: එත මිස එති නොවේ);
        සමාස / සන්ධි කොටසක් පදයේම ප්‍රකෘතිය නම් එය පමණි (පථ: පථ මිස පාති නොවේ) */
@@ -121,6 +121,18 @@
     function build(l) {
         const g = l[0]; if (!g || g.r.pos === 'sandhi') return ''; const c = rootReads(l), one = x => { const t = con1(x), k = E.citedRoot(x.r.root || '') || '', r = x.r.root ? '√' + String(k || x.r.root).replace(/[√\d. ]/g, '') : ''; return S(t && /√/.test(t) ? t.replace(/√[^\s+>]+/, r) : [r, t].filter(Boolean).join(': ')); };
         const o = uq((c.length ? c : [l.find(x => x.r.lemma === g.r.lemma && con1(x)) || g]).map(one)); return o.length ? 'බෙදීම: ' + o.join(' හෝ ') : '';
+    }
+    /* පද විග්‍රහය: අටුවා-ටීකාවල විග්‍රහය මුලින් (මේ පාඨයේම විවරණයේ ඇත්නම් එය), කච්චායනවිග්ගහටීකා දෙවනුව. සමාස, තද්ධිත, කිතක වර්ගය දෙකෙන්ම හඳුනා ගනී */
+    const VTYPE = { bahu: 'බහුබ්බීහි: “… ඇති”', kamma: 'කම්මධාරය', tapp: 'තප්පුරිස', dvanda: 'ද්වන්ද: “…ද …ද”', digu: 'දිගු', na: 'නිෂේධ සමාසය', atthi: 'තද්ධිත: “… ඇති”', bhava: 'තද්ධිත: “… බව”', kita: 'කිතක', samasa: 'සමාසය', taddhita: 'තද්ධිත' };
+    const sq = t => String(t).toLowerCase().replace(/[^a-zāīūṅñṭḍṇḷṃ]/g, '');
+    async function viggaha(w, gs, local, n) {
+        if (!VV || !VV.viggaha || w.length < 4 || (gs[0] && (FUNC.test(gs[0].r.pos) || gs[0].inflected.some(l => l.verb)))) return '';
+        const l = await VV.viggaha(w, gs.flatMap(x => [x.r.lemma, E.basicForm(x)])).catch(() => []); if (!l.length) return '';
+        // පදයේම ලිඟුවේ රූපය මුලින්; සත්ථා (ශාස්තෲ) සොයන විට සත්ථං (ආයුධය) නොගනී
+        const nm = [w, ...gs.map(x => E.basicForm(x))].map(x => String(x || '').toLowerCase()), ex = x => nm.includes(x.head), nt = x => /ṃ$/.test(x.head); if (l.some(ex)) { const t = nt(l.find(ex)); for (let i = l.length; i--;) if (nt(l[i]) !== t) l.splice(i, 1); }
+        const own = x => (local.text || '').includes(sq(x.v)), at = l.filter(x => x.at).sort((a, b) => own(b) - own(a) || ex(b) - ex(a)), bk = l.find(x => !x.at), st = x => x.v.split(' ').map(y => sq(y).slice(0, 4)), near = (a, b) => a.type === b.type && st(b).filter(y => st(a).includes(y)).length >= Math.min(st(a).length, st(b).length) * .6, pick = (n ? at : at.filter(own)).reduce((a, x) => (a.length < (own(at[0]) ? 1 : n || 1) && !a.some(y => near(y, x)) ? [...a, x] : a), []), ty = x => (VTYPE[x.type] ? ` → ${VTYPE[x.type]}` : ''), same = bk && pick.some(x => x.type === bk.type);
+        if (!n && !pick.length) return ''; if (n && bk && !same && (bk.type || !pick.length)) pick.push(bk);
+        return ' | විග්‍රහය: ' + pick.map(x => `${sinh(x.v)} ${sinh(x.head)}${ty(x)} [${own(x) ? 'මේ පාඨයේම විවරණයේ: ' : ''}${x.book}]`).join(' ॥ ');
     }
     async function meaning(w, gs, local, n) {
         const nm = gs.flatMap(x => [x.r.lemma, E.basicForm(x)]), o = [], tiny = w.length < 4;                    // ච, හි, පි වැනි නිපාතවල ස්වයංක්‍රීය විවරණ අවිශ්වාසනීයයි
@@ -176,26 +188,27 @@
         const sandhiOf = g => { const c = String(g.r.con || '').split('\n')[0].trim(); if (c) return c; const l = E.splits(g.r.lemma).filter(x => x.type === 'sandhi'); return l.length ? best({ splits: l }).parts.join(' + ') : ''; };
         const NONE = 'අර්ථය මූලාශ්‍රවල හමු නොවීය';
         const partsOf = (g, r) => { const c = g && (g.r.pos === 'sandhi' ? sandhiOf(g) : String(g.r.con || '').split('\n')[0]).split(/\s*\+\s*/).map(x => x.split('>')[0].trim()), sx = g && g.r.pos === 'sandhi', sp = r && !(r.analyses || []).length && r.splits && r.splits[0] && best(r); if (sp) return sp.parts.filter(x => !ITI.test(x)); return c && c.length > 1 && (g.r.ctype || sx) && c.every(x => /^[a-zāīūṅñṭḍṇḷṃ]+$/.test(x)) ? c.filter(x => (sx ? !ITI.test(x) : x.length > 2)) : []; };
-        const toks = V.tokens(q).slice(0, MAXW);
+        const toks = V.tokens(q).slice(0, MAXW), VN = L.verse ? 0 : toks.length > 12 ? 1 : 2;      // දිගු පාඨවල පදයකට විග්‍රහ එකක් (හා වර්ගය වෙනස් නම් පොතේ එකද)
         for (const [ti, w] of toks.entries()) {
             if (seen.has(w.r)) continue; seen.add(w.r); const r = await E.analyze(w.r).catch(() => null); if (!r) continue; const all = reads(r, w.r), gs = all.slice(0, 3), head = `${S(w.r)} (${w.r})`;
             if (gs.length) {
                 const sx = gs[0].r.pos === 'sandhi', m = sx ? [] : await meaning(w.r, gs, local, D); await root(all, w.r); const g = gs.map(x => gram(x) + (E.dpdMeanings ? ` {DPD: ${x.senses.slice(0, 2).map(s => s.en).filter(Boolean).join('; ')}}` : '')).join(' || ');
-                rows.push(`${head}: ${sx ? `sandhi: ${sandhiOf(gs[0])}` : g + bl(all)}${m.length ? ' | ' + m.join(' | ') : ''}`); let k = 0; if (!m.length) for (const p of partsOf(gs[0], r)) { const x = await piece(p, 1); if (x) { rows.push('  · ' + x); k++; } } if (!m.length && !k) rows[rows.length - 1] += ' | ' + NONE;
+                rows.push(`${head}: ${sx ? `sandhi: ${sandhiOf(gs[0])}` : g + bl(all) + await viggaha(w.r, gs, local, VN)}${m.length ? ' | ' + m.join(' | ') : ''}`); let k = 0; if (!m.length) for (const p of partsOf(gs[0], r)) { const x = await piece(p, 1); if (x) { rows.push('  · ' + x); k++; } } if (!m.length && !k) rows[rows.length - 1] += ' | ' + NONE;
             } else if (r.splits && r.splits.length) {
                 const b = best(r), ps = b.parts.filter(x => !ITI.test(x));
-                rows.push(`${head}: ${b.type === 'samasa' ? 'compound' : 'sandhi'}: ${[b, ...r.splits.filter(s => s !== b)].slice(0, 2).map(s => s.parts.join(' + ')).join(' or ')}${await verbToo(w.r, toks[ti + 1] && toks[ti + 1].r)}${ps.length > 2 ? ' (ස්වයංක්‍රීය බෙදීමකි; අනිශ්චිතයි)' : ''}`); for (const p of ps) { const x = await piece(p, 1); if (x) rows.push('  · ' + x); }
-            } else { const m = await meaning(w.r, [], local, D); rows.push(`${head}: unknown | ${m.length ? m.join(' | ') : NONE}`); }
+                rows.push(`${head}: ${b.type === 'samasa' ? 'compound' : 'sandhi'}: ${[b, ...r.splits.filter(s => s !== b)].slice(0, 2).map(s => s.parts.join(' + ')).join(' or ')}${await verbToo(w.r, toks[ti + 1] && toks[ti + 1].r)}${ps.length > 2 ? ' (ස්වයංක්‍රීය බෙදීමකි; අනිශ්චිතයි)' : ''}${await viggaha(w.r, [], local, VN)}`); for (const p of ps) { const x = await piece(p, 1); if (x) rows.push('  · ' + x); }
+            } else { const m = await meaning(w.r, [], local, D); rows.push(`${head}: unknown${await viggaha(w.r, [], local, VN)} | ${m.length ? m.join(' | ') : NONE}`); }
         }
         return { rows, roots: [...roots.values()].slice(0, 45).map(x => `${x.d.head}: ${x.d.t} — ${x.w.slice(0, 4).join(', ')}`) };
     }
-    /* lim: ප්‍රමාණ සීමා { bj, at, n, dict: ශබ්දකෝෂයකින් අර්ථ ගණන, other: වෙනත් සන්දර්භවල විවරණ ගණන, roots }.
+    /* lim: ප්‍රමාණ සීමා { bj, at, n, dict: ශබ්දකෝෂයකින් අර්ථ ගණන, other: වෙනත් සන්දර්භවල විවරණ ගණන, roots, verse: ගාථා විග්‍රහයේම විග්‍රහ ඇති බැවින් පාඨයේම විවරණයේ ඒවා පමණි }.
        සීමාව අඩු කළ විට මුලින්ම අඩු වන්නේ පොදු ශබ්දකෝෂ අර්ථ හා වෙනත් සන්දර්භවල විවරණයි; පාඨයටම අදාළ විවරණ අවසානයටයි */
     async function message(q, parts, prev, onUsed, lim = {}) {
         const L = Object.assign({ bj: 9000, at: 12000, n: 16, dict: 4, other: 8, roots: 1 }, lim); if (V.tokens(q).length > 60) L.dict = Math.min(L.dict, 2); if (PS) await PS.ready().catch(() => null);
         const rel = AT ? await related(parts).catch(e => { console.error(e); return null; }) : null, own = rel ? rel.own.slice(0, L.n) : [];
         const at = parts.filter(p => p.at), un = [...new Map(at.flatMap(p => p.at.notes).map(x => [x.p.i, x])).values()].filter(x => !rel || !rel.have.has(x.p.i)).slice(0, Math.min(L.other, L.n - own.length));
         const { rows, roots } = await wordTable(q, localGloss(own), L);
+        if (rows.some(x => x.includes(' | විග්‍රහය: '))) rows.push('විග්‍රහ ගැන: පාඨයේම විවරණයේ එක මුලින්; කිහිපයක් නම් සන්දර්භයට ගැළපෙන එක. විග්‍රහය ස්වයංක්‍රීය බෙදීමට වඩා විශ්වාසනීයයි; නිරුක්තිය සාමාන්‍ය අර්ථය වෙනුවට නොයොදන්න.');
         const ph = MK ? (await MK.phrases(q).catch(() => [])).slice(0, 12) : []; if (ph.length) rows.push('සන්නවල වාක්‍ය ඛණ්ඩ: ' + ph.map(x => `${x.pali} = ${x.si}`).join('; '));
         const bjOf = r => r.entries.map(e => `${plain(e.pali)}\n→ ${plain(e.sinh)}`).join('\n');
         const bj = parts.filter(p => p.found.length).map(p => bjOf(p.found[0])).join('\n\n').slice(0, L.bj), mu = rel ? rel.mula.slice(0, 3).map(r => `[${r.path.map(plain).join(' · ')}]\n${bjOf(r)}`).join('\n\n').slice(0, Math.min(3000, L.bj)) : '';

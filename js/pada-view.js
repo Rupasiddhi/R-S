@@ -982,7 +982,7 @@ let SNO = null;
     function render(scroll) {
         const p = document.getElementById('viewPadaPanel');
         const words = ST.words.length > 1 ? `<div class="pv-tabs pv-words">${ST.words.map((w, i) => `<button type="button" class="pv-tab ${i === ST.wi ? 'active' : ''}" data-act="word" data-i="${i}">${esc(w)}</button>`).join('')}</div>` : '';
-        p.innerHTML = `${wordHero(ST.q, words + filterHtml(ST.fOpen))}${window.VakyaUI ? VakyaUI.card(!ST.words.length) : ''}<div id="padaResult" aria-live="polite">${ST.busy ? '<div class="panel-card pv-card pv-hint">⏳ විග්‍රහ කරමින්…</div>' : resultHtml()}</div>`;
+        p.innerHTML = `${wordHero(ST.q, words + filterHtml(ST.fOpen))}${window.VakyaUI ? VakyaUI.card(!ST.words.length) : ''}${window.RSAsk ? RSAsk.card({ word: ST.words[ST.wi] || '' }) : ''}<div id="padaResult" aria-live="polite">${ST.busy ? '<div class="panel-card pv-card pv-hint">⏳ විග්‍රහ කරමින්…</div>' : resultHtml()}</div>`;
         p.insertAdjacentHTML('beforeend', '<div id="padaPack"></div>'); paintPack(); { const n = document.getElementById('padaNav'); if (n) n.innerHTML = navHtml(); }
         if (scroll) { const vp = document.getElementById('mainViewport'); if (vp) vp.scrollTop = 0; window.scrollTo(0, 0); }
     }

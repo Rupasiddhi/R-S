@@ -22,7 +22,7 @@ async function gatha({ text, parts }, method = true, lvl = 0, short = false) {
         const M = X.M, ps = (await M.search(t)).slice(0, 8), used = []; for (const p of ps) p.at = await M.atSearch(p.text).catch(() => null);
         // පද විග්‍රහය: රූපසිද්ධිය, අටුවා-ටීකා, ධාතු පොත් හා සන්න අනුව (js/gatha-pada.js)
         if (has('words')) { const G = X.GP, w = await G.analyse(t, await M.glossOf(ps).catch(() => new Map())); o.push('## පද විග්‍රහය (ග්‍රන්ථ අනුව)', table(G.HEAD, G.rows(w, short)), ...(short ? [G.SRC1] : [G.NOTE, G.SRC])); }
-        const m = await M.message(tr ? t : '', ps, '', b => used.push(...b), LIMS[lvl]), re = k => new RegExp(`<${k}>\\n([\\s\\S]*?)\\n</${k}>\\n*`), tag = k => (m.match(re(k)) || [])[1] || '';
+        const m = await M.message(tr ? t : '', ps, '', b => used.push(...b), Object.assign({ verse: 1 }, LIMS[lvl])), re = k => new RegExp(`<${k}>\\n([\\s\\S]*?)\\n</${k}>\\n*`), tag = k => (m.match(re(k)) || [])[1] || '';
         if (tr) { const b = tag('buddha_jayanti_translation'); o.push('## බුද්ධ ජයන්ති ත්‍රිපිටක පරිවර්තනය', b || 'මේ පාඨයට ජයන්ති පරිවර්තනයක් හමු නොවීය.'); }
         if (has('commentary')) { const c = tag('commentary'), l = tag('source_location'); if (l) o.push(`**පාඨය එන තැන:** ${l.replace(/\n/g, '; ')}`); o.push('## අට්ඨකථා හා ටීකා විවරණ', c || 'මේ පාඨයට විවරණයක් හමු නොවීය.'); if (c) o.push('පාළි පෙළ © Vipassana Research Institute.'); }
         // විග්‍රහයේ දැනටමත් ඇති කොටස් නැවත නොයවයි

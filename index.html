@@ -44,6 +44,7 @@
 <script src="js/i18n-en.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/ai-connect.js"></script>
+<script src="js/ai-ask.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/paper.js"></script>
 <script src="js/icons.js"></script>
@@ -154,6 +155,11 @@
                 <details class="settings-ai" id="settingsAi">
                     <summary>🤖 AI සමඟ සම්බන්ධ කරන්න</summary>
                     <p>Claude වැනි AI එකකට රූපසිද්ධියේ සූත්‍ර, සන්නය හා පද සාධනය කෙළින්ම කියවා පිළිතුරු දීමට ඉඩ දෙන්න. නොමිලේ.</p>
+                    <ul class="settings-ai-use">
+                        <li><b>පරිවර්තනයට:</b> <span>Gemini API යතුර හෝ Claude (නිර්දේශිතයි)</span></li>
+                        <li><b>ප්‍රශ්න ඇසීමට:</b> <span>ChatGPT හෝ Claude</span></li>
+                    </ul>
+                    <button type="button" class="settings-action settings-ai-ask" id="settingsAiQ">❓ ප්‍රශ්නයක් අසන්න</button>
                     <a class="settings-ai-guide" id="settingsAiGuide" target="_blank" rel="noopener" href="connect.html">පියවරෙන් පියවර මාර්ගෝපදේශය ↗</a>
                     <a class="settings-ai-main" id="settingsAiClaude" target="_blank" rel="noopener noreferrer" href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Rupasiddhi&amp;connectorUrl=https%3A%2F%2Frupasiddhi.vercel.app%2Fapi%2Fmcp">Claude වෙත සම්බන්ධ කරන්න ↗</a>
                     <ol>
@@ -170,11 +176,13 @@
                         <li>නම: <b lang="en">Rupasiddhi</b>. <b lang="en">Server URL</b> තැනට ලිපිනය අලවන්න (paste).</li>
                         <li><b lang="en">No authentication</b> තෝරා, <b lang="en">I understand and want to continue</b> සලකුණු කර, <b lang="en">Create as a plugin</b> ඔබන්න.</li>
                         <li>එය <b lang="en">Install</b> කර, අලුත් chat එකක <b>@Rupasiddhi</b> තෝරා අසන්න.</li>
-                        <li>පරිවර්තනයකට නම්, පහත පණිවිඩය පිටපත් කර අලවා, ඊට යටින් පාළි පාඨය දමා යවන්න. හැකි නම් <b lang="en">Thinking</b> මොඩලයක් තෝරන්න.</li>
                     </ol>
+                    <details class="settings-ai-more"><summary>ChatGPT එකෙන් පරිවර්තනයක් ගන්නේ නම්</summary>
+                    <p>පරිවර්තනයට වඩා හොඳ Gemini API යතුර හෝ Claude ය. ChatGPT භාවිත කරන්නේ නම්, පහත පණිවිඩය පිටපත් කර අලවා, ඊට යටින් පාළි පාඨය දමා යවන්න.</p>
                     <button type="button" class="settings-action settings-ai-ask" id="settingsAiAsk">පරිවර්තන පණිවිඩය පිටපත් කරන්න</button>
                     <span class="settings-hint" id="settingsAiAskMsg" role="status"></span>
                     <textarea id="settingsAiAskText" class="settings-ai-text" rows="6" readonly hidden aria-label="ChatGPT සඳහා පරිවර්තන පණිවිඩය"></textarea>
+                    </details>
                     <span class="settings-hint">මේ සඳහා බොහෝ විට ගෙවන ChatGPT ගිණුමක් අවශ්‍යයි; සමහර නොමිලේ ගිණුම්වලත් ක්‍රියා කරයි.</span>
                     <!-- Antigravity: පිවිසීමක් නැත; Antigravity එකටම දෙන උපදෙස පිටපත් කරයි (js/ai-connect.js) -->
                     <button type="button" class="settings-ai-main settings-ai-gpt" id="settingsAiAnti">Antigravity වලට සම්බන්ධ කරන්න</button>

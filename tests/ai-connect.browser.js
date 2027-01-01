@@ -13,6 +13,9 @@ const { chromium } = require('playwright'), assert = require('assert'), D = proc
     await p.goto(B + 'index.html'); await p.waitForFunction(() => window.AppState && window.RSConnect);
     await p.locator('#btnSettings').click(); await p.locator('#settingsAi summary').click(); assert.strictEqual(await p.locator('#settingsAiAnti').innerText(), 'Antigravity වලට සම්බන්ධ කරන්න'); assert.strictEqual(await p.locator('#settingsAiGuide').getAttribute('href'), 'connect.html');
     const pages = c.pages().length; await p.locator('#settingsAiAnti').click(); await has('#settingsAiAntiMsg', '✓'); check(await clip(), true); assert.strictEqual(c.pages().length, pages); assert.strictEqual(await p.locator('#settingsAiAntiText').isVisible(), false); await shot('A-si', '#settingsAi');
+    // ප්‍රශ්නයක් අසන්න: සැකසුම්වලින් කොටස විවෘත වේ; හිස් ප්‍රශ්නයට සබැඳියක් නැත; ලියූ විට ChatGPT හා Claude සබැඳිවල ප්‍රශ්නය ඇත
+    await p.locator('#settingsAiQ').click(); await p.waitForSelector('#rsAskQ'); assert.strictEqual(await p.locator('[data-rsask][href]').count(), 0); await p.locator('[data-rsready]').first().click();
+    for (const w of ['gpt', 'claude']) assert(new URL(await p.locator(`[data-rsask=${w}]`).getAttribute('href')).searchParams.get('q').endsWith(await p.locator('#rsAskQ').inputValue())); await shot('Q-si', '#rsAsk'); await p.locator('#btnSettings').click();
     // 2. ඉංග්‍රීසි
     await p.locator('#settingsLang [data-setlang=en]').click(); assert(!/✓/.test(await p.locator('#settingsAiAntiMsg').innerText())); await p.locator('#settingsAiAnti').click(); await has('#settingsAiAntiMsg', '✓ Instruction copied'); check(await clip(), false);
     const t = await p.locator('#settingsAi').innerText(); assert(!SI.test(t), t); await shot('A-en', '#settingsAi');
@@ -25,6 +28,7 @@ const { chromium } = require('playwright'), assert = require('assert'), D = proc
         for (const s of ['antigravity', 'claude', 'chatgpt']) { await p.locator(`#${l} .pick a[href="#${l}-${s}"]`).click(); assert(await p.locator(`#${l}-${s}`).isVisible()); }
         await p.locator(`#${l} [data-copy=prompt]`).click(); await has(`#${l} [data-copy=prompt]`, '✓'); check(await clip(), l === 'si'); assert.strictEqual(await p.locator(`#${l} [data-prompt]`).textContent(), await clip());
         await p.locator(`#${l} [data-copy=ask]`).click(); await has(`#${l} [data-copy=ask]`, '✓'); assert(/rs_translate/.test(await clip()) && SI.test(await clip()) === (l === 'si')); assert.strictEqual(await p.locator(`#${l} [data-ask]`).textContent(), await clip());
+        await p.locator(`#${l} [data-copy=question]`).click(); await has(`#${l} [data-copy=question]`, '✓'); assert(/^@Rupasiddhi /.test(await clip()) && SI.test(await clip()) === (l === 'si')); assert.strictEqual(await p.locator(`#${l} [data-question]`).textContent(), await clip());
         await p.locator(`#${l} [data-copy=url]`).click(); await has(`#${l} [data-copy=url]`, '✓'); assert.strictEqual(await clip(), MCP);
     }
     assert(!/vercel\.app\/mcp|app%2Fmcp/.test(await p.content()));

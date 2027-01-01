@@ -1810,3 +1810,36 @@ ChatGPT සඳහා පරිවර්තන පණිවිඩය ⇒ Translat
 AI පිළිතුරක් PDF කරන්න ↗ ⇒ Make a PDF from an AI answer ↗
 ChatGPT සාදන PDF වල සිංහල අකුරු කැඩේ. පිළිතුර පිටපත් කර මෙහි අලවන්න. ⇒ Sinhala letters break in PDFs made by ChatGPT. Copy the answer and paste it here.
 `);
+
+/* ---------- පරිවර්තන ක්‍රම හා ප්‍රශ්න ඇසීම (js/ai-ask.js) ---------- */
+RS_EN.add(`
+නිර්දේශිතයි ⇒ Recommended
+API යතුරෙන්, මෙතැනම ⇒ With an API key, right here
+පරිවර්තනයට වෙනත් ක්‍රම (Gemini ඇප් එක, ChatGPT) ⇒ Other ways to translate (Gemini app, ChatGPT)
+මේ ක්‍රමවලින් ලැබෙන පරිවර්තනයේ ගුණාත්මකභාවය වරින් වර වෙනස් විය හැක. හැකි නම් API යතුරක් හෝ Claude භාවිත කරන්න. ⇒ The quality of translations from these can vary from one time to the next. If you can, use an API key or Claude.
+❓ ප්‍රශ්නයක් අසන්න ⇒ ❓ Ask a question
+පාළි ව්‍යාකරණ ප්‍රශ්නයක් ඔබේම ChatGPT හෝ Claude ගිණුමෙන් අසන්න. රූපසිද්ධියේ සූත්‍ර හා පොත් බලා, මූලාශ්‍රය සමඟ පිළිතුරු දෙන ලෙස පණිවිඩයෙන් ඉල්ලයි. ⇒ Ask a Pāḷi grammar question with your own ChatGPT or Claude account. The message asks it to look in the suttas and books of Rūpasiddhi and to answer with the source.
+ඔබේ ප්‍රශ්නය ⇒ Your question
+සූදානම් ප්‍රශ්න (ඔබා වෙනස් කරගන්න) ⇒ Ready-made questions (press one, then change it)
+මේ පාඨයේ විභක්ති ⇒ Cases in this passage
+පදයක් සෑදෙන හැටි ⇒ How a word is formed
+සූත්‍රයක් පහදන්න ⇒ Explain a sutta
+ධාතුවක අර්ථය ⇒ Meaning of a root
+කාරකයක් පහදන්න ⇒ Explain a kāraka
+ChatGPT ගෙන් අසන්න ↗ ⇒ Ask ChatGPT ↗
+Claude ගෙන් අසන්න ↗ ⇒ Ask Claude ↗
+පළමු වර පමණක්, ඔබේ ගිණුමට Rupasiddhi එක් කළ යුතුයි: ⇒ The first time only, you need to add Rupasiddhi to your account:
+පළමුව ප්‍රශ්නය ලියන්න. ⇒ Write the question first.
+පිටපත් කිරීමට නොහැකි විය; ප්‍රශ්නය ChatGPT හි අතින් අලවන්න. ⇒ It could not be copied; please enter the question in ChatGPT by hand.
+පිටපත් කිරීමට නොහැකි විය; ප්‍රශ්නය Claude හි අතින් අලවන්න. ⇒ It could not be copied; please enter the question in Claude by hand.
+✓ ප්‍රශ්නය දිගු නිසා පිටපත් කළා. ChatGPT හි පණිවිඩ කොටුවේ අලවා (Paste) යවන්න. ⇒ ✓ The question is long, so it was copied. Paste it into ChatGPT’s message box and send.
+✓ ප්‍රශ්නය දිගු නිසා පිටපත් කළා. Claude හි පණිවිඩ කොටුවේ අලවා (Paste) යවන්න. ⇒ ✓ The question is long, so it was copied. Paste it into Claude’s message box and send.
+✓ ප්‍රශ්නය පිටපත් කළා. ChatGPT හි එය ලියැවී නැත්නම් අලවන්න. ⇒ ✓ Question copied. If it does not appear in ChatGPT, paste it.
+✓ ප්‍රශ්නය පිටපත් කළා. Claude හි එය ලියැවී නැත්නම් අලවන්න. ⇒ ✓ Question copied. If it does not appear in Claude, paste it.
+පරිවර්තනයට: ⇒ For translation:
+Gemini API යතුර හෝ Claude (නිර්දේශිතයි) ⇒ a Gemini API key or Claude (recommended)
+ප්‍රශ්න ඇසීමට: ⇒ For questions:
+ChatGPT හෝ Claude ⇒ ChatGPT or Claude
+ChatGPT එකෙන් පරිවර්තනයක් ගන්නේ නම් ⇒ If you want a translation from ChatGPT
+පරිවර්තනයට වඩා හොඳ Gemini API යතුර හෝ Claude ය. ChatGPT භාවිත කරන්නේ නම්, පහත පණිවිඩය පිටපත් කර අලවා, ඊට යටින් පාළි පාඨය දමා යවන්න. ⇒ For translation, a Gemini API key or Claude is better. If you do use ChatGPT, copy the message below, paste it, add the Pāḷi text under it and send.
+`);

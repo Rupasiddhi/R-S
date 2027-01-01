@@ -51,6 +51,8 @@ ${CHECK}
 Pāḷi text:
 `
     };
+    /* ප්‍රශ්න ඇසීම (js/ai-ask.js, connect.html): මූලාශ්‍ර කියවා, සූත්‍ර අංකය හා පොත සමඟ පිළිතුරු දෙන ලෙස. සබැඳියට ගැළපෙන සේ කෙටි ඉංග්‍රීසියෙන් */
+    const question = (who, lang) => `${who === 'gpt' ? '@Rupasiddhi ' : ''}Answer the question below with the Rupasiddhi tools (search, fetch, rs_sutta, rs_sadhana, rs_dhatu, rs_nirutti, rs_library, rs_book). Read the sources first; do not answer from memory. For each point give the sutta number (${lang === 'en' ? 'Rū.' : 'රූ.'}) or the book. If the sources do not answer it, say so. If you cannot call the tools, say so and do not answer. Answer in ${lang === 'en' ? 'English' : 'Sinhala'}.\n\n`;
     // clipboard API එක නැති හෝ අවහිර තැන්වල පැරණි ක්‍රමය; සාර්ථක නම් true
     async function copy(text) {
         try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* පැරණි ක්‍රමයට */ }
@@ -61,5 +63,5 @@ Pāḷi text:
         t.remove(); if (back && back.focus) back.focus({ preventScroll: true });
         return ok;
     }
-    return { url: URL, json: JSON_TEXT, prompt: lang => PROMPT[lang === 'en' ? 'en' : 'si'], check: CHECK, ask: lang => ASK[lang === 'en' ? 'en' : 'si'], copy };
+    return { url: URL, json: JSON_TEXT, prompt: lang => PROMPT[lang === 'en' ? 'en' : 'si'], check: CHECK, question, ask: lang => ASK[lang === 'en' ? 'en' : 'si'], copy };
 })();

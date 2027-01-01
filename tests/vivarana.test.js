@@ -8,5 +8,11 @@ V.setLoader(async f => { const b = await fs.promises.readFile(D + f); return b.b
     assert.deepStrictEqual(bad, []);
     // පාඨය මූලාශ්‍රයේ ඡේදයේම තිබිය යුතුය
     const tx = new Map(); let n = 0; for (const k of [...seen].slice(0, 80)) for (const g of (await V.find(k, [])).gl.slice(0, 2)) { const c = Math.floor(g.para / 400), f = path.join(D, `../14_atuwa/tx_${String(c).padStart(3, '0')}.bin`); if (!tx.has(c)) tx.set(c, JSON.parse(zlib.gunzipSync(fs.readFileSync(f)))); assert(tx.get(c)[g.para % 400][4].includes(g.text), k); n++; }
+    // පද විග්‍රහ: අටුවා-ටීකා මුලින්, කච්චායනවිග්ගහටීකා පසුව
+    const vg = async w => V.viggaha(w, []), ty = async (w, t) => assert((await vg(w)).some(x => x.type === t), w + ' ' + t);
+    let l = await vg('bahussuto'); assert(l[0].at && l.some(x => x.v === 'sā yena bahu sutā, so') && l.every(x => x.type === 'bahu') && !l[l.length - 1].at);
+    l = await vg('nagaraṃ'); assert(l.length && l[0].v === 'nagaṃ rāti ādadāti gaṇhātīti' && !l.some(x => /garahitabb/.test(x.v)));
+    for (const [w, t] of Object.entries({ dhammavinayo: 'kamma', sīlavā: 'atthi', lokuttaro: 'kita', saṅgaṇikārāmo: 'bahu', tilokaṃ: 'digu', ghatamadhutelāni: 'dvanda', godhano: 'bahu', visālakkho: 'bahu' })) await ty(w, t);
+    assert.deepStrictEqual(await vg('#'), []); const VG = JSON.parse(zlib.gunzipSync(fs.readFileSync(D + 'vg.bin'))); assert(Object.keys(VG).length > 4000 && Object.entries(VG).every(([k, v]) => k === '#' || v.every(x => x[0] && V.key(x[1]) === k && x[3] < VG['#'].length)));
     console.log('vivarana: OK', seen.size, n);
 })().catch(e => { console.error(e); process.exit(1); });

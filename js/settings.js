@@ -157,6 +157,10 @@ document.addEventListener('DOMContentLoaded', () => {
         document.addEventListener('rslang', () => { antiMsg.textContent = HINT; antiText.hidden = true; antiText.value = ''; });
     }
 
+    // ප්‍රශ්න ඇසීමේ කොටස (js/ai-ask.js) විවෘත කිරීම
+    const aiQ = document.getElementById('settingsAiQ');
+    if (aiQ) aiQ.addEventListener('click', () => { if (!window.RSAsk) return; open(false); RSAsk.show(); });
+
     // ChatGPT: පරිවර්තනය ඉල්ලන පණිවිඩය
     const ask = document.getElementById('settingsAiAsk'), askMsg = document.getElementById('settingsAiAskMsg'), askText = document.getElementById('settingsAiAskText');
     if (ask && askMsg && askText && window.RSConnect) {
