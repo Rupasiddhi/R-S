@@ -2,7 +2,7 @@
    ඇප් එකටත් (js/vakya-view.js) Claude සම්බන්ධතාවටත් (api/_lib/translate.js) පොදුය. */
 (function (root) {
     'use strict';
-    root.PaliMessage = function ({ E, V, PS, AT, VV, MK, PG, AB, SN }) {
+    root.PaliMessage = function ({ E, V, PS, AT, VV, MK, PG, AB, SN, DT }) {
     const S = E.toSinhala, MAXW = 150;
     const plain = t => t.replace(/\*\*|__|\$\$|\{[^}]*\}/g, '');
     const sinh = t => t.replace(/‘‘/g, '“').replace(/’’/g, '”').replace(/[A-Za-zāīūṅñṭḍṇḷṃṁĀĪŪṄÑṬḌṆḶṂṀ]+/g, w => S(w.toLowerCase().replace(/ṁ/g, 'ṃ')));
@@ -154,6 +154,14 @@
         const own = l.filter(x => gn && x.gana.startsWith(gn)), seen = new Map(); (own.length ? own : l).concat(l.filter(x => !x.gana)).forEach(x => { if (!x.si) return; const q = x.pali + '|' + x.si, y = seen.get(q), s = x.src.split(/ \(| — /)[0]; if (y) { if (!y.s.includes(s)) y.s.push(s); } else seen.set(q, { x, s: [s] }); });
         const a = [...seen.values()].slice(0, 4); return a.length ? { key: c + gn, head: `√${S(c || k)}${gn ? ` (${gn} ගණය)` : ''}`, t: a.map(({ x, s }) => `${x.pali ? x.pali + ' = ' : ''}${x.si} [${s.slice(0, 2).join(', ')}]`).join('; ') } : null;
     }
+    /* “බලන්ති” වැනි පද: “බලං + ඉති” ලෙස බෙදුවද, භූවාදි ගණයේ ධාතුවකින් (√බල) සෑදුණු බහුවචන ක්‍රියාවක්ද විය හැක. ධාතු පොත්වල ඒ ධාතුව ඇති විට,
+       ඊළඟ පදය “…න්තීති” වන නිර්වචනයක (බලන්ති අස්සසන්තීති බාලා) පමණක් දෙකම දක්වයි: “සුඛන්ති” වැනි පද බොහෝ විට “සුඛං + ඉති” ම වේ */
+    async function verbToo(w, next) {
+        const m = DT && /ntīti$/.test(next || '') && /^(.*[aāiīuūeo][^aāiīuūeoṃ]+)anti$/.exec(w); if (!m) return ''; try { await DT.ready(); } catch (e) { return ''; }
+        const f = DT.find([m[1] + 'a']), x = f.v.find(y => y.gana.includes(1)) || f.p.find(y => /භූවාදි/.test(y.ganaName)); if (!x) return '';
+        const a = [x.artha].flat().filter(Boolean)[0];
+        return ` or verb: √${S(m[1] + 'a')} + අන්ති, ${w} [pr] pr 3rd pl${a ? ` (${sinh(String(a))})` : ''} (දෙකම විය හැක: සන්දර්භයෙන් හා විවරණයෙන් තෝරන්න)`;
+    }
     async function wordTable(q, local, L) {
         const seen = new Set(), rows = [], roots = new Map(), D = L.dict;
         const root = async (l, w) => { const c = L.roots && l.length ? rootReads(l) : [], t = S(w) + (c.length > 1 ? ' (ධාතුව අනිශ්චිතයි)' : ''); for (const g of c) { const d = await rootOf(g); if (!d) continue; if (!roots.has(d.key)) roots.set(d.key, { d, w: [] }); if (!roots.get(d.key).w.includes(t)) roots.get(d.key).w.push(t); } };
@@ -168,14 +176,15 @@
         const sandhiOf = g => { const c = String(g.r.con || '').split('\n')[0].trim(); if (c) return c; const l = E.splits(g.r.lemma).filter(x => x.type === 'sandhi'); return l.length ? best({ splits: l }).parts.join(' + ') : ''; };
         const NONE = 'අර්ථය මූලාශ්‍රවල හමු නොවීය';
         const partsOf = (g, r) => { const c = g && (g.r.pos === 'sandhi' ? sandhiOf(g) : String(g.r.con || '').split('\n')[0]).split(/\s*\+\s*/).map(x => x.split('>')[0].trim()), sx = g && g.r.pos === 'sandhi', sp = r && !(r.analyses || []).length && r.splits && r.splits[0] && best(r); if (sp) return sp.parts.filter(x => !ITI.test(x)); return c && c.length > 1 && (g.r.ctype || sx) && c.every(x => /^[a-zāīūṅñṭḍṇḷṃ]+$/.test(x)) ? c.filter(x => (sx ? !ITI.test(x) : x.length > 2)) : []; };
-        for (const w of V.tokens(q).slice(0, MAXW)) {
+        const toks = V.tokens(q).slice(0, MAXW);
+        for (const [ti, w] of toks.entries()) {
             if (seen.has(w.r)) continue; seen.add(w.r); const r = await E.analyze(w.r).catch(() => null); if (!r) continue; const all = reads(r, w.r), gs = all.slice(0, 3), head = `${S(w.r)} (${w.r})`;
             if (gs.length) {
                 const sx = gs[0].r.pos === 'sandhi', m = sx ? [] : await meaning(w.r, gs, local, D); await root(all, w.r); const g = gs.map(x => gram(x) + (E.dpdMeanings ? ` {DPD: ${x.senses.slice(0, 2).map(s => s.en).filter(Boolean).join('; ')}}` : '')).join(' || ');
                 rows.push(`${head}: ${sx ? `sandhi: ${sandhiOf(gs[0])}` : g + bl(all)}${m.length ? ' | ' + m.join(' | ') : ''}`); let k = 0; if (!m.length) for (const p of partsOf(gs[0], r)) { const x = await piece(p, 1); if (x) { rows.push('  · ' + x); k++; } } if (!m.length && !k) rows[rows.length - 1] += ' | ' + NONE;
             } else if (r.splits && r.splits.length) {
                 const b = best(r), ps = b.parts.filter(x => !ITI.test(x));
-                rows.push(`${head}: ${b.type === 'samasa' ? 'compound' : 'sandhi'}: ${[b, ...r.splits.filter(s => s !== b)].slice(0, 2).map(s => s.parts.join(' + ')).join(' or ')}${ps.length > 2 ? ' (ස්වයංක්‍රීය බෙදීමකි; අනිශ්චිතයි)' : ''}`); for (const p of ps) { const x = await piece(p, 1); if (x) rows.push('  · ' + x); }
+                rows.push(`${head}: ${b.type === 'samasa' ? 'compound' : 'sandhi'}: ${[b, ...r.splits.filter(s => s !== b)].slice(0, 2).map(s => s.parts.join(' + ')).join(' or ')}${await verbToo(w.r, toks[ti + 1] && toks[ti + 1].r)}${ps.length > 2 ? ' (ස්වයංක්‍රීය බෙදීමකි; අනිශ්චිතයි)' : ''}`); for (const p of ps) { const x = await piece(p, 1); if (x) rows.push('  · ' + x); }
             } else { const m = await meaning(w.r, [], local, D); rows.push(`${head}: unknown | ${m.length ? m.join(' | ') : NONE}`); }
         }
         return { rows, roots: [...roots.values()].slice(0, 45).map(x => `${x.d.head}: ${x.d.t} — ${x.w.slice(0, 4).join(', ')}`) };

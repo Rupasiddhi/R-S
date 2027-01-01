@@ -35,7 +35,7 @@ Answer in English.`
     };
     /* ChatGPT මෙවලම කැඳවුවත් අන්වය නීති මඟහරින තැන් (2027-01-01 පිළිතුරු දෙකකින්): පිළිතුර ලිවීමට පෙර පරීක්ෂා කළ යුතු දේ.
        සබැඳියට ගැළපෙන සේ කෙටි ඉංග්‍රීසියෙන්; නිදසුන් රෝම අකුරින් */
-    const CHECK = 'Before you answer, check: 1. The gloss follows the anvaya order, not the word order of the text. 2. “na” is joined to its verb (na samanupassāmi). 3. Relative clauses are paired and come first (yathā … evaṃ, yaṃ … taṃ). 4. An adjective or pronoun is joined to its noun (idaṃ itthirūpaṃ). 5. Each word has one meaning, the one that fits here. 6. The translation covers every sentence, with the meanings of the gloss.';
+    const CHECK = 'Before you answer, check: 1. The gloss follows the anvaya order, not the word order of the text. 2. “na” is joined to its verb (na samanupassāmi). 3. Relative clauses are paired and come first (yathā … evaṃ, yaṃ … taṃ). 4. An adjective or pronoun is joined to its noun (idaṃ itthirūpaṃ). 5. Each word has one meaning, the one that fits here. 6. The translation covers every sentence, with the meanings of the gloss. 7. In a commentary, quote in Pāḷi the word explained and the words it is derived from, each with its meaning (“bālā”: balanti, they breathe).';
     // ChatGPT: @Rupasiddhi තෝරා පරිවර්තනයක් ඉල්ලන පණිවිඩය. මෙවලම නොකැඳවා මතකයෙන් පිළිතුරු දීම වැළැක්වීමට එය නමින්ම ඉල්ලයි
     const ASK = {
         si: `Rupasiddhi හි rs_translate මෙවලම කැඳවා (want: both), පහත පාළි පාඨය වෙනස් නොකර සම්පූර්ණයෙන් එයට දෙන්න. මෙවලම දෙන ක්‍රමයට හා හැඩයටම සිංහලෙන් පිළිතුරු දෙන්න. එහි අටුවා-ටීකා විවරණ අනුව අර්ථ තෝරන්න. මෙවලම කැඳවිය නොහැකි නම්, පරිවර්තනය නොකර ඒ බව කියන්න.
