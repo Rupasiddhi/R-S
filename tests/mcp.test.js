@@ -27,6 +27,9 @@ for (const [w, xs] of [['කිච්චං', ['ක~ර්~ + ~ර්~ + ඉච�
     for (const x of db.w.SuttaDatabase['07b_kitaka_pada_sadhana']) assert(all.has(x.word), x.word);
     for (const [n, x] of [[551, 'ගන්තබ්බො: පියවර 5. ග[ම් → න්] + තබ්බ'], [560, 'භොත්තබ්බං: පියවර'], [560, '- කාරෙතබ්බං: '], [637, 'කාතබ්බං: පියවර'], [540, 'කාරාපෙතබ්බං: පියවර 4.']]) assert(D.renderSutta(db.byId.get('sutta:' + n), ['examples']).includes(x), n + ' ' + x);
     assert(!D.renderSutta(db.byId.get('sutta:13'), ['examples']).includes('කිතක පද සාධන')); }
+// තවෙතුනාදිප්පච්චයන්ත පද (රූ. 636–645): නාම සංඥා නැති නිපාත; විභක්තිය ලොප් වේ
+for (const [w, xs] of [['කාතවෙ', ['[කර් → කා] + තවෙ', 'කාතවෙ + ~සි~']], ['බුජ්ඣිය', ['බු[ඣ් → ජ්ඣ්] + ත්වා', 'බුජ්ඣ් + ඉ + ය → බුජ්ඣිය']], ['දිස්වා', ['දි~ස්~ + [ත්වා → ස්වා]']], ['නික්ඛම්ම', ['නි + [ඛ → ක්ඛ]ම්ම']], ['සමාපජ්ජිත්වා', ['ප[ද් + ය → ජ්]']]]) { const t = JSON.stringify(call('rs_sadhana', { word: w })); for (const x of xs) assert(t.includes(x), w + ' ' + x); }
+{ const D = require('../api/_lib/data.js'), db = D.load(); for (let n = 636; n <= 645; n++) assert(/කිතක පද සාධන/.test(D.renderSutta(db.byId.get('sutta:' + n), ['examples'])), 'රූ. ' + n); }
 // අතීතප්පච්චයන්ත පද (රූ. 612–635)
 for (const [w, xs] of [['තිණ්ණො', ['ත~ර්~ + [ත → ඉණ්ණ]', 'ත් + ඉණ්ණ → තිණ්ණ']], ['වුසිතවා', ['[ව → උ]ස් + ඉ + තවන්තු', 'වුසිතව් + ආ → වුසිතවා']], ['හුතාවී', ['හු + තාවී', 'හුතාවී + ~සි~']], ['දින්නො', ['භාවකම්මෙසු ත', 'කම්මනි දුතියායං ක්තො']], ['පහීනො', ['ප + හා + ඊ[ණ → න]']]]) { const t = call('rs_sadhana', { word: w }).content[0].text.replace(/\*/g, ''); for (const x of xs) assert(t.includes(x), w + ': ' + x + '\n' + t); }
 assert(call('rs_sutta', { number: '999' }).isError);

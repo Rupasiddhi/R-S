@@ -126,7 +126,7 @@ function renderPadaSadhanaWorkspace(item, targetContainerId = 'viewSuttaPanel') 
                 <span class="badge badge-khanda">${item.khanda_badge || 'නාමකණ්ඩ'}</span>
                 ${item.ending ? `<span class="badge" style="background:#FAF2E6; color:#8C2D00; border:1px solid #E6D0BA;">${item.ending}</span>` : ''}
             </div>
-            <h2 class="nama-sutta-title">${item.word} <span class="ps-title-sub">${item.sandhi ? '— සන්ධි පද සාධනය' : item.verb ? '— ආඛ්‍යාත පද සාධනය' : `— ${item.ending || ''} ${item.linga || 'පුල්ලිඞ්ග'} ශබ්දය`}</span></h2>
+            <h2 class="nama-sutta-title">${item.word} <span class="ps-title-sub">${item.sandhi ? '— සන්ධි පද සාධනය' : item.verb ? '— ආඛ්‍යාත පද සාධනය' : `— ${item.ending === item.linga ? '' : item.ending || ''} ${item.linga || 'පුල්ලිඞ්ග'} ශබ්දය`}</span></h2>
             <div class="nama-meaning-container">
                 <p class="nama-meaning-text">
                     ${(item.verb || item.sandhi) ? '' : `<strong>${item.word}</strong> — `}${item.meaning || ''}

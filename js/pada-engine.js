@@ -201,10 +201,14 @@
         ids.forEach(i => { const a = root.PadaKosaExt[Math.floor(i / n)][i % n] || []; o[i] = { com: a[0] || '', syn: DPD_MEANINGS && a[1] || '', ant: DPD_MEANINGS && a[2] || '', ex: a[3] || '', src: a[4] || '', skt: a[5] || '' }; });
         return o;
     }
+    // තවන්තු ප්‍රත්‍යයාන්ත පද (වුසිතවා, භුත්තවා, දිට්ඨවා …): ශබ්දකෝෂය “වුසිත + වන්තු” ලෙස තද්ධිතයට දැමුවද, රූපසිද්ධියේ කිතකය (රූ. 612).
+    // සුතවා, සන්තවා මෙහි නැත: අටුවා ඒවා “සුතෙන සමන්නාගතත්තා” ආදී ලෙස තද්ධිතාර්ථයෙන් විග්‍රහ කරයි
+    const TAVANTU = new Set(['vusitavant', 'bhuttavant', 'diṭṭhavant', 'jitavant', 'vibhattavant']);
     function rec(i) {
         const a = root.PadaKosaData[Math.floor(i / CORE.shard)][i % CORE.shard];
         const g = n => a[n] || '';
-        return { i, lemma: a[0], pos: g(1), grammar: g(2), si: g(3).replace(/([ක-ධප-භවශ-ස]්)(?=[යර])/g, '$1\u200d'), siOk: !!a[4], en: g(5), lit: g(6), root: g(7), sign: g(8), base: g(9), con: g(10), deriv: g(11), suffix: g(12), phon: g(13), ctype: g(14), ccon: g(15), verb: g(16), from: g(17), trans: g(18) };
+        const tv = TAVANTU.has(a[0]);
+        return { i, lemma: a[0], pos: g(1), grammar: g(2), si: g(3).replace(/([ක-ධප-භවශ-ස]්)(?=[යර])/g, '$1\u200d'), siOk: !!a[4], en: g(5), lit: g(6), root: g(7), sign: g(8), base: g(9), con: g(10), deriv: tv ? 'kita' : g(11), suffix: tv ? 'tavant' : g(12), phon: g(13), ctype: g(14), ccon: g(15), verb: g(16), from: g(17), trans: g(18) };
     }
 
     /* ---- ඇප් එකේ පොත් සාධන නාමාවලිය ---- */
@@ -995,11 +999,11 @@
         const phon = r.phon ? r.phon.split('\n').map(x => siPart(cleanPali(x.replace(/\(.*?\)/g, '')).trim())).filter(x => x && /[>+]/.test(x)).map(x => x.replace(/>/g, '→')) : [];
         const phonSteps = () => phon.map(x => st(x, '', 'ශබ්ද විපර්යාසය (ශබ්දකෝෂ නිරුක්තියට අනුව)'));
 
-        const whole = bookStem(stem), bs = r.bs || (r.ctype || whole && whole.kind === 'samasa' ? tasa('S', stem) : null), bt = r.deriv === 'taddhita' ? tasa('T', stem) : null;
+        const whole = bookStem(r.suffix === 'tavant' ? stem + 'u' : stem), bs = r.bs || (r.ctype || whole && whole.kind === 'samasa' ? tasa('S', stem) : null), bt = r.deriv === 'taddhita' ? tasa('T', stem) : null;
         // පොතේ සාධනයම ඇති පද
         if (whole && (whole.kind === 'samasa' ? r.ctype || !r.root && !r.deriv : whole.kind === 'taddhita' ? r.deriv === 'taddhita' : r.root && !TENSE[r.pos] && !r.ctype)) {
             const nm = { samasa: 'සමාස', taddhita: 'තද්ධිත', kitaka: 'කිතක' }[whole.kind], bk = whole.kind === 'kitaka' ? bookKita(r) : null;
-            out.push({ kind: whole.kind, title: `${nm} සාධනය (රූපසිද්ධිය)${r.ctype && whole.kind === 'samasa' && r.ctype !== 'x' && !(bs && bs.length) ? ` — ${samasaName(r.ctype)}` : ''}`, vig: whole.steps[0].formula, steps: whole.steps, final: S(stem), level: whole.level, books: bk ? [bk.x] : bs || bt || [] });
+            out.push({ kind: whole.kind, title: `${nm} සාධනය (රූපසිද්ධිය)${r.ctype && whole.kind === 'samasa' && r.ctype !== 'x' && !(bs && bs.length) ? ` — ${samasaName(r.ctype)}` : ''}`, vig: whole.steps[0].formula, steps: whole.steps, final: S(r.suffix === 'tavant' ? stem + 'u' : stem), level: whole.level, books: bk ? [bk.x] : bs || bt || [] });
             if (whole.kind !== 'samasa' || !r.root) return r.pos === 'sandhi' ? out : out;
         }
         // සමාස
