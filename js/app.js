@@ -137,6 +137,20 @@ function isAppInstalled() {
     return false;
 }
 
+/* Windows / macOS / Linux ඇප් එක (Tauri): සබැඳි පද්ධතියේ බ්‍රවුසරයෙන් විවෘත කිරීම.
+   Tauri හි සවන්දීම ඇත්තේ window මතය; සැකසුම් පැනලය click නවත්වන (stopPropagation) නිසා එහි සබැඳි කිසිවක් නොවේ. එබැවින් මුලින්ම (capture) අල්ලාගනී.
+   ඇප් එකේම පිටු (connect.html, pdf.html) බ්‍රවුසරයට නොපෙනෙන නිසා වෙබ් අඩවියේ පිටුව විවෘත කරයි */
+const RS_SITE = 'https://rupasiddhi.github.io/R-S/';
+window.addEventListener('click', (e) => {
+    const T = window.__TAURI_INTERNALS__, a = T && e.button === 0 && e.target.closest && e.target.closest('a[href][target="_blank"]');
+    if (!a || !/^https?:/.test(a.href)) return;
+    const u = new URL(a.href); let url = u.href;
+    if (u.origin === location.origin) url = RS_SITE + u.pathname.replace(/^\//, '') + u.search + (u.hash || (/connect\.html$/.test(u.pathname) ? (window.I18n && I18n.en ? '#en' : '#si') : ''));
+    e.preventDefault();
+    // බොත්තමේම පිටපත් කිරීම අවසන් වන තුරු මදක් රැඳේ: බ්‍රවුසරය ඉදිරියට ආ පසු clipboard එක ලිවිය නොහැක
+    setTimeout(() => T.invoke('plugin:opener|open_url', { url }).catch(err => console.error(err)), 150);
+}, true);
+
 function setInstallButtonVisible(visible) {
     const btn = document.getElementById('btnInstallApp');
     if (btn) btn.style.display = visible ? 'inline-flex' : 'none';
