@@ -78,7 +78,7 @@ window.SuttaDatabase["05_kitaka_vattamana"] = [
             }
         ],
         "category_badge": "වත්තමාන-අනාගතකාලික ප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "567"
     },
     {
@@ -115,7 +115,7 @@ window.SuttaDatabase["05_kitaka_vattamana"] = [
             }
         ],
         "category_badge": "වත්තමාන-අනාගතකාලික ප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "653"
     },
     {
@@ -160,7 +160,7 @@ window.SuttaDatabase["05_kitaka_vattamana"] = [
             }
         ],
         "category_badge": "වත්තමාන-අනාගතකාලික ප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "654"
     },
     {
@@ -178,7 +178,7 @@ window.SuttaDatabase["05_kitaka_vattamana"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "වත්තමාන-අනාගතකාලික ප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "656"
     },
     {
@@ -196,7 +196,7 @@ window.SuttaDatabase["05_kitaka_vattamana"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "වත්තමාන-අනාගතකාලික ප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "657"
     }
 ];

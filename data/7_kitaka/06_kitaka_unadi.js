@@ -16,7 +16,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "652"
     },
     {
@@ -34,7 +34,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "629"
     },
     {
@@ -52,7 +52,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "630"
     },
     {
@@ -93,7 +93,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
             }
         ],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "632"
     },
     {
@@ -111,7 +111,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "633"
     },
     {
@@ -129,7 +129,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "634"
     },
     {
@@ -147,7 +147,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "635"
     },
     {
@@ -165,7 +165,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "636"
     },
     {
@@ -183,7 +183,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "638"
     },
     {
@@ -201,7 +201,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "640"
     },
     {
@@ -269,7 +269,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
             }
         ],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "646"
     },
     {
@@ -287,7 +287,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "647"
     },
     {
@@ -305,7 +305,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "649"
     },
     {
@@ -323,7 +323,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "650"
     },
     {
@@ -341,7 +341,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "651"
     },
     {
@@ -441,7 +441,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
             }
         ],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "658"
     },
     {
@@ -459,7 +459,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "659"
     },
     {
@@ -477,7 +477,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "660"
     },
     {
@@ -495,7 +495,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "661"
     },
     {
@@ -513,7 +513,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "662"
     },
     {
@@ -531,7 +531,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "663"
     },
     {
@@ -549,7 +549,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "664"
     },
     {
@@ -567,7 +567,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "665"
     },
     {
@@ -585,7 +585,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "666"
     },
     {
@@ -603,7 +603,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "667"
     },
     {
@@ -621,7 +621,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "668"
     },
     {
@@ -639,7 +639,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "669"
     },
     {
@@ -657,7 +657,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "670"
     },
     {
@@ -675,7 +675,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "671"
     },
     {
@@ -693,7 +693,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "672"
     },
     {
@@ -711,7 +711,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "673"
     },
     {
@@ -729,7 +729,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "674"
     },
     {
@@ -747,7 +747,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "675"
     },
     {
@@ -765,7 +765,7 @@ window.SuttaDatabase["06_kitaka_unadi"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "උණාදිප්පච්චයන්තනය",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ",
+        "khanda_badge": "කිබ්බිධානකණ්ඩ",
         "kac_number": "606"
     }
 ];

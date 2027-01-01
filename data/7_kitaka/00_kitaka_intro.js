@@ -16,6 +16,6 @@ window.SuttaDatabase["00_kitaka_intro"] = [
         "counter_examples": "",
         "examples": [],
         "category_badge": "කිබ්බිධාන හැඳින්වීම",
-        "khanda_badge": "ආඛ්‍යාතකණ්ඩ"
+        "khanda_badge": "කිබ්බිධානකණ්ඩ"
     }
 ];
