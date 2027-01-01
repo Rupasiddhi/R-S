@@ -1,8 +1,8 @@
 ekasesanaya:ekasesa+naya
-assasitapassasitamatta:assasita+passasita+matta
+assasitapassasitamatta:assasita+passasita+matta # 2
 ācariyadhammapālatthera:ācariya+dhammapāla+thera
 kusalādibhāva:kusala+ādi+bhāva
-kusalādidhamma:kusala+ādi+dhamma
+kusalādidhamma:kusala+ādi+dhamma # 2
 kusalādibheda:kusala+ādi+bheda
 navattabbārammaṇa:na+vattabba+ārammaṇa
 pavattiākāra:pavatti+ākāra
