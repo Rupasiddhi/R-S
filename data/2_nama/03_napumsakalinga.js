@@ -4,6 +4,7 @@
 window.SuttaDatabase = window.SuttaDatabase || {};
 window.SuttaDatabase["03_napumsakalinga"] = [
   {
+    // ෂඩාකාරය: ඊළඟ කොටස මෙතැනින් අරඹන්න. ක්‍රමය: docs/shadakara.md
     "sutta_number": 195,
     "sub_khanda_id": "03_napumsakalinga",
     "sub_khanda_name": "නපුංසකලිඞ්ගං",
