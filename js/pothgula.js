@@ -72,5 +72,7 @@
     }
     // පළමු ගැළපීම අවට වචන
     function snippet(t, T) { const w = t.replace(/\*\*/g, '').split(/\s+/); let i = w.findIndex(x => norm(x).includes(T[0])); if (i < 0) i = 0; const a = Math.max(0, i - 8); return (a ? '… ' : '') + w.slice(a, i + 20).join(' ') + (i + 20 < w.length ? ' …' : ''); }
-    root.Pothgula = { ready, book, meta, part, forSutta, word, search, findBooks, findScans, snippet, norm, key, FN, all: () => M, setLoader(f) { load = f; }, setSinhala(f) { S = f; } };
+    // පොත් ගණන: [ෆෝල්ඩරය, නම, පාඨය ඇප් එකේ ඇති, මුද්‍රිත පිටු පමණක් ඇති]
+    const count = m => { const n = (L, f) => L.filter(x => x.f === f).length, s = m.scans || []; return { total: m.books.length + s.length, text: m.books.length, scan: s.length, folders: m.folders.map(([f, t]) => [f, t, n(m.books, f), n(s, f)]) }; };
+    root.Pothgula = { count, ready, book, meta, part, forSutta, word, search, findBooks, findScans, snippet, norm, key, FN, all: () => M, setLoader(f) { load = f; }, setSinhala(f) { S = f; } };
 })(typeof window !== 'undefined' ? window : globalThis);

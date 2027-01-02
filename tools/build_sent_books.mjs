@@ -1,4 +1,4 @@
-/* පොත්ගුල: ඇප් එකේ හිමිකරු 2027-01-02 එවූ පොත් 10 → data/23_pothgula/<id>.bin, index.json
+/* පොත්ගුල: ඇප් එකේ හිමිකරු 2027-01-02 එවූ පොත් 11 → data/23_pothgula/<id>.bin, index.json
    භාවිතය: node tools/build_sent_books.mjs <ගොනු ෆෝල්ඩරය> [id …]   (ගොනු නම් වැදගත් නැත; SHA-256 අනුව හඳුනාගනී. tools/build_pothgula.py ධාවනය කළ පසු නැවත ධාවනය කරන්න)
    පොතේ පාඨය වෙනස් නොකරයි. ගොනුවේ # මාතෘකා අනුව කොටස්; ඉතා දීර්ඝ කොටස් ඡේද අතරින් «කොටස 2, 3…» ලෙස බෙදේ (B.cut). පාදසටහන් අංක කොටස අනුව 1 සිට.
    නොගන්නේ: Word පටුන, වර්ණ සංකේත හා සංස්කාරකවරුන්ගේ සංශෝධන ලැයිස්තු. සංස්කරණ සටහන පොත මුලින්ම. */
@@ -27,6 +27,9 @@ const SPEC = [
         note: [[21, 36]], cover: [[3, 15]], body: [[183, 5443]], initial: /^සංකෙත/, initialT: 'ශබ්ද මාලාව' },
     { id: 'pali-bhashava-1-2-3', sha: '165b93f8', f: 'learn', kind: 'grammar', title: 'පාලි භාෂාව 1, 2, 3', author: 'වේරගොඩ අමරමෝලි හිමි', year: '1948', about: 'වර්ෂ තුනකට සකස් කළ පාළි පාඨමාලාව: සංඥා, සන්ධි, නාම, සමාස, ආඛ්‍යාත, කාරක, පාළියට නැගීම, ඡන්දස් හා අලංකාර, අකාරාදිය සමඟ.',
         cover: [[3, 31]], body: [[349, 9966]], sup: 'mark' },
+    // පැරණි OCR පිටපත (tipitaka.lk 1832) වෙනුවට
+    { id: 'okandapola-sannaya', sha: '2be85118', f: 'bal', kind: 'grammar', title: 'බාලාවතාර ලියනසන්නය (ඔකඳපොල සන්නය)', author: 'ඔකඳපොල ධම්මජෝති හිමි', year: '1927', scan: 1832, about: 'බාලාවතාරයේ පාළි මූලය හා ඔකඳපොල සන්නය, කාණ්ඩ අනුව, පද සූචිය සමඟ. 1927 මුද්‍රණය 1888 මුද්‍රණය සමඟ සසඳා සකස් කළ පිටපතකි; පද සූචියේ ඇත්තේ පොතේ ඡේද අංකයි.',
+        note: [[5621, 5625]], skip: [49, 5623], cover: [[1, 40]], body: [[41, 5618]], pfx: 'පද සූචිය' },
 ];
 const k = s => s.replace(/[^\u0d80-\u0dff]/g, ''), SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' }, up = d => d.replace(/\d/g, c => SUP[c]);
 // තද අකුරු කැබලි එක් කරයි (**අ** **ආ** → **අ ආ**); හිස් තද කොටස් ඉවත්
@@ -75,6 +78,7 @@ for (const B of SPEC) {
         if (/^ඉති |නිට්ඨිතං?$|^නිමි$/.test(t) && !B.kac) { x.b.push('**' + bold(raw).replace(/\*/g, '').trim() + '**'); continue; }
         const src = raw.replace(/\[\^\d+\]/g, ''), refs = (raw.match(/\[\^\d+\]/g) || []).join('');
         if (B.nit && i > 12839) { t = t.replace(/^\(චා-\d+\) /, ''); if (lv === 2) kap = t.replace(/^\d+-/, ''); }
+        if (B.pfx) { if (lv < 3) kap = t; else if (kap === B.pfx) t = `${kap}: ${t}`; }
         x = add(lv, t, src); if (B.nit && /^\(චා-\d+\)/.test(raw)) { x.b.push(raw.match(/^\(චා-\d+\)/)[0]); x.src = src.replace(/^\(චා-\d+\)/, ''); }
         if (B.kac && lv === 3) { const m = t.match(/^(\d+)\. (.+)$/); if (m) { seen++; if (+m[1] !== seen) throw new Error('සූ. ' + t); x.r = rupaOf(nm(m[2])); } }
         if (refs) { x.b.push(`**${x.t}**${refs}`); x.dup = 1; }
@@ -101,7 +105,7 @@ for (const B of SPEC) {
     for (const y of out) if (!y[1] || /undefined|\*{4,}|\[\*\d|<sup|\[\^/.test(y[2]) || /සංස්කාරක සටහන|සංශෝධන සටහන/.test(y[1])) throw new Error(`${B.id}: ${y[1]}: ${(y[2].match(/.{0,40}(undefined|\*{4,}|\[\*\d|<sup|\[\^).{0,40}/) || [''])[0]}`);
     fs.writeFileSync(path.join(OUT, B.id + '.bin'), zlib.gzipSync(JSON.stringify(out), { level: 9 }));
     const short = t => (t.length <= 90 ? t : t.slice(0, 90).replace(/\s+\S*$/, '') + ' …'), rec = { id: B.id, title: B.title, author: B.author, year: B.year, about: B.about, kind: B.kind, ...(B.scan ? { scan: B.scan } : {}), n: out.length, toc: out.map(y => [y[0], short(y[1])]), f: B.f };
-    const at = M.books.findIndex(b => b.id === B.id); if (at >= 0) M.books[at] = rec; else { const q = M.books.findIndex(b => b.ocr); M.books.splice(q < 0 ? M.books.length : q, 0, rec); }
+    let at = M.books.findIndex(b => b.id === B.id); if (at >= 0 && M.books[at].ocr) { M.books.splice(at, 1); at = -1; } if (at >= 0) M.books[at] = rec; else { const q = M.books.findIndex(b => b.ocr); M.books.splice(q < 0 ? M.books.length : q, 0, rec); }
     if (B.scan) M.scans = M.scans.filter(s => s.id !== B.scan);
     if (B.kac) { for (const s of Object.keys(M.sutta)) { M.sutta[s] = M.sutta[s].filter(r => r[0] !== B.id); if (!M.sutta[s].length) delete M.sutta[s]; } for (const [r, v] of Object.entries(link)) for (const i of v) (M.sutta[r] = M.sutta[r] || []).push([B.id, i, 0]); }
     const len = out.map(y => y[2].length); console.log(B.id, 'කොටස්', out.length, 'අකුරු', got, 'සටහන්', used.length, 'දිගම', Math.max(...len), 'KB', Math.round(fs.statSync(path.join(OUT, B.id + '.bin')).size / 1024), B.kac ? 'සබැඳි ' + Object.values(link).flat().length : '');

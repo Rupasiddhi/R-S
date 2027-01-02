@@ -42,8 +42,16 @@
         const ids = new Set([...P.findBooks(q).map(b => b.id), ...P.findScans(q).map(x => x.src)]), g = el('viewPothgulaPanel').querySelectorAll('.pg-sgroup, .pg-folder'), on = ids.size > 0;
         g.forEach(s => { let n = 0; s.querySelectorAll('.pg-book').forEach(c => { c.hidden = on && !ids.has(c.dataset.b || c.dataset.src); if (!c.hidden) n++; }); s.hidden = !n; if (s.tagName === 'DETAILS') s.open = on ? n > 0 : ST.open.has(s.dataset.f); });
     }
+    // පොත් ගණන: index.json අනුව. මේ පිටුව i18n.js මගින් පරිවර්තනය නොවන බැවින් භාෂා දෙකම මෙහි (css: .lang-en)
+    const FEN = { rupa: 'Rūpasiddhi', kac: 'Kaccāyana', bal: 'Bālāvatāra', mog: 'Moggallāyana', gram: 'Sandhi, particles, verbs and other grammars', chan: 'Metre and poetics', learn: 'Learning Pāḷi and declensions', dict: 'Dictionaries, glossaries and etymology', sanna: 'Sannas and commentaries' };
+    const two = (s, e) => `<span class="pg-si">${s}</span><span class="pg-en" lang="en">${e}</span>`;
+    function countHtml(M) {
+        const c = P.count(M), row = (h, t, s, n, k) => `<tr${k ? ' class="pg-sum"' : ''}><th scope="row">${h}</th><td>${t}</td><td>${s}</td><td>${n}</td></tr>`;
+        return `<details class="pg-count"><summary><strong>${two(`පොත් ${c.total}ක්`, `${c.total} books`)}</strong> <span>${two(`ඇප් එකේම කියවිය හැකි ${c.text} · tipitaka.lk පිටු ලෙස ${c.scan}`, `${c.text} to read in the app · ${c.scan} as tipitaka.lk pages`)}</span></summary>
+            <table><thead><tr><th scope="col">${two('ෆෝල්ඩරය', 'Folder')}</th><th scope="col">${two('ඇප් එකේ', 'In app')}</th><th scope="col">${two('පිටු ලෙස', 'Pages')}</th><th scope="col">${two('එකතුව', 'Total')}</th></tr></thead><tbody>${c.folders.map(([f, t, a, s]) => row(two(esc(t), esc(FEN[f] || t)), a, s, a + s)).join('')}${row(two('එකතුව', 'Total'), c.text, c.scan, c.total, 1)}</tbody></table></details>`;
+    }
     function homeHtml() {
-        const M = P.all(); return `<div class="panel-card pg-head"><h2>පොත්ගුල</h2><p class="pg-hint">ව්‍යාකරණ, නිරුක්ති හා සන්න ග්‍රන්ථ ${M.books.length + M.scans.length}ක්, විෂය අනුව ෆෝල්ඩරවලට වෙන් කර ඇත. රූපසිද්ධි සූත්‍ර ${Object.keys(M.sutta).length}ක් මේ පොත්වල අදාළ තැන්වලට සම්බන්ධ කර ඇත; ඒවා සූත්‍ර පිටුවේම බලන්න.</p>${searchBox()}</div>
+        const M = P.all(); return `<div class="panel-card pg-head"><h2>පොත්ගුල</h2>${countHtml(M)}<p class="pg-hint">ව්‍යාකරණ, නිරුක්ති හා සන්න ග්‍රන්ථ, විෂය අනුව ෆෝල්ඩරවලට වෙන් කර ඇත. රූපසිද්ධි සූත්‍ර ${Object.keys(M.sutta).length}ක් මේ පොත්වල අදාළ තැන්වලට සම්බන්ධ කර ඇත; ඒවා සූත්‍ර පිටුවේම බලන්න.</p>${searchBox()}</div>
             <div class="pg-folders">${M.folders.map(x => folder(x, M)).join('')}</div>`;
     }
     const OCRN = '<p class="pg-hint pg-ocr">මෙය යන්ත්‍රයෙන් කියවූ (OCR) පාඨයකි; අකුරු වැරදි තිබිය හැක. උපුටා දැක්වීමට පෙර මුද්‍රිත පිටුව සමඟ සසඳන්න.</p>';
