@@ -9,7 +9,7 @@ const RAW = fs.readFileSync(process.argv[2], 'utf8'), SHA = 'cf7a4bf51a3344eee35
 if (crypto.createHash('sha256').update(RAW).digest('hex') !== SHA) throw new Error('වෙනත් ගොනුවකි: සීමා නැවත පරීක්ෂා කර SHA වෙනස් කරන්න');
 const D = createRequire(import.meta.url)(path.join(ROOT, 'api/_lib/data.js')), L = RAW.split(/\r?\n/);
 const names = new Map(D.load().suttas.filter(e => e.id.startsWith('sutta:')).map(e => [String(e.n), e.name.replace(/\[\]\([^)]*\)/g, '').replace(/\u200c/g, '').replace(/[.\s]+$/, '')]));
-const k = s => s.replace(/[^\u0d80-\u0dff]/g, ''), short = t => (t.length <= 90 ? t : t.slice(0, 90).replace(/\s+\S*$/, '') + ' …'), at = t => { const i = L.indexOf(t); if (i < 0 || L.indexOf(t, i + 1) >= 0) throw new Error(t); return i; };
+const k = s => s.replace(/[^\u0d80-\u0dff]/g, ''), short = t => (t.length <= 90 ? t : (/^\S+\s+\S{70}/.test(t) ? t.slice(0, 80).replace(/[\u0d85-\u0dc6]?[\u0dca-\u0ddf\u200d]*$/, '') + '…' : t.slice(0, 90).replace(/\s+\S*$/, '') + ' …')), at = t => { const i = L.indexOf(t); if (i < 0 || L.indexOf(t, i + 1) >= 0) throw new Error(t); return i; };
 const NOTE = new Map(L.map(l => l.match(/^\[\^(\d+)\]: (.*)$/)).filter(Boolean).map(m => [m[1], m[2].trim()])), used = [];
 const S = [], sutta = {};
 const fn = (s, x) => s.replace(/\[\^(\d+)\]/g, (a, n) => { if (!NOTE.has(n)) throw new Error('note ' + n); used.push(+n); x.f.push(`[${x.f.length + 1}] ${NOTE.get(n)}`); return `[${x.f.length}]`; });
