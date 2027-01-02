@@ -93,6 +93,8 @@ MCP ලිපිනය ⇒ MCP address
 වුත්තය, ගරු ලහු, ගණ, යති ⇒ Metre, heavy & light, gaṇa, caesura
 ශබ්දකෝෂය ⇒ Glossary
 ව්‍යාකරණ සද්දසින්ධු — පාරිභාෂික පද ⇒ Vyākaraṇa Saddasindhu — technical terms (in Sinhala)
+අරුත ශබ්දකෝෂය ⇒ Aruta dictionary
+සිංහල, පාලි හා ඉංග්‍රීසි වචනවල අර්ථ ⇒ Meanings of Sinhala, Pāḷi and English words (in Sinhala)
 පොත්ගුල ⇒ Library
 පැරණි ව්‍යාකරණ හා සන්න ග්‍රන්ථ 72ක් ⇒ 72 old grammars and sannas (in Sinhala / Pāḷi)
 මූලාශ්‍ර ⇒ Sources

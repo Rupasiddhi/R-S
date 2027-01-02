@@ -277,6 +277,17 @@
                 </button>
             </div>
 
+            <!-- අරුත ශබ්දකෝෂය — සිංහල, පාලි හා ඉංග්‍රීසි (js/aruta-view.js) -->
+            <div class="kosa-section-block">
+                <button type="button" class="kosa-card-btn" id="btnAruta">
+                    <span class="intro-icon">🔎</span>
+                    <div class="intro-btn-text">
+                        <strong>අරුත ශබ්දකෝෂය</strong>
+                        <small>සිංහල, පාලි හා ඉංග්‍රීසි වචනවල අර්ථ</small>
+                    </div>
+                </button>
+            </div>
+
             <!-- පොත්ගුල — ව්‍යාකරණ, නිරුක්ති හා සන්න ග්‍රන්ථ (js/pothgula-view.js) -->
             <div class="kosa-section-block">
                 <button type="button" class="kosa-card-btn" id="btnPothgula">
@@ -381,6 +392,7 @@
             <!-- මූලාශ්‍ර View එක -->
             <section class="content-panel view-sources" id="viewSourcesPanel" style="display: none;"></section>
             <section class="content-panel view-pothgula" id="viewPothgulaPanel" style="display: none;"></section>
+            <section class="content-panel view-pothgula view-aruta" id="viewArutaPanel" style="display: none;"></section>
 
             <!-- 3. ශබ්දකෝෂ View එක (ව්‍යාකරණ සද්දසින්ධු) -->
             <section class="content-panel view-kosa" id="viewKosaPanel" style="display: none;">
@@ -537,6 +549,8 @@
     <script src="js/vutta-view.js"></script>
     <script src="js/sources-view.js"></script>
     <script src="js/pothgula-view.js"></script>
+    <script src="js/aruta.js"></script>
+    <script src="js/aruta-view.js"></script>
 
     <script>
       if ('serviceWorker' in navigator) {
