@@ -1,5 +1,5 @@
-/* පොත්ගුල: tipitaka.lk පුස්තකාලයේ Word පොත් 4 → data/23_pothgula/*.bin, හා එහි ඇති OCR PDF පොත් 22ක නාමාවලිය → index.json “scans”
-   භාවිතය: node tools/build_tipitaka_lk.mjs <folder>   (folder/d190, d188, d201, d234 = දිගහැරි docx; tools/build_pothgula.py ධාවනය කළ පසු නැවත)
+/* පොත්ගුල: tipitaka.lk පුස්තකාලයේ Word පොත් 4 → data/23_pothgula/*.bin, හා එහි ඇති PDF පොත් 36ක නාමාවලිය හා ෆෝල්ඩර → index.json “scans”
+   භාවිතය: node tools/build_tipitaka_lk.mjs <folder>   (folder/d190, d188, d201, d234 = දිගහැරි docx; folder/../pdf/<අංකය>.ocr = tipitaka.lk කියවනයේ OCR පෙළ; tools/build_pothgula.py ධාවනය කළ පසු නැවත)
    පාඨය වෙනස් නොකරයි: ZWNJ (අකුරු වෙන් කර පෙන්වන නොපෙනෙන ලකුණ) ඉවත් කිරීමත්, FM Abhaya අකුරු යුනිකෝඩ් කිරීමත් පමණි. */
 import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import { fileURLToPath } from 'url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), OUT = path.join(ROOT, 'data/23_pothgula'), DIR = process.argv[2], URL_ = 'https://tipitaka.lk/library/';
@@ -63,16 +63,64 @@ function put(b, S, want, got) {
     const B = doc(234), T = B.filter(x => x.rows), ttl = ['ක්‍රියා වරනැගීම: පාළි හා සිංහල වාක්‍ය', 'සිංහල නාම වරනැගීම'], S = T.map((x, i) => [i ? 2 : 1, ttl[i] || `වගුව ${i + 1}`, x.rows.filter(r => r.some(Boolean)).map((r, j) => (!j && r.filter(Boolean).length === 1 ? `**${r.find(Boolean)}**` : row(r))).join('\n')]); S[0][0] = 2; if (T.length !== 2 || B.length !== 2) throw new Error('වගු');
     put({ id: 'varanegim-pali-sinhala', title: 'වරනැගීම් — පාළි හා සිංහල වාක්‍ය', author: '', year: '', about: '“පච” ධාතුවෙන් පාළි වාක්‍ය හා ඒවායේ සිංහල, පුරුෂ, වචන හා කාල අනුව; සිංහල නාම වරනැගීමේ වගුවද සමඟ.', kind: 'grammar', src: src(234) }, S, raw(B), all(S));
 }
-/* ---------- OCR PDF නාමාවලිය: [සම්ප්‍රදාය, නම, කර්තෘ, වර්ෂය, පිටු, MB, අංකය]. වර්ෂය හා පිටු ගණන tipitaka.lk හි සඳහන් පරිදි; නැති ඒවා හිස්ය ---------- */
-const G = ['කච්චායන සම්ප්‍රදාය', 'මොග්ගල්ලායන සම්ප්‍රදාය', 'බාලාවතාර සම්ප්‍රදාය', 'ඡන්දස්, අලංකාර, ආඛ්‍යාත හා නිඝණ්ඩු'];
-const SC = [
-    [0, 'කච්චායනය ව්‍යාකරණය සහ හැඳින්වීම', 'මහාකච්චායන හිමි', '1995', 46, 29, 192], [0, 'කච්චායන සන්නය', 'හල්තොට ගිරිමානන්ද හිමි සහ අරියජෝති තිස්ස හිමි', '1914', 173, 89, 187], [0, 'කච්චායන භේදය (සන්න සහිත)', 'මහායස හිමි', '1907', 101, 90, 186],
-    [0, 'කච්චායන නාමික රූපමාලා ආඛ්‍යාත රූපමාලා', 'රත්මලානේ ධර්මාරාම හිමි', '1949', 67, 12, 1744], [0, 'මුඛමත්තදීපනී (න්‍යාසය — කච්චායන වෘත්ති ටීකාව)', '', '1910', 670, 121, 229], [0, 'මුඛමත්තදීපනී සන්නය', 'විමලබුද්ධි හිමි', '', 526, 90, 1767],
-    [1, 'මොග්ගල්ලාන පංචිකා', 'මොග්ගල්ලාන මහාසාමි', '1931', 492, 69, 230], [1, 'මොග්ගල්ලායන ව්‍යාකරණ සහ සන්ධිදීපනී', 'මොග්ගල්ලාන හිමි', '1890', 207, 25, 233], [1, 'මොග්ගල්ලාන පංචිකා ප්‍රදීපය', 'තොටගමුවේ ශ්‍රී රාහුල සංඝරාජ හිමි', '1896', 212, 67, 231],
-    [1, 'පදසාධනය (සන්න සහිත)', 'පියදස්සි හිමි', '1905', 207, 73, 1694], [1, 'පදසාධනටීකා බුද්ධිප්පසාදනී', 'තොටගමුවේ ශ්‍රී රාහුල හිමි', '1908', 138, 102, 204],
-    [2, 'බාලාවතාර ටීකා', 'හික්කඩුවේ සුමංගල හිමි', '1892', 339, 236, 987], [2, 'බාලාවතාර සන්නය — ගඩලාදෙණි', 'ගඩලාදෙණි', '', 207, 123, 220], [2, 'බාලාවතාර ව්‍යාඛ්‍යා — බාලාවබොධිනී', 'වැලිවිටියේ පේමරතන හිමි', '', 199, 72, 218], [2, 'බාලාවතාර සුගම සන්නය', '', '', 171, 22, 221],
-    [3, 'වුත්තෝදය, සන්නය, විවරණය හා ටීකාව', 'සංඝරක්ඛිත හිමි', '1916', 88, 38, 238], [3, 'වුත්තොදය ලංකානන්ද ව්‍යාඛ්‍යාව', 'ලබුගම ලංකානන්ද හිමි (මූලය: සංඝරක්ඛිත හිමි)', '1936', 154, 29, 1766], [3, 'සුබෝධාලංකාරය', 'ලබුගම ලංකානන්ද හිමි (මූලය: සංඝරක්ඛිත හිමි)', '1947', 388, 54, 1747],
-    [3, 'සුබොධාලඞ්කාර-ලඞ්කානන්ද ව්‍යාඛ්‍යා', 'ලබුගම ලංකානන්ද හිමි', '1937', 391, 95, 1721], [3, 'ආඛ්‍යාත නය දීපනිය', 'ගල්වෙහෙර අමරඤාණ හිමි', '1936', 137, 101, 182], [3, 'අභිධානප්පදීපිකා හෙවත් පාලිනිඝණ්ඩු', 'වස්කඩුවේ සුභූති හිමි', '1883', 381, 21, 180], [3, 'අභිධානප්පදීපිකා හෙවත් පාලිනිඝණ්ඩු', 'රඹුක්වැල්ලේ විපස්සි හිමි', '1997', 326, 43, 179]];
-if (SC.length !== 22 || new Set(SC.map(x => x[6])).size !== 22) throw new Error('scans'); M.scans = SC.map(([g, title, author, year, pages, mb, n]) => ({ g: G[g], title, author, year, pages, mb, src: src(n) }));
-const ids = new Set(made.map(b => b.id)); M.books = M.books.filter(b => !ids.has(b.id)); const at = M.books.findIndex(b => b.id === 'kaccayana-shadakara'), nr = () => M.books.findIndex(b => b.id === 'nipataratanakara') + 1; M.books.splice(at, 0, made[0], made[1]); M.books.splice(nr(), 0, made[2]); M.books.push(made[3]);
-fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(M)); console.log('පොත්', M.books.length, 'OCR', M.scans.length);
+/* ---------- ෆෝල්ඩර: පොත්ගුලේ මුල් පිටුවේ පොත් හා PDF වෙන් කරන ආකාරය. පොතක් වෙනත් ෆෝල්ඩරයකට ගෙන යාමට මෙහි වෙනස් කර නැවත ධාවනය කරන්න ---------- */
+M.folders = [['rupa', 'රූපසිද්ධිය'], ['kac', 'කච්චායනය'], ['bal', 'බාලාවතාරය'], ['mog', 'මොග්ගල්ලායනය'], ['gram', 'සන්ධි, නිපාත, ආඛ්‍යාත හා වෙනත් ව්‍යාකරණ'], ['chan', 'ඡන්දස් හා අලංකාර'], ['learn', 'පාලි ඉගෙනුම හා වරනැගීම්'], ['dict', 'ශබ්දකෝෂ, නිඝණ්ඩු හා නිරුක්ති'], ['sanna', 'සන්න හා ව්‍යාඛ්‍යා']];
+const FB = { rupa: ['sandehavighatani', 'rupasiddhi-tika'], kac: ['kaccayana-suttapatha', 'kaccayana-sutta-akaradi', 'kaccayana-shadakara'], bal: ['tatvadipika', 'balavatara-puccha'], gram: ['nipataratanakara', 'nipatatthasangaho', 'saddasaratthajalini'], learn: ['sinhala-sabdavaliya', 'varanegim-pali-sinhala'], dict: ['abhidhana-suci', 'abhidhana-vocabulary', 'amara-sabdavali'], sanna: ['padyavabodhini', 'vinayamahanissaya'] };
+/* ---------- PDF නාමාවලිය: [ෆෝල්ඩරය, නම, කර්තෘ, වර්ෂය, පිටු, MB, අංකය, OCR නැත්නම් 1]. වර්ෂය, පිටු හා ප්‍රමාණය tipitaka.lk හි සඳහන් පරිදි; නැති ඒවා හිස්ය ---------- */
+const ids = new Set(made.map(b => b.id)), SC = [
+    ['kac', 'කච්චායනය ව්‍යාකරණය සහ හැඳින්වීම', 'මහාකච්චායන හිමි', '1995', 46, 29, 192],
+    ['kac', 'කච්චායන සන්නය', 'හල්තොට ගිරිමානන්ද හිමි සහ අරියජෝති තිස්ස හිමි', '1914', 173, 89, 187],
+    ['kac', 'කච්චායන භේදය (සන්න සහිත)', 'මහායස හිමි', '1907', 101, 90, 186],
+    ['kac', 'කච්චායන නාමික රූපමාලා ආඛ්‍යාත රූපමාලා', 'රත්මලානේ ධර්මාරාම හිමි', '1949', 67, 12, 1744],
+    ['kac', 'මුඛමත්තදීපනී (න්‍යාසය — කච්චායන වෘත්ති ටීකාව)', '', '1910', 670, 121, 229],
+    ['kac', 'මුඛමත්තදීපනී සන්නය', 'විමලබුද්ධි හිමි', '', 526, 90, 1767],
+    ['kac', 'කච්චායන සූත්‍ර පාඨය — සන්න සහිත', 'මුල්ලේරියාවේ ගුණරතන හිමි', '1904', 206, 117, 189],
+    ['kac', 'කච්චායනය ව්‍යාකරණය', 'කච්චායන හිමි', '1886', 146, 12, 193],
+    ['kac', 'කච්චායන වුත්ති', 'කච්චායන හිමි, සංඝනන්දි හිමි', '1904', 148, 19, 846],
+    ['kac', 'කච්චායනව්‍යාකරණං', 'කච්චායන හිමි', '1913', 142, 25, 1258],
+    ['bal', 'බාලාවතාර ටීකා', 'හික්කඩුවේ සුමංගල හිමි', '1913', 339, 236, 987],
+    ['bal', 'බාලාවතාර සන්නය — ගඩලාදෙණි', 'ගඩලාදෙණි', '', 207, 123, 220],
+    ['bal', 'බාලාවතාර ව්‍යාඛ්‍යා — බාලාවබොධිනී', 'වැලිවිටියේ පේමරතන හිමි', '', 199, 72, 218],
+    ['bal', 'බාලාවතාර සුගම සන්නය', '', '', 171, 22, 221],
+    ['bal', 'බාලාවතාරො — සුබොධිකාය ටීකාය', 'හික්කඩුවේ ශ්‍රී සුමංගල හිමි', '1892', 346, 47, 1801],
+    ['bal', 'බාලාවතාර ලියනසන්නය (ඔකඳපොල සන්නය)', 'ඔකඳපොල ධම්මජෝති හිමි', '1927', 140, 72, 1832],
+    ['mog', 'මොග්ගල්ලාන පංචිකා', 'මොග්ගල්ලාන මහාසාමි', '1931', 492, 69, 230],
+    ['mog', 'මොග්ගල්ලායන ව්‍යාකරණ සහ සන්ධිදීපනී', 'මොග්ගල්ලාන හිමි', '1890', 207, 25, 233],
+    ['mog', 'මොග්ගල්ලාන පංචිකා ප්‍රදීපය', 'තොටගමුවේ ශ්‍රී රාහුල සංඝරාජ හිමි', '1896', 212, 67, 231],
+    ['mog', 'පදසාධනය (සන්න සහිත)', 'පියදස්සි හිමි', '1905', 207, 73, 1694],
+    ['mog', 'පදසාධනටීකා බුද්ධිප්පසාදනී', 'තොටගමුවේ ශ්‍රී රාහුල හිමි', '1908', 138, 102, 204],
+    ['gram', 'ආඛ්‍යාත නය දීපනිය', 'ගල්වෙහෙර අමරඤාණ හිමි', '1936', 137, 101, 182],
+    ['gram', 'පාලි ව්‍යාකරණ සමාලෝචනා', 'අඹන්පොළ ඥානවිමල හිමි', '1953', 113, 24, 206],
+    ['gram', 'පාලි ව්‍යාකරණ විවරණය', 'මයිලෑවේ ශ්‍රී නිවාස හිමි', '1966', 306, 54, 1714],
+    ['gram', 'සන්ධිදීපනී', 'යෝගියානේ නන්දාරාමතිස්ස හිමි', '1921', 100, 35, 1756],
+    ['chan', 'වුත්තෝදය, සන්නය, විවරණය හා ටීකාව', 'සංඝරක්ඛිත හිමි', '1916', 88, 38, 238],
+    ['chan', 'වුත්තොදය ලංකානන්ද ව්‍යාඛ්‍යාව', 'ලබුගම ලංකානන්ද හිමි (මූලය: සංඝරක්ඛිත හිමි)', '1936', 154, 29, 1766],
+    ['chan', 'සුබෝධාලංකාරය', 'ලබුගම ලංකානන්ද හිමි (මූලය: සංඝරක්ඛිත හිමි)', '1947', 388, 54, 1747],
+    ['chan', 'සුබොධාලඞ්කාර-ලඞ්කානන්ද ව්‍යාඛ්‍යා', 'ලබුගම ලංකානන්ද හිමි', '1937', 391, 95, 1721],
+    ['chan', 'වෘත්තමාලාව', 'වැලිවිට සරණංකර හිමි', '1878', 33, 3.6, 1765],
+    ['chan', 'වෘත්ත මාලාඛ්‍යාව (සංස්කෘත)', '', '', 11, 5.2, 1982],
+    ['learn', 'පාලිභාෂාවතරණය 2', 'පොල්වත්තේ බුද්ධදත්ත හිමි', '1959', 238, 2, 166, 1],
+    ['learn', 'පාලිභාෂාවතරණය 3', 'පොල්වත්තේ බුද්ධදත්ත හිමි', '', 231, 2.3, 168, 1],
+    ['dict', 'අභිධානප්පදීපිකා හෙවත් පාලිනිඝණ්ඩු', 'වස්කඩුවේ සුභූති හිමි', '1883', 381, 21, 180],
+    ['dict', 'අභිධානප්පදීපිකා හෙවත් පාලිනිඝණ්ඩු', 'රඹුක්වැල්ලේ විපස්සි හිමි', '1997', 326, 43, 179],
+    ['dict', 'පාලි පදමාලාව (පළමුවන කොටස)', 'ජේ. ඩබ්ලිව්. පවුලස් ද සිල්වා', '1970', 225, 37, 1728]];
+if (SC.length !== 36 || new Set(SC.map(x => x[6])).size !== 36 || SC.some(x => !M.folders.some(f => f[0] === x[0]))) throw new Error('scans');
+/* ---------- OCR පාඨය ඇති පොත් (මුද්‍රිත පිටුවකට කොටසක්). මෙහි ඇත්තේ පුරාණ කෘති හා පැරණි මුද්‍රණ පමණි; නූතන හිමිකම් ඇති, දිනය අවිනිශ්චිත (218, 182) හා OCR දුර්වල (221) පොත් scans ලෙස මුද්‍රිත පිටුවලින්ම පෙන්වයි ---------- */
+const TEXT = { 187: 'kaccayana-sannaya', 186: 'kaccayana-bheda', 1744: 'kaccayana-rupamala', 229: 'mukhamattadipani', 1767: 'mukhamattadipani-sannaya', 189: 'kaccayana-suttapatha-sanna', 193: 'kaccayana-1886', 846: 'kaccayana-vutti', 1258: 'kaccayana-1913', 987: 'balavatara-tika', 1801: 'balavatara-subodhika', 220: 'gadaladeni-sannaya', 1832: 'okandapola-sannaya', 230: 'moggallana-pancika', 233: 'moggallana-vyakarana', 231: 'pancika-pradipaya', 1694: 'padasadhana', 204: 'padasadhana-tika', 1756: 'sandhidipani', 238: 'vuttodaya-sannaya', 1765: 'vuttamala', 1982: 'vuttamalakhya', 180: 'abhidhanappadipika' };
+const one = s => s.replace(/\*{2,}/g, '*').replace(/\u200c/g, '').replace(/\s+/g, ' ').trim().replace(/^\|/, '¦'); let drop = 0, lines = 0;
+const ocrBooks = SC.filter(x => TEXT[x[6]]).map(([f, title, author, year, pages, mb, n]) => {
+    const J = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(DIR, '../pdf', n + '.ocr')))); if (J.pages.length !== pages || J.pages.some((p, i) => p.page !== i + 1)) throw new Error(`${n} පිටු ${J.pages.length}/${pages}`);
+    const S = J.pages.map(p => {
+        // කියවීමේ විශ්වාසය 0.7ට අඩු පේළි (මැකුණු අකුරු, රටා) ඉවත් කරයි
+        const bad = new Set(p.lines.filter(l => l.ocr.conf < 0.7).map(l => l.id)); lines += p.lines.length; drop += bad.size; const T = [], F = [];
+        for (const e of p.entries) { const g = e.segments.filter(s => !s.lines.length || !s.lines.every(x => bad.has(x))).map(s => one(s.text)).filter(Boolean); if (!g.length) continue; (e.type === 'footnote' ? F : T).push(e.type === 'gatha' ? g.join('\n') : g.join(' ')); }
+        return [2, 'පිටුව ' + p.page, T.join('\n') + (F.length ? '\n**පාදසටහන්**\n' + F.join('\n') : '')];
+    });
+    const id = TEXT[n]; fs.writeFileSync(path.join(OUT, id + '.bin'), zlib.gzipSync(JSON.stringify(S), { level: 9 })); ids.add(id);
+    return { id, title, author, year, about: `මුද්‍රිත පිටු ${pages}ක්. OCR පාඨය පිටුවෙන් පිටුවට; මුද්‍රිත පිටුවද සමඟම බැලිය හැක.`, kind: 'ocr', ocr: n, n: S.length, src: src(n), f };
+});
+console.log('OCR පොත්', ocrBooks.length, 'ඉවත් කළ පේළි', drop + '/' + lines); M.scans = SC.filter(x => !TEXT[x[6]]).map(([f, title, author, year, pages, mb, n]) => ({ f, title, author, year, pages, id: n, src: src(n) }));
+M.books = M.books.filter(b => !ids.has(b.id)); const at = M.books.findIndex(b => b.id === 'kaccayana-shadakara'), nr = () => M.books.findIndex(b => b.id === 'nipataratanakara') + 1; M.books.splice(at, 0, made[0], made[1]); M.books.splice(nr(), 0, made[2]); M.books.push(made[3]);
+for (const b of ocrBooks) FB[b.f] = [...(FB[b.f] || []), b.id]; M.books.push(...ocrBooks);
+M.books.forEach(b => { b.f = (Object.entries(FB).find(x => x[1].includes(b.id)) || [])[0]; if (!b.f) throw new Error('ෆෝල්ඩරයක් නැත: ' + b.id); });
+fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(M)); console.log('පොත්', M.books.length, 'PDF', M.scans.length);

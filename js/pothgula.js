@@ -9,7 +9,9 @@
     const key = t => norm(t).replace(/ /g, '').replace(/ං(?=[ක-භ])/g, (m, i, s) => (NAS[s[i + 1]] ? NAS[s[i + 1]] + '්' : m));
     const gz = async b => { const u = new Uint8Array(b); return JSON.parse(u[0] === 0x1f && u[1] === 0x8b ? await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : new TextDecoder().decode(b)); };
     const once = (f, get, set) => { if (!get()) { const p = f(); set(p); p.catch(() => set(null)); } return get(); };
-    const ready = () => (M ? Promise.resolve(M) : once(async () => (M = await gz(await load('index.json'))), () => wait, v => { wait = v; }));
+    // OCR පොත්වල පටුන මුද්‍රිත (PDF) පිටු අංකයි; index.json කුඩාව තබා ගැනීමට මෙහිදී සාදයි
+    const pages = m => { m.books.forEach(b => { if (b.ocr) b.toc = Array.from({ length: b.n }, (x, i) => [2, 'පිටුව ' + (i + 1)]); }); return m; };
+    const ready = () => (M ? Promise.resolve(M) : once(async () => (M = pages(await gz(await load('index.json')))), () => wait, v => { wait = v; }));
     const book = id => once(async () => { await ready(); if (!M.books.some(b => b.id === id)) throw new Error('book ' + id); return gz(await load(id + '.bin')); }, () => books.get(id), v => (v ? books.set(id, v) : books.delete(id)));
     const meta = id => M && M.books.find(b => b.id === id);
     /* සූත්‍රයක පාඨය: පුච්ඡාවිස්සජ්ජනයේ සූත්‍රයේ ප්‍රශ්නයේ සිට ඊළඟ සූත්‍රය දක්වා; අනෙක් පොත්වල මුළු කොටසම */
@@ -41,9 +43,10 @@
         return { suci: all(d.s), voc: all(d.v).map(senses), nip: n.map(i => ({ id: 'nipataratanakara', sec: i, title: B[i][1], text: B[i][2] })) };
     }
     /* ---------- සෙවීම: සියලු වචන එකම ඡේදයේ; අනුපිළිවෙලින්ම ඇති තැන් මුලින් ---------- */
-    async function search(q, id, limit = 60) {
+    // ocr: OCR පොත්වලද (විශාල බැවින් ඉල්ලූ විට පමණි)
+    async function search(q, id, limit = 60, ocr) {
         await ready(); const nq = norm(S(q)), T = nq.split(' ').filter(Boolean), hits = []; let total = 0; if (!nq || nq.length < 2 && !/[\u0d85-\u0dc6]/.test(nq)) return { total, hits };
-        for (const b of M.books.filter(x => !id || x.id === id)) {
+        for (const b of M.books.filter(x => (id ? x.id === id : ocr ? x.ocr : !x.ocr))) {
             const B = await book(b.id); if (!low.has(b.id)) low.set(b.id, B.map(x => x[2].split('\n').map(norm))); const N = low.get(b.id);
             B.forEach((x, i) => { const tn = norm(x[1]), inT = T.every(t => tn.includes(t)); let L = null; N[i].forEach((l, j) => { if (!T.every(t => l.includes(t))) return; total++; L = L || x[2].split('\n'); const ex = l.includes(nq);
                 hits.push({ id: b.id, book: b.title, sec: i, line: j, title: x[1], text: L[j].replace(/\u0002/g, ''), s: (ex ? 4 : 0) + (L[j][0] === '\u0002' && l.split(' ')[0] === T[0] ? 6 : 0) + (inT ? 2 : 0) }); });
@@ -60,7 +63,7 @@
         if (!M) return []; const raw = String(q).toLowerCase().split(/\s+/).filter(Boolean), W = raw.map(r => [fold(S(r)), r.replace(/[^a-z0-9]/g, '')]).filter(w => w[0] || w[1]); if (!W.length || W.map(w => w[0]).join('').length < 2) return [];
         const H = M.books.map(b => [b, fold(b.title), fold(`${b.author} ${b.year}`), b.id.replace(/-/g, '')]), inId = (w, h) => w[1].length > 2 && h[3].includes(w[1]), hit = (w, h) => h[1].includes(w[0]) || h[2].includes(w[0]) || inId(w, h);
         const r = H.filter(h => W.every(w => hit(w, h))); if (r.length) return r.map((h, i) => [h[0], W.every(w => h[1].includes(w[0]) || inId(w, h)) ? 0 : 1, i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]);
-        return H.map(h => [h[0], W.map(w => (hit(w, h) ? 0 : w[0].length < 5 ? 99 : near(w[0], h[1]) <= w[0].length / 4 ? 1 : 99)).reduce((a, b) => a + b, 0)]).filter(x => x[1] < 99).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+        return H.map(h => [h[0], W.map(w => (hit(w, h) ? 0 : w[0].length < 6 ? 99 : near(w[0], h[1]) <= w[0].length / 4 ? 1 : 99)).reduce((a, b) => a + b, 0)]).filter(x => x[1] < 99).sort((a, b) => a[1] - b[1]).map(x => x[0]);
     }
     // OCR PDF නාමාවලිය (ඇප් එකේ පාඨය නැති පොත්) නමින් හා කර්තෘගෙන්
     function findScans(q) {
