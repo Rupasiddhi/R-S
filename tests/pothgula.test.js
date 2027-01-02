@@ -32,6 +32,7 @@ const call = (name, args) => new Promise(ok => mcp({ method: 'POST', body: { jso
     { // හිමිකරු එවූ පිටපත: පෙර අඩු වූ ඡේද ඇත, කිසි දිගු ඡේදයක් එකම කොටසේ දෙවරක් නැත, පාදසටහන් 1172
         const B = JSON.parse(require('zlib').gunzipSync(require('fs').readFileSync(require('path').join(__dirname, '../data/23_pothgula/sandehavighatani.bin')))), at = n => B[M.sutta[n].find(y => y[0] === 'sandehavighatani')[1]][2], up = B.find(x => x[1] === 'උපසර්ග පද')[2];
         assert(B[0][1] === 'සංස්කරණ සටහන' && at(295).includes('62 “වොහාරවිසයො සද්දො') && at(308).includes('අපනෙත්වා ඉතො ආදදාතීති අපාදානං') && ['**ආ ඉති**', '**අති ඉති**', '**අපි ඉති**', '**අප ඉති**'].every(x => up.includes(x)));
+        assert(up.includes('\nඋපගමනෙ නිසින්නං වා') && up.includes('උපමානං, උපමා-අධිකෙ උප ඛාරියං') && up.includes('සමුච්චය කරන ලදී, එහෙයින් “ආරකත්තා'));
         for (const x of B) { const L = x[2].split('\n').filter(l => l.length > 120 && !/^\[\d+\]/.test(l)); assert.strictEqual(new Set(L).size, L.length, 'දෙවරක්: ' + x[1]); }
         assert.strictEqual(B.reduce((a, x) => a + (x[2].split('**පාදසටහන්**')[1] || '').split('\n').filter(l => /^\[\d+\] /.test(l)).length, 0), 1172);
     }

@@ -8,6 +8,13 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), OUT 
 const RAW = fs.readFileSync(process.argv[2], 'utf8'), SHA = 'cf7a4bf51a3344eee35e72ba7cd1b5eb5921c36d424562524d0b5e76c2e84052';
 if (crypto.createHash('sha256').update(RAW).digest('hex') !== SHA) throw new Error('වෙනත් ගොනුවකි: සීමා නැවත පරීක්ෂා කර SHA වෙනස් කරන්න');
 const D = createRequire(import.meta.url)(path.join(ROOT, 'api/_lib/data.js')), L = RAW.split(/\r?\n/);
+// හිමිකරුගේ තීරණය (2027-01-02): «අපි» සන්නය මැදට මාරු වී තිබූ «උප» පාළි කොටස නියම තැනට. වචන වෙනස් නැත; අදාළ පාදසටහන අගට ඒ බව.
+{
+    const A = 'උපගමනෙ නිසින්නං වා', Z = 'සාදිස්සෙ උපමානං, උපමා ', T = 'අධිකෙ උප ඛාරියං දොණො-', N = '[^913]: ', one = f => { const r = L.map((l, i) => (f(l) ? i : -1)).filter(i => i >= 0); if (r.length !== 1) throw new Error('මාරු තැන ' + r); return r[0]; };
+    const i = one(l => l.startsWith('**සම්භාවනාය**') && l.includes(A)), j = one(l => l.startsWith(T)), a = L[i].indexOf(A), z = L[i].indexOf(Z, a) + Z.length; if (z < a + Z.length || j < i) throw new Error('මාරු සීමා');
+    const move = L[i].slice(a, z); L[i] = L[i].slice(0, a) + L[i].slice(z); L[j] = move.trim() + '-' + L[j];
+    L[one(l => l.startsWith(N))] += ' (ඇප් එකේ සටහන: «උපගමනෙ … උපමා» කොටස පිටපතේ තිබුණේ «අපි» සන්නය මැදය; එය මෙතැනට ගෙන ඇත.)';
+}
 const names = new Map(D.load().suttas.filter(e => e.id.startsWith('sutta:')).map(e => [String(e.n), e.name.replace(/\[\]\([^)]*\)/g, '').replace(/\u200c/g, '').replace(/[.\s]+$/, '')]));
 const k = s => s.replace(/[^\u0d80-\u0dff]/g, ''), short = t => (t.length <= 90 ? t : (/^\S+\s+\S{70}/.test(t) ? t.slice(0, 80).replace(/[\u0d85-\u0dc6]?[\u0dca-\u0ddf\u200d]*$/, '') + '…' : t.slice(0, 90).replace(/\s+\S*$/, '') + ' …')), at = t => { const i = L.indexOf(t); if (i < 0 || L.indexOf(t, i + 1) >= 0) throw new Error(t); return i; };
 const NOTE = new Map(L.map(l => l.match(/^\[\^(\d+)\]: (.*)$/)).filter(Boolean).map(m => [m[1], m[2].trim()])), used = [];
