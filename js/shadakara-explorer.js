@@ -17,7 +17,7 @@
 
     // ග්‍රන්ථ සාධක සහිත ෂඩාකාරය: අංගයක් යටතේ එක් එක් කොටස තම මූලාශ්‍රය සමඟ (js දත්ත: [{l, pali, sinhala, sanna, grantha, sutraya, pituwa, mudrana, warga}])
     const cite = d => `
-                    <p class="shx-src"><b>${d.grantha}</b> · <span>${d.sutraya}</span> · <span>පිටුව:</span> <span>${d.pituwa}</span> · <span>මුද්‍රණය:</span> <span>${d.mudrana}</span><br><span class="shx-warga${/^සෘජු/.test(d.warga) ? ' shx-direct' : ''}">${d.warga}</span> <span>${d.sanna && d.pali ? `සිංහල තේරුම: ${d.sanna}` : d.pali ? 'සිංහල තේරුම මේ ඇප් එකට සකස් කළකි' : ''}</span></p>`;
+                    <p class="shx-src"><b>${d.grantha}</b> · <span>${d.sutraya}</span> · <span>පිටුව:</span> <span>${d.pituwa}</span> · <span>මුද්‍රණය:</span> <span>${d.mudrana}</span><br><span class="shx-warga${/^සෘජු/.test(d.warga) ? ' shx-direct' : ''}">${d.warga}</span> <span>${d.sanna && d.pali ? `සිංහල තේරුම: ${d.sanna}` : d.pali && !d.pali_src ? 'සිංහල තේරුම මේ ඇප් එකට සකස් කළකි' : ''}</span></p>`;
     const cited = list => list.map(d => `
                 <section class="shx-item">
                     <h5>${d.l}</h5>

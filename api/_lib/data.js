@@ -16,7 +16,7 @@ const splitFirst = (pali, si) => {
     return (m ? text(m[1]) + '\n' : '') + [pali, m ? si.slice(m[0].length) : si].filter(Boolean).map(text).join('\n  [සිංහල] ');
 };
 // ග්‍රන්ථ සාධක සහිත ෂඩාකාර කොටසක්: පාළිය, සිංහල තේරුම, මූලාශ්‍රය
-const cited = d => `- ${d.l}: ${[d.pali, d.sinhala].filter(Boolean).map(text).join('\n  [සිංහල] ')}\n  (${d.grantha}, ${d.sutraya}, පිටුව: ${d.pituwa}, මුද්‍රණය: ${d.mudrana}; ${d.warga}${d.sanna ? '; සිංහලය: ' + d.sanna : d.pali ? '; සිංහලය මේ ඇප් එකට සකස් කළකි' : ''})`;
+const cited = d => `- ${d.l}: ${[d.pali, d.sinhala].filter(Boolean).map(text).join('\n  [සිංහල] ')}\n  (${d.grantha}, ${d.sutraya}, පිටුව: ${d.pituwa}, මුද්‍රණය: ${d.mudrana}; ${d.warga}${d.sanna ? '; සිංහලය: ' + d.sanna : d.pali_src ? '; පාළි පේළිය: ' + d.pali_src : d.pali ? '; සිංහලය මේ ඇප් එකට සකස් කළකි' : ''})`;
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', zwj: '\u200d', zwnj: '\u200c', '#39': "'" };
 function text(h) {                                          // HTML → සරල පාඨය (**තද අකුරු** රැකගෙන)
     if (typeof h !== 'string') return '';
