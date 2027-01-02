@@ -905,6 +905,18 @@ PDF එක සෑදීමට නොහැකි විය. නැවත උත�
 ධාතු විපර්යාසය (ශබ්දකෝෂ නිරුක්තියට අනුව) ⇒ change in the root (according to the dictionary etymology)
 කිච්ච සාධනය (ධාතුව + ප්‍රත්‍යය) ⇒ Kicca derivation (root + suffix)
 කිතක සාධනය (ධාතුව + ප්‍රත්‍යය) ⇒ Kitaka derivation (root + suffix)
+පොතේ නැති පදයකි. ප්‍රකෘතිය හා ප්‍රත්‍යය ශබ්දකෝෂයෙන් (DPD); පියවර රූපසිද්ධි සූත්‍ර නයින් ඇප් එක ස්වයංක්‍රීයව සකස් කළේ, ගුරුවරයකුගෙන් තහවුරු කරගන්න ⇒ Not in the book. Stem and suffix are from the dictionary (DPD); the steps were put together automatically by the app on the pattern of the Rūpasiddhi suttas. Please check with a teacher
+පොතේ නැති පදයකි. ප්‍රකෘතිය හා ප්‍රත්‍යය ශබ්දකෝෂයෙන් (DPD); පියවර රූපසිද්ධි සූත්‍ර නයින් ඇප් එක ස්වයංක්‍රීයව සකස් කළේ, ගුරුවරයකුගෙන් තහවුරු කරගන්න. විග්‍රහ වාක්‍යයක් නොමැති තැන, ප්‍රත්‍යයේ අර්ථය සන්දර්භය අනුව තෝරාගත යුතුය ⇒ Not in the book. Stem and suffix are from the dictionary (DPD); the steps were put together automatically by the app on the pattern of the Rūpasiddhi suttas. Please check with a teacher. Where no analysis sentence (viggaha) is given, choose the sense of the suffix from the context
+පොතේ නැති පදයකි. ප්‍රකෘතිය හා ප්‍රත්‍යය ශබ්දකෝෂයෙන් (DPD); පියවර රූපසිද්ධි සූත්‍ර නයින් ඇප් එක ස්වයංක්‍රීයව සකස් කළේ, ගුරුවරයකුගෙන් තහවුරු කරගන්න. ⇒ Not in the book. Stem and suffix are from the dictionary (DPD); the steps were put together automatically by the app on the pattern of the Rūpasiddhi suttas. Please check with a teacher.
+පොතේ නැති පදයකි. ප්‍රකෘතිය හා ප්‍රත්‍යය ශබ්දකෝෂයෙන් (DPD); පියවර රූපසිද්ධි සූත්‍ර නයින් ඇප් එක ස්වයංක්‍රීයව සකස් කළේ, ගුරුවරයකුගෙන් තහවුරු කරගන්න. විග්‍රහ වාක්‍යයක් නොමැති තැන, ප්‍රත්‍යයේ අර්ථය සන්දර්භය අනුව තෝරාගත යුතුය. ⇒ Not in the book. Stem and suffix are from the dictionary (DPD); the steps were put together automatically by the app on the pattern of the Rūpasiddhi suttas. Please check with a teacher. Where no analysis sentence (viggaha) is given, choose the sense of the suffix from the context.
+තද්ධිත සාධනය (රූපසිද්ධි සූත්‍ර නයින්) ⇒ Taddhita derivation (by the Rūpasiddhi suttas)
+🌿 තද්ධිත සාධනය (රූපසිද්ධි සූත්‍ර නයින්) ⇒ 🌿 Taddhita derivation (by the Rūpasiddhi suttas)
+කිතක සාධනය (රූපසිද්ධි සූත්‍ර නයින්) ⇒ Kitaka derivation (by the Rūpasiddhi suttas)
+🌱 කිතක සාධනය (රූපසිද්ධි සූත්‍ර නයින්) ⇒ 🌱 Kitaka derivation (by the Rūpasiddhi suttas)
+කිච්ච සාධනය (රූපසිද්ධි සූත්‍ර නයින්) ⇒ Kicca derivation (by the Rūpasiddhi suttas)
+🌱 කිච්ච සාධනය (රූපසිද්ධි සූත්‍ර නයින්) ⇒ 🌱 Kicca derivation (by the Rūpasiddhi suttas)
+විභත්තිප්පච්චයන්ත පද සාධනය (රූපසිද්ධි සූත්‍ර නයින්) ⇒ Derivation with a case-like suffix (by the Rūpasiddhi suttas)
+🌿 විභත්තිප්පච්චයන්ත පද සාධනය (රූපසිද්ධි සූත්‍ර නයින්) ⇒ 🌿 Derivation with a case-like suffix (by the Rūpasiddhi suttas)
 සන්ධිය ශබ්දකෝෂ නිරුක්තියට අනුවයි ⇒ the sandhi follows the dictionary etymology
 Andersen හා Smith සංස්කරණය (1921) ඇසුරින් ⇒ based on the edition by Andersen and Smith (1921)
 Safari හි පහළ ඇති බෙදාගන්න (Share) අයිකනය ඔබා "Add to Home Screen" තෝරන්න. ⇒ In Safari, press the Share icon at the bottom and choose "Add to Home Screen".
