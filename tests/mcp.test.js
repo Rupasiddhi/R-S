@@ -30,6 +30,11 @@ for (const [w, xs] of [['කිච්චං', ['ක~ර්~ + ~ර්~ + ඉච�
 // තවෙතුනාදිප්පච්චයන්ත පද (රූ. 636–645): නාම සංඥා නැති නිපාත; විභක්තිය ලොප් වේ
 for (const [w, xs] of [['කාතවෙ', ['[කර් → කා] + තවෙ', 'කාතවෙ + ~සි~']], ['බුජ්ඣිය', ['බු[ඣ් → ජ්ඣ්] + ත්වා', 'බුජ්ඣ් + ඉ + ය → බුජ්ඣිය']], ['දිස්වා', ['දි~ස්~ + [ත්වා → ස්වා]']], ['නික්ඛම්ම', ['නි + [ඛ → ක්ඛ]ම්ම']], ['සමාපජ්ජිත්වා', ['ප[ද් + ය → ජ්]']]]) { const t = JSON.stringify(call('rs_sadhana', { word: w })); for (const x of xs) assert(t.includes(x), w + ' ' + x); }
 { const D = require('../api/_lib/data.js'), db = D.load(); for (let n = 636; n <= 645; n++) assert(/කිතක පද සාධන/.test(D.renderSutta(db.byId.get('sutta:' + n), ['examples'])), 'රූ. ' + n); }
+// විභත්ති විධාන සූත්‍රවල පද සාධන 24 (රූ. 424–475): විග්‍රහ වාක්‍ය හැර සෑම පියවරකටම සූත්‍රයක්
+{ const D = require('../api/_lib/data.js'), A = D.load().w.SuttaDatabase['01_akhyata_vibhatti'], ex = A.flatMap(s => (s.examples || []).map(e => [s.sutta_number, e]));
+    assert.strictEqual(ex.length, 24);
+    for (const [n, e] of ex) assert(e.steps.every((x, i) => x.rule || ([424, 428].includes(n) && i < 2)), n + ' ' + e.word);
+    assert(ex.find(([n, e]) => n === 470 && e.word === 'අජ්ඣගා')[1].steps.some(x => x.rule.startsWith('අකාරාගමො'))); }
 // ආදේශ ලොප විධි සූත්‍රවල ආඛ්‍යාත පද සාධන (රූ. 487, 488, 506): සෑම පියවරකටම සූත්‍රයක්
 { const D = require('../api/_lib/data.js'), db = D.load(), A = db.w.SuttaDatabase['02_akhyata_adesa'];
     for (const [n, ws] of [[487, ['ගමෙති']], [488, ['ගච්ඡරෙ', 'ජගාම', 'අගමාසි', 'අජ්ඣගා', 'අභවිස්ස']], [506, ['පිවාසති']]]) { const s = A.find(x => x.sutta_number === n), k = s.sutta_name.replace(/^\d+\. /, ''), t = D.renderSutta(db.byId.get('sutta:' + n), ['examples']);
