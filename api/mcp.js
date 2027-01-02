@@ -96,7 +96,7 @@ function call(name, a) {
     if (name === 'rs_sutta') {
         const e = get(a.number);
         if (e.book) throw new UserError('මෙය සූත්‍රයක් නොවේ; පෙළපොත් සඳහා rs_book භාවිත කරන්න.');
-        return ok(page(D.renderSutta(e, a.parts) + (e.id.startsWith('sutta:') ? PG.also(String(e.n)) : ''), a.offset));
+        return ok(page(D.renderSutta(e, a.parts), a.offset) + (e.id.startsWith('sutta:') && !(a.offset > 0) ? PG.also(String(e.n)) : ''));
     }
     if (name === 'rs_book') {
         const B = D.load().books, b = a.book ? B.find(x => x.id === String(a.book).trim()) : B[0];
