@@ -92,6 +92,13 @@ for (const [w, xs] of [['තිණ්ණො', ['ත~ර්~ + [ත → ඉණ්
     const t = call('rs_sutta', { number: '1', parts: ['vutti', 'sanna'] }).content[0].text;
     assert(/හිතත්ථිකො;\nඋපට්ඨහං/.test(t) && t.includes('සන්නයේ අධෝලිපිය') && t.includes('5. සක්කච්චසිප්පපටිග්ගහණ'));
 }
+// රූපසිද්ධියේ ආරම්භක ගාථා දෙක, තේරුම හා සන්නය: සන්නයේ සෑම පදයක්ම ගාථාවේ තිබිය යුතුයි (සන්ධි හා සමාස බෙදීම් හැර)
+{
+    const e = D.load().byId.get('intro:sandhi').r, n = k => e[k].split('\n').filter(x => /^\d\. /.test(x)).length;
+    assert(n('vutti') === 2 && n('vutti_meaning') === 2 && n('vutti_sanna') === 2);
+    for (const w of ['විසුද්ධ', 'එකදිවාකරං', 'ජිනං', 'නමිත්වා', 'පදරූපසිද්ධිං', 'කරිස්සං']) assert(e.vutti_sanna.includes(`**${w}**`), w);
+    assert(call('search', { query: 'තිබුද්ධඛෙත්තෙකදිවාකරං' }).content[0].text.includes('intro:sandhi'));
+}
 assert(call('rs_sutta', { number: '999' }).isError);
 for (const [n, a] of [['search', {}], ['search', { query: 'x', khanda: 'zz' }], ['search', { query: 'x', limit: 99 }], ['rs_sutta', { number: '13', parts: ['zz'] }], ['rs_sadhana', { word: ' ' }], ['fetch', { id: 'nope' }], ['rs_guide', { zz: 1 }]]) assert(call(n, a).isError, 'දෝෂය හසු නොවීය: ' + n + JSON.stringify(a));
 for (const t of rpc('tools/list').result.tools) assert(t.title && t.annotations.title && t.annotations.readOnlyHint === true && t.name.length <= 64);

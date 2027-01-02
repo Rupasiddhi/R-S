@@ -10,6 +10,7 @@ const KHANDAS_CONFIG = [
         key: "1_sandhi", 
         name: "1. සන්ධිකණ්ඩ",
         subCategories: [
+            { id: "00_sandhi_intro", name: "ආරම්භක ගාථා" },
             { id: "01_sanna", name: "සංඥා සූත්‍ර" },
             { id: "02_sara", name: "ස්වර සන්ධි" },
             { id: "05_pakati", name: "පකති සන්ධි" },
@@ -551,7 +552,9 @@ function _selectSuttaItemCore(suttaNum, subId) {
     AppState.currentSutta = sutta;
 
     // අනුඛාණ්ඩය අනුව අදාළ Renderer එක කැඳවීම
-    if (subId === '01_sanna' && typeof renderSannaWorkspace === 'function') {
+    if (subId === '00_sandhi_intro' && typeof renderSandhiIntro === 'function') {
+        renderSandhiIntro(sutta);
+    } else if (subId === '01_sanna' && typeof renderSannaWorkspace === 'function') {
         renderSannaWorkspace(sutta);
     } else if (subId === '02_sara' && typeof renderSaraWorkspace === 'function') {
         renderSaraWorkspace(sutta);

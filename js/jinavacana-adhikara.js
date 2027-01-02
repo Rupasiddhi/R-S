@@ -6,7 +6,7 @@
 (function () {
     const RULE = 'ජිනවචනයුත්තං හි.';
     const STARTS = [/^ලිඞ්ගඤ්ච නිපච්චතෙ/, /^තතො ච විභත්තියො/, /^ලිඞ්ගත්ථෙ පඨමා/];
-    const SKIP_SUB = /^(01_sanna|02_sara|03_byanjana|04_niggahita|05_pakati|0\d_akhyata|0\d_kitaka|07_abyaya)/;
+    const SKIP_SUB = /^(00_sandhi_intro|01_sanna|02_sara|03_byanjana|04_niggahita|05_pakati|0\d_akhyata|0\d_kitaka|07_abyaya)/;
 
     const NAMA_SUB = /^0[1-6]b?_(pullinga|itthilinga|napumsakalinga|sabbanama|alinga|vibhattippaccaya)/;
 

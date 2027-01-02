@@ -922,6 +922,13 @@ RS_EN.add(`
 5. තද්ධිතකණ්ඩ ⇒ 5. Taddhitakaṇḍa — Secondary derivatives
 6. ආඛ්‍යාතකණ්ඩ ⇒ 6. Ākhyātakaṇḍa — Verbs
 7. කිබ්බිධානකණ්ඩ ⇒ 7. Kibbidhānakaṇḍa — Primary derivatives
+ආරම්භක ගාථා ⇒ Opening verses
+ආරම්භක ගාථා හා සන්නය ⇒ Opening verses with word-by-word gloss
+ග්‍රන්ථාරම්භය ⇒ Beginning of the work
+පළමු ගාථාව ⇒ Verse 1
+දෙවන ගාථාව ⇒ Verse 2
+ගාථාවලින් දැක්වෙන කරුණු ⇒ What the verses express
+පදයෙන් පද සන්නය: ⇒ Word-by-word gloss:
 සංඥා සූත්‍ර ⇒ Naming suttas (saññā)
 ස්වර සන්ධි ⇒ Vowel sandhi
 පකති සන්ධි ⇒ Pakati sandhi
