@@ -31,7 +31,7 @@
     // පාඨය නැති පොත්: tipitaka.lk කියවනයෙන් මුද්‍රිත පිටු ඇප් එක ඇතුළේම
     const scan = x => `<button type="button" class="pg-book pg-scan" data-pg="read" data-r="${x.id}" data-src="${esc(x.src)}"><strong>${esc(x.title)}</strong>${cite(x) ? `<small>${cite(x)}</small>` : ''}<span>මුද්‍රිත පිටු ${x.pages}ක්, ඡායාරූප ලෙස.</span></button>`;
     const frame = (n, p, t) => `<iframe class="pg-frame" src="https://tipitaka.lk/library/${+n}/read#p=${+p || 1}" title="${esc(t)}" referrerpolicy="no-referrer" loading="lazy"></iframe><p class="pg-hint">මුද්‍රිත පිටු ලැබෙන්නේ <a href="https://tipitaka.lk/library/${+n}" target="_blank" rel="noopener">tipitaka.lk පුස්තකාලයෙන්</a>; අන්තර්ජාලය අවශ්‍යයි.</p>`;
-    function readHtml(n) { const M = P.all(), x = M.scans.find(s => s.id === +n) || M.books.find(b => b.ocr === +n); return x ? `${crumb()}<div class="panel-card pg-read"><h2>${esc(x.title)}</h2>${cite(x) ? `<p class="pg-hint">${cite(x)}</p>` : ''}${frame(n, ST.page, x.title)}</div>` : crumb() + `<div class="panel-card">${ERR}</div>`; }
+    function readHtml(n) { const M = P.all(), x = M.scans.find(s => s.id === +n) || M.books.find(b => (b.ocr || b.scan) === +n); return x ? `${crumb()}<div class="panel-card pg-read"><h2>${esc(x.title)}</h2>${cite(x) ? `<p class="pg-hint">${cite(x)}</p>` : ''}${frame(n, ST.page, x.title)}</div>` : crumb() + `<div class="panel-card">${ERR}</div>`; }
     const PDFN = '<p class="pg-hint">මේවායේ පාඨය සෙවිය නොහැක; මුද්‍රිත පිටු මෙහිම කියවිය හැක.</p>';
     const scansHtml = L => (L.length ? `<section class="pg-group pg-found"><h3>මුද්‍රිත පිටු ලෙස ඇති පොත් ${L.length}</h3>${PDFN}<div class="pg-books">${L.map(scan).join('')}</div></section>` : '');
     // ෆෝල්ඩරයක්: පොත්, OCR පොත්, ඉන්පසු මුද්‍රිත පිටු පමණක් ඇති පොත්
@@ -49,7 +49,7 @@
     const OCRN = '<p class="pg-hint pg-ocr">මෙය යන්ත්‍රයෙන් කියවූ (OCR) පාඨයකි; අකුරු වැරදි තිබිය හැක. උපුටා දැක්වීමට පෙර මුද්‍රිත පිටුව සමඟ සසඳන්න.</p>';
     function bookHtml(b) {
         const row = (x, i) => `<button type="button" class="pg-t${x[0]}" data-pg="sec" data-s="${i}">${esc(x[1])}</button>`, tiles = b.kind === 'dict' || b.ocr;
-        return `${crumb()}<div class="panel-card pg-head"><h2>${esc(b.title)}</h2>${cite(b) ? `<p class="pg-hint">${cite(b)}</p>` : ''}<p>${esc(b.about)}</p>${b.src ? `<p class="pg-hint">මූලාශ්‍රය: <a href="${esc(b.src)}" target="_blank" rel="noopener">tipitaka.lk පුස්තකාලය</a></p>` : ''}${b.ocr ? `${OCRN}<button type="button" class="pv-open" data-pg="read" data-r="${b.ocr}">මුද්‍රිත පොත බලන්න</button>` : ''}${searchBox()}</div>
+        return `${crumb()}<div class="panel-card pg-head"><h2>${esc(b.title)}</h2>${cite(b) ? `<p class="pg-hint">${cite(b)}</p>` : ''}<p>${esc(b.about)}</p>${b.src ? `<p class="pg-hint">මූලාශ්‍රය: <a href="${esc(b.src)}" target="_blank" rel="noopener">tipitaka.lk පුස්තකාලය</a></p>` : ''}${b.ocr ? OCRN : ''}${b.ocr || b.scan ? `<button type="button" class="pv-open" data-pg="read" data-r="${b.ocr || b.scan}">මුද්‍රිත පොත බලන්න</button>` : ''}${searchBox()}</div>
             <div class="panel-card"><h3 class="section-heading">පටුන</h3><div class="pg-toc${tiles ? ' pg-tiles' : ''}">${b.toc.map(row).join('')}</div></div>`;
     }
     function secHtml(b, B, terms) {

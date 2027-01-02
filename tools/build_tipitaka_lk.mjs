@@ -65,7 +65,7 @@ function put(b, S, want, got) {
 }
 /* ---------- ෆෝල්ඩර: පොත්ගුලේ මුල් පිටුවේ පොත් හා PDF වෙන් කරන ආකාරය. පොතක් වෙනත් ෆෝල්ඩරයකට ගෙන යාමට මෙහි වෙනස් කර නැවත ධාවනය කරන්න ---------- */
 M.folders = [['rupa', 'රූපසිද්ධිය'], ['kac', 'කච්චායනය'], ['bal', 'බාලාවතාරය'], ['mog', 'මොග්ගල්ලායනය'], ['gram', 'සන්ධි, නිපාත, ආඛ්‍යාත හා වෙනත් ව්‍යාකරණ'], ['chan', 'ඡන්දස් හා අලංකාර'], ['learn', 'පාලි ඉගෙනුම හා වරනැගීම්'], ['dict', 'ශබ්දකෝෂ, නිඝණ්ඩු හා නිරුක්ති'], ['sanna', 'සන්න හා ව්‍යාඛ්‍යා']];
-const FB = { rupa: ['sandehavighatani', 'rupasiddhi-tika'], kac: ['kaccayana-suttapatha', 'kaccayana-sutta-akaradi', 'kaccayana-shadakara'], bal: ['tatvadipika', 'balavatara-puccha'], gram: ['nipataratanakara', 'nipatatthasangaho', 'saddasaratthajalini'], learn: ['sinhala-sabdavaliya', 'varanegim-pali-sinhala'], dict: ['abhidhana-suci', 'abhidhana-vocabulary', 'amara-sabdavali'], sanna: ['padyavabodhini', 'vinayamahanissaya'] };
+const FB = { rupa: ['sandehavighatani', 'rupasiddhi-tika'], kac: ['kaccayana-suttapatha', 'kaccayana-sutta-akaradi', 'kaccayana-shadakara'], bal: ['tatvadipika', 'balavatara-puccha'], gram: ['nipataratanakara', 'nipatatthasangaho', 'saddasaratthajalini'], learn: ['sinhala-sabdavaliya', 'varanegim-pali-sinhala', 'palibhasavatarana-3'], dict: ['abhidhana-suci', 'abhidhana-vocabulary', 'amara-sabdavali'], sanna: ['padyavabodhini', 'vinayamahanissaya'] };
 /* ---------- PDF නාමාවලිය: [ෆෝල්ඩරය, නම, කර්තෘ, වර්ෂය, පිටු, MB, අංකය, OCR නැත්නම් 1]. වර්ෂය, පිටු හා ප්‍රමාණය tipitaka.lk හි සඳහන් පරිදි; නැති ඒවා හිස්ය ---------- */
 const ids = new Set(made.map(b => b.id)), SC = [
     ['kac', 'කච්චායනය ව්‍යාකරණය සහ හැඳින්වීම', 'මහාකච්චායන හිමි', '1995', 46, 29, 192],
@@ -122,7 +122,7 @@ const ocrBooks = SC.filter(x => TEXT[x[6]]).map(([f, title, author, year, pages,
     const id = TEXT[n]; fs.writeFileSync(path.join(OUT, id + '.bin'), zlib.gzipSync(JSON.stringify(S), { level: 9 })); ids.add(id);
     return { id, title, author, year, about: `මුද්‍රිත පිටු ${pages}ක්. OCR පාඨය පිටුවෙන් පිටුවට; මුද්‍රිත පිටුවද සමඟම බැලිය හැක.`, kind: 'ocr', ocr: n, n: S.length, src: src(n), f };
 });
-console.log('OCR පොත්', ocrBooks.length, 'ඉවත් කළ පේළි', drop + '/' + lines); M.scans = SC.filter(x => !TEXT[x[6]]).map(([f, title, author, year, pages, mb, n]) => ({ f, title, author, year, pages, id: n, src: src(n) }));
+console.log('OCR පොත්', ocrBooks.length, 'ඉවත් කළ පේළි', drop + '/' + lines); M.scans = SC.filter(x => !TEXT[x[6]] && !M.books.some(b => b.scan === x[6])).map(([f, title, author, year, pages, mb, n]) => ({ f, title, author, year, pages, id: n, src: src(n) }));
 M.books = M.books.filter(b => !ids.has(b.id)); const at = M.books.findIndex(b => b.id === 'kaccayana-shadakara'), nr = () => M.books.findIndex(b => b.id === 'nipataratanakara') + 1; M.books.splice(at, 0, made[0], made[1]); M.books.splice(nr(), 0, made[2]); M.books.push(made[3]);
 for (const b of ocrBooks) FB[b.f] = [...(FB[b.f] || []), b.id]; M.books.push(...ocrBooks);
 M.books.forEach(b => { b.f = (Object.entries(FB).find(x => x[1].includes(b.id)) || [])[0]; if (!b.f) throw new Error('ෆෝල්ඩරයක් නැත: ' + b.id); });
