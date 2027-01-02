@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), DIR = path.join(__dirname, '..
 require('../../js/pothgula.js'); const P = globalThis.Pothgula;
 P.setLoader(async f => { const b = await fs.promises.readFile(path.join(DIR, f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); }); P.setSinhala(D.sinhala);
 const V = require('../../js/vivarana.js'), VD = path.join(__dirname, '../../data/24_vivarana'); V.setLoader(async f => { const b = await fs.promises.readFile(path.join(VD, f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); });
-const cite = b => `${b.title} — ${[b.author, b.year].filter(Boolean).join(', ')}`, clean = t => t.replace(/\u0002/g, '- ');
+const cite = b => [b.title, [b.author, b.year].filter(Boolean).join(', ')].filter(Boolean).join(' — '), scan = x => `- ${cite(x)} (පිටු ${x.pages}): ${x.src}`, SCAN = 'OCR PDF ලෙස පමණක් ඇති පොත් (පාඨය මේ දත්තවල නැත; tipitaka.lk හි කියවිය හැක)', clean = t => t.replace(/\u0002/g, '- ');
 const nameOf = n => { const e = D.load().byId.get('sutta:' + n); return e ? e.name.replace(/\[\]\([^)]*\)/g, '') : ''; };
 async function library({ book, section, query, sutta }) {
     const M = await P.ready();
@@ -17,9 +17,10 @@ async function library({ book, section, query, sutta }) {
     if (book && !P.meta(book)) return { error: 'පොත හමු නොවීය. ඇති පොත්: ' + M.books.map(b => b.id).join(', ') };
     if (query) {
         const r = await P.search(String(query).slice(0, 120), book, 25), bk = book ? [] : P.findBooks(String(query).slice(0, 120)), named = bk.length ? `නමින් ගැළපෙන පොත්:\n${bk.map(b => `- **${b.id}**: ${cite(b)}. ${b.about}`).join('\n')}\n\n` : ''; if (!r.hits.length) return { text: named + `“${String(query).slice(0, 120)}” පොත්ගුලේ හමු නොවීය.` };
-        return { text: named + `ප්‍රතිඵල ${r.total}${r.total > r.hits.length ? ` (මුල් ${r.hits.length})` : ''}. සම්පූර්ණ පාඨයට book හා section දී නැවත කියවන්න.\n\n` + r.hits.map(h => `- **${h.book}** · ${h.title} (book: ${h.id}, section: ${h.sec})\n  ${P.snippet(h.text, r.terms)}`).join('\n') };
+        const sc = book ? [] : P.findScans(String(query).slice(0, 120)), scans = sc.length ? `${SCAN}:\n${sc.map(scan).join('\n')}\n\n` : '';
+        return { text: named + scans + `ප්‍රතිඵල ${r.total}${r.total > r.hits.length ? ` (මුල් ${r.hits.length})` : ''}. සම්පූර්ණ පාඨයට book හා section දී නැවත කියවන්න.\n\n` + r.hits.map(h => `- **${h.book}** · ${h.title} (book: ${h.id}, section: ${h.sec})\n  ${P.snippet(h.text, r.terms)}`).join('\n') };
     }
-    if (!book) return { text: '# පොත්ගුල\n\n' + M.books.map(b => `- **${b.id}**: ${cite(b)}. ${b.about} (කොටස් ${b.n})`).join('\n') };
+    if (!book) return { text: '# පොත්ගුල\n\n' + M.books.map(b => `- **${b.id}**: ${cite(b)}. ${b.about} (කොටස් ${b.n})`).join('\n') + `\n\n## ${SCAN}\n` + (M.scans || []).map(scan).join('\n') };
     const b = P.meta(book); if (section === undefined || section === '') return { text: `# ${cite(b)}\n${b.about}\n\n## පටුන (section අංක)\n` + b.toc.map((x, i) => `${'  '.repeat(x[0] - 1)}- ${i}: ${x[1]}`).join('\n') };
     const B = await P.book(book), i = Number(section); if (!Number.isInteger(i) || !B[i]) return { error: `section 0–${B.length - 1} අතර අංකයක් විය යුතුය.` };
     return { text: `# ${B[i][1]}\n${cite(b)} (section ${i}/${B.length - 1})\n\n${clean(B[i][2]) || '(මේ මාතෘකාවේ පාඨය ඊළඟ කොටස්වල ඇත)'}` };

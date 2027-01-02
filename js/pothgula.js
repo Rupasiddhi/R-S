@@ -62,7 +62,12 @@
         const r = H.filter(h => W.every(w => hit(w, h))); if (r.length) return r.map((h, i) => [h[0], W.every(w => h[1].includes(w[0]) || inId(w, h)) ? 0 : 1, i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]);
         return H.map(h => [h[0], W.map(w => (hit(w, h) ? 0 : w[0].length < 5 ? 99 : near(w[0], h[1]) <= w[0].length / 4 ? 1 : 99)).reduce((a, b) => a + b, 0)]).filter(x => x[1] < 99).sort((a, b) => a[1] - b[1]).map(x => x[0]);
     }
+    // OCR PDF නාමාවලිය (ඇප් එකේ පාඨය නැති පොත්) නමින් හා කර්තෘගෙන්
+    function findScans(q) {
+        if (!M || !M.scans) return []; const W = String(q).split(/\s+/).map(r => fold(S(r))).filter(Boolean); if (W.join('').length < 2) return [];
+        return M.scans.filter(x => { const t = fold(x.title), a = fold(`${x.author} ${x.year}`); return W.every(w => t.includes(w) || a.includes(w)); });
+    }
     // පළමු ගැළපීම අවට වචන
     function snippet(t, T) { const w = t.replace(/\*\*/g, '').split(/\s+/); let i = w.findIndex(x => norm(x).includes(T[0])); if (i < 0) i = 0; const a = Math.max(0, i - 8); return (a ? '… ' : '') + w.slice(a, i + 20).join(' ') + (i + 20 < w.length ? ' …' : ''); }
-    root.Pothgula = { ready, book, meta, part, forSutta, word, search, findBooks, snippet, norm, key, FN, all: () => M, setLoader(f) { load = f; }, setSinhala(f) { S = f; } };
+    root.Pothgula = { ready, book, meta, part, forSutta, word, search, findBooks, findScans, snippet, norm, key, FN, all: () => M, setLoader(f) { load = f; }, setSinhala(f) { S = f; } };
 })(typeof window !== 'undefined' ? window : globalThis);
