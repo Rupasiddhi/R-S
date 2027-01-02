@@ -108,6 +108,8 @@ if (SC.length !== 36 || new Set(SC.map(x => x[6])).size !== 36 || SC.some(x => !
 /* ---------- OCR පාඨය ඇති පොත් (මුද්‍රිත පිටුවකට කොටසක්). මෙහි ඇත්තේ පුරාණ කෘති හා පැරණි මුද්‍රණ පමණි; නූතන හිමිකම් ඇති, දිනය අවිනිශ්චිත (218, 182) හා OCR දුර්වල (221) පොත් scans ලෙස මුද්‍රිත පිටුවලින්ම පෙන්වයි ---------- */
 const TEXT = { 187: 'kaccayana-sannaya', 186: 'kaccayana-bheda', 1744: 'kaccayana-rupamala', 229: 'mukhamattadipani', 1767: 'mukhamattadipani-sannaya', 189: 'kaccayana-suttapatha-sanna', 193: 'kaccayana-1886', 846: 'kaccayana-vutti', 1258: 'kaccayana-1913', 987: 'balavatara-tika', 1801: 'balavatara-subodhika', 220: 'gadaladeni-sannaya', 1832: 'okandapola-sannaya', 230: 'moggallana-pancika', 233: 'moggallana-vyakarana', 231: 'pancika-pradipaya', 1694: 'padasadhana', 204: 'padasadhana-tika', 1756: 'sandhidipani', 238: 'vuttodaya-sannaya', 1765: 'vuttamala', 1982: 'vuttamalakhya', 180: 'abhidhanappadipika' };
 const one = s => s.replace(/\*{2,}/g, '*').replace(/\u200c/g, '').replace(/\s+/g, ' ').trim().replace(/^\|/, '¦'); let drop = 0, lines = 0;
+// මුද්‍රිත පිටුව සමඟ සසඳා නිවැරදි කළ OCR වැරදි: පොතේ අංකය → [PDF පිටුව, OCR පාඨය, මුද්‍රිත පාඨය]
+const OFIX = { 229: [[117, 'ඉධ ලිඞ්ග්ච', 'ඉධ ලිඞ්ගඤ්ච'], [119, 'ඉධ ලිඞ්ග්ච', 'ඉධ ලිඞ්ගඤ්ච'], [150, 'හොති, ලොපෙ කතෙ තු', 'හොති, සරලොපෙ කතෙ තු'], [293, 'පඨමග්ගහණ්ඤ්ච', 'පඨමග්ගහණඤ්ච'], [117, 'ලිඞ්ග්ච නිපච්චතෙ\n', 'ලිඞ්ගඤ්ච නිපච්චතෙ\n'], [118, 'වසද්දො අත්ථවිසෙසං', 'චසද්දො අත්ථවිසෙසං'], [119, 'විභ්ති සඤ්ඤං', 'විභත්ති සඤ්ඤං'], [151, 'නන්වමාදෙසාදි නම්පි', 'නන්වමාදෙසාදී නම්පි'], [169, 'සබ්බයොනි නං, යොනීනන්ති', 'සබ්බයොනී නං, යොනීනන්ති'], [293, 'වචනං සි්ධෙ', 'වචනං සිද්ධෙ'], [293, 'සං° වත්තනතො', 'සං වත්තනතො'], [293, 'වග්ගහණං පඨමග්ගහණනු', 'චග්ගහණං පඨමග්ගහණනු']] };
 const ocrBooks = SC.filter(x => TEXT[x[6]]).map(([f, title, author, year, pages, mb, n]) => {
     const J = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(DIR, '../pdf', n + '.ocr')))); if (J.pages.length !== pages || J.pages.some((p, i) => p.page !== i + 1)) throw new Error(`${n} පිටු ${J.pages.length}/${pages}`);
     const S = J.pages.map(p => {
@@ -116,6 +118,7 @@ const ocrBooks = SC.filter(x => TEXT[x[6]]).map(([f, title, author, year, pages,
         for (const e of p.entries) { const g = e.segments.filter(s => !s.lines.length || !s.lines.every(x => bad.has(x))).map(s => one(s.text)).filter(Boolean); if (!g.length) continue; (e.type === 'footnote' ? F : T).push(e.type === 'gatha' ? g.join('\n') : g.join(' ')); }
         return [2, 'පිටුව ' + p.page, T.join('\n') + (F.length ? '\n**පාදසටහන්**\n' + F.join('\n') : '')];
     });
+    for (const [p, a, b] of OFIX[n] || []) { if (S[p - 1][2].split(a).length !== 2) throw new Error(`OFIX ${n}/${p} ${a}`); S[p - 1][2] = S[p - 1][2].replace(a, () => b); }
     const id = TEXT[n]; fs.writeFileSync(path.join(OUT, id + '.bin'), zlib.gzipSync(JSON.stringify(S), { level: 9 })); ids.add(id);
     return { id, title, author, year, about: `මුද්‍රිත පිටු ${pages}ක්. OCR පාඨය පිටුවෙන් පිටුවට; මුද්‍රිත පිටුවද සමඟම බැලිය හැක.`, kind: 'ocr', ocr: n, n: S.length, src: src(n), f };
 });

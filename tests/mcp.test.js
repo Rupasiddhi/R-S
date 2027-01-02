@@ -55,13 +55,13 @@ for (const [w, xs] of [['තිණ්ණො', ['ත~ර්~ + [ත → ඉණ්
     for (const w of ['උපවධු', 'මහද්ධනං', 'අනාසවො', 'නිබ්බානං', 'පාචරියො', 'අන්තොසමාපත්ති', 'පුබ්බණ්හො', 'සහස්සථාමධනු', 'ඩංසමකසං', 'සුකසාලිකං']) assert(samasaSadhana(DB, w), w);
     assert(samasaSadhana(DB, 'අජ්ජවං').item.sub_khanda_id === '03b_taddhita_bhava_sadhana');
 }
-// රූ. 1–59 (සන්ධි කාණ්ඩය) ෂඩාකාරය: අංග හයම, සෑම කොටසකම මූලාශ්‍රය; උපුටන ඒ ග්‍රන්ථවල අකුරෙන් අකුර තිබිය යුතුයි
+// රූ. 1–74 (සන්ධි කාණ්ඩය හා නාම කාණ්ඩයේ මුල) ෂඩාකාරය: අංග හයම, සෑම කොටසකම මූලාශ්‍රය; උපුටන ඒ ග්‍රන්ථවල අකුරෙන් අකුර තිබිය යුතුයි
 {
     const nz = s => s.replace(/<[^>]+>|\[පි\. \d+\]|\[\d+\]|\(\d+\)/g, '').replace(/[^\u0d80-\u0df3]/g, ''), w = D.load().w;
-    const bin = b => nz(JSON.parse(require('zlib').gunzipSync(require('fs').readFileSync(require('path').join(__dirname, '../data/23_pothgula', b + '.bin')))).map(x => x[2]).join(''));
-    const all = Array.from({ length: 59 }, (_, i) => i + 1).map(n => D.load().byId.get('sutta:' + n).r), ksv = bin('kaccayana-shadakara');
-    const book = { 'කාත්‍යායන ෂඩාකාර වර්ණනාව': ksv, 'තත්වදීපිකාව': bin('tatvadipika'), 'බාලාවතාර පුච්ඡාවිස්සජ්ජනය': bin('balavatara-puccha'), 'මහාරූපසිද්ධිටීකා': nz(JSON.stringify(w.SandhiTika)), 'රූපසිද්ධි වෘත්තිය': nz(all.map(r => r.vutti).join('')) };
-    let n = 0;
+    const bin = (b, cut) => nz(JSON.parse(require('zlib').gunzipSync(require('fs').readFileSync(require('path').join(__dirname, '../data/23_pothgula', b + '.bin')))).map(x => (cut ? x[2].split('\n**පාදසටහන්**')[0] : x[2])).join(''));
+    const all = Array.from({ length: 74 }, (_, i) => i + 1).map(n => D.load().byId.get('sutta:' + n).r), ksv = bin('kaccayana-shadakara');
+    const book = { 'කාත්‍යායන ෂඩාකාර වර්ණනාව': ksv, 'තත්වදීපිකාව': bin('tatvadipika'), 'බාලාවතාර පුච්ඡාවිස්සජ්ජනය': bin('balavatara-puccha'), 'මහාරූපසිද්ධිටීකා': nz(JSON.stringify([w.SandhiTika, w.NamaTika])), 'මුඛමත්තදීපනී (න්‍යාසය)': bin('mukhamattadipani', true), 'රූපසිද්ධි වෘත්තිය': nz(Object.values(w.SuttaDatabase).flat().map(r => r.vutti || '').join('')) };
+    let n = 0; const ny = new Set();
     for (const r of all) {
         const s = r.shadakara, id = 'රූ. ' + r.sutta_number, t = call('rs_sutta', { number: String(r.sutta_number), parts: ['shadakara'] }).content[0].text;
         assert.deepStrictEqual(Object.keys(s), ['sambandha', 'pada', 'padattha', 'padaviggaha', 'chodana', 'parihara'], id);
@@ -70,10 +70,11 @@ for (const [w, xs] of [['තිණ්ණො', ['ත~ර්~ + [ත → ඉණ්
             for (const f of ['l', 'sinhala', 'grantha', 'sutraya', 'pituwa', 'mudrana', 'warga']) assert(d[f], id + k + f);
             const src = /^සෘජු/.test(d.warga) ? book[d.grantha] : /කාත්‍යායන/.test(d.warga) ? ksv : null;
             if (/^සෘජු/.test(d.warga)) assert(src, d.grantha);
+            if (r.sutta_number >= 60 && /න්‍යාසය/.test(d.grantha)) { assert(/^\d+(–\d+)?$/.test(d.pituwa) && /1910/.test(d.mudrana), id + ' න්‍යාස පිටුව'); ny.add(+r.sutta_number); }
             if (src) for (const p of (d.pali || d.sinhala).split(/…|\(\d+\)|(?<=[.;?–]) /).map(nz).filter(Boolean)) { assert(src.includes(p), id + ' ' + d.grantha + ': ' + p); n++; }
         }
     }
-    assert(n > 1500, String(n));
+    assert(n > 1500, String(n)); assert.strictEqual(ny.size, 15); // රූ. 60–74 සියල්ලටම න්‍යාසය
 }
 // ‘පදං’ අංගය සෑම සූත්‍රයකම පද බෙදීමෙන් හා නිවැරදි පද ගණනින් ඇරඹේ: (අත්ථො + අක්ඛරසඤ්ඤාතො) පද - 2
 {
@@ -90,7 +91,7 @@ for (const [w, xs] of [['තිණ්ණො', ['ත~ර්~ + [ත → ඉණ්
         n++;
     }
     assert.strictEqual(n, 423);
-    assert(call('rs_sutta', { number: '15', parts: ['shadakara'] }).content[0].text.includes('(වා + පරො + අසරූපා)** පද - 3\n') && /පදය:\*\* \*\*\([^()]+\)\*\* පද - \d\n/.test(call('rs_sutta', { number: '61', parts: ['shadakara'] }).content[0].text));
+    assert(call('rs_sutta', { number: '15', parts: ['shadakara'] }).content[0].text.includes('(වා + පරො + අසරූපා)** පද - 3\n') && /පදය:\*\* \*\*\([^()]+\)\*\* පද - \d\n/.test(call('rs_sutta', { number: '75', parts: ['shadakara'] }).content[0].text));
 }
 // රූ. 1: වෘත්ති ගාථාව වෙන් පේළිවල, අංග පහේ අධෝලිපිය සන්නය සමඟ
 {
