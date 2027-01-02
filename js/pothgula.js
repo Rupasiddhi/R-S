@@ -51,7 +51,18 @@
         }
         return { total, hits: hits.map((h, i) => [h, i]).sort((a, b) => b[0].s - a[0].s || a[1] - b[1]).slice(0, limit).map(x => x[0]), terms: T };
     }
+    /* ---------- පොතේ නමින් සෙවීම: නම, කර්තෘ, වර්ෂය, id. දීර්ඝ/කෙටි, ණ/න, ළ/ල, ශ/ෂ/ස, මහප්‍රාණ නොසලකයි; ගැළපීමක් නැතිනම් අකුරු කිහිපයක වෙනස්කම්ද ඉඩ දෙයි ---------- */
+    const SAME = { ණ: 'න', ළ: 'ල', ශ: 'ස', ෂ: 'ස', ඛ: 'ක', ඝ: 'ග', ඡ: 'ච', ඣ: 'ජ', ඨ: 'ට', ඪ: 'ඩ', ථ: 'ත', ධ: 'ද', ඵ: 'ප', භ: 'බ', ආ: 'අ', ඊ: 'ඉ', ඌ: 'උ', 'ී': 'ි', 'ූ': 'ු', 'ෛ': 'ෙ', 'ෞ': 'ො', 'ා': '' };
+    const fold = t => key(t).replace(/[ඤඞඳඟඬඹ]/g, c => ({ ඤ: 'න', ඞ: 'න', ඳ: 'න්ද', ඟ: 'න්ග', ඬ: 'න්ඩ', ඹ: 'ම්බ' }[c])).replace(/[ං]/g, 'න්').replace(/./gu, c => (c in SAME ? SAME[c] : c)).replace(/ම්(?=[ක-න])/g, 'න්');
+    // t තුළ w ට ආසන්නතම කොටසේ වෙනස (අකුරු ගණන)
+    function near(w, t) { let a = new Array(t.length + 1).fill(0); for (let i = 1; i <= w.length; i++) { const b = [i]; for (let j = 1; j <= t.length; j++) b[j] = Math.min(a[j] + 1, b[j - 1] + 1, a[j - 1] + (w[i - 1] === t[j - 1] ? 0 : 1)); a = b; } return Math.min(...a); }
+    function findBooks(q) {
+        if (!M) return []; const raw = String(q).toLowerCase().split(/\s+/).filter(Boolean), W = raw.map(r => [fold(S(r)), r.replace(/[^a-z0-9]/g, '')]).filter(w => w[0] || w[1]); if (!W.length || W.map(w => w[0]).join('').length < 2) return [];
+        const H = M.books.map(b => [b, fold(b.title), fold(`${b.author} ${b.year}`), b.id.replace(/-/g, '')]), inId = (w, h) => w[1].length > 2 && h[3].includes(w[1]), hit = (w, h) => h[1].includes(w[0]) || h[2].includes(w[0]) || inId(w, h);
+        const r = H.filter(h => W.every(w => hit(w, h))); if (r.length) return r.map((h, i) => [h[0], W.every(w => h[1].includes(w[0]) || inId(w, h)) ? 0 : 1, i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]);
+        return H.map(h => [h[0], W.map(w => (hit(w, h) ? 0 : w[0].length < 5 ? 99 : near(w[0], h[1]) <= w[0].length / 4 ? 1 : 99)).reduce((a, b) => a + b, 0)]).filter(x => x[1] < 99).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+    }
     // පළමු ගැළපීම අවට වචන
     function snippet(t, T) { const w = t.replace(/\*\*/g, '').split(/\s+/); let i = w.findIndex(x => norm(x).includes(T[0])); if (i < 0) i = 0; const a = Math.max(0, i - 8); return (a ? '… ' : '') + w.slice(a, i + 20).join(' ') + (i + 20 < w.length ? ' …' : ''); }
-    root.Pothgula = { ready, book, meta, part, forSutta, word, search, snippet, norm, key, FN, all: () => M, setLoader(f) { load = f; }, setSinhala(f) { S = f; } };
+    root.Pothgula = { ready, book, meta, part, forSutta, word, search, findBooks, snippet, norm, key, FN, all: () => M, setLoader(f) { load = f; }, setSinhala(f) { S = f; } };
 })(typeof window !== 'undefined' ? window : globalThis);

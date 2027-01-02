@@ -94,7 +94,7 @@ MCP ලිපිනය ⇒ MCP address
 ශබ්දකෝෂය ⇒ Glossary
 ව්‍යාකරණ සද්දසින්ධු — පාරිභාෂික පද ⇒ Vyākaraṇa Saddasindhu — technical terms (in Sinhala)
 පොත්ගුල ⇒ Library
-පැරණි ව්‍යාකරණ හා සන්න ග්‍රන්ථ 11ක් ⇒ 11 old grammars and sannas (in Sinhala / Pāḷi)
+පැරණි ව්‍යාකරණ හා සන්න ග්‍රන්ථ 12ක් ⇒ 12 old grammars and sannas (in Sinhala / Pāḷi)
 මූලාශ්‍ර ⇒ Sources
 මේ ඇප් එකට පදනම් වූ ග්‍රන්ථ ⇒ The books this app is based on
 හැඳින්වීම ⇒ introduction

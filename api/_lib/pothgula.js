@@ -16,8 +16,8 @@ async function library({ book, section, query, sutta }) {
     }
     if (book && !P.meta(book)) return { error: 'පොත හමු නොවීය. ඇති පොත්: ' + M.books.map(b => b.id).join(', ') };
     if (query) {
-        const r = await P.search(String(query).slice(0, 120), book, 25); if (!r.hits.length) return { text: `“${String(query).slice(0, 120)}” පොත්ගුලේ හමු නොවීය.` };
-        return { text: `ප්‍රතිඵල ${r.total}${r.total > r.hits.length ? ` (මුල් ${r.hits.length})` : ''}. සම්පූර්ණ පාඨයට book හා section දී නැවත කියවන්න.\n\n` + r.hits.map(h => `- **${h.book}** · ${h.title} (book: ${h.id}, section: ${h.sec})\n  ${P.snippet(h.text, r.terms)}`).join('\n') };
+        const r = await P.search(String(query).slice(0, 120), book, 25), bk = book ? [] : P.findBooks(String(query).slice(0, 120)), named = bk.length ? `නමින් ගැළපෙන පොත්:\n${bk.map(b => `- **${b.id}**: ${cite(b)}. ${b.about}`).join('\n')}\n\n` : ''; if (!r.hits.length) return { text: named + `“${String(query).slice(0, 120)}” පොත්ගුලේ හමු නොවීය.` };
+        return { text: named + `ප්‍රතිඵල ${r.total}${r.total > r.hits.length ? ` (මුල් ${r.hits.length})` : ''}. සම්පූර්ණ පාඨයට book හා section දී නැවත කියවන්න.\n\n` + r.hits.map(h => `- **${h.book}** · ${h.title} (book: ${h.id}, section: ${h.sec})\n  ${P.snippet(h.text, r.terms)}`).join('\n') };
     }
     if (!book) return { text: '# පොත්ගුල\n\n' + M.books.map(b => `- **${b.id}**: ${cite(b)}. ${b.about} (කොටස් ${b.n})`).join('\n') };
     const b = P.meta(book); if (section === undefined || section === '') return { text: `# ${cite(b)}\n${b.about}\n\n## පටුන (section අංක)\n` + b.toc.map((x, i) => `${'  '.repeat(x[0] - 1)}- ${i}: ${x[1]}`).join('\n') };

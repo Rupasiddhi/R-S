@@ -25,11 +25,18 @@
 
     /* ---------- පිටු ---------- */
     const cite = b => [b.author, b.year].filter(Boolean).map(esc).join(' · ');
-    const searchBox = () => { const b = ST.book && P.meta(ST.book); return `<form class="pg-search" role="search"><input type="search" id="pgQ" value="${esc(ST.q)}" placeholder="${b ? 'මේ පොතේ සොයන්න' : 'සියලු පොත්වල සොයන්න'} (සිංහල හෝ roman)" aria-label="පොත්වල සොයන්න" autocomplete="off"><button type="submit">සොයන්න</button></form>`; };
+    const searchBox = () => { const b = ST.book && P.meta(ST.book); return `<form class="pg-search" role="search"><input type="search" id="pgQ" value="${esc(ST.q)}" placeholder="${b ? 'මේ පොතේ සොයන්න' : 'පොතේ නම හෝ පොත්වල ඇති වචනයක්'} (සිංහල හෝ roman)" aria-label="${b ? 'මේ පොතේ සොයන්න' : 'පොත් නම් හා පොත්වල පාඨය සොයන්න'}" autocomplete="off"><button type="submit">සොයන්න</button></form>`; };
     const crumb = (...x) => `<nav class="pg-crumb" aria-label="ස්ථානය"><button type="button" data-pg="home">පොත්ගුල</button>${x.join('')}</nav>`;
+    const card = b => `<button type="button" class="pg-book" data-pg="book" data-b="${b.id}"><strong>${esc(b.title)}</strong><small>${cite(b)}</small><span>${esc(b.about)}</span></button>`;
+    const booksHtml = L => (L.length ? `<section class="pg-group pg-found"><h3>පොත් ${L.length}</h3><div class="pg-books">${L.map(card).join('')}</div></section>` : '');
+    // ලියද්දීම පොත් ලැයිස්තුව නමින් පෙරීම; ගැළපෙන පොතක් නැතිනම් සියල්ල පෙන්වයි (සෙවීමෙන් පාඨය බැලේ)
+    function filterBooks(q) {
+        const ids = new Set(P.findBooks(q).map(b => b.id)), g = el('viewPothgulaPanel').querySelectorAll('.pg-group:not(.pg-found)'), on = ids.size > 0;
+        g.forEach(s => { let n = 0; s.querySelectorAll('.pg-book').forEach(c => { c.hidden = on && !ids.has(c.dataset.b); if (!c.hidden) n++; }); s.hidden = !n; });
+    }
     function homeHtml() {
         const M = P.all(); return `<div class="panel-card pg-head"><h2>පොත්ගුල</h2><p class="pg-hint">ව්‍යාකරණ, නිරුක්ති හා සන්න ග්‍රන්ථ ${M.books.length}ක්. රූපසිද්ධි සූත්‍ර ${Object.keys(M.sutta).length}ක් මේ පොත්වල අදාළ තැන්වලට සම්බන්ධ කර ඇත; ඒවා සූත්‍ර පිටුවේම බලන්න.</p>${searchBox()}</div>
-            ${KIND.map(([k, t]) => `<section class="pg-group"><h3>${t}</h3><div class="pg-books">${M.books.filter(b => b.kind === k).map(b => `<button type="button" class="pg-book" data-pg="book" data-b="${b.id}"><strong>${esc(b.title)}</strong><small>${cite(b)}</small><span>${esc(b.about)}</span></button>`).join('')}</div></section>`).join('')}`;
+            ${KIND.map(([k, t]) => `<section class="pg-group"><h3>${t}</h3><div class="pg-books">${M.books.filter(b => b.kind === k).map(card).join('')}</div></section>`).join('')}`;
     }
     function bookHtml(b) {
         const row = (x, i) => `<button type="button" class="pg-t${x[0]}" data-pg="sec" data-s="${i}">${esc(x[1])}</button>`, tiles = b.kind === 'dict';
@@ -46,7 +53,7 @@
         const my = ++seq, p = el('viewPothgulaPanel'); if (!p.innerHTML) p.innerHTML = '<div class="panel-card pg-hint" role="status">පොත්ගුල පූරණය වේ…</div>';
         try {
             await P.ready(); if (my !== seq) return; const b = ST.book && P.meta(ST.book);
-            if (ST.q && ST.sec < 0) { p.innerHTML = (b ? bookHtml(b).split('<div class="panel-card"><h3')[0] : homeHtml().split('<section')[0]) + '<div class="panel-card pg-hint" role="status">සොයමින්…</div>'; const r = await P.search(ST.q, ST.book); if (my !== seq) return; p.lastElementChild.outerHTML = hitsHtml(r); return; }
+            if (ST.q && ST.sec < 0) { p.innerHTML = (b ? bookHtml(b).split('<div class="panel-card"><h3')[0] : homeHtml().split('<section')[0] + booksHtml(P.findBooks(ST.q))) + '<div class="panel-card pg-hint" role="status">සොයමින්…</div>'; const r = await P.search(ST.q, ST.book); if (my !== seq) return; p.lastElementChild.outerHTML = hitsHtml(r); return; }
             if (!b) p.innerHTML = homeHtml(); else if (ST.sec < 0) p.innerHTML = bookHtml(b);
             else { const B = await P.book(b.id); if (my !== seq) return; ST.sec = Math.min(ST.sec, B.length - 1); p.innerHTML = secHtml(b, B, ST.q ? P.norm(window.PadaEngine ? PadaEngine.toSinhala(ST.q) : ST.q).split(' ') : null); const at = p.querySelector('.pg-at'); if (at) { at.scrollIntoView({ block: 'center' }); return; } }
         } catch (e) { console.error(e); if (my === seq) p.innerHTML = crumb() + `<div class="panel-card">${ERR}</div>`; }
@@ -87,6 +94,7 @@
         const b = el('btnPothgula'), p = el('viewPothgulaPanel'); b.addEventListener('click', e => { e.stopPropagation(); window.showPothgula(); });
         p.addEventListener('click', e => { const c = e.target.closest('[data-pg]'); if (!c) return; const d = c.dataset, k = d.pg;
             window.showPothgula(k === 'home' ? {} : k === 'book' ? { b: d.b } : k === 'sec' ? { b: ST.book, s: +d.s } : { b: d.b, s: +d.s, l: +d.l, q: ST.q }); });
+        p.addEventListener('input', e => { if (e.target.id === 'pgQ' && !ST.book) filterBooks(e.target.value); });
         p.addEventListener('submit', e => { e.preventDefault(); const q = el('pgQ').value.trim(); window.showPothgula(Object.assign(ST.book ? { b: ST.book } : {}, q ? { q } : {})); });
     });
 })();
