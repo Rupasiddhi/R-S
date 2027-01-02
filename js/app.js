@@ -1008,6 +1008,8 @@ window.addEventListener('popstate', (e) => {
             if (typeof showSources === 'function') showSources({ noHistory: true });
         } else if (st.pothgula) {
             if (typeof showPothgula === 'function') showPothgula(st.pothgula, { noHistory: true });
+        } else if (st.aruta) {
+            if (typeof showAruta === 'function') showAruta(st.aruta === 1 ? '' : st.aruta, { noHistory: true });
         } else if (st.vakya) {
             if (typeof showVakya === 'function') showVakya(st.vakya === 1 ? '' : st.vakya, { noHistory: true });
         } else if (st.vutta) {

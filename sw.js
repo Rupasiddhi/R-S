@@ -171,6 +171,8 @@ const ASSETS_TO_CACHE = [
   './js/nama.js',
   './js/gatha-pada.js',
   './js/pothgula-view.js',
+  './js/aruta.js',
+  './js/aruta-view.js',
   './data/23_pothgula/index.json',
   './js/pali-sinhala.js',
   './js/pali-myanmar.js',

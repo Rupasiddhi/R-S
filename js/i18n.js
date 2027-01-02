@@ -5,7 +5,7 @@
 window.I18n = (function () {
     'use strict';
     const KEY = 'rsLang', root = document.documentElement, SI = /[\u0d80-\u0dff]/;
-    const SKIP = '#viewSuttaPanel, #viewSourcesPanel, #viewPothgulaPanel, #viewKosaPanel, #langPick, .search-results, script, style, textarea, [data-noi18n], [lang="my"], body [lang="si"]';
+    const SKIP = '#viewSuttaPanel, #viewSourcesPanel, #viewPothgulaPanel, #viewArutaPanel, #viewKosaPanel, #langPick, .search-results, script, style, textarea, [data-noi18n], [lang="my"], body [lang="si"]';
     const ATTR = ['title', 'placeholder', 'aria-label', 'label', 'alt', 'data-h'];
     let lang = ''; try { lang = localStorage.getItem(KEY) || ''; } catch (e) { /* ගබඩාව නැත */ }
     if (lang !== 'en' && lang !== 'si') lang = '';
