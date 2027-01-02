@@ -83,6 +83,29 @@
     margin: 0 0 0.8rem 0;
 }
 
+.sanna-vutti-gatha {
+    width: fit-content;
+    max-width: 100%;
+    margin: 1rem auto;
+    padding-left: 1rem;
+    border-left: 3px solid var(--theme-accent, #C59B27);
+    text-align: left;
+}
+
+.sanna-fn-ref a { color: var(--theme-primary); font-weight: 700; text-decoration: none; padding: 0 0.2rem; }
+
+.sanna-fn {
+    margin-top: 0.9rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--border-soft, #E5E5EA);
+    font-size: 0.9rem;
+    line-height: 1.75;
+}
+
+.sanna-fn-item { display: flex; gap: 0.4rem; }
+.sanna-fn-item p { margin: 0 0 0.5rem 0; }
+.sanna-fn-item strong { color: var(--theme-primary); }
+
 .sanna-sanna-divider {
     border: 0;
     border-top: 1px dashed #E5E5EA;

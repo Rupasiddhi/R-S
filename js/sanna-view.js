@@ -13,6 +13,21 @@ function parseSannaMarkdownBold(text) {
     return text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
 }
 
+// වෘත්තිය: හිස් පේළියකින් වෙන් වූ, පේළි කිහිපයක කොටස ගාථාවකි
+function renderSannaVutti(text) {
+    return text.split('\n\n').map(b => b.includes('\n')
+        ? `<p class="sanna-vutti-text sanna-vutti-gatha">${b.split('\n').join('<br>')}</p>`
+        : `<p class="sanna-vutti-text">${b}</p>`).join('');
+}
+
+// සන්නයේ අධෝලිපි: `after` පාඨයට පසුව අංකය, සන්නයට යටින් විස්තරය
+function renderSannaWithNotes(text, notes) {
+    let html = parseSannaMarkdownBold(text);
+    (notes || []).forEach((n, i) => { html = html.replace(n.after, m => `${m}<sup class="sanna-fn-ref"><a href="#sanna-fn-${i + 1}" id="sanna-fnref-${i + 1}" onclick="document.getElementById('sanna-fn-${i + 1}').scrollIntoView({ behavior: 'smooth', block: 'center' }); return false;">${i + 1}</a></sup>`); });
+    return `<p class="sanna-sanna-text">${html}</p>` + ((notes || []).length ? `
+        <div class="sanna-fn"><span class="vutti-label">අධෝලිපි:</span>${notes.map((n, i) => `<div class="sanna-fn-item" id="sanna-fn-${i + 1}"><sup>${i + 1}</sup><div>${n.paras.map(p => `<p>${parseSannaMarkdownBold(p)}</p>`).join('')}</div></div>`).join('')}</div>` : '');
+}
+
 // ලෝපය, ආදේශ සහ ඊතල හැඩගැස්වීම
 function formatSannaFormula(text, rule) {
     if (!text) return '';
@@ -310,7 +325,7 @@ function renderSannaWorkspace(suttaData, targetContainerId = 'viewSuttaPanel') {
                 <div class="sanna-vutti-box">
                     ${suttaData.vutti ? `
                         <span class="vutti-label">සූත්‍ර වෘත්තිය (පාළි):</span>
-                        <p class="sanna-vutti-text">${suttaData.vutti}</p>
+                        ${renderSannaVutti(suttaData.vutti)}
                     ` : ''}
 
                     ${suttaData.vutti_meaning ? `
@@ -325,7 +340,7 @@ function renderSannaWorkspace(suttaData, targetContainerId = 'viewSuttaPanel') {
                     ${suttaData.vutti_sanna ? `
                         <span class="vutti-label">වෘත්තියේ පදයෙන් පද සන්නය:</span>
                         <div class="sanna-vutti-sanna-box">
-                            <p class="sanna-sanna-text">${parseSannaMarkdownBold(suttaData.vutti_sanna)}</p>
+                            ${renderSannaWithNotes(suttaData.vutti_sanna, suttaData.vutti_sanna_notes)}
                         </div>
                     ` : ''}
                 </div>

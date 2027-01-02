@@ -120,13 +120,13 @@ function searchEffectiveQuery(raw) {
 
 /* ---------- Index ---------- */
 const SEARCH_FIELD_LABELS = {
-    sutta_meaning: 'අර්ථය', meaning: 'අර්ථය', vutti: 'වෘත්තිය', vutti_meaning: 'වෘත්තියේ තේරුම', vutti_sanna: 'සන්නය', sutta_type: 'සූත්‍ර වර්ගය',
+    sutta_meaning: 'අර්ථය', meaning: 'අර්ථය', vutti: 'වෘත්තිය', vutti_meaning: 'වෘත්තියේ තේරුම', vutti_sanna: 'සන්නය', vutti_sanna_notes: 'සන්නයේ අධෝලිපිය', sutta_type: 'සූත්‍ර වර්ගය',
     pada_cheda: 'පදච්ඡේදය', anuvattana: 'අනුවර්තනය', extended_commentary: 'විස්තරය', formed_words: 'සෑදෙන පද',
     counter_examples: 'ප්‍රත්‍යුදාහරණ', similar_words: 'සමාන පද', notes: 'සටහන්',
     sambandha: 'සම්බන්ධ', pada: 'පද', padattha: 'පදත්ථ', padaviggaha: 'පදවිග්ගහ', chodana: 'චොදනා', parihara: 'පරිහාර',
     sambandha_pali: 'සම්බන්ධ', pada_pali: 'පද', padattha_pali: 'පදත්ථ', padaviggaha_pali: 'පදවිග්ගහ', chodana_pali: 'චොදනා', parihara_pali: 'පරිහාර'
 };
-const SEARCH_SKIP_KEYS = new Set(['sutta_number', 'sub_khanda_id', 'sub_khanda_name', 'khanda_badge', 'sutta_name', 'sutta', 'id', 'word', 'verb', 'ending', 'linga', 'group_key', 'sandhi_group', 'sandhi', 'hide_declension', 'derivations', 'examples', 'declension', 'stem_steps', 'steps', 'stem', 'is_intro', 'is_appendix', 'key', 'rule', 'formula']);
+const SEARCH_SKIP_KEYS = new Set(['sutta_number', 'sub_khanda_id', 'sub_khanda_name', 'khanda_badge', 'sutta_name', 'sutta', 'id', 'word', 'verb', 'ending', 'linga', 'group_key', 'sandhi_group', 'sandhi', 'hide_declension', 'derivations', 'examples', 'declension', 'stem_steps', 'steps', 'stem', 'is_intro', 'is_appendix', 'key', 'rule', 'formula', 'after']);
 const SEARCH_TITLE_KEYS = new Set(['sutta_meaning', 'meaning', 'sutta_type', 'pada_cheda', 'anuvattana']);
 
 function searchCollect(obj, label, out, depth) {

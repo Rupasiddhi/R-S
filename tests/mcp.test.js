@@ -36,6 +36,11 @@ for (const [w, xs] of [['කාතවෙ', ['[කර් → කා] + තවෙ'
         for (const w of ws) { const e = s.examples.find(x => x.word === w); assert(e && t.includes(w) && e.steps.every(x => x.rule) && e.steps.some(x => x.rule.startsWith(k)), n + ' ' + w); } } }
 // අතීතප්පච්චයන්ත පද (රූ. 612–635)
 for (const [w, xs] of [['තිණ්ණො', ['ත~ර්~ + [ත → ඉණ්ණ]', 'ත් + ඉණ්ණ → තිණ්ණ']], ['වුසිතවා', ['[ව → උ]ස් + ඉ + තවන්තු', 'වුසිතව් + ආ → වුසිතවා']], ['හුතාවී', ['හු + තාවී', 'හුතාවී + ~සි~']], ['දින්නො', ['භාවකම්මෙසු ත', 'කම්මනි දුතියායං ක්තො']], ['පහීනො', ['ප + හා + ඊ[ණ → න]']]]) { const t = call('rs_sadhana', { word: w }).content[0].text.replace(/\*/g, ''); for (const x of xs) assert(t.includes(x), w + ': ' + x + '\n' + t); }
+// රූ. 1: වෘත්ති ගාථාව වෙන් පේළිවල, අංග පහේ අධෝලිපිය සන්නය සමඟ
+{
+    const t = call('rs_sutta', { number: '1', parts: ['vutti', 'sanna'] }).content[0].text;
+    assert(/හිතත්ථිකො;\nඋපට්ඨහං/.test(t) && t.includes('සන්නයේ අධෝලිපිය') && t.includes('5. සක්කච්චසිප්පපටිග්ගහණ'));
+}
 assert(call('rs_sutta', { number: '999' }).isError);
 for (const [n, a] of [['search', {}], ['search', { query: 'x', khanda: 'zz' }], ['search', { query: 'x', limit: 99 }], ['rs_sutta', { number: '13', parts: ['zz'] }], ['rs_sadhana', { word: ' ' }], ['fetch', { id: 'nope' }], ['rs_guide', { zz: 1 }]]) assert(call(n, a).isError, 'දෝෂය හසු නොවීය: ' + n + JSON.stringify(a));
 for (const t of rpc('tools/list').result.tools) assert(t.title && t.annotations.title && t.annotations.readOnlyHint === true && t.name.length <= 64);

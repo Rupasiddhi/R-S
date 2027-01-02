@@ -99,6 +99,7 @@ function parts(e) {
         add('vutti', 'වුත්ති (පාළි)', text(r.vutti));
         add('vutti', 'වුත්ති තේරුම', text(r.vutti_meaning));
         add('sanna', 'වුත්ති සන්නය', text(r.vutti_sanna));
+        (r.vutti_sanna_notes || []).forEach(n => add('sanna', `සන්නයේ අධෝලිපිය (“${n.after}”)`, n.paras.map(text).join('\n')));
     }
     const s = r.shadakara;
     if (s) add('shadakara', 'ෂඩාකාරය', ANGA.map(([k, t]) => (s[k + '_pali'] || s[k]) && `**${t}:** ${[s[k + '_pali'], s[k]].filter(Boolean).map(text).join('\n  [සිංහල] ')}`).filter(Boolean).join('\n'));
