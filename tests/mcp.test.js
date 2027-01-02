@@ -45,6 +45,47 @@ for (const [w, xs] of [['තිණ්ණො', ['ත~ර්~ + [ත → ඉණ්
     assert.deepStrictEqual(ruleNumbers(DB, 'තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස.'), [332, 333]);
     assert.deepStrictEqual(ruleNumbers(DB, 'සරලොපොමාදෙසප්පච්චයාදිම්හි සරලොපෙ තු පකති.'), [67]);
     assert(samasaSadhana(DB, 'බුද්ධො අසි') === null);
+    // රූ. 330–360 සෑදෙන පද: පොතේ සූත්‍ර නාමයක් නැති නීතියක් නොතිබිය යුතුයි; අවසන් පියවර පදයට සමානයි
+    for (const k in DB) if (/^0\db_samasa_/.test(k)) for (const e of DB[k].filter(x => x.arranged)) { const ss = [...e.stem_steps, ...e.derivations[0].steps]; assert(ss.at(-1).formula.replace(/ \+ ~(සි|යො)~$/, '') === e.word, e.word); assert(ss.every(s => s.rule && s.formula && !/undefined/.test(s.formula)), e.word); }
+    for (const w of ['උපවධු', 'මහද්ධනං', 'අනාසවො', 'නිබ්බානං', 'පාචරියො', 'අන්තොසමාපත්ති', 'පුබ්බණ්හො', 'සහස්සථාමධනු', 'ඩංසමකසං', 'සුකසාලිකං']) assert(samasaSadhana(DB, w), w);
+    assert(samasaSadhana(DB, 'අජ්ජවං').item.sub_khanda_id === '03b_taddhita_bhava_sadhana');
+}
+// රූ. 1–11 ෂඩාකාරය: අංග හයම, සෑම කොටසකම මූලාශ්‍රය; උපුටන ඒ ග්‍රන්ථවල අකුරෙන් අකුර තිබිය යුතුයි
+{
+    const nz = s => s.replace(/<[^>]+>|\[පි\. \d+\]|\[\d+\]|\(\d+\)/g, '').replace(/[^\u0d80-\u0df3]/g, ''), w = D.load().w;
+    const bin = b => nz(JSON.parse(require('zlib').gunzipSync(require('fs').readFileSync(require('path').join(__dirname, '../data/23_pothgula', b + '.bin')))).map(x => x[2]).join(''));
+    const all = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(n => D.load().byId.get('sutta:' + n).r), ksv = bin('kaccayana-shadakara');
+    const book = { 'කාත්‍යායන ෂඩාකාර වර්ණනාව': ksv, 'තත්වදීපිකාව': bin('tatvadipika'), 'බාලාවතාර පුච්ඡාවිස්සජ්ජනය': bin('balavatara-puccha'), 'මහාරූපසිද්ධිටීකා': nz(JSON.stringify(w.SandhiTika)), 'රූපසිද්ධි වෘත්තිය': nz(all.map(r => r.vutti).join('')) };
+    let n = 0;
+    for (const r of all) {
+        const s = r.shadakara, id = 'රූ. ' + r.sutta_number, t = call('rs_sutta', { number: String(r.sutta_number), parts: ['shadakara'] }).content[0].text;
+        assert.deepStrictEqual(Object.keys(s), ['sambandha', 'pada', 'padattha', 'padaviggaha', 'chodana', 'parihara'], id);
+        assert(s.chodana.length && s.chodana.length === s.parihara.length && /මුද්‍රණය:/.test(t) && !/undefined|\[object/.test(t), id);
+        for (const k in s) for (const d of s[k]) {
+            for (const f of ['l', 'sinhala', 'grantha', 'sutraya', 'pituwa', 'mudrana', 'warga']) assert(d[f], id + k + f);
+            const src = /^සෘජු/.test(d.warga) ? book[d.grantha] : /කාත්‍යායන/.test(d.warga) ? ksv : null;
+            if (/^සෘජු/.test(d.warga)) assert(src, d.grantha);
+            if (src) for (const p of (d.pali || d.sinhala).split(/…|\(\d+\)|(?<=[.;?–]) /).map(nz).filter(Boolean)) { assert(src.includes(p), id + ' ' + d.grantha + ': ' + p); n++; }
+        }
+    }
+    assert(n > 300, String(n));
+}
+// ‘පදං’ අංගය සෑම සූත්‍රයකම පද බෙදීමෙන් හා නිවැරදි පද ගණනින් ඇරඹේ: (අත්ථො + අක්ඛරසඤ්ඤාතො) පද - 2
+{
+    let n = 0;
+    const count = { 347: 3, 349: 2, 364: 6, 376: 8, 398: 6, 410: 4, 413: 8, 415: 7, 416: 4, 423: 3 };    // සන්නයේ / තත්වදීපිකාවේ පද ගණන
+    for (const [k, list] of Object.entries(D.load().w.SuttaDatabase)) if (!/sadhana/.test(k)) for (const r of list) {
+        const p = (r.shadakara || {}).pada; if (!p) continue;
+        const m = /^<b>\(([^()]+)\)<\/b> පද - (\d+)(<br>|$)/.exec(Array.isArray(p) ? p[0].sinhala : p);
+        assert(m && m[1].split(' + ').length === +m[2], 'රූ. ' + r.sutta_number + ' පද බෙදීම');
+        assert((Array.isArray(p) ? p[0].sinhala : p).includes(` (${m[2]}).`) && / යනු (ද )?පද/.test(Array.isArray(p) ? p[0].sinhala : p), 'රූ. ' + r.sutta_number + ' පද ගණන වාක්‍යය');
+        if (count[r.sutta_number]) assert.strictEqual(+m[2], count[r.sutta_number], 'රූ. ' + r.sutta_number);
+        const c = / පදානි\./.test(r.shadakara.pada_pali || '') && ['', '', 'ද්වෙ', 'තීණි', 'චත්තාරි', 'පඤ්ච', 'ඡ', 'සත්ත', 'අට්ඨ'][m[2]];
+        if (c) assert(r.shadakara.pada_pali.includes(c + ' පදානි'), 'රූ. ' + r.sutta_number + ' පාළි පද ගණන');
+        n++;
+    }
+    assert.strictEqual(n, 423);
+    assert(/පදය:\*\* \*\*\(වා \+ පරො \+ අසරූපා\)\*\* පද - 3\n/.test(call('rs_sutta', { number: '15', parts: ['shadakara'] }).content[0].text));
 }
 // රූ. 1: වෘත්ති ගාථාව වෙන් පේළිවල, අංග පහේ අධෝලිපිය සන්නය සමඟ
 {

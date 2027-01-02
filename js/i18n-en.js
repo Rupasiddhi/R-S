@@ -1858,3 +1858,13 @@ ChatGPT හෝ Claude ⇒ ChatGPT or Claude
 ChatGPT එකෙන් පරිවර්තනයක් ගන්නේ නම් ⇒ If you want a translation from ChatGPT
 පරිවර්තනයට වඩා හොඳ Gemini API යතුර හෝ Claude ය. ChatGPT භාවිත කරන්නේ නම්, පහත පණිවිඩය පිටපත් කර අලවා, ඊට යටින් පාළි පාඨය දමා යවන්න. ⇒ For translation, a Gemini API key or Claude is better. If you do use ChatGPT, copy the message below, paste it, add the Pāḷi text under it and send.
 `);
+
+/* ---------- ග්‍රන්ථ සාධක සහිත ෂඩාකාරය ---------- */
+RS_EN.add(`
+පිටුව: ⇒ Page:
+මුද්‍රණය: ⇒ Printed:
+තහවුරු නැත ⇒ not confirmed
+සෘජු ග්‍රන්ථ සාධකයකි ⇒ Direct quotation
+ග්‍රන්ථ ඇසුරෙන් සම්පාදිතයි ⇒ Compiled from the books
+සිංහල තේරුම මේ ඇප් එකට සකස් කළකි ⇒ Sinhala meaning prepared for this app
+`);

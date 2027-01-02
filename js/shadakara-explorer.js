@@ -15,6 +15,25 @@
         { key: 'parihara',    pali: 'parihara_pali',    name: 'පරිහාරො',     hint: 'පිළිතුර' }
     ];
 
+    // ග්‍රන්ථ සාධක සහිත ෂඩාකාරය: අංගයක් යටතේ එක් එක් කොටස තම මූලාශ්‍රය සමඟ (js දත්ත: [{l, pali, sinhala, sanna, grantha, sutraya, pituwa, mudrana, warga}])
+    const cite = d => `
+                    <p class="shx-src"><b>${d.grantha}</b> · <span>${d.sutraya}</span> · <span>පිටුව:</span> <span>${d.pituwa}</span> · <span>මුද්‍රණය:</span> <span>${d.mudrana}</span><br><span class="shx-warga${/^සෘජු/.test(d.warga) ? ' shx-direct' : ''}">${d.warga}</span> <span>${d.sanna && d.pali ? `සිංහල තේරුම: ${d.sanna}` : d.pali ? 'සිංහල තේරුම මේ ඇප් එකට සකස් කළකි' : ''}</span></p>`;
+    const cited = list => list.map(d => `
+                <section class="shx-item">
+                    <h5>${d.l}</h5>
+                    ${d.pali ? `<blockquote class="shx-pali">${d.pali}</blockquote>` : ''}
+                    <div class="shx-meaning">${d.sinhala}</div>${cite(d)}
+                </section>`).join('');
+
+    // ‘පදං’: පද බෙදීම හා ගණන මුලින්ම, ඉන්පසු පාළිය හා අනුවර්තනය — "(අත්ථො + අක්ඛරසඤ්ඤාතො) පද - 2"
+    const SPLIT = /^(<b>\([^()]+\)<\/b> පද - \d+(?:<br>[^<]+ \(\d+\)\.)?)(?:<br>)?/;
+    const plain = x => {
+        const m = SPLIT.exec(x.meaning || ''), rest = m ? x.meaning.slice(m[0].length) : x.meaning || '--';
+        return `${m ? `<div class="shx-meaning shx-split">${m[1]}</div>` : ''}
+                ${x.pali ? `<blockquote class="shx-pali">${x.pali}</blockquote>` : ''}
+                ${rest ? `<div class="shx-meaning">${rest}</div>` : ''}`;
+    };
+
     const store = {};
     let counter = 0;
 
@@ -32,8 +51,7 @@
                     <h4 class="shx-detail-title">${x.m.name}</h4>
                     <span class="shx-detail-hint">${x.m.hint}</span>
                 </div>
-                ${x.pali ? `<blockquote class="shx-pali">${x.pali}</blockquote>` : ''}
-                <div class="shx-meaning">${x.meaning || '--'}</div>
+                ${Array.isArray(x.meaning) ? cited(x.meaning) : plain(x)}
                 ${withNav ? `
                 <div class="shx-nav">
                     <button type="button" class="shx-nav-btn" ${pos === 0 ? 'disabled' : ''} onclick="shxStep(${id}, -1)">‹ පෙර ආකාරය</button>

@@ -3,12 +3,12 @@
 (function (root) {
     const norm = s => String(s || '').replace(/[\u200b-\u200d]/g, '').replace(/\s*\([^()]*\)\s*$/, '').trim();
     const key = s => norm(s).replace(/^\d+\.\s*/, '').replace(/[.\s]+/g, '');
-    const suttaKey = '4_samasa';
+    const khandaOf = id => /_taddhita_/.test(id) ? '5_taddhita' : /_kitaka_/.test(id) ? '7_kitaka' : '4_samasa';
 
     // → { word, meaning, notes, steps, final_result, item } | null
     function samasaSadhana(DB, word, sutta) {
         const w = norm(word), subs = Object.keys(DB || {}).filter(k => /^0\d+b?_samasa_/.test(k));
-        for (const k of subs.filter(k => /_sadhana$/.test(k))) {
+        for (const k of [...subs.filter(k => /_sadhana$/.test(k)), ...Object.keys(DB || {}).filter(k => /^0\d+b_(taddhita|kitaka)_.*_sadhana$/.test(k))]) {
             const item = DB[k].find(x => norm(x.word) === w);
             if (item) return { word: item.word, meaning: item.meaning, notes: item.notes || [], steps: [...(item.stem_steps || []), ...(((item.derivations || [])[0] || {}).steps || [])], final_result: item.word, item };
         }
@@ -45,7 +45,7 @@
         box.innerHTML = `<h4 class="sm-title">${o.word} — පද සාධනය</h4>${o.meaning ? `<p class="ks-hint">${o.meaning}</p>` : ''}`
             + root.renderNamaDerivationTable({ steps, final_result: o.final_result })
             + o.notes.map(x => `<p class="ps-note">• ${x}</p>`).join('')
-            + (o.item ? `<button type="button" class="ps-form-tab ks-open" onclick="navigateToSutta('${suttaKey}', '${o.item.sub_khanda_id}', ${o.item.sutta_number})">${o.word} — පද සාධන පිටුවට ▸</button>` : '');
+            + (o.item ? `<button type="button" class="ps-form-tab ks-open" onclick="navigateToSutta('${khandaOf(o.item.sub_khanda_id)}', '${o.item.sub_khanda_id}', ${o.item.sutta_number})">${o.word} — පද සාධන පිටුවට ▸</button>` : '');
         // සාධනය තිරයෙන් පහළ නම් පමණක්: එබූ පදය ඉහළට ගෙන, ඒ යටින් සාධනය පෙන්වීම
         if (box.getBoundingClientRect().top > root.innerHeight * 0.55) btn.scrollIntoView({ behavior: 'instant', block: 'start' });
     };

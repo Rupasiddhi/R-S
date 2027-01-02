@@ -10,6 +10,13 @@ const EXTRA = { '1_sandhi': 'Sandhi', '2_nama': 'Nama', '3_karaka': 'Karaka', '4
 const ANGA = [['sambandha', 'සම්බන්ධය'], ['pada', 'පදය'], ['padattha', 'පදාර්ථය'], ['padaviggaha', 'පදවිග්‍රහය'], ['chodana', 'චෝදනාව'], ['parihara', 'පරිහාරය']];
 
 /* ---------- පාඨ සැකසීම ---------- */
+// ‘පදං’ අංගයේ පද බෙදීම පාළියට පෙර: (වා + පරො + අසරූපා) පද - 3
+const splitFirst = (pali, si) => {
+    const m = /^(<b>\([^()]+\)<\/b> පද - \d+(?:<br>[^<]+ \(\d+\)\.)?)(?:<br>)?/.exec(si || '');
+    return (m ? text(m[1]) + '\n' : '') + [pali, m ? si.slice(m[0].length) : si].filter(Boolean).map(text).join('\n  [සිංහල] ');
+};
+// ග්‍රන්ථ සාධක සහිත ෂඩාකාර කොටසක්: පාළිය, සිංහල තේරුම, මූලාශ්‍රය
+const cited = d => `- ${d.l}: ${[d.pali, d.sinhala].filter(Boolean).map(text).join('\n  [සිංහල] ')}\n  (${d.grantha}, ${d.sutraya}, පිටුව: ${d.pituwa}, මුද්‍රණය: ${d.mudrana}; ${d.warga}${d.sanna ? '; සිංහලය: ' + d.sanna : d.pali ? '; සිංහලය මේ ඇප් එකට සකස් කළකි' : ''})`;
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', zwj: '\u200d', zwnj: '\u200c', '#39': "'" };
 function text(h) {                                          // HTML → සරල පාඨය (**තද අකුරු** රැකගෙන)
     if (typeof h !== 'string') return '';
@@ -102,7 +109,7 @@ function parts(e) {
         (r.vutti_sanna_notes || []).forEach(n => add('sanna', `සන්නයේ අධෝලිපිය (“${n.after}”)`, n.paras.map(text).join('\n')));
     }
     const s = r.shadakara;
-    if (s) add('shadakara', 'ෂඩාකාරය', ANGA.map(([k, t]) => (s[k + '_pali'] || s[k]) && `**${t}:** ${[s[k + '_pali'], s[k]].filter(Boolean).map(text).join('\n  [සිංහල] ')}`).filter(Boolean).join('\n'));
+    if (s) add('shadakara', 'ෂඩාකාරය', ANGA.map(([k, t]) => Array.isArray(s[k]) ? `**${t}:**\n` + s[k].map(cited).join('\n') : (s[k + '_pali'] || s[k]) && `**${t}:** ${splitFirst(s[k + '_pali'], s[k])}`).filter(Boolean).join('\n'));
     add('vutti', 'විවරණය', text(r.extended_commentary));
     const ex = (r.examples || []).concat(real ? (db.w.SandhiExtraExamples || {})[r.sutta_name] || [] : []);
     add('examples', 'සෑදුණු පද', list(r.formed_words).join('\n'));

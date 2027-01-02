@@ -588,3 +588,13 @@
     .home-meaning { font-size: 1rem; }
     .home-more-body { gap: 0.7rem; padding-top: 0.7rem; }
 }
+
+/* ග්‍රන්ථ සාධක සහිත ෂඩාකාරය: කොටස් හා මූලාශ්‍ර පේළිය */
+.shx-item + .shx-item { margin-top: 1.1rem; padding-top: 1rem; border-top: 1px dashed var(--border-soft, #E5E5EA); }
+.shx-item h5 { margin: 0 0 0.45rem; font-size: 1rem; color: var(--theme-primary, #5C1422); }
+.shx-item .shx-pali { font-weight: 400; line-height: 1.95; overflow-wrap: anywhere; }
+.shx-item .shx-pali b { font-weight: 700; }
+.shx-src { margin: 0.5rem 0 0; font-size: 0.85rem; line-height: 1.7; color: var(--text-muted, #636366); overflow-wrap: anywhere; }
+.shx-warga { display: inline-block; padding: 0 0.5rem; margin-right: 0.4rem; border: 1px dashed currentColor; border-radius: 0.6rem; }
+.shx-direct { border-style: solid; }
+.shx-split { margin-bottom: 0.6rem; }
