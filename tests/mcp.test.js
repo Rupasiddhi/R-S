@@ -54,6 +54,14 @@ for (const [w, xs] of [['තිණ්ණො', ['ත~ර්~ + [ත → ඉණ්
     for (const k in DB) if (/^0\db_samasa_/.test(k)) for (const e of DB[k].filter(x => x.arranged)) { const ss = [...e.stem_steps, ...e.derivations[0].steps]; assert(ss.at(-1).formula.replace(/ \+ ~(සි|යො)~$/, '') === e.word, e.word); assert(ss.every(s => s.rule && s.formula && !/undefined/.test(s.formula)), e.word); }
     for (const w of ['උපවධු', 'මහද්ධනං', 'අනාසවො', 'නිබ්බානං', 'පාචරියො', 'අන්තොසමාපත්ති', 'පුබ්බණ්හො', 'සහස්සථාමධනු', 'ඩංසමකසං', 'සුකසාලිකං']) assert(samasaSadhana(DB, w), w);
     assert(samasaSadhana(DB, 'අජ්ජවං').item.sub_khanda_id === '03b_taddhita_bhava_sadhana');
+    // තද්ධිත: රූ. 361, 366–372, 390, 392, 397, 411, 413 සෑදෙන සියලු පදවලට එම සූත්‍ර පිටුවේම සාධනය තිබිය යුතුයි; හුදකලා පිලි (උදා. “ණ්-ායන”) නොතිබිය යුතුයි
+    const nz = s => s.replace(/[\u200b-\u200d]/g, '');
+    for (const s of ['01_taddhita_apacca', '04_taddhita_visesa', '06_taddhita_sankhya'].flatMap(k => DB[k]).filter(s => [361, 366, 367, 368, 369, 370, 371, 372, 390, 392, 397, 411, 413].includes(s.sutta_number))) {
+        const have = s.examples.map(e => nz(e.word)), want = s.formed_words.filter(x => !/^වාක්/.test(x)).flatMap(x => x.replace(/^[^:]*: /, '').split(',')).map(x => nz(x.replace(/\([^)]*\)/, '').trim()));
+        for (const w of want) assert(have.includes(w), s.sutta_number + ' ' + w);
+        for (const e of s.examples) { assert(nz(e.final_result) === nz(e.word)); for (const x of e.steps) assert(x.rule && !/(^|[\s\-~→])[\u0dca-\u0ddf]/.test(x.formula), e.word + ' ' + x.formula); }
+    }
+    assert(DB['01b_taddhita_apacca_sadhana'].length === 51 && DB['04b_taddhita_visesa_sadhana'].length === 20 && DB['06b_taddhita_sankhya_sadhana'].length === 32);
 }
 // රූ. 1–194 (සන්ධි කාණ්ඩය හා නාම කාණ්ඩයේ මුල) ෂඩාකාරය: අංග හයම, සෑම කොටසකම මූලාශ්‍රය; උපුටන ඒ ග්‍රන්ථවල අකුරෙන් අකුර තිබිය යුතුයි
 {
