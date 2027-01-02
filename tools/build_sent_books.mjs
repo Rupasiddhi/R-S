@@ -1,4 +1,4 @@
-/* පොත්ගුල: ඇප් එකේ හිමිකරු 2027-01-02 එවූ පොත් 11 → data/23_pothgula/<id>.bin, index.json
+/* පොත්ගුල: ඇප් එකේ හිමිකරු 2027-01-02 එවූ පොත් 12 → data/23_pothgula/<id>.bin, index.json
    භාවිතය: node tools/build_sent_books.mjs <ගොනු ෆෝල්ඩරය> [id …]   (ගොනු නම් වැදගත් නැත; SHA-256 අනුව හඳුනාගනී. tools/build_pothgula.py ධාවනය කළ පසු නැවත ධාවනය කරන්න)
    පොතේ පාඨය වෙනස් නොකරයි. ගොනුවේ # මාතෘකා අනුව කොටස්; ඉතා දීර්ඝ කොටස් ඡේද අතරින් «කොටස 2, 3…» ලෙස බෙදේ (B.cut). පාදසටහන් අංක කොටස අනුව 1 සිට.
    නොගන්නේ: Word පටුන, වර්ණ සංකේත හා සංස්කාරකවරුන්ගේ සංශෝධන ලැයිස්තු. සංස්කරණ සටහන පොත මුලින්ම. */
@@ -27,6 +27,12 @@ const SPEC = [
         note: [[21, 36]], cover: [[3, 15]], body: [[183, 5443]], initial: /^සංකෙත/, initialT: 'ශබ්ද මාලාව' },
     { id: 'pali-bhashava-1-2-3', sha: '165b93f8', f: 'learn', kind: 'grammar', title: 'පාලි භාෂාව 1, 2, 3', author: 'වේරගොඩ අමරමෝලි හිමි', year: '1948', about: 'වර්ෂ තුනකට සකස් කළ පාළි පාඨමාලාව: සංඥා, සන්ධි, නාම, සමාස, ආඛ්‍යාත, කාරක, පාළියට නැගීම, ඡන්දස් හා අලංකාර, අකාරාදිය සමඟ.',
         cover: [[3, 31]], body: [[349, 9966]], sup: 'mark' },
+    // මුද්‍රිත පිටුවලින් ගත් mukhamattadipani (ocr 229) එලෙසම ඇත; මේ වෙනම පිටපතකි. ෂඩාකාරයේ උපුටන ඒ පොතෙනි
+    { id: 'mukhamattadipani-sutta', sha: 'f4ec154e', f: 'kac', kind: 'grammar', title: 'මුඛමත්තදීපනී — සූත්‍ර අනුව බෙදූ පිටපත', author: 'විමලබුද්ධි හිමි; වැලිවිටියේ ධම්මරතන හිමි (ශෝධනය)', year: '1910', about: 'න්‍යාසය කච්චායන සූත්‍ර 1–675ට වෙන් කර, පාඨභේද සමඟ (මේ පොතේ සූත්‍ර අංක අනුව). මේ පිටපතේ අකුරු වැරදි ඇත. උපුටා දැක්වීමට පෙර මුද්‍රිත පිටු සහිත «මුඛමත්තදීපනී (න්‍යාසය — කච්චායන වෘත්ති ටීකාව)» පොත බලන්න.',
+        warn: 'මේ පිටපතේ අකුරු වැරදි ඇත. උපුටා දැක්වීමට පෙර මුද්‍රිත පිටු සහිත «මුඛමත්තදීපනී (න්‍යාසය — කච්චායන වෘත්ති ටීකාව)» පොත බලන්න.',
+        note: [[1030, 1036]], cover: [[1, 12]], lead: 'ආරම්භගාථා', body: [[79, 1025], [1037, 10242]], kac: 675, fn: OWN, fnm: '(මුල් පොතේ පාඨභේද; පාඨයේ *, †, ‡, §, ‖, ¶ සලකුණු ඒ ඒ සටහනට අයත් තැන්ය)', fnx: t => t || '(එවූ ගොනුවේ මේ සටහන හිස්ය.)',
+        pre: l => l.replace(/^((?:\[\^\d+\])+)(#+ .*)$/, '$2$1').replace(/^((?:\[\^\d+\])+)(?=\S)/, '$1 '),
+        log: '(ඇප් එකේ සටහන: ඉහත ඇත්තේ එවූ ගොනුවේ සංස්කාරකගේ සටහනයි. මුද්‍රිත පිටු සමඟ සසඳා නිවැරදි කළ උපුටන 391ක් මේ පිටපත සමඟ සැසඳූ විට 144ක අකුරු වෙනස් විය; උදා: මුද්‍රිත පොතේ «ද්විපදමිදං» මෙහි සමහර තැන්වල «විපදමිදං» ලෙස ඇත. එබැවින් උපුටා දැක්වීමට පෙර මුද්‍රිත පිටු සහිත «මුඛමත්තදීපනී (න්‍යාසය — කච්චායන වෘත්ති ටීකාව)» පොත බලන්න. Word පටුන මෙහි ඇතුළත් නැත.)' },
     // පැරණි OCR පිටපත (tipitaka.lk 1832) වෙනුවට
     { id: 'okandapola-sannaya', sha: '2be85118', f: 'bal', kind: 'grammar', title: 'බාලාවතාර ලියනසන්නය (ඔකඳපොල සන්නය)', author: 'ඔකඳපොල ධම්මජෝති හිමි', year: '1927', scan: 1832, about: 'බාලාවතාරයේ පාළි මූලය හා ඔකඳපොල සන්නය, කාණ්ඩ අනුව, පද සූචිය සමඟ. 1927 මුද්‍රණය 1888 මුද්‍රණය සමඟ සසඳා සකස් කළ පිටපතකි; පද සූචියේ ඇත්තේ පොතේ ඡේද අංකයි.',
         note: [[5621, 5625]], skip: [49, 5623], cover: [[1, 40]], body: [[41, 5618]], pfx: 'පද සූචිය' },
@@ -60,9 +66,9 @@ for (const B of SPEC) {
         l = bold(l.replace(/\[(?:\*\*)+/g, m => (m.length % 4 ? '**[' : '['))).replace(/ {2,}/g, ' ').trim();
         return l;
     };
-    const rows = R => { const o = []; for (const [a, b] of R) for (let i = a; i <= b; i++) { const l = L[i - 1]; if (skip.has(i) || !l || !l.trim() || /^\|( --- \|)+$/.test(l.trim()) || /^\[\^\d+\]:/.test(l)) continue; o.push([i, l]); } return o; };
+    const rows = R => { const o = []; for (const [a, b] of R) for (let i = a; i <= b; i++) { const l = B.kac > 1 && L[i - 1] ? B.pre(L[i - 1]) : L[i - 1]; if (skip.has(i) || !l || !l.trim() || /^\|( --- \|)+$/.test(l.trim()) || /^\[\^\d+\]:/.test(l)) continue; o.push([i, l]); } return o; };
     const S = [], add = (lv, t, src) => { const x = { lv, t, src: src || '', b: [] }; S.push(x); return x; };
-    if (B.note) { const x = add(1, 'සංස්කරණ සටහන'); x.app = 1; x.b = rows(B.note).map(([, l]) => clean(l.replace(/^#+ /, ''))); x.b.push(LOG); }
+    if (B.note) { const x = add(1, 'සංස්කරණ සටහන'); x.app = 1; x.b = rows(B.note).map(([, l]) => clean(l.replace(/^#+ /, ''))); x.b.push(B.log || LOG); }
     if (B.cover.length) { const x = add(1, 'මාතෘකා පිටුව'); x.b = rows(B.cover).map(([, l]) => clean(l.replace(/^#+ /, ''))); }
     let x = null, seen = 0, sut = 0, kap = ''; const body = rows(B.body); if (B.lead) x = add(1, B.lead);
     for (const [i, l] of body) {
@@ -76,14 +82,14 @@ for (const B of SPEC) {
         let lv = Math.min(h[1].length, 3), raw = h[2].replace(/<sup>.*?<\/sup>/g, ''), t = k(raw) ? bold(raw.replace(/\[\^\d+\]/g, '')).replace(/\*/g, '').replace(/\s+/g, ' ').trim().replace(/(?<=[\u0d80-\u0dff)])[.:]$/, '') : raw.trim();
         // කොටස් අවසන් වැකි මාතෘකා නොවේ
         if (/^ඉති |නිට්ඨිතං?$|^නිමි$/.test(t) && !B.kac) { x.b.push('**' + bold(raw).replace(/\*/g, '').trim() + '**'); continue; }
-        const src = raw.replace(/\[\^\d+\]/g, ''), refs = (raw.match(/\[\^\d+\]/g) || []).join('');
+        if (B.kac > 1) t = t.replace(/[*†‡§‖¶]/g, ''); const src = raw.replace(/\[\^\d+\]/g, ''), refs = (raw.match(/\[\^\d+\]/g) || []).join('');
         if (B.nit && i > 12839) { t = t.replace(/^\(චා-\d+\) /, ''); if (lv === 2) kap = t.replace(/^\d+-/, ''); }
         if (B.pfx) { if (lv < 3) kap = t; else if (kap === B.pfx) t = `${kap}: ${t}`; }
         x = add(lv, t, src); if (B.nit && /^\(චා-\d+\)/.test(raw)) { x.b.push(raw.match(/^\(චා-\d+\)/)[0]); x.src = src.replace(/^\(චා-\d+\)/, ''); }
         if (B.kac && lv === 3) { const m = t.match(/^(\d+)\. (.+)$/); if (m) { seen++; if (+m[1] !== seen) throw new Error('සූ. ' + t); x.r = rupaOf(nm(m[2])); } }
-        if (refs) { x.b.push(`**${x.t}**${refs}`); x.dup = 1; }
+        if (refs) { x.b.push(`**${B.kac > 1 ? src.trim() : x.t}**${refs}`); x.dup = 1; }
     }
-    if (B.kac && seen !== 673) throw new Error('සූත්‍ර ' + seen);
+    if (B.kac && seen !== (+B.kac > 1 ? B.kac : 673)) throw new Error('සූත්‍ර ' + seen);
     for (const y of S) if (y.sa) y.t = `${y.kap}: සූත්‍ර ${y.sa}–${y.sz}`;
     // අකුරු පරීක්ෂාව: මූල පේළි = ප්‍රතිදානය
     const strip = s => k(s.replace(/\[\^\d+\]/g, '').replace(/<sup>.*?<\/sup>/g, '')), want = body.map(([, l]) => strip(l)).join('').length, got = S.filter(y => !y.app && y.t !== 'මාතෘකා පිටුව').reduce((a, y) => a + strip(y.src).length + y.b.reduce((c, l, j) => c + (j === 0 && y.dup ? 0 : strip(B.page ? l.replace(/\[පි\. \d+\]/g, '') : l).length), 0), 0);
@@ -104,10 +110,12 @@ for (const B of SPEC) {
     const inb = new Set(body.flatMap(([, l]) => (l.match(/\[\^(\d+)\]/g) || []).map(s => s.slice(2, -1)))); if (used.length !== inb.size) throw new Error(`සටහන් ${used.length}/${inb.size}`);
     for (const y of out) if (!y[1] || /undefined|\*{4,}|\[\*\d|<sup|\[\^/.test(y[2]) || /සංස්කාරක සටහන|සංශෝධන සටහන/.test(y[1])) throw new Error(`${B.id}: ${y[1]}: ${(y[2].match(/.{0,40}(undefined|\*{4,}|\[\*\d|<sup|\[\^).{0,40}/) || [''])[0]}`);
     fs.writeFileSync(path.join(OUT, B.id + '.bin'), zlib.gzipSync(JSON.stringify(out), { level: 9 }));
-    const short = t => (t.length <= 90 ? t : t.slice(0, 90).replace(/\s+\S*$/, '') + ' …'), rec = { id: B.id, title: B.title, author: B.author, year: B.year, about: B.about, kind: B.kind, ...(B.scan ? { scan: B.scan } : {}), n: out.length, toc: out.map(y => [y[0], short(y[1])]), f: B.f };
+    const short = t => (t.length <= 90 ? t : (t.slice(0, 90).replace(/\s+\S*$/, '').length > 45 ? t.slice(0, 90).replace(/\s+\S*$/, '') + ' …' : t.slice(0, 80).replace(/[^\u0d85-\u0dc6]+$/, '') + '…')), rec = { id: B.id, title: B.title, author: B.author, year: B.year, about: B.about, kind: B.kind, ...(B.scan ? { scan: B.scan } : {}), ...(B.warn ? { warn: B.warn } : {}), n: out.length, toc: out.map(y => [y[0], short(y[1])]), f: B.f };
     let at = M.books.findIndex(b => b.id === B.id); if (at >= 0 && M.books[at].ocr) { M.books.splice(at, 1); at = -1; } if (at >= 0) M.books[at] = rec; else { const q = M.books.findIndex(b => b.ocr); M.books.splice(q < 0 ? M.books.length : q, 0, rec); }
     if (B.scan) M.scans = M.scans.filter(s => s.id !== B.scan);
     if (B.kac) { for (const s of Object.keys(M.sutta)) { M.sutta[s] = M.sutta[s].filter(r => r[0] !== B.id); if (!M.sutta[s].length) delete M.sutta[s]; } for (const [r, v] of Object.entries(link)) for (const i of v) (M.sutta[r] = M.sutta[r] || []).push([B.id, i, 0]); }
     const len = out.map(y => y[2].length); console.log(B.id, 'කොටස්', out.length, 'අකුරු', got, 'සටහන්', used.length, 'දිගම', Math.max(...len), 'KB', Math.round(fs.statSync(path.join(OUT, B.id + '.bin')).size / 1024), B.kac ? 'සබැඳි ' + Object.values(link).flat().length : '');
 }
+// කච්. 37 නිග්ගහීතඤ්ච (සන්ධි) රූ. 57 ට; රූ. 489 එම නමම ඇති ආඛ්‍යාත සූත්‍රයයි (කච්. 466)
+{ const no = x => { const b = M.books.find(y => y.id === x[0]), m = b && b.toc && b.toc[x[1]] && b.toc[x[1]][1].match(/^(\d+)\. නිග්ගහීතඤ්ච/); return m ? +m[1] : 999; }, mv = (M.sutta['489'] || []).filter(x => no(x) < 60); M.sutta['489'] = M.sutta['489'].filter(x => !mv.includes(x)); M.sutta['57'].push(...mv); }
 fs.writeFileSync(IDX, JSON.stringify(M));

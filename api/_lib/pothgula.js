@@ -12,7 +12,7 @@ async function library({ book, section, query, sutta }) {
         const n = String(sutta).replace(/^(රූ|සූ)[. ]*/, '').trim(), L = P.forSutta(n).filter(x => !book || x.id === book); if (!nameOf(n)) return { error: `රූපසිද්ධි සූත්‍ර ${String(sutta).slice(0, 20)} හමු නොවීය.` };
         if (!L.length) return { text: `රූ. ${n} (${nameOf(n)}) සූත්‍රය පොත්ගුලේ පොත්වල සම්බන්ධ කර නැත.` };
         const T = await Promise.all(L.map(x => P.part(x.id, x.sec, x.line)));
-        return { text: `# රූ. ${n}. ${nameOf(n)} — වෙනත් පොත්වල\n\n` + L.map((x, i) => `## ${cite(x.book)}\n(${x.title}; book: ${x.id}, section: ${x.sec})\n\n${clean(T[i])}`).join('\n\n') };
+        return { text: `# රූ. ${n}. ${nameOf(n)} — වෙනත් පොත්වල\n\n` + L.map((x, i) => `## ${cite(x.book)}\n(${x.title}; book: ${x.id}, section: ${x.sec})${x.book.warn ? '\n' + x.book.warn : ''}\n\n${clean(T[i])}`).join('\n\n') };
     }
     if (book && !P.meta(book)) return { error: 'පොත හමු නොවීය. ඇති පොත්: ' + M.books.map(b => b.id).join(', ') };
     if (query) {
@@ -23,7 +23,7 @@ async function library({ book, section, query, sutta }) {
     if (!book) return { text: '# පොත්ගුල\n\n' + M.folders.map(([f, t]) => { const B = M.books.filter(b => b.f === f), s = (M.scans || []).filter(x => x.f === f); return `## ${t}\n` + B.map(b => `- **${b.id}**: ${cite(b)}. ${b.ocr ? `OCR පාඨය, මුද්‍රිත පිටු ${b.n}` : `${b.about} (කොටස් ${b.n})`}`).join('\n') + (s.length ? `${B.length ? '\n\n' : ''}${SCAN}:\n${s.map(scan).join('\n')}` : ''); }).join('\n\n') };
     const b = P.meta(book); if (b && b.ocr && (section === undefined || section === '')) return { text: `# ${cite(b)}\n${ON(b)}\n\nsection 0–${b.n - 1} = PDF පිටු 1–${b.n}. මේ පොත තුළ සෙවීමට book හා query දෙන්න.` }; if (section === undefined || section === '') return { text: `# ${cite(b)}\n${b.about}${b.scan ? `\nමුද්‍රිත පොත: https://tipitaka.lk/library/${b.scan}` : ''}\n\n## පටුන (section අංක)\n` + b.toc.map((x, i) => `${'  '.repeat(x[0] - 1)}- ${i}: ${x[1]}`).join('\n') };
     const B = await P.book(book), i = Number(section); if (!Number.isInteger(i) || !B[i]) return { error: `section 0–${B.length - 1} අතර අංකයක් විය යුතුය.` };
-    return { text: `# ${B[i][1]}\n${cite(b)} (section ${i}/${B.length - 1})${b.ocr ? '\n' + ON(b) : ''}\n\n${clean(B[i][2]) || '(මේ මාතෘකාවේ පාඨය ඊළඟ කොටස්වල ඇත)'}` };
+    return { text: `# ${B[i][1]}\n${cite(b)} (section ${i}/${B.length - 1})${b.ocr ? '\n' + ON(b) : b.warn ? '\n' + b.warn : ''}\n\n${clean(B[i][2]) || '(මේ මාතෘකාවේ පාඨය ඊළඟ කොටස්වල ඇත)'}` };
 }
 async function nirutti({ word }) {
     const { E, AT, MK } = await TR.engine(), w = E.toRoman(String(word).slice(0, 80).normalize('NFC').replace(/[\s\d.]/g, '')).toLowerCase(); if (!/^[a-zāīūṅñṭḍṇḷṃ]+$/.test(w)) return { error: 'පාළි පදයක් දෙන්න (බුද්ධො, akkhara, පන).' };
