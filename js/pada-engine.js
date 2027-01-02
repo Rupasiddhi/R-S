@@ -964,7 +964,7 @@
         const X = m[1], base = r.lemma.slice(0, -1), j = joins('yathā', X).find(y => y.w === base); if ('yathā' + X !== base && !j || !pick(X, p => /^a /.test(p))) return null;
         const A = S(X + 'ṃ'), x = S(X), C = 'අනතික්කමිත්වා', vig = `${A} ${C}`;
         const steps = [st(vig, R.jina), st(`${A} + ${C}`, 'අඤ්ඤපදෙන විග්ගහො (අස්ස සමාසස්ස).'), st(`${x}~අං~ + ${C}`, R.vibhlopa), st(`${x} + යථා + (~${C}~)`, R.vutt), st(swapF(x, 'යථා'), ABYR, ABYN)].concat(j && j.rules.length ? bookJoin(j.steps) : [], abyaEnd(base));
-        return { kind: 'samasa', title: 'සමාස සාධනය — අබ්‍යයීභාව', vig, steps, final: S(r.lemma), level: 'naya', vigSanna: 2, type: 'අබ්‍යයීභාව', books: [], abya: true };
+        return { kind: 'samasa', title: 'සමාස සාධනය — අබ්‍යයීභාව', vig, steps, final: S(r.lemma), level: 'naya', vigSanna: 3, gen: true, type: 'අබ්‍යයීභාව', books: [], abya: true };
     }
     function abyaya(r, w) {
         const ya = yathaAby(r); if (ya) return ya;
@@ -1450,8 +1450,8 @@
             if (last === 'ni' && /^k/.test(body) && !/^kh/.test(body)) { const k = 'kh' + body.slice(1), y = 'k' + k; alts.push([ps.slice(0, -1).concat('ni' + y), null, [[`${head}නි + [${S(body.slice(0, 2))} → ${S(k.slice(0, 3))}]${S(body.slice(2))}`, 'දො ධස්ස ච. (චසද්දෙන)'], [`${head}නි + [${S(k.slice(0, 3))} → ${S(y.slice(0, 4))}]${S(body.slice(2))}`, KRU.vagge]]]); }
             const sn = ps.findIndex((x, i) => x === 'saṃ' && /^[nñm]/.test(ps[i + 1] || body)); if (sn >= 0) { const nx = ps[sn + 1] || body, m = 'sa' + nx[0]; alts.push([ps.slice(0, sn).concat(m, ps.slice(sn + 1)), body, [[ps.slice(0, sn).map(S).concat(`ස[ං → ${S(nx[0])}]`, ps.slice(sn + 1).map(S), S(body)).join(' + '), KRU.vagganta]]]); }
             if (/^(pa|pari)$/.test(last) && /^n[^n]/.test(body) && /ṇ/.test(target)) { const y = 'ṇ' + body.slice(1); alts.push([ps, y, [[`${head}${S(last)} + ${chg(body, y)}`, R.kvacidhatu]]]); }
-            const va = ps.findIndex((x, i) => x === 'vi' && ps[i + 1] === 'ā'); if (va >= 0) alts.push([ps.slice(0, va).concat('vyā', ps.slice(va + 2)), body, [[ps.slice(0, va).map(S).concat('ව් + [ඉ → ය්] + ආ', ps.slice(va + 2).map(S), S(body)).join(' + '), 'ඉවණ්ණො යං නවා.']]]);
-            if (last === 'vi' && /^[aā]/.test(body)) alts.push([ps.slice(0, -1).concat('vy' + body), null, [[`${head}ව් + [ඉ → ය්] + ${S(body)}`, 'ඉවණ්ණො යං නවා.']]]);
+            const va = ps.findIndex((x, i) => x === 'vi' && ps[i + 1] === 'ā'); if (va >= 0) alts.push([ps.slice(0, va).concat('vyā', ps.slice(va + 2)), body, [['ව් - ඉ + ආ', R.viyoj], ['ව් + [ඉ → ය්] + ආ', 'ඉවණ්ණො යං නවා.'], [`ව් + ය් + ආ → ${S(/by/.test(target) ? 'byā' : 'vyā')}`, R.naye]].map(([f, q]) => [ps.slice(0, va).map(S).concat(f, ps.slice(va + 2).map(S), S(body)).join(' + '), q])]);
+            if (last === 'vi' && /^[aā]/.test(body)) alts.push([ps.slice(0, -1).concat('vy' + body), null, [[`${head}ව් - ඉ + ${S(body)}`, R.viyoj], [`${head}ව් + [ඉ → ය්] + ${S(body)}`, 'ඉවණ්ණො යං නවා.'], [`${head}ව් + ය් + ${S(body)} → ${head}${S((/by/.test(target) ? 'by' : 'vy') + body)}`, R.naye]]]);
             for (const [q, bd, rows] of alts) {
                 const parts = (bd === null ? q : q.concat(bd)).filter(Boolean), by = target.replace(/by(?=[aā])/g, 'vy');
                 if (parts.join('') === target || rows.length && parts.join('') === by) return { plain: !pre.length && !rows.length, rows: pre.concat(rows) };
