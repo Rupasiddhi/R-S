@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), DIR = path.join(__dirname, '..
 require('../../js/pothgula.js'); const P = globalThis.Pothgula;
 P.setLoader(async f => { const b = await fs.promises.readFile(path.join(DIR, f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); }); P.setSinhala(D.sinhala);
 const V = require('../../js/vivarana.js'), VD = path.join(__dirname, '../../data/24_vivarana'); V.setLoader(async f => { const b = await fs.promises.readFile(path.join(VD, f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); });
-const cite = b => [b.title, [b.author, b.year].filter(Boolean).join(', ')].filter(Boolean).join(' — '), scan = x => `- ${cite(x)} (පිටු ${x.pages}): ${x.src}`, ON = b => `OCR පාඨය: අකුරු වැරදි තිබිය හැක; උපුටන විට එය කියන්න. මුද්‍රිත පොත: ${b.src}`, SCAN = 'PDF ලෙස පමණක් ඇති පොත් (පාඨය මේ දත්තවල නැත; tipitaka.lk හි කියවිය හැක)', clean = t => t.replace(/\u0002/g, '- ');
+const cite = b => [b.title, [b.author, b.year].filter(Boolean).join(', ')].filter(Boolean).join(' — '), scan = x => `- ${cite(x)} (පිටු ${x.pages}): ${x.src}`, ON = b => `OCR පාඨය: අකුරු වැරදි තිබිය හැක; උපුටන විට එය කියන්න. ${b.warn ? b.warn + ' ' : ''}මුද්‍රිත පොත: ${b.src}`, SCAN = 'PDF ලෙස පමණක් ඇති පොත් (පාඨය මේ දත්තවල නැත; tipitaka.lk හි කියවිය හැක)', clean = t => t.replace(/\u0002/g, '- ');
 const nameOf = n => { const e = D.load().byId.get('sutta:' + n); return e ? e.name.replace(/\[\]\([^)]*\)/g, '') : ''; };
 async function library({ book, section, query, sutta }) {
     const M = await P.ready();
