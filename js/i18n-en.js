@@ -1021,6 +1021,7 @@ RS_EN.add(`
 මෙහි සිංහල පරිවර්තනයක් මූලාශ්‍රයේ නැත. ⇒ The source has no Sinhala translation here.
 මේ පිටුවේ අධෝලිපි ⇒ Footnotes on this page
 අධෝලිපි: ⇒ Footnotes:
+පද සාධනය බැලීමට පදයක් ක්ලික් කරන්න. ⇒ Click a word to see its derivation.
 ⏳ අට්ඨකථා හා ටීකාවල සොයමින්… ⇒ ⏳ Searching the Aṭṭhakathā and Ṭīkā…
 අට්ඨකථා හා ටීකා දත්ත පූරණය කිරීමට නොහැකි විය. අන්තර්ජාල සබඳතාව පරීක්ෂා කරන්න. ⇒ The Aṭṭhakathā and Ṭīkā data could not be loaded. Check your internet connection.
 📜 අට්ඨකථා හා ටීකා පෙළේ ඇත ⇒ 📜 Found in the Aṭṭhakathā and Ṭīkā

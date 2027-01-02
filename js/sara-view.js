@@ -24,7 +24,7 @@ function formatSaraFormula(text, rule) {
 }
 
 // සූත්‍රයෙන් සෑදෙන සියලු පද හා ප්‍රභේද
-function renderSaraFormedWords(formedWords) {
+function renderSaraFormedWords(formedWords, sutta) {
     if (!formedWords || formedWords.length === 0) return '';
 
     const hasCategories = formedWords.some(item => item.includes(':'));
@@ -34,7 +34,7 @@ function renderSaraFormedWords(formedWords) {
             <div class="panel-card sara-formed-card">
                 <h3 class="section-heading"><span class="heading-icon">✨</span> සූත්‍රයෙන් සෑදෙන සියලු පද</h3>
                 <div class="sara-words-badges">
-                    ${formedWords.map(word => `<span class="sara-word-badge">${word.trim()}</span>`).join('')}
+                    ${formedWords.map(word => samasaWordBadge(word.trim(), sutta)).join('')}
                 </div>
             </div>
         `;
@@ -43,6 +43,7 @@ function renderSaraFormedWords(formedWords) {
     return `
         <div class="panel-card sara-formed-card">
             <h3 class="section-heading"><span class="heading-icon">✨</span> සූත්‍රයෙන් සෑදෙන සියලු පද හා ප්‍රභේද</h3>
+            ${/^0\d_samasa_/.test((sutta && sutta.sub_khanda_id) || '') ? '<p class="ks-hint">පද සාධනය බැලීමට පදයක් ක්ලික් කරන්න.</p>' : ''}
             <div class="sara-formed-groups">
                 ${formedWords.map(item => {
                     const parts = item.split(':');
@@ -54,12 +55,13 @@ function renderSaraFormedWords(formedWords) {
                         <div class="sara-group-box">
                             ${categoryTitle ? `<div class="sara-group-title"><span class="group-bullet">⚜️</span> ${categoryTitle}</div>` : ''}
                             <div class="sara-words-badges">
-                                ${wordsList.map(word => `<span class="sara-word-badge">${word}</span>`).join('')}
+                                ${wordsList.map(word => samasaWordBadge(word, sutta)).join('')}
                             </div>
                         </div>
                     `;
                 }).join('')}
             </div>
+            <div id="samasaSadhanaBody"></div>
         </div>
     `;
 }
@@ -221,7 +223,7 @@ function renderSaraWorkspace(suttaData, targetContainerId = 'viewSuttaPanel') {
         ` : ''}
 
         <!-- 03. සූත්‍රයෙන් සෑදෙන සියලු පද -->
-        ${renderSaraFormedWords(suttaData.formed_words)}
+        ${renderSaraFormedWords(suttaData.formed_words, suttaData)}
 
         <!-- 04. සෑදිය නොහැකි පද / ප්‍රත්‍යුදාහරණ -->
         ${suttaData.counter_examples ? `

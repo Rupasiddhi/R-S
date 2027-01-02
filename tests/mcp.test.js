@@ -36,6 +36,16 @@ for (const [w, xs] of [['කාතවෙ', ['[කර් → කා] + තවෙ'
         for (const w of ws) { const e = s.examples.find(x => x.word === w); assert(e && t.includes(w) && e.steps.every(x => x.rule) && e.steps.some(x => x.rule.startsWith(k)), n + ' ' + w); } } }
 // අතීතප්පච්චයන්ත පද (රූ. 612–635)
 for (const [w, xs] of [['තිණ්ණො', ['ත~ර්~ + [ත → ඉණ්ණ]', 'ත් + ඉණ්ණ → තිණ්ණ']], ['වුසිතවා', ['[ව → උ]ස් + ඉ + තවන්තු', 'වුසිතව් + ආ → වුසිතවා']], ['හුතාවී', ['හු + තාවී', 'හුතාවී + ~සි~']], ['දින්නො', ['භාවකම්මෙසු ත', 'කම්මනි දුතියායං ක්තො']], ['පහීනො', ['ප + හා + ඊ[ණ → න]']]]) { const t = call('rs_sadhana', { word: w }).content[0].text.replace(/\*/g, ''); for (const x of xs) assert(t.includes(x), w + ': ' + x + '\n' + t); }
+// රූ. 330 සෑදෙන පද 20ටම සාධනයක්; නීතියේ සූත්‍ර අංක සූත්‍ර නාමයෙන්
+{
+    const { samasaSadhana, ruleNumbers } = require('../js/samasa-links.js'), D = require('../api/_lib/data.js').load(), DB = D.w.SuttaDatabase;
+    const ws = D.byId.get('sutta:330').r.formed_words.flatMap(x => x.split(':')[1].split(',')).map(x => x.trim());
+    assert(ws.length === 20);
+    for (const x of ws) { const o = samasaSadhana(DB, x); assert(o && o.item && o.steps.at(-1).formula.replace(/ \+ ~සි~/, '') === x, x); }
+    assert.deepStrictEqual(ruleNumbers(DB, 'තෙසං විභත්තියො ලොපා ච, පකති චස්ස සරන්තස්ස.'), [332, 333]);
+    assert.deepStrictEqual(ruleNumbers(DB, 'සරලොපොමාදෙසප්පච්චයාදිම්හි සරලොපෙ තු පකති.'), [67]);
+    assert(samasaSadhana(DB, 'බුද්ධො අසි') === null);
+}
 // රූ. 1: වෘත්ති ගාථාව වෙන් පේළිවල, අංග පහේ අධෝලිපිය සන්නය සමඟ
 {
     const t = call('rs_sutta', { number: '1', parts: ['vutti', 'sanna'] }).content[0].text;
